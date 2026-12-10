@@ -1685,6 +1685,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
           V.seat = idx >= 0 ? idx : (typeof Net.seat === 'number' ? Net.seat : V.seat);
           render();
           if (st.hunt && st.hunt.by === V.seat) openHuntSheet();
+          else if (!st.hunt && V.huntSheet) { $('#overlays').innerHTML = ''; V.huntSheet = false; render(); }
         };
         Net.onSeat = () => { };
         // 참가자는 입장 대기 화면
@@ -2411,9 +2412,12 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     else if (a === 'roll') {
       r = K.rollDice(st, p.k);
       if (r.ok && r.ok !== false) {
-        K.resolveRoll(st, r.sum, r.hit);
+        const res = K.resolveRoll(st, r.sum, r.hit);
+        if (res && res.capture) { Snd.capture(); flash('<div class="stamp"><b>捕獲</b><small>' + K.TIGER[res.tiger || 'yellow'].name + ' 포획</small></div>', ''); }
+        else if (res && res.final) { Snd.injury(); flash('', 'blood'); }
         render();
         if (st.hunt && st.hunt.by === V.seat) openHuntSheet();
+        else if (!st.hunt && V.huntSheet) { $('#overlays').innerHTML = ''; V.huntSheet = false; render(); }
         Net.sendState(st);
         return;
       }
