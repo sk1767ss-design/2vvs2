@@ -3515,6 +3515,10 @@
           this.onlineMode = false;
           this.settingsDirty = false;
           this.roomPlayers = [];
+          // 대국 중에 나가게 되면 멈춘 테이블에 남지 않고 로비로 돌아온다.
+          GameEngine.stopAllTimers();
+          document.getElementById('game-screen').classList.add('hidden');
+          document.getElementById('lobby-screen').classList.remove('hidden');
           document.getElementById('online-room-box').classList.add('hidden');
           document.getElementById('online-entry-box').classList.remove('hidden');
           document.getElementById('btn-room-start').classList.remove('hidden');
