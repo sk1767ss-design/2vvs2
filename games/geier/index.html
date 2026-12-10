@@ -2454,9 +2454,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
       fly.style.height = (a.height * sc) + 'px';
     });
     setTimeout(function () { fly.remove(); }, 780);
-    card.style.transition = 'opacity .3s';
-    card.style.opacity = '0';
-    setTimeout(function () { if (card.parentNode) card.parentNode.removeChild(card); }, 340);
+    // 원래 카드는 다음 라운드가 올 때까지 남겨 둔다 (빈 테이블 방지)
+    card.style.transition = 'opacity .35s, transform .35s';
+    card.style.opacity = '.38';
+    card.style.transform = 'scale(.94)';
   }
 
   /* ── 결과 ──────────────────────────────────────────────────── */
