@@ -2322,6 +2322,7 @@
 
           this.trackPresence(ref, room.players ? Object.keys(room.players).length : 0);
 
+          LobbyUI.onlineMode = true;
           const roster = room.players || {};
           LobbyUI.roomPlayers = Object.keys(roster)
             .map((k) => Object.assign({ seat: Number(k) }, roster[k]))
@@ -3400,6 +3401,7 @@
         },
 
         applyRemoteState(remoteState, evt) {
+          LobbyUI.onlineMode = true;
           this.state = remoteState;
           document.getElementById('lobby-screen').classList.add('hidden');
           document.getElementById('game-screen').classList.remove('hidden');
