@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>참새작 온라인 (Suzume-Jong Online)</title>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
     :root {
@@ -2031,30 +2033,445 @@
       // =========================================================================
       // 4. OPTIONAL ONLINE P2P & TOGGLE VOICE MODULE (Error-Isolated)
       // =========================================================================
+      // =========================================================================
+      // 4. FIREBASE REALTIME DATABASE ONLINE MODULE (방 생성 / 참가 / 대국 동기화)
+      // =========================================================================
+      const FIREBASE_DB_URL = 'https://suzume-jong-default-rtdb.firebaseio.com';
+
       const VoiceNet = {
-        peer: null,
+        db: null,
+        roomRef: null,
+        clientId: 'c' + Math.random().toString(36).slice(2, 10),
         roomCode: null,
         isHost: false,
         mySeat: 0,
-        conns: {},
+        listeners: [],
+        presenceRef: null,
+        stateSeq: 0,
+        lastStateSeq: 0,
+        voicePeer: null,
+        voiceConns: {},
         calls: {},
-        seatToPeer: {},
         localStream: null,
         micOn: false,
         peersMuted: false,
 
+        // ---- Firebase 초기화 ----
+        initDb() {
+          if (this.db) return true;
+          if (typeof firebase === 'undefined') return false;
+          try {
+            if (!firebase.apps || firebase.apps.length === 0) {
+              firebase.initializeApp({ databaseURL: FIREBASE_DB_URL });
+            }
+            this.db = firebase.database();
+            return true;
+          } catch (err) {
+            return false;
+          }
+        },
+
+        listen(ref, event, cb) {
+          const handler = ref.on(event, cb, (err) => {
+            if (err) console.warn('[Firebase]', event, err);
+          });
+          this.listeners.push({ ref, event, cb: handler });
+        },
+
+        cleanup() {
+          this.listeners.forEach((item) => {
+            try { item.ref.off(item.event, item.cb); } catch (_) {}
+          });
+          this.listeners = [];
+          if (this.presenceRef) {
+            try { this.presenceRef.onDisconnect().cancel(); } catch (_) {}
+            try { this.presenceRef.remove(); } catch (_) {}
+            this.presenceRef = null;
+          }
+        },
+
         reset() {
-          try { Object.values(this.conns).forEach((c) => c.close()); } catch (_) {}
+          this.cleanup();
+          try { Object.values(this.voiceConns).forEach((c) => c.close()); } catch (_) {}
           try { Object.values(this.calls).forEach((c) => c.close()); } catch (_) {}
-          if (this.peer) { try { this.peer.destroy(); } catch (_) {} }
-          this.peer = null;
+          if (this.voicePeer) { try { this.voicePeer.destroy(); } catch (_) {} }
+          this.voicePeer = null;
+          this.roomRef = null;
           this.roomCode = null;
           this.isHost = false;
           this.mySeat = 0;
-          this.conns = {};
+          this.stateSeq = 0;
+          this.lastStateSeq = 0;
+          this.voiceConns = {};
           this.calls = {};
-          this.seatToPeer = {};
           this.updateMicUI();
+        },
+
+        // ---- 방장: 방 생성 ----
+        async createRoom() {
+          if (!this.initDb()) {
+            showToast('⚠️ 온라인 모듈(firebase) 로딩 중입니다. 잠시 후 다시 눌러 주세요.');
+            return;
+          }
+          this.reset();
+          showToast('🏠 방을 만드는 중…');
+          const code = await this.makeRoomCode();
+          if (!code) { showToast('❌ 방 생성에 실패했습니다. 네트워크를 확인해 주세요.'); return; }
+
+          this.roomCode = code;
+          this.isHost = true;
+          this.mySeat = 0;
+          const ref = this.db.ref(`rooms/${code}`);
+          this.roomRef = ref;
+
+          const me = {
+            seat: 0,
+            name: LobbyUI.getNickname(),
+            isHost: true,
+            clientId: this.clientId
+          };
+
+          try {
+            await ref.set({
+              host: this.clientId,
+              state: 'lobby',
+              createdAt: Date.now(),
+              settings: {
+                playerCount: LobbyUI.settings.playerCount,
+                bankruptMode: LobbyUI.settings.bankruptMode,
+                reflexRon: LobbyUI.settings.reflexRon,
+                startCoins: LobbyUI.settings.startCoins
+              },
+              players: { 0: me }
+            });
+          } catch (err) {
+            this.roomCode = null;
+            this.isHost = false;
+            this.roomRef = null;
+            showToast('❌ 방 생성에 실패했습니다. (권한 또는 네트워크 문제)');
+            return;
+          }
+
+          LobbyUI.roomPlayers = [me];
+          LobbyUI.renderRoomPlayers();
+          this.showRoomBox(code, true);
+          showToast(`🏠 방 생성 완료! 코드: ${code}`);
+
+          // 입장 요청 수신
+          this.listen(ref.child('joinRequests'), 'child_added', (snap) => this.handleJoinRequest(snap));
+          // 참가자 액션 수신
+          this.listen(ref.child('actions'), 'child_added', (snap) => {
+            const msg = snap.val();
+            try { snap.ref.remove(); } catch (_) {}
+            if (!msg || !msg.action) return;
+            GameEngine.handleRemoteAction(msg.seat, msg.action, msg.payload || {});
+          });
+          // 접속 끊김 처리
+          this.listen(ref.child('presence'), 'child_removed', (snap) => {
+            const gone = snap.val();
+            if (gone && gone.clientId) this.handlePlayerGone(gone.clientId);
+          });
+
+          this.trackPresence(ref, 0);
+        },
+
+        async makeRoomCode() {
+          for (let attempt = 0; attempt < 6; attempt++) {
+            const code = Math.random().toString(36).substring(2, 8).toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (code.length < 5) continue;
+            try {
+              const snap = await this.db.ref(`rooms/${code}`).once('value');
+              if (!snap.exists()) return code;
+            } catch (_) {
+              return null;
+            }
+          }
+          return null;
+        },
+
+        trackPresence(ref, seat) {
+          const myRef = ref.child(`presence/${this.clientId}`);
+          myRef.set({ seat, at: Date.now() }).catch(() => {});
+          try { myRef.onDisconnect().remove(); } catch (_) {}
+          this.presenceRef = myRef;
+        },
+
+        handleJoinRequest(snap) {
+          const req = snap.val();
+          try { snap.ref.remove(); } catch (_) {}
+          if (!req || !req.clientId || !this.roomRef) return;
+
+          if (LobbyUI.roomPlayers.some((p) => p.clientId === req.clientId)) {
+            const exist = LobbyUI.roomPlayers.find((p) => p.clientId === req.clientId);
+            this.roomRef.child(`assignments/${req.clientId}`).set(exist.seat).catch(() => {});
+            return;
+          }
+
+          const maxP = Math.min(4, LobbyUI.settings.playerCount || 4);
+          if (LobbyUI.roomPlayers.length >= maxP) {
+            this.roomRef.child(`rejected/${req.clientId}`).set('full').catch(() => {});
+            showToast('❗ 자리가 없어 입장을 거절했습니다.');
+            return;
+          }
+
+          let seat = 0;
+          while (LobbyUI.roomPlayers.some((p) => p.seat === seat)) seat++;
+
+          const player = {
+            seat,
+            name: req.name || `플레이어${seat + 1}`,
+            isHost: false,
+            clientId: req.clientId
+          };
+          LobbyUI.roomPlayers.push(player);
+          LobbyUI.roomPlayers.sort((a, b) => a.seat - b.seat);
+          this.roomRef.child(`players/${seat}`).set(player).catch(() => {});
+          this.roomRef.child(`assignments/${req.clientId}`).set(seat).catch(() => {});
+          LobbyUI.renderRoomPlayers();
+          this.broadcast({
+            type: 'room_list',
+            players: LobbyUI.roomPlayers,
+            settings: LobbyUI.settings
+          });
+          showToast(`👤 ${player.name} 님이 입장했습니다. (좌석 ${seat + 1})`);
+        },
+
+        handlePlayerGone(clientId) {
+          if (!this.isHost) return;
+          const target = LobbyUI.roomPlayers.find((p) => p.clientId === clientId);
+          if (!target) return;
+          LobbyUI.roomPlayers = LobbyUI.roomPlayers.filter((p) => p.clientId !== clientId);
+          try { this.roomRef.child(`players/${target.seat}`).remove(); } catch (_) {}
+          LobbyUI.renderRoomPlayers();
+          this.broadcast({ type: 'room_list', players: LobbyUI.roomPlayers, settings: LobbyUI.settings });
+          showToast(`👋 ${target.name} 님이 나갔습니다.`);
+        },
+
+        // ---- 참가자: 방 참가 ----
+        async joinRoom(codeRaw) {
+          const code = (codeRaw || '').trim().toUpperCase();
+          if (code.length < 4) { showToast('방 코드를 입력해 주세요.'); return; }
+          if (!this.initDb()) {
+            showToast('⚠️ 온라인 모듈(firebase) 로딩 중입니다. 잠시 후 다시 눌러 주세요.');
+            return;
+          }
+          this.reset();
+          this.roomCode = code;
+          this.isHost = false;
+          showToast(`🔎 방(${code})을 찾는 중…`);
+
+          const ref = this.db.ref(`rooms/${code}`);
+          let snap;
+          try {
+            snap = await ref.once('value');
+          } catch (err) {
+            this.roomCode = null;
+            showToast('❌ 서버에 연결하지 못했습니다. 네트워크를 확인해 주세요.');
+            return;
+          }
+          const room = snap.val();
+          if (!room) {
+            this.roomCode = null;
+            showToast(`❌ 방을 찾을 수 없습니다. 코드(${code})를 확인해 주세요.`);
+            return;
+          }
+
+          this.roomRef = ref;
+          const hostClientId = room.host;
+
+          // 실시간 구독
+          this.listen(ref.child('players'), 'value', (s) => this.handlePlayers(s));
+          this.listen(ref.child(`assignments/${this.clientId}`), 'value', (s) => {
+            const seat = s.val();
+            if (seat !== null && seat !== undefined) {
+              this.mySeat = seat;
+              showToast(`✅ 좌석 ${seat + 1} 배정 완료`);
+            }
+          });
+          this.listen(ref.child(`rejected/${this.clientId}`), 'value', (s) => {
+            if (s.val()) {
+              showToast('❌ 방이 가득 찼습니다.');
+              LobbyUI.leaveOnlineRoom();
+            }
+          });
+          this.listen(ref.child('broadcast/lobby'), 'value', (s) => this.handleLobbyBroadcast(s.val()));
+          this.listen(ref.child('broadcast/game'), 'value', (s) => this.handleGameBroadcast(s.val()));
+          if (hostClientId) {
+            this.listen(ref.child(`presence/${hostClientId}`), 'value', (s) => {
+              if (s.val() === null && this.roomCode) {
+                showToast('🔌 방장과의 연결이 끊어졌습니다.');
+                LobbyUI.leaveOnlineRoom();
+              }
+            });
+          }
+
+          try {
+            await ref.child('joinRequests').push({
+              name: LobbyUI.getNickname(),
+              clientId: this.clientId,
+              at: Date.now()
+            });
+          } catch (err) {
+            this.reset();
+            this.roomCode = null;
+            showToast('❌ 방 참가에 실패했습니다. (권한 또는 네트워크 문제)');
+            return;
+          }
+
+          this.trackPresence(ref, room.players ? Object.keys(room.players).length : 0);
+
+          const roster = room.players || {};
+          LobbyUI.roomPlayers = Object.keys(roster)
+            .map((k) => Object.assign({ seat: Number(k) }, roster[k]))
+            .sort((a, b) => a.seat - b.seat);
+          LobbyUI.renderRoomPlayers();
+          this.showRoomBox(code, false);
+          showToast(`🚪 방(${code})에 참가했습니다!`);
+        },
+
+        handlePlayers(snap) {
+          const val = snap.val() || {};
+          LobbyUI.roomPlayers = Object.keys(val)
+            .map((k) => Object.assign({}, val[k], { seat: val[k] && val[k].seat != null ? val[k].seat : Number(k) }))
+            .sort((a, b) => a.seat - b.seat);
+          LobbyUI.renderRoomPlayers();
+        },
+
+        handleLobbyBroadcast(msg) {
+          if (!msg || !msg.type) return;
+          if (msg.type === 'room_list') {
+            if (Array.isArray(msg.players) && msg.players.length) {
+              LobbyUI.roomPlayers = msg.players;
+            }
+            if (msg.settings) Object.assign(LobbyUI.settings, msg.settings);
+            LobbyUI.renderRoomPlayers();
+          } else if (msg.type === 'room_full') {
+            showToast('❌ 방이 가득 찼습니다.');
+            LobbyUI.leaveOnlineRoom();
+          } else if (msg.type === 'room_closed') {
+            showToast('🔌 방장이 방을 닫았습니다.');
+            LobbyUI.leaveOnlineRoom();
+          }
+        },
+
+        handleGameBroadcast(payload) {
+          if (!payload || !payload.state) return;
+          const seq = Number(payload.seq) || 0;
+          if (seq && this.lastStateSeq && seq <= this.lastStateSeq) return;
+          this.lastStateSeq = seq || this.lastStateSeq;
+          GameEngine.applyRemoteState(payload.state, payload.event || null);
+        },
+
+        showRoomBox(code, isHost) {
+          document.getElementById('online-entry-box').classList.add('hidden');
+          document.getElementById('online-room-box').classList.remove('hidden');
+          document.getElementById('lbl-room-code').textContent = code;
+          const startBtn = document.getElementById('btn-room-start');
+          if (isHost) startBtn.classList.remove('hidden');
+          else startBtn.classList.add('hidden');
+        },
+
+        // ---- 방장 → 참가자 송신 ----
+        broadcast(msg) {
+          if (!this.isHost || !this.roomRef) return;
+          try {
+            if (msg && msg.type === 'state_sync') {
+              const safeState = JSON.parse(JSON.stringify(msg.state || null));
+              const safeEvent = msg.event ? JSON.parse(JSON.stringify(msg.event)) : null;
+              this.roomRef.child('broadcast/game').set({
+                seq: ++this.stateSeq,
+                state: safeState,
+                event: safeEvent,
+                at: Date.now()
+              });
+            } else {
+              this.roomRef.child('broadcast/lobby').set({
+                type: (msg && msg.type) || 'room_list',
+                players: LobbyUI.roomPlayers,
+                settings: LobbyUI.settings,
+                at: Date.now()
+              });
+            }
+          } catch (err) {
+            console.warn('[Firebase] broadcast 실패', err);
+          }
+        },
+
+        // ---- 참가자 → 방장 송신 ----
+        sendActionToHost(action, payload) {
+          if (!this.roomRef) return;
+          let safePayload = {};
+          try { safePayload = payload ? JSON.parse(JSON.stringify(payload)) : {}; } catch (_) { safePayload = {}; }
+          this.roomRef.child('actions').push({
+            seat: this.mySeat,
+            action,
+            payload: safePayload,
+            clientId: this.clientId,
+            at: Date.now()
+          }).catch(() => showToast('⚠️ 수를 서버로 보내지 못했습니다.'));
+        },
+
+        setRoomState(state) {
+          if (this.isHost && this.roomRef) this.roomRef.child('state').set(state).catch(() => {});
+        },
+
+        // ---- 선택적 음성 통화 (PeerJS는 소리 전용, 실패해도 게임과 무관) ----
+        bindCall(pid, call) {
+          if (!call) return;
+          this.calls[pid] = call;
+          call.on('stream', (remoteStream) => {
+            let el = document.getElementById(`aud-${pid}`);
+            if (!el) {
+              el = document.createElement('audio');
+              el.id = `aud-${pid}`;
+              el.className = 'peer-audio';
+              el.autoplay = true;
+              el.playsInline = true;
+              document.body.appendChild(el);
+            }
+            el.srcObject = remoteStream;
+            el.muted = this.peersMuted;
+          });
+        },
+
+        startCall(pid) {
+          if (!this.voicePeer || !this.localStream) return;
+          try {
+            const call = this.voicePeer.call(pid, this.localStream);
+            this.bindCall(pid, call);
+          } catch (_) {}
+        },
+
+        ensureVoicePeer() {
+          if (this.voicePeer) return true;
+          if (typeof Peer === 'undefined' || !this.roomCode) return false;
+          try {
+            if (this.isHost) {
+              this.voicePeer = new Peer(`suzume-jong-v-${this.roomCode}`);
+              this.voicePeer.on('connection', (conn) => {
+                this.voiceConns[conn.peer] = conn;
+                conn.on('open', () => this.startCall(conn.peer));
+              });
+              this.voicePeer.on('call', (call) => {
+                try { call.answer(this.localStream || undefined); this.bindCall(call.peer, call); } catch (_) {}
+              });
+            } else {
+              this.voicePeer = new Peer();
+              this.voicePeer.on('open', () => {
+                const conn = this.voicePeer.connect(`suzume-jong-v-${this.roomCode}`);
+                this.voiceConns[conn.peer] = conn;
+                conn.on('open', () => { if (this.localStream) this.startCall(conn.peer); });
+              });
+              this.voicePeer.on('call', (call) => {
+                try { call.answer(this.localStream || undefined); this.bindCall(call.peer, call); } catch (_) {}
+              });
+            }
+            this.voicePeer.on('error', () => {});
+            return true;
+          } catch (_) {
+            this.voicePeer = null;
+            return false;
+          }
         },
 
         async toggleMic() {
@@ -2078,14 +2495,9 @@
             this.localStream.getAudioTracks().forEach((t) => { t.enabled = true; });
             this.micOn = true;
             showToast('🎙️ 마이크 켜짐');
-            if (this.peer) {
-              Object.keys(this.conns).forEach((pid) => {
-                if (!this.calls[pid]) {
-                  try {
-                    const call = this.peer.call(pid, this.localStream);
-                    this.bindCall(pid, call);
-                  } catch (_) {}
-                }
+            if (this.ensureVoicePeer()) {
+              Object.keys(this.voiceConns).forEach((pid) => {
+                if (!this.calls[pid]) this.startCall(pid);
               });
             }
           } catch (_) {
@@ -2101,24 +2513,6 @@
           this.updateMicUI();
         },
 
-        bindCall(pid, call) {
-          if (!call) return;
-          this.calls[pid] = call;
-          call.on('stream', (remoteStream) => {
-            let el = document.getElementById(`aud-${pid}`);
-            if (!el) {
-              el = document.createElement('audio');
-              el.id = `aud-${pid}`;
-              el.className = 'peer-audio';
-              el.autoplay = true;
-              el.playsInline = true;
-              document.body.appendChild(el);
-            }
-            el.srcObject = remoteStream;
-            el.muted = this.peersMuted;
-          });
-        },
-
         updateMicUI() {
           ['btn-mic', 'btn-room-mic'].forEach((id) => {
             const b = document.getElementById(id);
@@ -2130,130 +2524,6 @@
           if (mp) {
             mp.textContent = this.peersMuted ? '🔇' : '🎧';
             mp.classList.toggle('muted', this.peersMuted);
-          }
-        },
-
-        createRoom() {
-          if (typeof Peer === 'undefined') { showToast('온라인 모듈 로딩 중입니다. 잠시 후 다시 눌러주세요.'); return; }
-          this.reset();
-          const code = Math.random().toString(36).substring(2, 8).toUpperCase();
-          this.roomCode = code;
-          this.isHost = true;
-          this.mySeat = 0;
-          const peerId = `suzume-jong-${code}`;
-          try {
-            this.peer = new Peer(peerId);
-            this.peer.on('open', () => {
-              document.getElementById('online-entry-box').classList.add('hidden');
-              document.getElementById('online-room-box').classList.remove('hidden');
-              document.getElementById('lbl-room-code').textContent = code;
-              LobbyUI.roomPlayers = [{ seat: 0, name: LobbyUI.getNickname(), peerId, isHost: true }];
-              LobbyUI.renderRoomPlayers();
-              showToast(`🏠 방 생성 완료! 코드: ${code}`);
-            });
-            this.peer.on('connection', (conn) => this.handleHostConn(conn));
-            this.peer.on('call', (call) => {
-              try {
-                call.answer(this.localStream || undefined);
-                this.bindCall(call.peer, call);
-              } catch (_) {}
-            });
-            this.peer.on('error', () => showToast('온라인 연결 오류가 발생했습니다.'));
-          } catch (_) {
-            showToast('온라인 방 생성에 실패했습니다.');
-          }
-        },
-
-        joinRoom(codeRaw) {
-          const code = (codeRaw || '').trim().toUpperCase();
-          if (code.length < 4) { showToast('방 코드를 입력해 주세요.'); return; }
-          if (typeof Peer === 'undefined') { showToast('온라인 모듈 로딩 중입니다.'); return; }
-          this.reset();
-          this.roomCode = code;
-          this.isHost = false;
-          try {
-            this.peer = new Peer();
-            this.peer.on('open', () => {
-              const hostId = `suzume-jong-${code}`;
-              const conn = this.peer.connect(hostId);
-              this.conns[hostId] = conn;
-              conn.on('open', () => {
-                conn.send({ type: 'join', name: LobbyUI.getNickname() });
-                document.getElementById('online-entry-box').classList.add('hidden');
-                document.getElementById('online-room-box').classList.remove('hidden');
-                document.getElementById('lbl-room-code').textContent = code;
-                document.getElementById('btn-room-start').classList.add('hidden');
-                showToast(`🚪 방(${code})에 참가했습니다!`);
-              });
-              conn.on('data', (msg) => this.handleClientMsg(msg));
-              conn.on('close', () => { showToast('방장과의 연결이 끊어졌습니다.'); LobbyUI.leaveOnlineRoom(); });
-            });
-            this.peer.on('call', (call) => {
-              try {
-                call.answer(this.localStream || undefined);
-                this.bindCall(call.peer, call);
-              } catch (_) {}
-            });
-            this.peer.on('error', () => showToast('방을 찾을 수 없거나 연결에 실패했습니다.'));
-          } catch (_) {
-            showToast('방 참가에 실패했습니다.');
-          }
-        },
-
-        handleHostConn(conn) {
-          this.conns[conn.peer] = conn;
-          conn.on('data', (msg) => {
-            if (!msg || !msg.type) return;
-            if (msg.type === 'join') {
-              const maxP = LobbyUI.settings.playerCount;
-              if (LobbyUI.roomPlayers.length >= maxP) {
-                conn.send({ type: 'room_full' });
-                return;
-              }
-              const seat = LobbyUI.roomPlayers.length;
-              this.seatToPeer[seat] = conn.peer;
-              LobbyUI.roomPlayers.push({ seat, name: msg.name || `플레이어${seat + 1}`, peerId: conn.peer, isHost: false });
-              LobbyUI.renderRoomPlayers();
-              this.broadcast({ type: 'room_list', players: LobbyUI.roomPlayers, settings: LobbyUI.settings });
-              conn.send({ type: 'seat_assigned', seat });
-            } else if (msg.type === 'action') {
-              GameEngine.handleRemoteAction(msg.seat, msg.action, msg.payload);
-            }
-          });
-          conn.on('close', () => {
-            delete this.conns[conn.peer];
-            LobbyUI.roomPlayers = LobbyUI.roomPlayers.filter((p) => p.peerId !== conn.peer);
-            LobbyUI.renderRoomPlayers();
-            this.broadcast({ type: 'room_list', players: LobbyUI.roomPlayers, settings: LobbyUI.settings });
-          });
-        },
-
-        handleClientMsg(msg) {
-          if (!msg || !msg.type) return;
-          if (msg.type === 'seat_assigned') {
-            this.mySeat = msg.seat;
-          } else if (msg.type === 'room_full') {
-            showToast('방이 가득 찼습니다.');
-            LobbyUI.leaveOnlineRoom();
-          } else if (msg.type === 'room_list') {
-            LobbyUI.roomPlayers = msg.players || [];
-            if (msg.settings) Object.assign(LobbyUI.settings, msg.settings);
-            LobbyUI.renderRoomPlayers();
-          } else if (msg.type === 'state_sync') {
-            GameEngine.applyRemoteState(msg.state, msg.event);
-          }
-        },
-
-        broadcast(msg) {
-          Object.values(this.conns).forEach((c) => {
-            try { if (c.open) c.send(msg); } catch (_) {}
-          });
-        },
-
-        sendActionToHost(action, payload) {
-          const hostConn = Object.values(this.conns)[0];
-          if (hostConn && hostConn.open) {
-            hostConn.send({ type: 'action', seat: this.mySeat, action, payload });
           }
         }
       };
@@ -2363,6 +2633,7 @@
           document.getElementById('btn-room-start').addEventListener('click', () => {
             AudioFX.ensure();
             this.onlineMode = true;
+            VoiceNet.setRoomState('playing');
             const humans = this.roomPlayers.map((p) => ({ seat: p.seat, name: p.name, isAI: false }));
             GameEngine.startNewMatch(this.settings, humans);
           });
@@ -2411,6 +2682,7 @@
           document.getElementById('btn-back-lobby').addEventListener('click', () => {
             GameEngine.stopAllTimers();
             AudioFX.riichiTension = false;
+            VoiceNet.setRoomState('lobby');
             document.getElementById('audio-popover').classList.add('hidden');
             document.getElementById('game-screen').classList.add('hidden');
             document.getElementById('lobby-screen').classList.remove('hidden');
@@ -2455,6 +2727,7 @@
         leaveOnlineRoom() {
           VoiceNet.reset();
           this.onlineMode = false;
+          this.settingsDirty = false;
           this.roomPlayers = [];
           document.getElementById('online-room-box').classList.add('hidden');
           document.getElementById('online-entry-box').classList.remove('hidden');
