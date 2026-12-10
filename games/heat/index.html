@@ -387,6 +387,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .room-code b{font-family:"Barlow Condensed";font-size:30px;letter-spacing:.16em;color:var(--cream)}
 .room-actions{display:flex;gap:7px}
 .room-actions .btn{flex:1}
+.share-url{margin:8px 0 4px;display:flex;flex-direction:column;gap:4px}
+.share-url span{font-size:10px;color:var(--ink3);letter-spacing:.04em}
+.share-url input{height:36px;border-radius:8px;border:1px solid var(--line);background:#0f171c;color:#bfe3ff;
+  font-size:11px;padding:0 10px;width:100%;user-select:text;-webkit-user-select:text}
 .room-list{margin:10px 0}
 .room-seat{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;
   background:#131c22;margin-bottom:6px;font-size:12.5px}
@@ -3318,6 +3322,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
         <button class="btn" id="btnShare">💬 카톡·링크로 초대</button>
         <button class="btn ghost" id="btnCopy">코드 복사</button>
       </div>
+      <div class="share-url"><span>초대 주소 (길게 눌러 복사)</span><input id="roomUrlIn" readonly value="${UI.roomUrl(code)}"></div>
       <div class="room-list" id="roomList"></div>
       ${role === 'host' ? `<button class="btn primary wide" id="btnStartOnline">레이스 시작</button>
         <p class="muted">참가자를 기다리거나, 지금 시작해 전설과 달려도 됩니다.</p>` : `<p class="muted">방장이 출발 신호를 보내면 자동으로 시작됩니다.</p>`}
