@@ -362,10 +362,10 @@ body.force-m .lobby .boxart{width:96px;height:140px}
 
   const SOLO_TITLES = [
     { min: 0, name: '갓 입문한 사냥꾼', desc: '호랑이의 위협을 아직은 막지 못했다.' },
-    { min: 8, name: '견습 갑사', desc: '이제 활을 메는 법을 익혔다.' },
-    { min: 16, name: '정예 갑사', desc: '팔도에 이름이 조금씩 알려지고 있다.' },
-    { min: 24, name: '수석 갑사', desc: '한 고을의 호랑이 걱정을 덜어 주었다.' },
-    { min: 32, name: '팔도 제일 갑사', desc: '호랑이가 그대의 이름을 듣고 산으로 돌아간다.' }
+    { min: 6, name: '견습 갑사', desc: '이제 활을 메는 법을 익혔다.' },
+    { min: 12, name: '정예 갑사', desc: '팔도에 이름이 조금씩 알려지고 있다.' },
+    { min: 18, name: '수석 갑사', desc: '한 고을의 호랑이 걱정을 덜어 주었다.' },
+    { min: 25, name: '팔도 제일 갑사', desc: '호랑이가 그대의 이름을 듣고 산으로 돌아간다.' }
   ];
 
   function rng(seed) {
@@ -410,8 +410,8 @@ body.force-m .lobby .boxart{width:96px;height:140px}
 
     const players = [];
     // 시작 손패·투지 (룰북 미공개로 복원): 선 6장, 이후 7·8·8장 / 투지 0·1·1·2
-    const startCards = [6, 7, 8, 8];
-    const startCourage = [0, 1, 1, 2];
+    const startCards = solo ? [8, 8, 8, 8] : [6, 7, 8, 8];
+    const startCourage = solo ? [2, 0, 0, 0] : [0, 1, 1, 2];
     for (let i = 0; i < n; i++) {
       const hand = (i === 0 ? A : B).splice(0, startCards[i]);
       players.push({
@@ -556,7 +556,8 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     const slots = drawSlots(st);
     const picks = ats.map(a => slots.find(s => s.at === a)).filter(Boolean);
     if (picks.length !== 2) return { ok: false, why: '고를 수 없는 자리입니다.' };
-    if (picks[0].deck === picks[1].deck) return { ok: false, why: '같은 더미에서는 두 장을 가져올 수 없습니다.' };
+    const otherHas = slots.some(x => x.deck !== picks[0].deck);
+    if (picks[0].deck === picks[1].deck && otherHas) return { ok: false, why: '같은 더미에서는 두 장을 가져올 수 없습니다.' };
     const p = cur(st);
     const got = [];
     for (const pick of picks) {
@@ -574,8 +575,19 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     return { ok: true, cards: got };
   }
 
+  function reshuffleInto(st, k) {
+    if (st[k].length || !st.discard.length) return;
+    const all = shuffle(st.discard.slice(), rng(Date.now() % 100000 + st.discard.length));
+    st.discard.length = 0;
+    const halfN = Math.ceil(all.length / 2);
+    st[k].push.apply(st[k], all.slice(0, halfN));
+    const other = k === 'A' ? 'B' : 'A';
+    st[other].push.apply(st[other], all.slice(halfN));
+  }
+
   function refill(st) {
     ['A', 'B'].forEach(k => {
+      reshuffleInto(st, k);
       const pub = st.pub[k];
       for (let i = 0; i < pub.length; i++) {
         if (pub[i]) continue;
@@ -652,6 +664,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     // 능력: 보궁수(5) → 한 눈금 5, 명포수(13) → 한 눈금 6, 고수(6) → 한 눈금 재굴림, 궁수(12) → +1
     const h = st.hunt;
     h.used = h.used || {};
+    h.plusUsed = false;
     const targets0 = h.view.map(c => c.n);
     const replaceable = (idx, val) => { const c = dice.slice(); c[idx] = val; return c; };
     const sumOf = a => a.reduce((x, y) => x + y, 0);
@@ -936,6 +949,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
       st.soloTurnsLeft--;
       if (st.soloTurnsLeft <= 0) { finish(st); return { ok: true, over: true }; }
     }
+    if (!st.solo && st.turnCount >= 220) { finish(st); return { ok: true, over: true }; }
     if (st.finalRound) {
       st.finalTurnsLeft--;
       if (st.finalTurnsLeft <= 0) { finish(st); return { ok: true, over: true }; }
@@ -1038,10 +1052,13 @@ body.force-m .lobby .boxart{width:96px;height:140px}
       v += (card.n >= 11 ? 0.15 : 0);
       return v;
     }
-    const A = slots.filter(s => s.deck === 'A').sort((a, b) => val(b.card) - val(a.card))[0];
-    const B = slots.filter(s => s.deck === 'B').sort((a, b) => val(b.card) - val(a.card))[0];
-    if (!A || !B) return null;
-    return [A.at, B.at];
+    const SA = slots.filter(s => s.deck === 'A').sort((a, b) => val(b.card) - val(a.card));
+    const SB = slots.filter(s => s.deck === 'B').sort((a, b) => val(b.card) - val(a.card));
+    if (SA.length && SB.length) return [SA[0].at, SB[0].at];
+    const only = SA.length ? SA : SB;
+    if (only.length >= 2) return [only[0].at, only[1].at];
+    if (only.length === 1) return [only[0].at];
+    return null;
   }
 
   const API = {
