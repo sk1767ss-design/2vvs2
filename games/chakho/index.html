@@ -1523,7 +1523,14 @@ input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);bord
       try {
         await Net.join(c, '갑사');
         V.mode = 'online'; V.isGuest = true; V.code = c;
-        Net.onState = st => { if (st) { V.st = st; V.seat = (typeof Net.seat === 'number' ? Net.seat : V.seat); render(); } };
+        Net.onState = st => {
+          if (!st) return;
+          V.st = st;
+          const idx = (Net.players || []).findIndex(p => p.id === Net.myId);
+          V.seat = idx >= 0 ? idx : (typeof Net.seat === 'number' ? Net.seat : V.seat);
+          render();
+          if (st.hunt && st.hunt.by === V.seat) openHuntSheet();
+        };
         Net.onSeat = () => { };
         // 참가자는 입장 대기 화면
         const ov2 = $('#overlays');
@@ -1620,7 +1627,7 @@ input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);bord
     if (!V.st) return;
     const st = V.st;
     V.screen = 'game';
-    $('#overlays').innerHTML = '';
+    if (!V.huntSheet) $('#overlays').innerHTML = '';
     $('#acts').style.visibility = 'visible';
     // 상단
     const myTurn = isMyTurn();
