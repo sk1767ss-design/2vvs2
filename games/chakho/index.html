@@ -1761,7 +1761,10 @@ body.force-m .lobby .boxart{width:96px;height:140px}
       '<div id="linkText" style="user-select:text;-webkit-user-select:text;word-break:break-all;font-size:11px;line-height:1.5;color:var(--gold3);background:rgba(0,0,0,.4);border:1px solid var(--line2);border-radius:8px;padding:8px">' + url + '</div>' +
       '<div class="tip">게임 안에서는 카톡 공유 버튼을 쓰면 더 편합니다.</div>' +
       '</div></div>';
-    const x = $('#xLink'); if (x) x.onclick = () => { ov.innerHTML = ''; };
+    const x = $('#xLink'); if (x) x.onclick = () => {
+      ov.innerHTML = '';
+      if (!V.st) { if (V.code) showRoom(V.code); else lobby(); }
+    };
   }
 
   function copy(t) {
@@ -2512,7 +2515,10 @@ body.force-m .lobby .boxart{width:96px;height:140px}
       '<div class="rh"><h2>룰북</h2><button class="icon-btn" id="xRule" style="margin-left:auto">✕</button></div>' +
       '<div class="rtabs">' + tabs.map(t => '<button class="rtab ' + (t[0] === tab ? 'on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
       '<div class="rbody">' + body() + '</div></div>';
-    $('#xRule').onclick = () => { ov.innerHTML = ''; };
+    $('#xRule').onclick = () => {
+      ov.innerHTML = '';
+      if (!V.st) { if (V.code && V.mode === 'online') showRoom(V.code); else lobby(); }
+    };
     ov.querySelectorAll('.rtab').forEach(b => b.onclick = () => rulebook(b.dataset.tab));
   }
 
