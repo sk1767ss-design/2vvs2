@@ -1957,7 +1957,11 @@ function hasBatchim(s){
   if(c>=48&&c<=57) return true;
   return false;
 }
-function subj(s){ if(s==='나') return '내가'; if(s==='너') return '네가'; return s+(hasBatchim(s)?'이':'가'); }
+const DIGIT_JOSA={'0':'이','1':'이','2':'가','3':'이','4':'가','5':'가','6':'이','7':'이','8':'이','9':'가'};
+function subj(s){ s=String(s||'');
+  if(s==='나') return '내가'; if(s==='너') return '네가';
+  const last=s.slice(-1); if(DIGIT_JOSA[last]) return s+DIGIT_JOSA[last];
+  return s+(hasBatchim(s)?'이':'가'); }
 function objp(s){ if(s==='나') return '나를'; return s+(hasBatchim(s)?'을':'를'); }
 
 /* ---------------- 사운드 ---------------- */
