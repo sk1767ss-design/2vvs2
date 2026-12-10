@@ -2434,8 +2434,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     $('#speedNum').classList.toggle('danger', spd > 16);
     $('#heatCount').textContent = me.engine.length;
     $('#handCount').textContent = me.hand.length;
-    if ($('#deckN')) $('#deckN').textContent = me.deck.length;
-    if ($('#discN')) $('#discN').textContent = me.discard.length;
+    if ($('#deckN')) $('#deckN').textContent = (me.deck || []).length || me.deckN || 0;
+    if ($('#discN')) $('#discN').textContent = (me.discard || []).length || me.discardN || 0;
     if ($('#engN')) $('#engN').textContent = me.engine.length;
     if ($('#lastSpd')) $('#lastSpd').textContent = me.speed ? ('지난 속도 ' + me.speed) : '';
     document.querySelectorAll('#gearStrip button').forEach(b => b.classList.toggle('on', Number(b.dataset.gear) === sel.gear));
