@@ -355,6 +355,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   border:1px dashed rgba(232,180,85,.4)}
 .roomcode b{font-family:"Barlow Condensed",monospace;font-size:24px;letter-spacing:.14em;color:#ffe0a3}
 .roomcode .copy{margin-left:auto}
+.invite-url{margin-top:7px;font-size:10.5px;line-height:1.45;color:#8fa0b5;word-break:break-all;
+  user-select:text;-webkit-user-select:text;background:rgba(8,11,16,.55);border:1px solid var(--line);
+  border-radius:8px;padding:6px 8px}
 .who-list{display:flex;flex-direction:column;gap:5px}
 .who{display:flex;align-items:center;gap:7px;font-size:12.5px;padding:7px 9px;border-radius:9px;background:rgba(9,12,17,.5)}
 .who .dot{width:7px;height:7px;border-radius:50%;background:#3ec98b;box-shadow:0 0 6px rgba(62,201,139,.7)}
@@ -438,12 +441,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
           <button class="btn" type="button" id="createBtn" style="flex:1">방 만들기</button>
           <button class="btn" type="button" id="joinBtn" style="flex:1">코드로 참가</button>
         </div>
+        <input class="input" id="codeInput" maxlength="6" autocapitalize="characters" placeholder="방 코드 4자리"
+               style="margin-top:8px;text-transform:uppercase;letter-spacing:.12em;text-align:center;font-weight:700">
         <div id="roomBox" class="hidden" style="margin-top:10px">
           <div class="roomcode">
             <span style="font-size:10.5px;color:#c8b083">방 코드</span>
             <b id="roomCode">----</b>
             <button class="btn sm copy" type="button" id="copyCode">복사</button>
           </div>
+          <div class="invite-url" id="inviteUrl"></div>
           <div class="foot-row" style="margin-top:8px">
             <button class="btn sm" type="button" id="shareBtn">카톡·문자로 초대</button>
             <button class="btn sm" type="button" id="leaveRoomBtn">나가기</button>
@@ -453,7 +459,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
       <div class="field">
         <label>함께하는 사람 <span id="whoCount" style="color:#8f9aa9">0/5</span></label>
         <div class="who-list" id="whoList"><div class="mini-note">방을 만들거나 코드로 참가하세요.</div></div>
-        <p class="mini-note">2~5인. 빈자리는 시작할 때 AI가 채웁니다. 방장이 시작을 누르면 모두 함께 시작합니다.</p>
+        <label class="toggle" style="margin-top:8px"><input type="checkbox" id="fillAI">
+          <span>빈자리를 AI로 채우기 <small>모인 인원이 2~4명일 때 5인 판으로 채웁니다</small></span></label>
+        <p class="mini-note">방장이 시작을 누르면 모두 함께 시작합니다. 채우지 않으면 모인 인원 그대로 시작합니다.</p>
       </div>
     </div>
   </div>
@@ -2516,6 +2524,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     $('#roomBox').classList.remove('hidden');
     $('#roomCode').textContent = code;
     V.room = code;
+    var iu = $('#inviteUrl');
+    if (iu) iu.textContent = location.origin + location.pathname + '?room=' + code;
+    if ($('#codeInput')) $('#codeInput').value = code;
   }
 
   async function doCreate() {
@@ -2545,8 +2556,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 
   async function doJoin(code) {
     var name = onlineName();
-    code = (code || prompt('방 코드를 입력하세요') || '').toUpperCase().trim();
-    if (!code) return;
+    code = String(code || ($('#codeInput') && $('#codeInput').value) || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!code) { toast('방 코드를 입력해 주세요'); try { $('#codeInput').focus(); } catch (e) {} return; }
     try {
       await N.join(code, name);
       V.online = true; V.isHost = false; V.myName = name;
@@ -2596,24 +2607,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     if (!V.online) { toast('먼저 방을 만들거나 참가하세요'); return; }
     if (!V.isHost) { toast('방장이 시작하면 함께 시작됩니다'); return; }
     var netPlayers = (N.players || []).slice();
-    if (netPlayers.length < 1) { toast('참가자를 기다리는 중입니다'); return; }
-    var n = Math.max(2, Math.min(5, netPlayers.length));
+    if (!netPlayers.length) netPlayers = [{ id: 'me', name: V.myName }];
+    if (netPlayers.length < 2) { toast('한 명 더 기다려 주세요 (2인부터 시작)'); return; }
+    var fillAI = $('#fillAI') && $('#fillAI').checked;
+    var n = Math.max(2, Math.min(5, fillAI ? 5 : netPlayers.length));
     var personas = [];
-    for (var i = 1; i < 5; i++) personas.push(V.personas[(i - 1) % 4]);
-    var names = netPlayers.map(function (p) { return p.name; });
-    while (names.length < 5) names.push(G_.PERSONAS[personas[(names.length - 1) % 4]].name);
+    for (var i = 1; i < n; i++) personas.push(V.personas[(i - 1) % 4]);
+    var names = netPlayers.slice(0, n).map(function (p) { return p.name; });
+    while (names.length < n) names.push(G_.PERSONAS[personas[names.length - 1]].name);
     var g = G_.createGame({
-      n: 5, twoP: false, tie: V.tie,
-      personas: ['human'].concat(personas), names: names.slice(0, 5),
+      n: n, twoP: false, tie: V.tie,
+      personas: ['human'].concat(personas), names: names,
       seed: (Date.now() % 1000000) + 11
     });
-    // 빈자리는 AI — 참가자 수만큼만 실제, 나머지는 봇
+    g.players.forEach(function (p, idx) { p.isHuman = idx < netPlayers.length; });
     V.game = g;
     V.onlineSeats = n;
     V.mySeat = 0;
-    V.aiSeats = [];
-    for (var s2 = 1; s2 < 5; s2++) if (s2 >= netPlayers.length) V.aiSeats.push(s2);
-    g.players.forEach(function (p, idx) { p.isHuman = idx < netPlayers.length; });
     show('game');
     layoutBase();
     V.myHand = g.players[0].hand.slice();
@@ -2644,6 +2654,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     var st = buildHostState();
     V.state = st;
     renderAll(st, !!fresh);
+    if (st.phase === 'choose') {
+      var top = st.pile[st.pile.length - 1];
+      $('#statusLine').innerHTML = '점수 카드 <b>' + (top > 0 ? '+' : '') + top + '</b> · 카드를 골라 주세요';
+    }
     N.sendState(publicState(st));
   }
 
@@ -2989,6 +3003,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
       $('#soloPane').classList.add('hidden');
       $('#onlinePane').classList.remove('hidden');
       $('#startBtn').textContent = '방장이 시작합니다';
+      $('#codeInput').value = q.toUpperCase();
       setTimeout(function () { doJoin(q); }, 200);
     }
     document.addEventListener('visibilitychange', function () {});
