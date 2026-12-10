@@ -1860,8 +1860,8 @@ body.force-m .lobby .boxart{width:96px;height:140px}
         (tig ? '<span class="tiger ' + tig + '">虎<span class="tp">' + K.TIGER[tig].score + '</span></span>' : '') +
         '<span class="terrain">' + terrainSvg(id) + '</span><span class="shade"></span>' + (reach && reach[id] ? '<span class="cand"></span>' : '') +
         '<span class="bigchar">' + ['平','咸','黃','江','京','忠','全','慶'][id] + '</span>' +
-        '<span class="rn">' + r.name + '</span><span class="re">' + r.en + '</span>' +
-        '<span class="rr">' + r.short + '</span></button>';
+        '<span class="rr">' + r.short + '</span>' +
+        '<span class="rn">' + r.name + '</span><span class="re">' + r.en + '</span></button>';
     }).join('');
     $('#map').querySelectorAll('.reg').forEach(b => {
       b.onclick = () => onRegion(+b.dataset.r);
