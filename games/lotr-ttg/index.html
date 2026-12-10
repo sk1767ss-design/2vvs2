@@ -171,10 +171,11 @@ img{display:block;max-width:100%}
 .chip.curse{border-color:rgba(224,100,122,.45);color:#f0b3c0;background:rgba(90,30,50,.5)}
 .chip.gift{border-color:rgba(126,200,160,.4);color:#bfe8d2;background:rgba(30,70,55,.45)}
 .chip.threat{border-color:rgba(160,150,220,.45);color:#d7d0ff;background:rgba(50,40,100,.5)}
-.meChar .trk{text-align:right;flex:0 0 54px;padding-left:2px;overflow:hidden}
-.meChar .trk .pg{display:block;margin-top:3px;color:#cbb7e0;font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meChar .trk b{display:block;font-size:17px;color:#f6e3a8;font-family:Georgia,serif;line-height:1}
-.meChar .trk span{font-size:8.5px;color:var(--ink-3);letter-spacing:.06em}
+.meChar .trk{text-align:right;flex:0 0 56px;padding-left:2px;overflow:hidden;line-height:1.15}
+.meChar .trk .ts{display:block;height:12px;font-size:10px;color:#f6e3a8}
+.meChar .trk .pg{display:block;margin-top:2px;color:#cbb7e0;font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meChar .trk b{display:block;font-size:15px;color:#f6e3a8;font-family:Georgia,serif;line-height:1.05}
+.meChar .trk span{font-size:8px;color:var(--ink-3);letter-spacing:.04em}
 .starbadge{position:absolute;right:10px;bottom:8px;width:20px;height:20px;background:url(assets/token-star.jpg) center/contain no-repeat;
   opacity:.25;transition:.3s}
 .starbadge.on{opacity:1;animation:stamp .5s cubic-bezier(.2,1.6,.4,1) both}
@@ -2199,8 +2200,7 @@ function renderMe(){
       <div class="gl">${esc(goalText(p))}</div>
       <div class="chips">${chips.join('')}</div>
     </div>
-    <div class="trk"><b>${trickCount(p.seat)}</b><span>트릭</span><span class="pg">${esc(g.prog||'')}</span></div>
-    <div class="starbadge ${star?'on':''}"></div>`;
+    <div class="trk"><span class="ts">${star?'★':''}</span><b>${trickCount(p.seat)}</b><span>트릭</span><span class="pg">${esc(g.prog||'')}</span></div>`;
   if(star&&changed&&UI.seenStars[seat]) { /* 새 별 */ }
 }
 function renderHand(){
