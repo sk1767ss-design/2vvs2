@@ -189,12 +189,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   100%{opacity:0;transform:translate(-50%,-56%) scale(.98)}}
 
 /* 내 자리 */
-.g-me{flex:0 0 auto;display:flex;align-items:center;gap:9px;height:72px;padding:0 4px}
+.g-me{flex:0 0 auto;display:flex;align-items:center;gap:9px;height:74px;padding:0 4px}
 .me-badge{display:flex;align-items:center;gap:7px;padding:5px 9px;border-radius:11px;
   background:rgba(23,29,41,.8);border:1px solid var(--line)}
 .me-badge .nm{font-size:11.5px;font-weight:700;color:#e6eaf1;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .me-badge .sc{font-size:15px;font-weight:800;color:#ffdf9a}
-.me-card{margin-left:auto;width:56px;height:78px;position:relative}
+.me-card{margin-left:auto;width:52px;height:70px;position:relative}
 .me-card .slot{width:100%;height:100%}
 
 /* 손패 */
@@ -218,7 +218,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   linear-gradient(-45deg,transparent 46%,rgba(255,120,110,.55) 47% 53%,transparent 54%)}
 .hcard.locked{pointer-events:none}
 .g-foot{flex:0 0 auto;height:44px;display:flex;align-items:center;gap:8px;padding-top:2px}
-.status-line{flex:1;font-size:11.5px;color:var(--ink3);letter-spacing:.01em}
+.status-line{flex:1;font-size:12px;color:#9aa4b3;letter-spacing:.01em;line-height:1.35}
 .status-line b{color:#e8d3a4}
 .confirm-btn{min-height:44px;padding:0 18px;border-radius:12px;font-weight:800;font-size:14px;
   background:linear-gradient(180deg,#f0c169,#d79a35);color:#241704;border:1px solid #f7dc9d;
@@ -2100,12 +2100,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
       sc.textContent = (s.score > 0 ? '+' : '') + s.score;
       sc.classList.toggle('neg', s.score < 0);
       var slot = d.querySelector('.slot');
-      if (st.phase === 'choose' && !s.ready) {
-        slot.className = 'slot empty'; d.classList.remove('ready');
+      if (st.phase === 'choose') {
+        if (s.ready) { if (!slot.classList.contains('flip')) slot.className = 'slot'; }
+        else { slot.className = 'slot empty'; }
       } else if (s.play != null) {
         if (!slot.classList.contains('flip')) {
           fillSlot(slot, s.play, s.color);
-          if (s.ready && st.phase === 'choose') { slot.className = 'slot'; }
+          slot.className = 'slot';
         }
       }
       d.classList.toggle('ready', !!s.ready && st.phase === 'choose');
@@ -2189,16 +2190,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
       var d = el('div', 'pile-card');
       d.innerHTML = A_.score(v);
       var off = (carried.length - i);
-      d.style.transform = 'translate(' + (-off * 7) + 'px,' + (off * 5) + 'px) rotate(' + (-off * 2.4) + 'deg) scale(.86)';
-      d.style.opacity = String(0.5 + 0.5 * (i / Math.max(1, carried.length)));
+      d.style.transform = 'translate(' + (-(18 + off * 17)) + 'px,' + (off * 3) + 'px) rotate(' + (-off * 3.2) + 'deg) scale(.72)';
+      d.style.opacity = String(0.62 + 0.38 * (i / Math.max(1, carried.length)));
       pile.appendChild(d);
     });
     var sum = $('#sumChip');
-    if (st.pile.length > 1) {
-
-    } else {
-      sum.classList.remove('on');
-    }
+    if (st.pile.length > 1) sum.classList.add('on');
+    else sum.classList.remove('on');
     var sv = $('#sumVal');
     sv.textContent = (st.sum > 0 ? '+' : '') + st.sum;
     sum.classList.toggle('neg', st.sum < 0);
@@ -2206,7 +2204,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 
   function renderMine(st) {
     var me = st.seats[V.mySeat];
-    $('#myScore').textContent = (me.score > 0 ? '+' : '') + me.score;
+    var scEl = $('#myScore');
+    scEl.textContent = (me.score > 0 ? '+' : '') + me.score;
+    scEl.style.color = me.score < 0 ? '#ff9b93' : '#ffdf9a';
     var slot = $('#mySlot');
     if (st.phase === 'choose' && !V.submitted) { slot.className = 'slot empty'; return; }
     if (me.play != null && !slot.getAttribute('data-filled')) {
@@ -2241,6 +2241,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     V.submitted = true;
     V.selected = null;
     $('#confirmBtn').classList.remove('on');
+    $$('#hand .hcard').forEach(function (b) { b.classList.remove('sel'); });
     setPlayable(false);
 
     g.plays[0] = card;
@@ -2600,7 +2601,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     var personas = [];
     for (var i = 1; i < 5; i++) personas.push(V.personas[(i - 1) % 4]);
     var names = netPlayers.map(function (p) { return p.name; });
-    while (names.length < 5) names.push(G_.PERSONAS[personas[names.length - 1 % 4]].name);
+    while (names.length < 5) names.push(G_.PERSONAS[personas[(names.length - 1) % 4]].name);
     var g = G_.createGame({
       n: 5, twoP: false, tie: V.tie,
       personas: ['human'].concat(personas), names: names.slice(0, 5),
@@ -2729,7 +2730,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   function onGuestState(st) {
     if (!st || st.t !== 's') return;
     V.remote = st;
-    V.mySeat = (typeof N.seat === 'number' && N.seat) ? N.seat : (st.hostSeat === 0 ? 1 : 0);
+    var myIdx = (N.players || []).map(function (p) { return p.id; }).indexOf(N.myId);
+    if (myIdx > 0) V.mySeat = myIdx;
+    else if (typeof N.seat === 'number' && N.seat) V.mySeat = N.seat;
+    else V.mySeat = st.hostSeat === 0 ? 1 : 0;
     var prev = V.state;
     V.state = st;
     if (V.screen !== 'game') {
