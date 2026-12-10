@@ -81,9 +81,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .logo-sub{margin:5px 0 0;font-size:11.5px;letter-spacing:.06em;color:var(--ink3)}
 .logo-sub b{color:#c9a86a;font-weight:600}
 
-.lobby-body{flex:1;overflow-y:auto;min-height:0;margin-top:12px;padding-bottom:6px;
-  display:flex;flex-direction:column;gap:11px}
-.field{background:rgba(23,29,41,.72);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.lobby-body{flex:1;overflow-y:auto;min-height:0;margin-top:10px;padding-bottom:6px;
+  display:flex;flex-direction:column;gap:9px;scrollbar-width:none;-ms-overflow-style:none}
+.lobby-body::-webkit-scrollbar{display:none}
+.field{background:rgba(23,29,41,.72);border:1px solid var(--line);border-radius:14px;padding:10px 11px}
 .field>label{display:block;font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--ink3);
   text-transform:uppercase;margin-bottom:8px}
 .persona-list{display:flex;flex-direction:column;gap:6px}
@@ -92,7 +93,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .prow .pav{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;font-size:15px;
   background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
 .prow .pnm{font-size:13px;font-weight:700;line-height:1.2}
-.prow .ptt{font-size:10.5px;color:var(--ink3);margin-top:2px}
+.prow .ptt{font-size:10px;color:var(--ink3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
 .prow select{margin-left:auto;background:#10151e;color:#dfe6f0;border:1px solid var(--line2);
   border-radius:8px;font-size:12px;padding:6px 8px;max-width:108px}
 .toggle{display:flex;align-items:center;gap:9px;font-size:12.5px;color:#cdd3dd}
@@ -758,14 +759,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 
   var PERSONAS = {
     alpha:   { key: 'alpha',   name: '알파',   title: '계산형',   chase: 1.16, avoid: 1.06, hold: 1.00, bluff: 0.12, noise: 0.62, color: '#8fb3ff',
-               desc: '확률을 끝까지 계산합니다. 남의 패를 세고 겹칠 확률이 낮은 한 칸 아래를 노립니다.' },
+               desc: '확률을 계산해 한 칸 아래 단독을 노립니다.' },
     joker:   { key: 'joker',   name: '조커',   title: '블러퍼',   chase: 0.92, avoid: 0.96, hold: 0.84, bluff: 0.30, noise: 1.15, color: '#c79bff',
-               desc: '읽히지 않게 섞습니다. 모두가 어부지리를 노릴 때 과감히 최고패를 지르기도 합니다.' },
+               desc: '읽히지 않게 섞고 큰 판에 과감히 겁니다.' },
     hawk:    { key: 'hawk',    name: '호크',   title: '스나이퍼', chase: 1.20, avoid: 1.26, hold: 0.78, bluff: 0.06, noise: 0.70, color: '#ffb26b',
-               desc: '큰 미어캣에 승부를 겁니다. 독수리는 어떻게든 남에게 넘기려 몸을 사립니다.' },
+               desc: '큰 미어캣에 승부, 독수리는 남에게 넘깁니다.' },
     random:  { key: 'random',  name: '무작위', title: '기준선',   chase: 1.00, avoid: 1.00, hold: 0.00, bluff: 0.00, noise: 0.10, color: '#9aa3ad', hidden: true },
     bulldog: { key: 'bulldog', name: '불독',   title: '후반형',   chase: 1.08, avoid: 1.04, hold: 0.92, bluff: 0.10, noise: 0.62, color: '#7ee0a8',
-               desc: '초반엔 아끼고 후반에 몰아칩니다. 마지막 다섯 라운드에서 무서워집니다.' }
+               desc: '초반엔 아끼고 마지막 다섯 라운드에 몰아칩니다.' }
   };
   var PERSONA_KEYS = ['alpha', 'joker', 'hawk', 'bulldog'];
 
