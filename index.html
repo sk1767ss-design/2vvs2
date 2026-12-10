@@ -457,8 +457,8 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
     .dora-slot { display: flex; align-items: center; gap: 5px; }
-    .dora-label { font-size: 10px; font-weight: 900; color: var(--gold-light); }
-    .ura-label { font-size: 10px; font-weight: 900; color: var(--purple-light); }
+    .dora-label { font-size: 10px; font-weight: 900; color: var(--gold-light); white-space: nowrap; }
+    .ura-label { font-size: 10px; font-weight: 900; color: var(--purple-light); white-space: nowrap; }
     .pot-pill {
       padding: 4px 9px;
       border-radius: 999px;
@@ -943,11 +943,21 @@
       .dora-label, .ura-label { font-size: 9px; letter-spacing: -0.03em; }
       .dora-slot { gap: 3px; }
       .pot-pill { padding: 3px 6px; font-size: 10px; }
-      .ura-back-mini, .ura-empty-mini { width: 21px; height: 29px; font-size: 9px; }
+      .ura-back-mini, .ura-empty-mini { width: 21px; height: 29px; font-size: 8px; letter-spacing: -0.03em; }
       .mj-tile.sz-dora { width: 25px; height: 34px; }
       .opp-head { font-size: 10px; }
       .act-btn { padding: 5px 8px; font-size: 11px; }
       .my-hand-row { gap: 4px; min-height: 70px; }
+    }
+
+    /* 아주 좀은 화면(360px대): 중앙 도라바가 한 줄에 유지되도록 */
+    @media (max-width: 380px) {
+      .hub-top-bar { padding: 3px 4px; gap: 3px; }
+      .dora-slot { gap: 2px; }
+      .dora-label, .ura-label { font-size: 8.5px; }
+      .pot-pill { padding: 2px 5px; font-size: 9px; }
+      .ura-back-mini, .ura-empty-mini { width: 19px; height: 26px; }
+      .mj-tile.sz-dora { width: 22px; height: 30px; }
     }
   </style>
 </head>
