@@ -317,7 +317,6 @@ button:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
 <div class="toast" id="toast" aria-live="polite"></div>
 
 <script>
-<script>
 // ===================== TICHU ENGINE =====================
 const RN = {1:'1',2:'2',3:'3',4:'4',5:'5',6:'6',7:'7',8:'8',9:'9',10:'10',11:'J',12:'Q',13:'K',14:'A'};
 const DECK = [];
@@ -849,6 +848,7 @@ function aiWantsInterrupt(){ return null; }
 if(typeof module!=='undefined') module.exports={Game,DECK,C,genPlays,analyze,evalHand,mkCtx,aiAct,aiHint,sumPts,isBomb,RN,setT:t=>{TICHU_T=t;},aiExchange,aiWish,aiDragonTarget,sortCards};
 
 </script>
+<script>
 (function(){
 const $=id=>document.getElementById(id);
 const SUIT=['jade','sword','pagoda','star'];
