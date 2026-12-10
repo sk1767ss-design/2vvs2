@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+<meta name="color-scheme" content="dark" />
+<meta name="supported-color-schemes" content="dark" />
+<meta name="theme-color" content="#120a1c" />
+<meta name="description" content="반지의 제왕: 반지 원정대 — 18개 챕터 협동 트릭테이킹 카드 게임" />
+<title>반지의 제왕 · 반지 원정대 — 트릭테이킹</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#120a1c; --bg2:#1b1030; --purple:#2b1747; --purple-2:#3a2260;
+  --gold:#d9b45a; --gold-hi:#f6e3a8; --gold-dim:#8a6f2f;
+  --ink:#f5ecd8; --ink-2:#c9b9a0; --ink-3:#9a8878;
+  --glass:#3b2360; --rose:#b8547a; --ok:#7ec8a0; --bad:#e0647a;
+  --line:rgba(217,180,90,.22); --line-2:rgba(217,180,90,.42);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Noto Sans KR",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none}
+body{min-height:100vh;background:
+  radial-gradient(120% 60% at 50% -10%,rgba(90,50,140,.35),transparent 60%),
+  linear-gradient(180deg,#150c22 0%,#120a1c 55%,#0e0716 100%)}
+#app{max-width:520px;margin:0 auto;min-height:100vh;position:relative}
+.screen{display:none;min-height:100vh}
+.screen.on{display:block}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+img{display:block;max-width:100%}
+
+/* ---------- 홈 ---------- */
+.hero{position:relative;height:250px;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:center 45%;transform:scale(1.04)}
+.hero-shade{position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(18,10,28,.15) 0%,rgba(18,10,28,.35) 45%,rgba(18,10,28,.92) 88%,#120a1c 100%)}
+.hero-txt{position:absolute;left:0;right:0;bottom:14px;text-align:center;padding:0 18px}
+.kicker{font-size:9px;letter-spacing:.34em;color:#e8d9a8;opacity:.85;margin-bottom:6px}
+.hero-txt h1{margin:0;font-family:"Noto Serif KR",Georgia,serif;font-size:34px;font-weight:800;letter-spacing:-.02em;
+  color:#fbf1d6;text-shadow:0 2px 18px rgba(0,0,0,.7),0 0 30px rgba(217,180,90,.25)}
+.hero-txt .sub{margin-top:5px;font-size:11.5px;letter-spacing:.14em;color:#e5cf9a}
+.wrap{padding:0 16px 40px}
+
+.prog-card{margin-top:2px;border:1px solid var(--line-2);border-radius:16px;padding:13px 14px;
+  background:linear-gradient(165deg,rgba(58,34,96,.75),rgba(27,16,48,.9));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;gap:12px}
+.prog-card .ring{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:1.5px solid var(--gold-dim);
+  background:url(assets/token-ring.jpg) center/cover;box-shadow:0 0 18px rgba(217,180,90,.25)}
+.prog-card .pc-t{flex:1;min-width:0}
+.prog-card b{display:block;font-size:13px;color:#f8eed4}
+.prog-card span{display:block;font-size:11px;color:var(--ink-2);margin-top:3px}
+.bar{height:5px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#a9803c,#f0d78e)}
+
+.modes{display:grid;gap:9px;margin-top:14px}
+.mode{display:flex;align-items:center;gap:12px;padding:14px 15px;border-radius:15px;text-align:left;
+  border:1px solid var(--line);background:linear-gradient(165deg,rgba(46,27,78,.85),rgba(24,14,40,.92));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.mode:active{transform:scale(.985);background:linear-gradient(165deg,rgba(60,36,100,.95),rgba(30,18,50,.95))}
+.mode .em{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;font-size:19px;
+  background:radial-gradient(circle at 30% 25%,#4a2c78,#291745);border:1px solid var(--line-2)}
+.mode b{display:block;font-size:13.5px;color:#f7edd6}
+.mode span{display:block;font-size:11px;color:var(--ink-2);margin-top:2px}
+.mode .chev{margin-left:auto;color:var(--gold);opacity:.8}
+
+.sec{display:flex;align-items:baseline;gap:8px;margin:24px 2px 10px}
+.sec h2{margin:0;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#d9c9a4}
+.sec span{margin-left:auto;font-size:10.5px;color:var(--ink-3)}
+.chapgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ch{position:relative;padding:11px 10px 12px;border-radius:13px;text-align:left;border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(43,25,72,.8),rgba(22,13,36,.9));min-height:74px}
+.ch b{display:block;font-size:10px;letter-spacing:.12em;color:var(--gold);opacity:.9}
+.ch span{display:block;font-size:11.5px;color:#ecdfc4;margin-top:5px;line-height:1.25;font-weight:600}
+.ch small{display:block;font-size:9.5px;color:var(--ink-3);margin-top:4px}
+.ch.locked{opacity:.4}
+.ch.done{border-color:rgba(126,200,160,.5);box-shadow:inset 0 0 24px rgba(126,200,160,.08)}
+.ch.done:after{content:"✓";position:absolute;right:8px;top:7px;font-size:10px;color:var(--ok)}
+.ch.next{border-color:var(--gold);box-shadow:0 0 0 1px rgba(217,180,90,.35),0 6px 18px rgba(0,0,0,.3)}
+.ch .bn{position:absolute;right:8px;bottom:8px;font-size:8.5px;color:var(--gold-dim)}
+.rules{margin-top:22px;border-top:1px solid rgba(217,180,90,.14);padding-top:14px;font-size:11.5px;color:var(--ink-3);line-height:1.65}
+.rules b{color:#e0cfa8;font-weight:600}
+
+/* ---------- 게임 ---------- */
+#scr-game{display:none}
+#scr-game.on{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;
+  border-bottom:1px solid rgba(217,180,90,.14);background:rgba(18,10,28,.72);backdrop-filter:blur(10px);flex:0 0 auto}
+.tb-btn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:14px;color:#e8d6a8;
+  border:1px solid rgba(217,180,90,.16);background:rgba(58,34,96,.4)}
+.tb-title{flex:1;text-align:center;min-width:0}
+.tb-title b{display:block;font-size:12.5px;color:#f6ead0;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-title span{display:block;font-size:9.5px;color:var(--ink-3);letter-spacing:.08em;margin-top:1px}
+.board{flex:1;display:flex;flex-direction:column;min-height:0;padding:0 10px calc(6px + env(safe-area-inset-bottom,0px))}
+
+.seats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:8px;flex:0 0 auto}
+.seat{display:flex;align-items:center;gap:6px;padding:6px 7px;border-radius:11px;border:1px solid rgba(217,180,90,.14);
+  background:linear-gradient(160deg,rgba(45,26,74,.7),rgba(22,13,36,.75));min-width:0;position:relative;overflow:hidden}
+.seat.turn{border-color:var(--gold);box-shadow:0 0 0 1px rgba(217,180,90,.3),0 0 16px rgba(217,180,90,.18)}
+.seat .av{width:30px;height:30px;flex:0 0 30px;border-radius:50%;overflow:hidden;border:1px solid var(--line-2);background:#2b1747}
+.seat .av img{width:100%;height:100%;object-fit:cover;object-position:center 18%}
+.seat .av .ini{display:grid;place-items:center;width:100%;height:100%;font-size:11px;color:var(--gold);font-weight:700}
+.seat .si{min-width:0;flex:1}
+.seat .nm{font-size:10px;color:#e8dcc4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .ch{font-size:9px;color:#c9a8d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .tt{font-size:9px;color:var(--ink-3)}
+.seat .st{position:absolute;right:5px;top:5px;width:13px;height:13px;background:url(assets/token-star.jpg) center/contain no-repeat}
+.seat.done{box-shadow:inset 0 0 20px rgba(126,200,160,.12)}
+.seat .cnt{position:absolute;right:5px;bottom:4px;font-size:8.5px;color:var(--gold-dim)}
+
+.table{position:relative;flex:1;min-height:150px;margin-top:8px;border-radius:18px;overflow:hidden;
+  border:1px solid rgba(217,180,90,.2);
+  background:
+    radial-gradient(circle at 50% 44%,rgba(94,54,150,.42),transparent 62%),
+    radial-gradient(circle at 50% 50%,rgba(30,16,50,.2),rgba(12,6,22,.9)),
+    repeating-conic-gradient(from 0deg at 50% 50%,rgba(217,180,90,.035) 0deg 2deg,transparent 2deg 15deg);
+  box-shadow:inset 0 0 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.04)}
+.table:before{content:"";position:absolute;inset:14%;border-radius:50%;border:1px solid rgba(217,180,90,.1)}
+.tbl-info{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:9.5px;color:var(--ink-3);letter-spacing:.06em;pointer-events:none}
+.omw{position:absolute;left:8px;bottom:8px;display:flex;gap:4px;align-items:center;font-size:8.5px;color:#d8b0a0}
+.omw .mini{width:22px;height:31px;border-radius:4px;overflow:hidden;border:1px solid var(--line-2);background:#1b1030}
+.omw .mini img{width:100%;height:100%;object-fit:cover}
+.ringtoken{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line-2);
+  background:url(assets/token-ring.jpg) center/cover;opacity:.55;transition:.4s}
+.ringtoken.on{opacity:1;box-shadow:0 0 18px rgba(240,215,142,.6);transform:rotate(-8deg) scale(1.06)}
+.trick{position:absolute;inset:0}
+.trick .card{position:absolute;width:48px;height:67px;box-shadow:0 6px 14px rgba(0,0,0,.5);animation:drop .28s ease-out both}
+.trick .card.p0{left:50%;top:56%;transform:translate(-50%,-50%)}
+.trick .card.p1{left:26%;top:44%;transform:translate(-50%,-50%) rotate(-7deg)}
+.trick .card.p2{left:50%;top:34%;transform:translate(-50%,-50%)}
+.trick .card.p3{left:74%;top:44%;transform:translate(-50%,-50%) rotate(7deg)}
+@keyframes drop{from{opacity:0;filter:brightness(1.6)}to{opacity:1}}
+.trick .card.win{animation:winpulse .7s ease-out}
+@keyframes winpulse{0%{box-shadow:0 0 0 0 rgba(246,227,168,.9)}100%{box-shadow:0 0 0 16px rgba(246,227,168,0)}}
+
+/* 카드 */
+.card{position:relative;width:46px;height:64px;border-radius:6px;overflow:hidden;flex:0 0 auto;
+  border:1px solid rgba(217,180,90,.55);background:#22123a;
+  box-shadow:0 2px 6px rgba(0,0,0,.45),inset 0 0 12px rgba(0,0,0,.5)}
+.card img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
+.card:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 14px rgba(20,6,30,.7);pointer-events:none}
+.card .rk{position:absolute;left:2px;top:1px;font-size:14px;font-weight:800;line-height:1;color:#fff3cf;
+  text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.9);font-family:Georgia,serif;z-index:2}
+.card .stx{position:absolute;right:3px;bottom:1px;font-size:11px;color:#ffe9b8;z-index:2;text-shadow:0 1px 3px #000}
+.card .bars{position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradient(180deg,transparent,rgba(10,4,18,.85));z-index:1}
+.card.helped{border-color:var(--gold-hi);box-shadow:0 0 0 1px rgba(246,227,168,.7),0 0 16px rgba(246,227,168,.35)}
+.card.un{filter:brightness(.72) saturate(.8)}
+.card.tiny{width:26px;height:36px;border-radius:4px}
+.card.tiny .rk{font-size:9px}
+.card.tiny .stx{font-size:7px;right:1px}
+.card.big{width:70px;height:97px;border-radius:8px}
+.card.big .rk{font-size:22px}
+.card.big .stx{font-size:15px}
+
+/* 1의 반지 */
+.card.one-ring{border-color:#f6e3a8;box-shadow:0 0 12px rgba(246,227,168,.65),inset 0 0 14px rgba(255,220,120,.4)}
+.card.one-ring .rk{color:#fff6d0}
+
+/* 내 캐릭터 */
+.meChar{flex:0 0 auto;margin-top:8px;display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:13px;
+  border:1px solid rgba(217,180,90,.28);background:linear-gradient(160deg,rgba(52,31,86,.85),rgba(24,14,40,.9));position:relative;overflow:hidden}
+.meChar .av{width:38px;height:38px;flex:0 0 38px;border-radius:50%;overflow:hidden;border:1.5px solid var(--line-2)}
+.meChar .av img{width:100%;height:100%;object-fit:cover;object-position:center 15%}
+.meChar .av .ini{display:grid;place-items:center;width:100%;height:100%;font-size:13px;font-weight:800;color:var(--gold)}
+.meChar .mi{min-width:0;flex:1}
+.meChar .nm{font-size:12px;font-weight:700;color:#f8eed6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meChar .gl{font-size:10px;color:#d6c2a2;margin-top:2px;line-height:1.3}
+.meChar .chips{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.chip{font-size:8.5px;padding:2px 6px;border-radius:99px;border:1px solid rgba(217,180,90,.25);color:#e7d4a8;background:rgba(60,36,100,.5)}
+.chip.curse{border-color:rgba(224,100,122,.45);color:#f0b3c0;background:rgba(90,30,50,.5)}
+.chip.gift{border-color:rgba(126,200,160,.4);color:#bfe8d2;background:rgba(30,70,55,.45)}
+.chip.threat{border-color:rgba(160,150,220,.45);color:#d7d0ff;background:rgba(50,40,100,.5)}
+.meChar .trk{text-align:right;flex:0 0 auto;padding-left:4px}
+.meChar .trk b{display:block;font-size:17px;color:#f6e3a8;font-family:Georgia,serif;line-height:1}
+.meChar .trk span{font-size:8.5px;color:var(--ink-3);letter-spacing:.06em}
+.starbadge{position:absolute;right:10px;bottom:8px;width:20px;height:20px;background:url(assets/token-star.jpg) center/contain no-repeat;
+  opacity:.25;transition:.3s}
+.starbadge.on{opacity:1;animation:stamp .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-18deg);opacity:0}60%{transform:scale(.92) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+
+/* 손패 */
+.hand{flex:0 0 auto;display:flex;gap:5px;padding:9px 2px 4px;overflow-x:auto;overflow-y:visible;min-height:84px;align-items:flex-end;
+  scrollbar-width:none}
+.hand::-webkit-scrollbar{display:none}
+.hand .card{width:52px;height:72px;transition:transform .16s ease,box-shadow .16s}
+.hand .card.sel{transform:translateY(-9px);box-shadow:0 0 0 1.5px var(--gold-hi),0 8px 18px rgba(0,0,0,.5)}
+.hand .card.playable{cursor:pointer}
+.hand .card.dim{opacity:.42}
+.hand .card.playable:active{transform:translateY(-5px) scale(.98)}
+.hand .card.facedown{background:url(assets/card-back.jpg) center/cover}
+.hand .card.facedown img{display:none}
+.status{flex:0 0 auto;font-size:10.5px;color:var(--ink-3);text-align:center;padding:4px 0 2px;min-height:18px;letter-spacing:.02em}
+
+/* ---------- 모달 ---------- */
+.modal{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(8,4,14,.72);backdrop-filter:blur(6px)}
+.modal.on{display:flex;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal-card{width:100%;max-width:520px;max-height:88vh;overflow-y:auto;border-radius:20px 20px 0 0;
+  border:1px solid var(--line-2);border-bottom:none;
+  background:linear-gradient(180deg,#2a1745 0%,#1a0f2c 100%);
+  box-shadow:0 -10px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);
+  padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:up .26s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.mt{font-family:"Noto Serif KR",Georgia,serif;font-size:16px;font-weight:800;color:#f9efd6;margin:0 0 4px;text-align:center}
+.ms{font-size:11px;color:var(--ink-2);text-align:center;margin:0 0 14px;line-height:1.5}
+.mbtns{display:grid;gap:8px;margin-top:12px}
+.btn{padding:13px 14px;border-radius:13px;font-size:13px;font-weight:700;text-align:center;
+  border:1px solid rgba(217,180,90,.3);background:linear-gradient(170deg,rgba(72,42,118,.9),rgba(40,23,68,.9));color:#f7ecd2}
+.btn:active{transform:scale(.98)}
+.btn.gold{background:linear-gradient(170deg,#b98f3f,#8c6626);border-color:#e6c477;color:#22140a;text-shadow:0 1px 0 rgba(255,255,255,.25)}
+.btn.ghost{background:rgba(255,255,255,.04);border-color:rgba(217,180,90,.18);color:#dcccae;font-weight:600}
+.btn.danger{background:linear-gradient(170deg,#7a2540,#4d1528);border-color:#c46a84;color:#ffe4ea}
+.btn:disabled{opacity:.4}
+
+.charpick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cp{border:1px solid var(--line);border-radius:12px;padding:8px;background:rgba(255,255,255,.03);text-align:left}
+.cp .top{display:flex;gap:7px;align-items:center}
+.cp .av{width:30px;height:30px;border-radius:50%;overflow:hidden;border:1px solid var(--line-2);background:#2b1747;flex:0 0 30px}
+.cp .av img{width:100%;height:100%;object-fit:cover;object-position:center 15%}
+.cp .av .ini{display:grid;place-items:center;width:100%;height:100%;color:var(--gold);font-size:11px;font-weight:800}
+.cp b{font-size:11px;color:#f6ecd4;display:block;line-height:1.2}
+.cp small{font-size:8.5px;color:#c2a9d8;display:block}
+.cp p{font-size:9.5px;color:var(--ink-2);margin:6px 0 0;line-height:1.35}
+.cp .star{font-size:9px;color:var(--gold);margin-top:4px;display:block}
+.cp:disabled{opacity:.32}
+
+.threatCard{width:96px;margin:6px auto 2px;aspect-ratio:3/4;border-radius:10px;border:1px solid var(--line-2);
+  background:linear-gradient(160deg,#3a2260,#1a0e2c);display:grid;place-items:center;position:relative;overflow:hidden}
+.threatCard img{width:100%;height:100%;object-fit:cover;opacity:.55;position:absolute;inset:0}
+.threatCard .v{position:relative;font-family:Georgia,serif;font-size:44px;font-weight:800;color:#f6e3a8;text-shadow:0 3px 12px #000}
+
+.result-good{display:grid;place-items:center;gap:6px;padding:6px 0 2px}
+.rg-title{font-family:"Noto Serif KR",Georgia,serif;font-size:22px;color:#f6e3a8;text-shadow:0 0 24px rgba(246,227,168,.4)}
+.rlist{display:grid;gap:6px;margin-top:10px}
+.rrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:11px;border:1px solid rgba(217,180,90,.15);
+  background:rgba(255,255,255,.03);font-size:11px}
+.rrow .nn{flex:1;min-width:0;color:#eadfc6}
+.rrow .pp{font-size:10px;color:var(--ink-3)}
+.rrow.ok{border-color:rgba(126,200,160,.4);background:rgba(40,90,70,.18)}
+.rrow.bad{border-color:rgba(224,100,122,.45);background:rgba(100,30,50,.18)}
+.rrow .mk{font-size:12px}
+
+/* ---------- FX ---------- */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+#fxCanvas{position:fixed;inset:0;pointer-events:none;z-index:59;width:100%;height:100%}
+.flyer{position:fixed;z-index:61;pointer-events:none;transition:transform .46s cubic-bezier(.2,.8,.3,1),opacity .46s;
+  border-radius:6px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.6)}
+.aura{position:fixed;inset:0;z-index:58;pointer-events:none;
+  background:radial-gradient(circle at 50% 52%,rgba(246,227,168,.45),rgba(246,227,168,.12) 35%,transparent 62%);
+  animation:auraPulse 1.1s ease-out both}
+@keyframes auraPulse{0%{opacity:0;transform:scale(.6)}25%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+.rune{position:fixed;z-index:60;pointer-events:none;font-family:Georgia,serif;color:#ffe9a8;font-size:14px;
+  text-shadow:0 0 10px rgba(255,220,120,.9);animation:runeUp 1.4s ease-out forwards}
+@keyframes runeUp{0%{opacity:0;transform:translateY(10px) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translateY(-46px) scale(1.15)}}
+.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-4px)}40%,60%{transform:translateX(4px)}}
+.dark-veil{position:fixed;inset:0;z-index:57;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 20%,rgba(10,0,14,.85));
+  animation:veil .9s ease-out both}
+@keyframes veil{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:70;padding:9px 15px;border-radius:99px;
+  font-size:11.5px;color:#f6ecd4;background:rgba(30,16,50,.95);border:1px solid var(--line-2);box-shadow:0 8px 24px rgba(0,0,0,.5);
+  opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+
+/* 로그 */
+.logbox{max-height:34vh;overflow-y:auto;font-size:10.5px;line-height:1.6;color:var(--ink-2);
+  border:1px solid rgba(217,180,90,.14);border-radius:12px;padding:10px;background:rgba(0,0,0,.2)}
+.logbox .l{opacity:.9}
+.logbox .l.ring{color:#ffe9a8}
+.logbox .l.evil{color:#e8a0b0}
+.logbox .l.win{color:#bfe8d2}
+.logbox .l.gift{color:#a9e6c8}
+.logbox .l.threat{color:#c8bcff}
+
+/* 솔로 손패 */
+.solohands{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.shrow{display:flex;align-items:center;gap:5px;font-size:9px;color:var(--ink-3);overflow-x:auto;scrollbar-width:none}
+.shrow::-webkit-scrollbar{display:none}
+.shrow b{width:44px;flex:0 0 44px;color:#d9c5a2;font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shrow .card{width:24px;height:33px;border-radius:4px}
+.shrow .card .rk{font-size:8px}
+.shrow .card .stx{font-size:6px}
+
+/* 스플래시 */
+.splash{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#0b0512;transition:opacity .6s}
+.splash.gone{opacity:0;pointer-events:none}
+.splash img{width:190px;height:190px;border-radius:50%;object-fit:cover;border:2px solid var(--gold-dim);
+  box-shadow:0 0 60px rgba(217,180,90,.35);animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.splash .st{position:absolute;bottom:16%;text-align:center}
+.splash .st b{display:block;font-family:"Noto Serif KR",Georgia,serif;font-size:15px;color:#f0dfae;letter-spacing:.1em}
+.splash .st span{display:block;font-size:10px;color:var(--ink-3);margin-top:6px;letter-spacing:.2em}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scr-home" class="screen on">
+    <div class="hero">
+      <img src="assets/hero-banner.jpg" alt="샤이어의 언덕">
+      <div class="hero-shade"></div>
+      <div class="hero-txt">
+        <div class="kicker">THE FELLOWSHIP OF THE RING</div>
+        <h1>반지의 제왕</h1>
+        <div class="sub">반지 원정대 · 트릭테이킹 게임</div>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="prog-card" id="progCard"></div>
+      <div class="modes" id="modeBtns"></div>
+      <div class="sec"><h2>챕터</h2><span>18개 챕터 · 1~4인 협동</span></div>
+      <div class="chapgrid" id="chapGrid"></div>
+      <div class="rules" id="rulesBox"></div>
+    </div>
+  </section>
+
+  <section id="scr-game" class="screen">
+    <header class="topbar">
+      <button id="btnHome" class="tb-btn" aria-label="홈">◀</button>
+      <div class="tb-title"><b id="gChap">챕터 1</b><span id="gSub">라운드 1</span></div>
+      <button id="btnSound" class="tb-btn" aria-label="소리">♪</button>
+      <button id="btnInfo" class="tb-btn" aria-label="정보">☰</button>
+    </header>
+    <div class="board">
+      <div class="seats" id="seats"></div>
+      <div class="table" id="table">
+        <div class="tbl-info" id="tblInfo"></div>
+        <div class="ringtoken" id="ringToken"></div>
+        <div class="trick" id="trick"></div>
+        <div class="omw" id="omwBox"></div>
+      </div>
+      <div class="meChar" id="meChar"></div>
+      <div class="hand" id="hand"></div>
+      <div class="status" id="status"></div>
+    </div>
+  </section>
+</div>
+
+<div id="modal" class="modal"><div class="modal-card" id="modalCard"></div></div>
+<div id="fx"></div>
+<canvas id="fxCanvas"></canvas>
+<div class="splash" id="splash">
+  <img src="assets/art-ring.jpg" alt="">
+  <div class="st"><b>반지 원정대</b><span>TRICK · TAKING · GAME</span></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+/* ============================================================
+   반지의 제왕: 반지 원정대 — 트릭테이킹 게임
+   데이터: 캐릭터 · 챕터 · 이벤트 · 선물 · 저주
+   (공식 룰북 + 비공식 팬 가이드 V1.05 기반)
+   ============================================================ */
+
+const SUITS = {
+  H:{ko:'언덕',   en:'Hills',     art:'assets/suit-hills.jpg',     ico:'⛰', col:'#78b455', ring:false},
+  M:{ko:'산맥',   en:'Mountains', art:'assets/suit-mountains.jpg', ico:'▲', col:'#a9c6e8', ring:false},
+  F:{ko:'숲',     en:'Forests',   art:'assets/suit-forests.jpg',   ico:'❧', col:'#4fa06a', ring:false},
+  S:{ko:'어둠',   en:'Shadows',   art:'assets/suit-shadows.jpg',   ico:'☾', col:'#b45a6a', ring:false},
+  R:{ko:'반지',   en:'Rings',     art:'assets/suit-rings.jpg',     ico:'◯', col:'#e8c25a', ring:true},
+  V:{ko:'강',     en:'Rivers',    art:'assets/suit-rivers.jpg',    ico:'≈', col:'#7fc4d8', ring:false},
+};
+const SUIT_ORDER=['H','M','F','S','R'];
+
+/* ---------- 캐릭터 ----------
+   setup: [{t:'lost'} 잃어버린 카드 가져오기 | {t:'lostAll'} 모든 잃어버린 카드
+           {t:'exch', who:[ids], any:true, not:['frodo'], sim:true, twice:true}
+           {t:'threat', n:1, choose:true, range:true, two:true}
+           {t:'donate'} 모두에게 1장씩 | {t:'passRight'} 오른쪽 이웃에게 1장
+           {t:'tuck'} {t:'reserveLast'} {t:'mirror'}]
+   goal: {k:종류, ...}
+*/
+const CHARS = {
+  frodo:{ko:'프로도',en:'Frodo',sub:'반지 운반자',art:'assets/ch-frodo.jpg',
+    setupText:'1의 반지를 받은 사람만 선택 · 첫 트릭 리드', goalText:'반지 카드 2장 이상 획득 (4인)',
+    setup:[], goal:{k:'ringsGE',n:'frodo'}, leadFirst:true, reqRing:true},
+  bilbo:{ko:'빌보',en:'Bilbo',sub:'별난 툭',art:'assets/ch-bilbo.jpg',
+    setupText:'없음', goalText:'트릭 3개 이상 획득', setup:[], goal:{k:'tricksGE',n:3}},
+  gandalf:{ko:'간달프',en:'Gandalf',sub:'회색 마법사',art:'assets/ch-gandalf.jpg',
+    setupText:'잃어버린 카드를 손에 넣고 프로도와 교환', goalText:'트릭 1개 이상 획득',
+    setup:[{t:'lost'},{t:'exch',who:['frodo']}], goal:{k:'tricksGE',n:1}, leftover:1},
+  pippin:{ko:'피핀',en:'Pippin',sub:'바보',art:'assets/ch-pippin.jpg',
+    setupText:'프로도·샘·메리와 교환', goalText:'가장 적은 트릭 획득 (동률 가능)',
+    setup:[{t:'exch',who:['frodo','sam','merry']}], goal:{k:'fewest'}},
+  sam:{ko:'샘',en:'Sam',sub:'정원사',art:'assets/ch-sam.jpg',
+    setupText:'위협 카드 뽑기 · 프로도·메리·피핀과 교환',
+    goalText:'위협 값과 같은 숫자의 언덕 카드 획득',
+    setup:[{t:'threat'},{t:'exch',who:['frodo','merry','pippin']}], goal:{k:'suitCardThreat',suit:'H'}},
+  merry:{ko:'메리',en:'Merry',sub:'굳센 마음',
+    setupText:'프로도·샘·피핀과 교환', goalText:'트릭 1개 또는 2개 획득',
+    setup:[{t:'exch',who:['frodo','sam','pippin']}], goal:{k:'tricksRange',a:1,b:2}},
+  maggot:{ko:'파머 매곳',en:'Farmer Maggot',sub:'용감한',
+    setupText:'위협 카드 뽑기 · 메리·피핀과 교환',
+    goalText:'위협 값과 같은 숫자의 카드 2장 이상 획득',
+    setup:[{t:'threat'},{t:'exch',who:['merry','pippin']}], goal:{k:'rankCardsGEThreat',n:2}},
+  gildor:{ko:'길도르 잉글로리온',en:'Gildor Inglorion',sub:'높은 요정',
+    setupText:'프로도와 교환', goalText:'마지막 트릭에 숲 카드를 냄',
+    setup:[{t:'exch',who:['frodo']}], goal:{k:'lastTrickSuit',suit:'F'}},
+  fatty:{ko:'패티 볼저',en:'Fatty Bolger',sub:'신중한',
+    setupText:'다른 모든 캐릭터에게 1장씩 건넴', goalText:'정확히 트릭 1개 획득',
+    setup:[{t:'donate'}], goal:{k:'tricksRange',a:1,b:1}},
+  tom:{ko:'톰 봄바딜',en:'Tom Bombadil',sub:'주인',
+    setupText:'잃어버린 카드를 모두 손에 넣고 프로도와 교환',
+    goalText:'같은 무늬 카드 3장 이상 획득 + 그 무늬 1장을 손에 남김',
+    setup:[{t:'lostAll'},{t:'exch',who:['frodo']}], goal:{k:'sameSuitGE',n:3,keep:true}, leftover:'lost'},
+  goldberry:{ko:'골드베리',en:'Goldberry',sub:'강의 딸',
+    setupText:'손패를 라운드 내내 공개', goalText:'정확히 트릭 3개를 연속으로 획득',
+    setup:[], goal:{k:'consecTricks',n:3}, faceup:true},
+  underhill:{ko:'언더힐 씨',en:'Mr. Underhill',sub:'숨은 자',
+    setupText:'첫 트릭 리드', goalText:'반지가 든 트릭만 획득 (반지 없는 트릭 획득 시 실패)',
+    setup:[], goal:{k:'underhill'}, leadFirst:true},
+  barliman:{ko:'발리만 버터버',en:'Barliman Butterbur',sub:'건망증',
+    setupText:'아무와 교환', goalText:'마지막 3트릭 중 1개 이상 획득',
+    setup:[{t:'exch',any:true}], goal:{k:'lastN',n:3}},
+  strider:{ko:'스트라이더',en:'Strider',sub:'순찰자',
+    setupText:'위협 카드 뽑고 많게/적게 선언 · 프로도와 교환',
+    goalText:'위협 값보다 많게(또는 적게) 트릭 획득',
+    setup:[{t:'threat'},{t:'exch',who:['frodo']}], goal:{k:'moreFewer'}},
+  glorfindel:{ko:'글로르핀델',en:'Glorfindel',sub:'요정 군주',
+    setupText:'잃어버린 카드를 넣고 모두와 동시 교환 · 첫 트릭 리드',
+    goalText:'어둠 카드 정확히 8장 획득',
+    setup:[{t:'lost'},{t:'exch',all:true,sim:true}], goal:{k:'suitExact',suit:'S',n:8}, leadFirst:true, leftover:1},
+  bill:{ko:'빌 더 포니',en:'Bill the Pony',sub:'튼튼한',
+    setupText:'프로도·샘과 동시 교환', goalText:'정확히 트릭 1개 획득',
+    setup:[{t:'exch',who:['frodo','sam'],sim:true}], goal:{k:'tricksRange',a:1,b:1}},
+  elrond:{ko:'엘론드',en:'Elrond',sub:'반요정',
+    setupText:'모두 오른쪽 이웃에게 1장씩 건넴 · 첫 트릭 리드',
+    goalText:'모든 캐릭터가 반지 카드 1장 이상 획득 (엘론드 포함)',
+    setup:[{t:'passRight'}], goal:{k:'allWinRings'}, leadFirst:true},
+  bilbo2:{ko:'빌보 배긴스',en:'Bilbo Baggins',sub:'늘어난',
+    setupText:'없음 (리드할 때 다른 캐릭터에게 넘길 수 있음)',
+    goalText:'트릭 3개 이상 획득, 1의 반지는 획득 금지',
+    setup:[], goal:{k:'tricksGEno1',n:3}, canPassLead:true},
+  gloin:{ko:'글로인',en:'Glóin',sub:'빌보의 동행',
+    setupText:'빌보 또는 김리와 교환', goalText:'산맥 카드를 가장 많이 획득 (동률 불가)',
+    setup:[{t:'exch',who:['bilbo','bilbo2','gimli','gimli2']}], goal:{k:'mostSuit',suit:'M'}},
+  arwen:{ko:'아르웬',en:'Arwen',sub:'저녁별',
+    setupText:'엘론드 또는 아라곤과 교환', goalText:'숲 카드를 가장 많이 획득 (동률 불가)',
+    setup:[{t:'exch',who:['elrond','aragorn','aragorn2']}], goal:{k:'mostSuit',suit:'F'}},
+  aragorn:{ko:'아라곤',en:'Aragorn',sub:'이실두르의 후계자',
+    setupText:'위협 덱에서 원하는 카드 선택 · 아무와 교환',
+    goalText:'위협 값과 정확히 같은 수의 트릭 획득',
+    setup:[{t:'threat',choose:true},{t:'exch',any:true}], goal:{k:'tricksRange',a:'threat',b:'threat'}},
+  boromir:{ko:'보로미르',en:'Boromir',sub:'곤도르의 대장',
+    setupText:'프로도를 제외한 아무와 교환',
+    goalText:'마지막 트릭 획득, 1의 반지 획득 금지',
+    setup:[{t:'exch',any:true,not:['frodo']}], goal:{k:'lastTrickNo1'}},
+  radagast:{ko:'라다가스트',en:'Radagast',sub:'갈색 마법사',
+    setupText:'1장을 마지막 트릭용으로 따로 두고, 1장을 첫 트릭에 냄',
+    goalText:'숲 카드가 든 트릭 2개 이상 획득',
+    setup:[{t:'reserveLast'}], goal:{k:'tricksWithSuitGE',suit:'F',n:2}},
+  shadowfax:{ko:'섀도우팩스',en:'Shadowfax',sub:'말의 군주',
+    setupText:'카드 1장을 품에 넣음(tuck)', goalText:'언덕 카드가 든 트릭 2개 이상 획득',
+    setup:[{t:'tuck'}], goal:{k:'tricksWithSuitGE',suit:'H',n:2}},
+  gwaihir:{ko:'그와이히르',en:'Gwaihir',sub:'바람의 군주',
+    setupText:'간달프와 두 번 교환', goalText:'산맥 카드가 든 트릭 2개 이상 획득',
+    setup:[{t:'exch',who:['gandalf'],twice:true}], goal:{k:'tricksWithSuitGE',suit:'M',n:2}},
+  legolas:{ko:'레골라스',en:'Legolas',sub:'미르크우드 요정',
+    setupText:'위협 카드 뽑기 · 김리·아라곤과 교환',
+    goalText:'위협 값과 같은 숫자의 숲 카드 획득',
+    setup:[{t:'threat'},{t:'exch',who:['gimli','gilmi2','aragorn','aragorn2']}], goal:{k:'suitCardThreat',suit:'F'}},
+  gimli:{ko:'김리',en:'Gimli',sub:'두린의 백성',
+    setupText:'위협 카드 뽑기 · 레골라스·아라곤과 교환',
+    goalText:'위협 값과 같은 숫자의 산맥 카드 획득',
+    setup:[{t:'threat'},{t:'exch',who:['legolas','legolas2','aragorn','aragorn2']}], goal:{k:'suitCardThreat',suit:'M'}},
+  haldir:{ko:'할디르',en:'Haldir',sub:'국경 수비대장',
+    setupText:'위협 카드 뽑기 · 김리를 제외한 아무와 교환',
+    goalText:'위협 값과 같은 숫자의 숲 카드 획득',
+    setup:[{t:'threat'},{t:'exch',any:true,not:['gimli','gimli2']}], goal:{k:'suitCardThreat',suit:'F'}},
+  orophin:{ko:'오로핀 & 루밀',en:'Orophin & Rúmil',sub:'갈라드림',
+    setupText:'위협 카드 뽑기 · 할디르와 교환 · 첫 트릭 리드',
+    goalText:'위협 값과 같은 숫자의 숲 카드 획득',
+    setup:[{t:'threat'},{t:'exch',who:['haldir']}], leadFirst:true, goal:{k:'suitCardThreat',suit:'F'}},
+  galadriel:{ko:'갈라드리엘',en:'Galadriel',sub:'로슬로리엔의 여주인',
+    setupText:'잃어버린 카드 또는 간달프와 교환',
+    goalText:'트릭을 가장 많이도 가장 적게도 획득하지 않음',
+    setup:[{t:'exch',who:['gandalf','gandalf2'],lost:true}], goal:{k:'neitherMostNorFewest'}},
+  celeborn:{ko:'켈레보른',en:'Celeborn',sub:'로슬로리엔의 군주',
+    setupText:'아무와 교환', goalText:'같은 숫자의 카드 3장 이상 획득',
+    setup:[{t:'exch',any:true}], goal:{k:'sameRankGE',n:3}},
+  gandalf2:{ko:'간달프, 비밀의 불의 종',en:'Gandalf, Servant of the Secret Fire',sub:'아노르의 불꽃',
+    setupText:'잃어버린 카드를 모두 손에 넣음', goalText:'목표 없음 (무늬를 따라가지 않아도 되고 반지 리드 가능)',
+    setup:[{t:'lostAll'}], goal:{k:'none'}, leftover:'lost', noFollow:true, leadRings:true},
+  /* ---- 부담(Burdened) 면 · 챕터 18 ---- */
+  samwise:{ko:'샘와이즈 갬지',en:'Samwise Gamgee',sub:'충직한 · 부담',
+    setupText:'위협 카드 뽑기',
+    goalText:'위협 값과 같은 숫자의 언덕 카드 + 어둠 카드 획득',
+    setup:[{t:'threat'}], goal:{k:'twoSuitThreat',suits:['H','S']}},
+  peregrin:{ko:'페레그린 툭',en:'Peregrin Took',sub:'모험심 강한 · 부담',
+    setupText:'아무와 교환', goalText:'트릭 0개, 다른 모든 캐릭터는 1개 이상 획득',
+    setup:[{t:'exch',any:true}], goal:{k:'zeroAllOthers'}},
+  meriadoc:{ko:'메리아독 브랜디벅',en:'Meriadoc Brandybuck',sub:'굳센 마음 · 부담',
+    setupText:'프로도·샘·피핀과 교환', goalText:'정확히 트릭 2개 획득',
+    setup:[{t:'exch',who:['frodo','sam','samwise','pippin','peregrin']}], goal:{k:'tricksRange',a:2,b:2}},
+  aragorn2:{ko:'아라곤 아라손의 아들',en:'Aragorn son of Arathorn',sub:'엘레사르 · 부담',
+    setupText:'위협 2장 뽑아 1장 선택 · 아무와 교환',
+    goalText:'선택한 위협 값과 정확히 같은 수의 트릭 획득',
+    setup:[{t:'threat',two:true},{t:'exch',any:true}], goal:{k:'tricksRange',a:'threat',b:'threat'}},
+  boromir2:{ko:'보로미르 데네소르의 아들',en:'Boromir son of Denethor',sub:'파멸한 · 부담',
+    setupText:'프로도를 제외한 아무와 교환',
+    goalText:'마지막 트릭 획득, 반지 카드 획득 금지',
+    setup:[{t:'exch',any:true,not:['frodo']}], goal:{k:'lastTrickNoRings'}},
+  legolas2:{ko:'레골라스 그린리프',en:'Legolas Greenleaf',sub:'스란두일의 아들 · 부담',
+    setupText:'위협 카드 뽑기 · 김리·아라곤과 교환',
+    goalText:'위협 값과 같은 숫자의 숲 카드 + 어둠 카드 획득',
+    setup:[{t:'threat'},{t:'exch',who:['gimli','gimli2','aragorn','aragorn2']}], goal:{k:'twoSuitThreat',suits:['F','S']}},
+  gimli2:{ko:'김리 글로인의 아들',en:'Gimli son of Glóin',sub:'두린의 백성 · 부담',
+    setupText:'위협 카드 뽑기 · 레골라스·아라곤과 교환',
+    goalText:'위협 값과 같은 숫자의 산맥 카드 + 어둠 카드 획득',
+    setup:[{t:'threat'},{t:'exch',who:['legolas','legolas2','aragorn','aragorn2']}], goal:{k:'twoSuitThreat',suits:['M','S']}},
+};
+
+/* ---------- 챕터 ---------- */
+const CHAPTERS = [
+  {n:1, ko:'기대하지 않던 잔치', en:'A Long-Expected Party', chars:['frodo','bilbo','gandalf','pippin'], star:['frodo','bilbo'], victory:'short',
+   story:'빌보가 111번째 생일 잔치에서 마법 반지로 사라져 프로도에게 반지를 남긴다.'},
+  {n:2, ko:'샤이어의 작은 지체', en:'A Little Delay in the Shire', chars:['frodo','sam','merry','gandalf','pippin'], star:['frodo','sam','merry'], victory:'short', threat:'br',
+   story:'간달프가 반지의 정체를 확인하고, 브리에서 만나기로 약속한 뒤 사루만을 찾아 떠난다.'},
+  {n:3, ko:'반지가 떠나다', en:'The Ring Sets Out', chars:['frodo','maggot','gildor','sam','merry','pippin'], star:['frodo','maggot','gildor'], victory:'short', threat:'br',
+   story:'호빗들이 호빗번을 떠나 브리로 향하고, 가는 길에 검은 기병을 피해 요정에게 몸을 숨긴다.'},
+  {n:4, ko:'크릭홀로우의 음모', en:'Conspiracy in Crickhollow', chars:['frodo','fatty','sam','merry','pippin'], star:['frodo','fatty','merry'], victory:'short', threat:'br',
+   story:'프로도가 크릭홀로우에서 다른 호빗들에게 브리로 떠나는 계획을 밝힌다.'},
+  {n:5, ko:'늙은 숲', en:'The Old Forest', chars:['frodo','tom','sam','merry','pippin'], star:['frodo','tom'], victory:'short', threat:'br', ev:{omw:true},
+   story:'톰 봄바딜이 늙은 버드나무에 짓눌린 메리와 피핀을 구해 준다.'},
+  {n:6, ko:'무덤 언덕의 안개', en:'Fog on the Barrow-downs', chars:['frodo','tom','goldberry','sam','merry','pippin'], star:['frodo','tom','goldberry'], victory:'short', threat:'br', ev:{barrow:true},
+   story:'톰과 골드베리의 집에서 저녁을 먹은 뒤, 호빗들이 망령이 도는 무덤 언덕을 지난다.'},
+  {n:7, ko:'파란 만자로 여관에서', en:'At the Sign of the Prancing Pony', chars:['underhill','barliman','sam','merry','pippin'], star:['underhill','barliman'], victory:'short', threat:'br',
+   story:'프로도가 가명을 쓰고 브리의 여관에 머문다. 간달프는 보이지 않는다.'},
+  {n:8, ko:'어둠 속의 칼날', en:'A Knife in the Dark', chars:['frodo','merry','strider','sam','pippin','barliman'], star:['frodo','merry','strider'], victory:'short', threat:'br', ev:{curses:['witchking','blackbreath']},
+   story:'순찰자 스트라이더가 호빗들을 리벤델로 인도하지만, 웨더톱에서 프로도가 칼에 찔린다.'},
+  {n:9, ko:'여울로의 도주', en:'Flight to the Ford', chars:['glorfindel','frodo','sam','merry','pippin','strider','bill'], star:['glorfindel'], victory:'long', threat:'br', ev:{curses:['witchking','blackbreath','wraith','unseen','terror'], nine:true},
+   story:'글로르핀델이 말을 달려 프로도를 리벤델로 데려가, 칼날의 저주에서 구한다.'},
+  {n:10, ko:'리벤델의 회복', en:'Recovery in Rivendell', chars:['elrond','bilbo2','gloin','arwen','gandalf'], star:['elrond','bilbo2'], victory:'short',
+   story:'프로도가 리벤델에서 회복하는 동안, 엘론드가 가까운 이들에게 중대한 일을 논한다.'},
+  {n:11, ko:'엘론드의 회의', en:'The Council of Elrond', chars:['frodo','aragorn','boromir','gloin','bilbo2'], star:['frodo','aragorn','boromir'], victory:'short', gift:['sword:aragorn','horn:boromir'],
+   story:'스트라이더가 아라곤임을 밝히고, 오직 모르도르의 불만이 반지를 없앨 수 있다고 엘론드가 말한다.'},
+  {n:12, ko:'아이센가드에서의 지체', en:'Delayed in Isengard', chars:['gandalf','radagast','shadowfax','gwaihir'], star:['gandalf'], victory:'short', ev:{saruman:true},
+   story:'간달프는 사루만이 사우론 편에 섰다는 것을 알게 되고 라다가스트의 도움으로 탈출한다.'},
+  {n:13, ko:'반지는 남쪽으로', en:'The Ring Goes South', chars:['frodo','gandalf','legolas','gimli','boromir','sam','merry','pippin','bill'], star:['frodo'], victory:'long', threat:'th', gift:['mithril:frodo'], optional:['bill'],
+   story:'반지 원정대가 리벤델을 떠나 40일 동안 남쪽으로 향한다.'},
+  {n:14, ko:'모리아의 광산', en:'The Mines of Moria', chars:['frodo','gandalf','legolas','gimli','boromir','sam','merry','pippin'], star:['frodo'], victory:'long', threat:'th', gift:['mithril:frodo'], ev:{moria:true},
+   story:'원정대가 버려진 드워프 왕국 모리아를 지나고, 간달프가 발록을 막아선다.'},
+  {n:15, ko:'로슬로리엔의 나뭇잎', en:'The Leaves of Lothlórien', chars:['gimli','haldir','orophin','legolas'], star:['gimli','haldir','orophin'], victory:'short', threat:'th', ev:{blindfold:true},
+   story:'간달프의 죽음을 애도하며 원정대가 로슬로리엔 숲으로 들어서고, 갈라드림에게 습격당한다.'},
+  {n:16, ko:'갈라드리엘의 거울', en:'The Mirror of Galadriel', chars:['frodo','galadriel','celeborn','sam'], star:['frodo','galadriel','celeborn'], victory:'short', threat:'th', ev:{mirror:true},
+   story:'갈라드리엘이 프로도와 샘에게 과거와 현재, 가능한 미래를 비추는 거울을 보여 준다.'},
+  {n:16.5, ko:'갈라드리엘의 선물', en:'The Gifts of Galadriel', chars:['frodo','aragorn','legolas','gimli','boromir','sam','merry','pippin','galadriel','celeborn'], star:['frodo'], victory:'long', threat:'th', ev:{galadrielgifts:true}, optional:['celeborn'], bonus:true,
+   story:'로슬로리엔을 떠나기 전, 갈라드리엘이 원정대 모두에게 여정에 도움이 될 선물을 준다.'},
+  {n:17, ko:'대하', en:'The Great River', chars:['frodo','aragorn','legolas','gimli','boromir','sam','merry','pippin','galadriel','celeborn'], star:['frodo'], victory:'long', threat:'th', ev:{rivers:true}, gift:['mithril:frodo'], optional:['celeborn'],
+   story:'원정대가 로슬로리엔을 떠나 배를 타고 안두인 강을 따라 남쪽으로 향한다.'},
+  {n:18, ko:'원정대의 붕괴', en:'The Breaking of the Fellowship', chars:[], star:[], victory:'special', threat:'th', ev:{breaking:true},
+   story:'대하에서 원정대는 갈라지고, 프로도와 샘은 모르도르로 향한다.'},
+];
+
+/* ---------- 선물 ---------- */
+const GIFTS = {
+  sword:{ko:'부서진 검',en:'The Sword That Was Broken',sub:'나르실의 조각',text:'위협 카드 대신 1–2 / 3–4 / 5–6 중 한 구간을 골라 목표로 삼는다.'},
+  horn:{ko:'곤도르의 뿔피리',en:'The Horn of Gondor',sub:'가보',text:'준비 단계 끝에 가장 많이 가진 무늬를 모두에게 공개한다.'},
+  mithril:{ko:'미스릴 셔츠',en:'Mithril Shirt',sub:'강철보다 단단한',text:'어느 캐릭터든 목표를 실패하면 1번까지 완료로 인정한다 (챕터당 1회).'},
+  light:{ko:'에아렌딜의 빛',en:'Light of Eärendil',sub:'갈라드리엘의 유리병',text:'어둠이 리드 무늬인 트릭에 낼 때 그 트릭을 승리한다. (1의 반지도 이긴다)'},
+  elfstone:{ko:'엘프스톤',en:'Elfstone',sub:'켈레브리안의 돌',text:'트릭의 모든 카드가 나온 뒤, 트릭을 버리고 리드한 캐릭터가 다음 트릭을 리드한다.'},
+  bow:{ko:'갈라드림의 활',en:'Bow of the Galadhrim',sub:'길고 튼튼한',text:'숲 카드를 낼 때 숫자를 1~2 올리거나 내려 승부한다. (목표 판정은 원래 숫자)'},
+  strands:{ko:'머리카락 세 가닥',en:'Three Strands of Hair',sub:'비할 데 없는 경이',text:'산맥 카드를 낼 때 숫자를 1~2 올리거나 내려 승부한다.'},
+  belt:{ko:'금 허리띠',en:'Belt of Gold',sub:'요정의 솜씨',text:'트릭 전에 남은 카드 중 한 무늬의 가장 낮은 카드를 공개한다.'},
+  box:{ko:'흙의 상자',en:'Box of Earth',sub:'갈라드리엘의 과수원',text:'언덕 카드를 낼 때 숫자를 1~2 올리거나 내려 승부한다.'},
+  cloak:{ko:'요정 망토',en:'Elven-cloak',sub:'황혼처럼 회색',text:'리드할 차례에 다른 캐릭터에게 리드를 넘긴다.'},
+  lembas:{ko:'렘바스',en:'Lembas',sub:'길 위의 양식',text:'아무 때나 한 번, 다른 캐릭터와 교환한다.'},
+  sting:{ko:'스팅',en:'Sting',sub:'빌보의 검',text:'트릭 전에 잃어버린 카드(또는 그 카드를 가진 캐릭터)와 교환한다.'},
+  glamdring:{ko:'글람드링',en:'Glamdring',sub:'요정의 검',text:'첫 트릭에서는 무늬를 따라가지 않아도 된다.'},
+};
+
+/* ---------- 저주 ---------- */
+const CURSES = {
+  witchking:{ko:'마녀왕',sub:'모르굴의 칼날',text:'반지 카드로 트릭을 리드하면 라운드 실패.'},
+  blackbreath:{ko:'검은 숨결',sub:'나즈굴',text:'8 숫자 카드를 획득하면 라운드 실패.'},
+  wraith:{ko:'망령',sub:'나즈굴',text:'교환을 시작하거나 교환 대상이 될 수 없다.'},
+  unseen:{ko:'보이지 않는 자',sub:'나즈굴',text:'라운드가 끝날 때까지 위협 값을 공개하지 않는다.'},
+  terror:{ko:'공포',sub:'나즈굴',text:'언덕 카드로 트릭을 리드하면 라운드 실패.'},
+};
+
+/* ============================================================
+   엔진 — 덱 · 챕터 준비 · 교환 · 트릭 진행
+   ============================================================ */
+
+const SUITNAME={H:'언덕',M:'산맥',F:'숲',S:'어둠',R:'반지',V:'강'};
+const RANKKO={1:'1',2:'2',3:'3',4:'4',5:'5',6:'6',7:'7',8:'8',9:'9'};
+
+var G=null;                                   // 현재 게임
+const SAVEKEY='lotr_ttg_save_v1';
+const Progress={
+  get(){ try{ return JSON.parse(localStorage.getItem(SAVEKEY)||'{}'); }catch(e){ return {}; } },
+  set(o){ try{ localStorage.setItem(SAVEKEY,JSON.stringify(o)); }catch(e){} },
+  max(){ const p=this.get(); return Math.max(0,(p.maxChapter!=null?p.maxChapter:0)); },
+  unlock(i){ const p=this.get(); if((p.maxChapter||0)<i){ p.maxChapter=i; this.set(p); } },
+  clear(){ this.set({maxChapter:0}); }
+};
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function card(id){ // 'H3'
+  const s=id[0], r=+id.slice(1);
+  return {id, s, r, suit:SUITS[s]||null};
+}
+function cid(c){ return typeof c==='string'?c:c.id; }
+function rankOf(c){ return typeof c==='string'?+c.slice(1):c.r; }
+function suitOf(c){ return typeof c==='string'?c[0]:c.s; }
+function cardName(c){ const s=suitOf(c),r=rankOf(c); return `${r}의 ${SUITNAME[s]||''}${s==='R'?' 카드':''}`; }
+
+/* ---------- 덱 ---------- */
+function baseDeck(){
+  const d=[];
+  for(const s of ['H','M','F','S']) for(let r=1;r<=8;r++) d.push(s+r);
+  for(let r=1;r<=5;r++) d.push('R'+r);
+  return d;
+}
+const RIVERS=()=>[1,2,3,4,5,6,7,8].map(r=>'V'+r);
+
+/* ---------- 게임 생성 ---------- */
+function newGame(mode, chapterIdx, opts={}){
+  const ch=CHAPTERS[chapterIdx];
+  G={
+    id:uid(), mode, chapter:chapterIdx, round:1,
+    players:[], deck:[], discard:[], lost:[], omwDeck:[], omwCur:null,
+    barrowDeck:[], balrogDeck:[], balrogCur:[], ringsBroken:false,
+    trick:null, lead:null, turn:null, tricks:0, preplay:null, reserved:null,
+    tasks:[], ask:null, phase:'setup', log:[], result:null,
+    moriaDone:[], ch18group:null, ch18done:[], giftsUsed:{}, giftSaveUsed:{},
+    completeChars:[], mithrilUsed:false, started:Date.now(), opts,
+    balrogFail:false, omwLog:[], firstTrick:true, online:null,
+  };
+  const n = mode==='solo'?4:(opts.count||4);
+  for(let s=0;s<n;s++){
+    G.players.push({seat:s,name:opts.names?opts.names[s]:(mode==='ai'?(s===0?'나':'동료 '+(s)):'손패 '+(s+1)),
+      char:null, human:true, hand:[], won:[], tucked:null, reserved:null, threat:null, gift:null, curse:null,
+      threatAnnounce:null, star:false, faceup:false, firstTrickCard:null, done:false, fail:false,
+      leadAsked:false});
+  }
+  G.players[0].human=true;
+  if(mode==='ai'){ for(let s=1;s<4;s++) G.players[s].human=false; }
+  if(opts.allAI){ G.players.forEach(p=>p.human=false); }
+  logMsg(`챕터 ${ch.n} · ${ch.ko} — 라운드 1 시작`);
+  buildRound();
+  return G;
+}
+
+function logMsg(t,cls){
+  G.log.push({t,cls:cls||'',at:Date.now()});
+  if(G.log.length>200) G.log.shift();
+  if(typeof uiLogDirty!=='undefined') uiLogDirty=true;
+}
+
+/* ---------- 라운드 구성 ---------- */
+function buildRound(){
+  const ch=CHAPTERS[G.chapter];
+  const n=G.players.length;
+  G.trick=null; G.turn=null; G.tricks=0; G.result=null; G.ask=null; G.phase='setup';
+  G.lost=[]; G.omwDeck=[]; G.omwCur=null; G.barrowDeck=[]; G.balrogDeck=[]; G.balrogCur=[];
+  G.preplay=null; G.firstTrick=true; G.balrogFail=false; G.tasks=[]; G.history=[]; G.lastTrick=null;
+  G.riversTrump=!(ch.ev&&ch.ev.breaking); G.varGoal=null; G.ask=null;
+  G.players.forEach(p=>{ p.hand=[]; p.won=[]; p.tucked=null; p.reserved=null; p.threat=null; p.threatAnnounce=null;
+    p.star=false; p.done=false; p.fail=false; p.faceup=false; p.curse=null; p.firstTrickCard=null; p.leadAsked=false; });
+  G.giftSaveUsed={};
+  let deck=baseDeck();
+
+  /* --- 이벤트별 덱 조정 --- */
+  const ev=ch.ev||{};
+  if(ev.omw){ // 챕터 5: 숲 8장 + 늙은 버드나무(9)
+    G.omwDeck=['F'+1,'F'+2,'F'+3,'F'+4,'F'+5,'F'+6,'F'+7,'F'+8,'F9'];
+    shuffle(G.omwDeck);
+    deck=deck.filter(c=>suitOf(c)!=='F');
+  }
+  if(ev.barrow){ // 챕터 6: 반지 5장 빼고 무덤 덱
+    const rings=deck.filter(c=>suitOf(c)==='R');
+    let rest=deck.filter(c=>suitOf(c)!=='R');
+    shuffle(rest);
+    const bk=n>=4?5:10;
+    G.barrowDeck=rest.splice(0,bk);
+    deck=rest.concat(rings);
+  }
+  if(ev.moria==='bridge'){ // 모리아의 다리: 어둠 8장 + 발록(5)
+    G.balrogDeck=['S1','S2','S3','S4','S5','S6','S7','S8'];
+    shuffle(G.balrogDeck);
+    deck=deck.filter(c=>suitOf(c)!=='S');
+  }
+  if(ev.rivers){ deck=deck.concat(RIVERS()); }
+  if(ev.breaking){ deck=deck.concat(RIVERS()); } // 강: 트럼프 아님
+
+  shuffle(deck);
+
+  /* --- 잃어버린 카드 --- */
+  const lostCount=(ev.omw||ev.moria==='bridge')?(n>=4?1:2):1;
+  if(!ev.barrow){
+    for(let i=0;i<lostCount;i++){
+      let c=deck.shift();
+      if(suitOf(c)==='R' && rankOf(c)===1){ deck.push(c); shuffle(deck); i--; continue; }
+      G.lost.push(c);
+    }
+  }
+
+  /* --- 손패 배분 --- */
+  if(G.mode==='solo'){
+    // 1의 반지는 덱 맨 아래 15장 위에 깔고 섞어 4개 손으로
+    const r1=deck.indexOf('R1'); if(r1>=0) deck.splice(r1,1); else deck.push('R1');
+    const rest=deck; const extra=rest.splice(0,15);
+    const initial=shuffle(extra.concat(['R1']).concat(rest));
+    // 16장을 4손에 4장씩
+    for(let s=0;s<4;s++) G.players[s].hand=initial.splice(0,4);
+    G.deck=initial;
+  }else{
+    for(let i=0;i<deck.length;i++) G.players[i%n].hand.push(deck[i]);
+    G.deck=[];
+  }
+  G.players.forEach(p=>sortHand(p));
+
+  /* --- 저주 --- */
+  if(ev.curses){
+    const map={}; // charKey -> curse
+    if(G.chapter===7){ map.frodo='witchking'; map.merry='blackbreath'; }
+    else { map.frodo='witchking'; map.merry='blackbreath'; map.pippin='wraith'; map.strider='unseen'; map.sam='terror'; }
+    G.players.forEach(p=>{ /* 캐릭터 선택 뒤 부여 */ });
+    G._curseMap=map;
+  } else G._curseMap=null;
+
+  G.giftPlan=ch.gift?ch.gift.slice():[];
+  if(ev.galadrielgifts) G.giftPlan=['light:frodo','elfstone:aragorn','bow:legolas','strands:gimli','belt:boromir','box:sam','cloak:merry','lembas:pippin'];
+  logMsg(`라운드 ${G.round} 준비 — 잃어버린 카드 ${G.lost.length?G.lost.map(cardName).join(', '):'없음'}`);
+  if(ev.moria) startMoriaChoice();
+  else if(ev.breaking) startBreakingChoice();
+  else startCharacterSelect();
+}
+
+/* ---------- 캐릭터 선택 ---------- */
+function ringSeat(){ return G.players.findIndex(p=>p.hand.includes('R1')); }
+function selectableChars(){
+  const ch=CHAPTERS[G.chapter];
+  let list=(G.ch18chars?G.ch18chars.slice():ch.chars.slice());
+  if(G.moriaEvent==='dark'&&!list.includes('aragorn')) list.push('aragorn');
+  if(G.moriaEvent==='bridge'){ list=list.filter(c=>c!=='gandalf'); if(!list.includes('gandalf2')) list.push('gandalf2'); }
+  if(G.players.length<=3) list=list.filter(c=>c!=='sam'||G.chapter!==15);
+  return list;
+}
+function startCharacterSelect(){
+  const rs=ringSeat();
+  G.ringSeat=rs>=0?rs:0;
+  const ev0=CHAPTERS[G.chapter].ev||{};
+  G.chosen={};
+  if(ev0.mirror){
+    const pool=selectableChars().filter(c=>c!=='frodo'); shuffle(pool);
+    G.players.forEach(p=>{ p.char=(p.seat===G.ringSeat)?'frodo':pool.pop(); G.chosen[p.seat]=p.char; logMsg(`${p.name} → ${CHARS[p.char].ko} (거울이 정한 운명)`); });
+    G.pendingStars=[]; afterCharacterSelect(); return;
+  }
+  G.selOrder=[]; const n=G.players.length;
+  for(let i=0;i<n;i++) G.selOrder.push((G.ringSeat+i)%n);
+  G.pickIdx=0; G.chosen={};
+  G.pendingStars=(CHAPTERS[G.chapter].star||[]).slice();
+  askNextChar();
+}
+function askNextChar(){
+  if(G.pickIdx>=G.selOrder.length){ afterCharacterSelect(); return; }
+  const seat=G.selOrder[G.pickIdx];
+  const avail=selectableChars().filter(c=>!Object.values(G.chosen).includes(c));
+  if(!avail.length){ G.pickIdx++; askNextChar(); return; }
+  const p=G.players[seat];
+  if(!p.human){ aiPickChar(seat,avail); return; }
+  G.ask={type:'char',seat,avail,stars:G.pendingStars.slice()};
+  uiRender();
+}
+function chooseChar(seat,charId){
+  if(seat==null||!charId) return;
+  const p=G.players[seat];
+  p.char=charId;
+  G.chosen[seat]=charId;
+  G.pendingStars=G.pendingStars.filter(c=>c!==charId);
+  const cd=CHARS[charId];
+  p.name=p.name;
+  if(CHARACTERS_NEED_RING(charId) && seat!==G.ringSeat){ /* 프로도는 1R 소지자만 */ }
+  logMsg(`${p.name} → ${cd.ko}${cd.sub?' ('+cd.sub+')':''}`);
+  G.ask=null; G.pickIdx++; uiRender(); setTimeout(askNextChar,120);
+}
+function CHARACTERS_NEED_RING(id){ return id==='frodo'; }
+
+function afterCharacterSelect(){
+  G.ask=null;
+  (function fillMissing(){
+    let avail=selectableChars().filter(c=>!Object.values(G.chosen).includes(c));
+    if(!avail.length) return;
+    G.players.forEach(p=>{
+      if(p.char) return;
+      let pick=null;
+      if(avail.includes('frodo')&&p.seat===G.ringSeat) pick='frodo';
+      else pick=avail.find(c=>c!=='frodo')||avail[0];
+      if(pick){ p.char=pick; G.chosen[p.seat]=pick; avail=avail.filter(c=>c!==pick); logMsg(`${p.name} → ${CHARS[pick].ko}`); }
+    });
+  })();
+  if(CHAPTERS[G.chapter].ev&&CHAPTERS[G.chapter].ev.mirror){
+    // 거울: 캐릭터를 무작위로 배정하고 모두와 동시 교환
+    G.tasks.push({t:'simall',seat:0,sim:true,all:true});
+    G.mirrorAll=true;
+  }
+  /* 저주 부여 */
+  if(G._curseMap){
+    G.players.forEach(p=>{ const c=G._curseMap[p.char]; if(c) p.curse=c; });
+  }
+  /* 선물 부여 */
+  (G.giftPlan||[]).forEach(g=>{
+    const [gid,chid]=g.split(':');
+    const p=G.players.find(x=>x.char===chid|| (x.char&&CHAR_SEQ(x.char).includes(chid)));
+    if(p) p.gift=gid;
+  });
+  beginSetup();
+}
+function CHAR_SEQ(c){ return (CHARS[c]&&CHARS[c].seq)||[c]; }
+
+/* ---------- 챕터 14: 모리아 이벤트 선택 ---------- */
+const MORIA=[
+  {id:'doors',ko:'두린의 문',text:'간달프 필수. 간달프 목표: 언덕·산맥·숲 카드를 각 1장 이상 획득.'},
+  {id:'balin',ko:'발린의 무덤',text:'김리 필수. 김리 목표: 연속된 숫자의 산맥 카드 4장 이상 획득.'},
+  {id:'dark',ko:'기나긴 어둠',text:'아라곤 필수. 위협은 비공개, 모든 교환은 동시에.'},
+  {id:'bridge',ko:'카자드둠의 다리',text:'모리아 3개 완료 후. 간달프(비밀의 불의 종) 필수. 발록 덱과 겨룬다.'},
+];
+function startMoriaChoice(){
+  const left=MORIA.filter(m=>!G.moriaDone.includes(m.id));
+  const canBridge=G.moriaDone.length>=3 && !G.moriaDone.includes('bridge');
+  const opts=left.filter(m=>m.id!=='bridge'||canBridge);
+  if(!canBridge) { /* 다리는 3개 완료 전 선택 불가 */ }
+  const pool=opts.length?opts:[];
+  if(!pool.length){ beginSetup(); return; }
+  if(G.mode==='ai'&&G.players[0].human){
+    G.ask={type:'moria',opts:pool};
+    uiRender(); return;
+  }
+  const pick=pool[Math.floor(Math.random()*pool.length)];
+  applyMoria(pick.id);
+}
+function applyMoria(id){
+  G.moriaEvent=id;
+  G.ask=null;
+  logMsg('모리아 이벤트 — '+MORIA.find(m=>m.id===id).ko);
+  startCharacterSelect();
+}
+function startBreakingChoice(){
+  const groups=[1,2];
+  const avail=groups.filter(g=>!G.ch18done.includes(g));
+  if(!avail.length){ beginSetup(); return; }
+  G.ask={type:'ch18',opts:avail};
+  uiRender();
+}
+function chooseBreaking(g){
+  G.ch18group=g;
+  G.ask=null;
+  const list = g===1?['frodo','boromir2','samwise','aragorn2']:['meriadoc','peregrin','legolas2','gimli2'];
+  G.ch18chars=list;
+  startCharacterSelect();
+}
+
+/* ---------- 셋업 태스크 ---------- */
+function beginSetup(){
+  const n=G.players.length;
+  G.tasks=[];
+  if(G.mirrorAll){
+    G.players.forEach(p=>G.tasks.push({t:'simall',seat:p.seat}));
+    G.players.forEach(p=>{ if(p.char&&CHARS[p.char].setup) CHARS[p.char].setup.forEach(t=>{ if(t.t==='lost'||t.t==='lostAll'||t.t==='threat') G.tasks.push(Object.assign({seat:p.seat},t)); }); });
+    nextTask(); return;
+  }
+  const setupOrder=[]; for(let i=1;i<=n;i++) setupOrder.push((G.ringSeat+i)%n);
+  // 캐릭터별 셋업
+  for(const seat of setupOrder){
+    const p=G.players[seat]; if(!p.char) continue;
+    const cd=CHARS[p.char];
+    (cd.setup||[]).forEach(t=>{
+      const task=Object.assign({},t,{seat});
+      if(t.all) task.who=G.players.filter(x=>x.seat!==seat&&x.char).map(x=>x.seat);
+      if(t.who) task.who=t.who.map(k=>seatOfChar(k)).filter(x=>x!=null&&x!==seat);
+      G.tasks.push(task);
+    });
+  }
+  // 엘론드: 모두 오른쪽으로 1장
+  // (이미 passRight 태스크가 큐에 들어감)
+  G.setupDone=0;
+  nextTask();
+}
+function seatOfChar(key){
+  const p=G.players.find(x=>x.char===key);
+  if(p) return p.seat;
+  const q=G.players.find(x=>x.char&&CHAR_SEQ(x.char).includes(key));
+  return q?q.seat:null;
+}
+function nextTask(){
+  if(G.tasks.length===0){ finishSetup(); return; }
+  const t=G.tasks[0];
+  const p=G.players[t.seat];
+  if(!p || !p.char){ G.tasks.shift(); nextTask(); return; }
+  const online=G.mode==='online';
+  if(online && t.t!=='lost' && t.t!=='lostAll'){
+    // 온라인에서는 준비 단계 교환/위협을 자동 처리
+    const tt=Object.assign({},t,{seat:t.seat});
+    if(t.t==='threat'){ aiThreat(t.seat,t); G.tasks.shift(); return nextTask(); }
+    if(t.t==='exch'){ aiExchange(t.seat,Object.assign({},t,{who:(t.who||[])}) ); G.tasks.shift(); return nextTask(); }
+    if(t.t==='donate'){ aiDonate(t.seat); G.tasks.shift(); return nextTask(); }
+    if(t.t==='passRight'){ doPassRight(); G.tasks.shift(); return nextTask(); }
+    if(t.t==='tuck'){ const c=p.hand[Math.floor(Math.random()*p.hand.length)]; p.tucked=c; p.hand=p.hand.filter(x=>x!==c); G.tasks.shift(); return nextTask(); }
+    if(t.t==='reserveLast'){ aiReserve(t.seat); G.tasks.shift(); return nextTask(); }
+    if(t.t==='simall'){ aiSimAll(t.seat); G.tasks.shift(); return nextTask(); }
+  }
+  if(t.t==='lost'||t.t==='lostAll'){
+    const take=(t.t==='lostAll'?G.lost.slice():G.lost.slice(0,1));
+    if(take.length){
+      p.hand.push(...take);
+      G.lost=G.lost.filter(c=>!take.includes(c));
+      sortHand(p);
+      logMsg(`${p.name}(${CHARS[p.char].ko})가 잃어버린 카드 ${take.length}장을 손에 넣습니다`);
+    }
+    G.tasks.shift(); return nextTask();
+  }
+  if(t.t==='threat'){
+    if(p.human && G.mode!=='online'){ G.ask={type:'threat',seat:t.seat,task:t}; uiRender(); return; }
+    aiThreat(t.seat,t); G.tasks.shift(); return nextTask();
+  }
+  if(t.t==='exch'){
+    if(t.sim&&t.all){ // 모두와 동시 교환 → 각 대상에게 1장
+      startSimAll(t); return;
+    }
+    if(p.human && G.mode!=='online'){ G.ask={type:'exch',seat:t.seat,task:t,stage:'pick'}; uiRender(); return; }
+    aiExchange(t.seat,t); G.tasks.shift(); return nextTask();
+  }
+  if(t.t==='donate'){
+    if(p.human && G.mode!=='online'){ G.ask={type:'donate',seat:t.seat}; uiRender(); return; }
+    aiDonate(t.seat); G.tasks.shift(); return nextTask();
+  }
+  if(t.t==='passRight'){
+    // 모두 오른쪽 이웃에게 1장 — 인간은 모달
+    if(G.players.some(x=>x.human) && G.mode!=='online'){ G.ask={type:'passright'}; uiRender(); return; }
+    doPassRight(); G.tasks.shift(); return nextTask();
+  }
+  if(t.t==='simall'){
+    if(p.human && G.mode!=='online'){ G.ask={type:'simall',seat:t.seat}; uiRender(); return; }
+    aiSimAll(t.seat); G.tasks.shift(); return nextTask();
+  }
+  if(t.t==='tuck'){
+    if(p.human){ G.ask={type:'tuck',seat:t.seat}; uiRender(); return; }
+    const c=p.hand[Math.floor(Math.random()*p.hand.length)];
+    p.tucked=c; p.hand=p.hand.filter(x=>x!==c);
+    logMsg(`${p.name}가 카드 1장을 품에 넣습니다`);
+    G.tasks.shift(); return nextTask();
+  }
+  if(t.t==='reserveLast'){
+    if(p.human){ G.ask={type:'reserve',seat:t.seat}; uiRender(); return; }
+    aiReserve(t.seat); G.tasks.shift(); return nextTask();
+  }
+  G.tasks.shift(); return nextTask();
+}
+
+/* 교환 공통 */
+function doExchange(aSeat,bSeat,cardFromA,cardFromB){
+  const A=G.players[aSeat], B=G.players[bSeat];
+  A.hand=A.hand.filter(c=>c!==cardFromA);
+  B.hand=B.hand.filter(c=>c!==cardFromB);
+  A.hand.push(cardFromB); B.hand.push(cardFromA);
+  sortHand(A); sortHand(B);
+  logMsg(`${A.name} ↔ ${B.name} 카드 교환`);
+}
+function startSimAll(t){
+  // 글리핀델: 모든 캐릭터와 동시에 1장씩
+  if(G.players[t.seat].human){ G.ask={type:'simall',seat:t.seat,task:t}; uiRender(); return; }
+  aiSimAll(t.seat); G.tasks.shift(); nextTask();
+}
+function doPassRight(){
+  const n=G.players.length; const give=[];
+  G.players.forEach(p=>{ give[p.seat]=p.hand[Math.floor(Math.random()*p.hand.length)]; });
+  G.players.forEach(p=>{ p.hand=p.hand.filter(c=>c!==give[p.seat]); });
+  G.players.forEach(p=>{ const from=(p.seat-1+n)%n; p.hand.push(give[from]); });
+  G.players.forEach(sortHand);
+  logMsg('모두 오른쪽 이웃에게 카드 1장을 건넸습니다');
+}
+function aiDonate(seat){
+  const p=G.players[seat];
+  G.players.forEach(q=>{
+    if(q.seat===seat) return;
+    const c=p.hand[Math.floor(Math.random()*p.hand.length)];
+    p.hand=p.hand.filter(x=>x!==c); q.hand.push(c); sortHand(q);
+  });
+  sortHand(p); logMsg(`${p.name}가 다른 캐릭터들에게 카드 1장씩 건넸습니다`);
+}
+function aiReserve(seat){
+  const p=G.players[seat];
+  const low=p.hand.slice().sort((a,b)=>rankOf(a)-rankOf(b))[0];
+  const high=p.hand.slice().sort((a,b)=>rankOf(b)-rankOf(a))[0];
+  p.reserved=low; p.hand=p.hand.filter(c=>c!==low);
+  const pre=p.hand.find(c=>suitOf(c)!=='R')||p.hand[0];
+  p.firstTrickCard=pre; p.hand=p.hand.filter(c=>c!==pre);
+  logMsg(`${p.name}가 마지막 트릭용 카드를 따로 두고, 첫 트릭에 낼 카드를 골랐습니다`);
+}
+function aiSimAll(seat){
+  const p=G.players[seat];
+  const others=G.players.filter(x=>x.seat!==seat&&x.char);
+  if(!others.length) return;
+  const mine=p.hand.slice().sort((a,b)=>rankOf(a)-rankOf(b)).slice(0,others.length);
+  const theirs=others.map(q=>q.hand.slice().sort((a,b)=>rankOf(a)-rankOf(b))[0]);
+  mine.forEach(c=>{ p.hand=p.hand.filter(x=>x!==c); });
+  others.forEach((q,i)=>{ if(theirs[i]!=null) q.hand=q.hand.filter(c=>c!==theirs[i]); });
+  others.forEach((q,i)=>{ if(theirs[i]!=null) p.hand.push(theirs[i]); if(mine[i]) q.hand.push(mine[i]); sortHand(q); });
+  sortHand(p);
+  logMsg(`${p.name}가 모든 캐릭터와 동시에 카드를 교환했습니다`);
+}
+
+function finishSetup(){
+  G.ask=null;
+  G.players.forEach(p=>{ sortHand(p); if(p.char&&CHARS[p.char].faceup) p.faceup=true; });
+  logMsg('준비 완료 — 트릭테이킹 시작');
+  startRound();
+}
+
+/* ---------- 트릭 진행 ---------- */
+function startRound(){
+  G.phase='play';
+  if(G.mode==='solo'){ G.totalTricks=Math.max(1,Math.round((16+G.deck.length)/G.players.length)); }
+  else { G.totalTricks=Math.max(1,Math.max(...G.players.map(p=>p.hand.length-(p.char&&CHARS[p.char].leftover?leftoverFor(p):0)))); }
+  const ev=CHAPTERS[G.chapter].ev||{};
+  if(ev.saruman){ const s=seatOfChar('gandalf'); if(s!=null) G.players[s].varGoal='saruman'; }
+  if(G.moriaEvent==='doors'){ const s=seatOfChar('gandalf'); if(s!=null) G.players[s].varGoal='doors'; }
+  if(G.moriaEvent==='balin'){ const s=seatOfChar('gimli'); if(s!=null) G.players[s].varGoal='balin'; }
+  const cd=G.players.map(p=>p.char?CHARS[p.char]:null);
+  let leader=null;
+  // 첫 트릭 리드 결정
+  const leaders=G.players.filter(p=>p.char && (CHARS[p.char].leadFirst || p.char==='frodo'));
+  const saruman=CHAPTERS[G.chapter].ev&&CHAPTERS[G.chapter].ev.saruman;
+  if(G.chapter===17&&G.ch18group===2) leader=G.ringSeat;
+  else if(G.ch18group===2) leader=G.ringSeat;
+  else if(saruman) leader=seatOfChar('gandalf');
+  else if(leaders.length) leader=leaders[0].seat;
+  else leader=G.ringSeat;
+  if(G.players[leader]&&G.players[leader].firstTrickCard){
+    // 라다가스트의 첫 트릭 카드는 리드가 되지 않음
+  }
+  G.lead=leader;
+  startTrick();
+}
+
+function startTrick(){
+  G.trick={leader:G.lead,cards:[],order:[],omw:null};
+  G.tricks++;
+  // 늙은 버드나무 / 발록 공개
+  if(G.omwDeck.length){
+    G.trick.omw=G.omwDeck.shift();
+    logMsg(`늙은 버드나무가 ${cardName(G.trick.omw)} 카드를 드러냅니다`,'omw');
+  }
+  if(G.balrogDeck.length && G.moriaEvent==='bridge'){
+    const k=(G.players.length>=4)?3:2;
+    G.trick.balrog=[];
+    for(let i=0;i<k;i++){
+      if(!G.balrogDeck.length) G.balrogDeck=shuffle(['S1','S2','S3','S4','S5','S6','S7','S8']);
+      G.trick.balrog.push(G.balrogDeck.shift());
+    }
+    logMsg(`발록이 ${G.trick.balrog.map(cardName).join(', ')} 을(를) 드러냅니다`,'evil');
+  }
+  G.turn=G.lead;
+  advanceTurn(true);
+}
+
+function advanceTurn(first){
+  const n=G.players.length;
+  for(let guard=0;guard<=n+2;guard++){
+    const seat=G.turn;
+    if(seat==null) return;
+    if(G.trick.cards.some(x=>x.s===seat)){ G.turn=(seat+1)%n; continue; }
+    const p=G.players[seat];
+    const hasAuto=(G.tricks===1&&p.firstTrickCard)||(G.totalTricks&&G.tricks===G.totalTricks&&p.reserved);
+    if(p.hand.length===0 && !hasAuto){ G.turn=(seat+1)%n; continue; }
+    if(G.firstTrick && G.tricks===1 && p.firstTrickCard){
+      const c=p.firstTrickCard; p.firstTrickCard=null;
+      placeCard(seat,c,{noFollow:true}); return;
+    }
+    if(G.totalTricks && G.tricks===G.totalTricks && p.reserved){
+      const c=p.reserved; p.reserved=null;
+      placeCard(seat,c,{noFollow:true}); return;
+    }
+    if(p.human){ G.ask={type:'play',seat}; uiRender(); }
+    else setTimeout(()=>{ aiPlay(seat); }, 260);
+    return;
+  }
+  resolveTrick();
+}
+function maxTricks(){
+  const counts=G.players.map(p=>p.hand.length+(p.firstTrickCard?1:0)+(p.reserved?1:0)+(p.tucked?1:0));
+  if(G.mode==='solo') return 1e9;
+  return Math.max(...counts);
+}
+
+function legalCards(seat){
+  const p=G.players[seat], cd=p.char?CHARS[p.char]:null;
+  const cards=p.hand.slice();
+  if(!G.trick||G.trick.cards.length===0){
+    let ok=cards;
+    const onlyRings=cards.every(c=>suitOf(c)==='R');
+    if(!G.ringsBroken && !onlyRings && !(cd&&cd.leadRings)) ok=cards.filter(c=>suitOf(c)!=='R');
+    // 저주: 반지 리드 금지
+    if(p.curse==='witchking') ok=ok.filter(c=>suitOf(c)!=='R');
+    if(p.curse==='terror') ok=ok.filter(c=>suitOf(c)!=='H');
+    if(ok.length===0) ok=cards; // 리드 불가 카드뿐이면 어쩔 수 없이
+    return ok;
+  }
+  if(cd&&cd.noFollow) return cards;
+  const lead=G.trick.leadSuit||suitOf(G.trick.cards[0].c);
+  const follow=cards.filter(c=>suitOf(c)===lead);
+  return follow.length?follow:cards;
+}
+
+function trickWinnerCards(cards){
+  // cards: [{s,c,trump?,light?,boost?}]
+  const lite=cards.find(x=>x.light);
+  if(lite) return lite.s;                       // 에아렌딜의 빛은 1의 반지도 이긴다
+  const r1=cards.find(x=>suitOf(x.c)==='R'&&rankOf(x.c)===1&&x.trump);
+  if(r1) return r1.s;
+  const vs=cards.filter(x=>suitOf(x.c)==='V');
+  if(vs.length && G.riversTrump!==false){
+    let best=vs[0]; vs.forEach(x=>{ if(rankOf(x.c)>rankOf(best.c)) best=x; });
+    return best.s;
+  }
+  const lead=suitOf(cards[0].c);
+  let win=null, bestR=-1;
+  cards.forEach(x=>{
+    if(suitOf(x.c)!==lead) return;
+    const r=rankOf(x.c)+(x.boost||0);
+    if(r>bestR){ bestR=r; win=x; }
+  });
+  return win?win.s:cards[0].s;
+}
+
+function placeCard(seat,c,opts={}){
+  const p=G.players[seat];
+  /* 선물 효과 (자동) */
+  const gift=p.gift, leadNow=G.trick&&G.trick.cards.length?G.trick.leadSuit:null;
+  if(gift==='light'&&leadNow==='S'&&!G.giftsUsed.light&&suitOf(c)!=='R'){ opts.light=true; G.giftsUsed.light=true; logMsg('에아렌딜의 빛이 어둠을 밀어냅니다','gift'); }
+  if((gift==='bow'&&suitOf(c)==='F')||(gift==='box'&&suitOf(c)==='H')||(gift==='strands'&&suitOf(c)==='M')){
+    if(!G.giftsUsed[gift]){
+      const cur=G.trick&&G.trick.cards.length?G.trick.cards.reduce((a,x)=>suitOf(x.c)===leadNow?Math.max(a,rankOf(x.c)):a,0):0;
+      if(rankOf(c)<=cur && rankOf(c)+2>cur){ opts.boost=2; G.giftsUsed[gift]=true; logMsg('선물의 힘이 카드를 밀어 올립니다','gift'); }
+    }
+  }
+  /* 눈가림 (챕터 15): 김리는 뒷면으로 낸다 */
+  const ev=CHAPTERS[G.chapter].ev||{};
+  if(ev.blindfold&&p.char==='gimli'&&!(suitOf(c)==='R'&&opts.trump)) opts.faceDown=true;
+  p.hand=p.hand.filter(x=>x!==c);
+  if(!G.trick.cards.length) G.trick.leadSuit=suitOf(c);
+  G.trick.cards.push({s:seat,c,trump:!!opts.trump,faceDown:!!opts.faceDown});
+  if(suitOf(c)==='R') G.ringsBroken=true;
+  if(G.trick.cards.length===1) G.trick.leadSuit=suitOf(c);
+  G.ask=null;
+  const nm=cardName(c);
+  logMsg(`${p.name} → ${nm}${opts.trump?' (절대반지의 힘!)':''}`,opts.trump?'ring':'play');
+  uiRender();
+  // 트릭 종료?
+  const remaining=G.players.filter(x=>x.hand.length>0).length;
+  if(G.trick.cards.length>=G.players.length || (remaining===0)){
+    setTimeout(resolveTrick,320); return;
+  }
+  const n=G.players.length; G.turn=(seat+1)%n;
+  setTimeout(()=>advanceTurn(false),opts.instant?0:150);
+}
+
+function resolveTrick(){
+  if(!G.trick||G.trick.cards.length===0) return;
+  const cards=G.trick.cards.slice();
+  let win=trickWinnerCards(cards);
+  let omwWin=false;
+  if(G.trick.omw){
+    const wc=cards.find(x=>x.s===win);
+    if(wc && rankOf(wc.c)<rankOf(G.trick.omw) && !(suitOf(wc.c)==='R'&&rankOf(wc.c)===1&&wc.trump)){
+      omwWin=true;
+    }
+  }
+  const trickNo=G.tricks;
+  cards.forEach(x=>{ x.reveal=true; });
+  G.history=G.history||[];
+  G.history.push({no:trickNo,winner:omwWin?-1:win,cards});
+  if(omwWin){
+    G.discard.push(...cards.map(x=>x.c));
+    logMsg(`늙은 버드나무가 트릭을 가져갑니다 (${cardName(G.trick.omw)} 이상 필요)`,'evil');
+    G.lead=G.trick.leader;
+  }else{
+    const w=G.players[win];
+    w.won.push(...cards.map(x=>x.c));
+    logMsg(`${w.name}가 트릭 ${trickNo} 획득`,'win');
+    G.lead=win;
+    // 페티 볼저: 마지막 카드로 이기면 왼쪽이 리드
+    if(w.char==='fatty' && w.hand.length===0) G.lead=(win+1)%G.players.length;
+  }
+  G.lastTrick={no:trickNo,winner:omwWin?-1:win,cards,omw:omwWin}; G.firstTrick=false;
+  // 발록 합계
+  if(G.trick.balrog){
+    const sum=cards.reduce((a,x)=>a+rankOf(x.c),0);
+    const bs=G.trick.balrog.reduce((a,c)=>a+rankOf(c),0);
+    if(sum<bs){ G.balrogFail=true; logMsg(`발록의 힘 ${bs} > 원정대 ${sum} — 원정대가 무너집니다!`,'evil'); }
+  }
+  G.trick.cards=cards; // 연출용 유지
+  uiRender();
+  setTimeout(()=>{
+    G.trick=null;
+    if(G.mode==='solo') refillSolo();
+    if(roundOver()){ endRound(); return; }
+    startTrick();
+  },760);
+}
+
+function refillSolo(){
+  if(!G.deck.length) return;
+  G.players.forEach(p=>{
+    if(p.hand.length>0||true){ if(G.deck.length){ p.hand.push(G.deck.shift()); sortHand(p); } }
+  });
+}
+
+function roundOver(){
+  if(G.tricks>=(G.totalTricks||99)) return true;
+  if(G.mode==='solo') return G.players.every(p=>p.hand.length===0) && G.deck.length===0;
+  return G.players.every(p=>p.hand.length===0 || (leftoverFor(p)>0 && p.hand.length<=leftoverFor(p)));
+}
+function leftoverFor(p){
+  const cd=p.char?CHARS[p.char]:null; if(!cd) return 0;
+  if(cd.leftover==='lost') return (CHAPTERS[G.chapter].ev&&CHAPTERS[G.chapter].ev.barrow)?5:(G.lost.length||1);
+  return cd.leftover||0;
+}
+
+function sortHand(p){ p.hand.sort((a,b)=>{ const oi=SUIT_ORDER.indexOf(suitOf(a)), oj=SUIT_ORDER.indexOf(suitOf(b)); return oi!==oj?oi-oj:rankOf(a)-rankOf(b); }); }
+
+/* ---------- 라운드 종료 ---------- */
+function endRound(){
+  G.phase='over';
+  const results=G.players.map(p=>({seat:p.seat,p,res:checkGoal(p)}));
+  const failed=results.filter(r=>!r.res.ok);
+  let mithrilSaved=false;
+  if(failed.length && !G.mithrilUsed){
+    const hasMithril=G.players.some(p=>p.gift==='mithril');
+    if(hasMithril){
+      G.mithrilUsed=true; mithrilSaved=true;
+      logMsg('미스릴 셔츠의 힘으로 실패한 목표 1개를 구했습니다','gift');
+    }
+  }
+  const stillFailed=mithrilSaved?failed.slice(1):failed;
+  G.result={results,ok:stillFailed.length===0&&!G.balrogFail,saved:mithrilSaved,balrog:G.balrogFail};
+  uiRender();
+  if(G.result.ok){
+    const ch=CHAPTERS[G.chapter];
+    if(ch.victory==='short'){ chapterClear(); }
+    else if(ch.victory==='special'){
+      G.ch18done.push(G.ch18group);
+      if(G.ch18done.length>=2) chapterClear();
+      else { G.round++; logMsg('한 무리 완료 — 다음 무리로 이어갑니다'); G.ch18group=null; uiRender(); }
+    } else {
+      // long: 완료 캐릭터 기록
+      results.forEach(r=>{ if(r.res.ok && !G.completeChars.includes(r.p.char)) G.completeChars.push(r.p.char); });
+      const need=needChars().filter(c=>!G.completeChars.includes(c));
+      if(need.length===0) chapterClear();
+      else { logMsg('완료한 캐릭터를 기록했습니다 — 라운드를 이어갑니다'); }
+    }
+  }
+  if(typeof uiResult==='function') uiResult();
+}
+function needChars(){
+  const ch=CHAPTERS[G.chapter];
+  if(G.ch18chars) return G.ch18chars.filter(c=>c!=='frodo'||true);
+  return ch.chars.filter(c=>!(ch.optional||[]).includes(c));
+}
+function chapterClear(){
+  G.phase='clear';
+  G.result&&(G.result.clear=true);
+  Progress.unlock(G.chapter+1);
+  logMsg('챕터 클리어!');
+  if(typeof uiCelebrate==='function') uiCelebrate();
+}
+
+/* ============================================================
+   목표 판정 · 협력 AI
+   ============================================================ */
+
+function trickCount(seat){ return (G.history||[]).filter(h=>h.winner===seat).length; }
+function wonCards(seat){ return G.players[seat].won; }
+function threatVal(p){ return p&&p.threat?p.threat.v:0; }
+function goalOf(p){ return p.char?CHARS[p.char].goal:{k:'none'}; }
+function goalText(p){
+  if(!p.char) return '';
+  if(p.varGoal==='saruman') return '1~8 숫자 카드를 각각 1장 이상 획득';
+  if(p.varGoal==='doors') return '언덕·산맥·숲 카드를 각각 1장 이상 획득';
+  if(p.varGoal==='balin') return '연속 숫자의 산맥 카드 4장 이상 획득';
+  const g=CHARS[p.char].goal, v=threatVal(p);
+  switch(g.k){
+    case 'ringsGE': return `반지 카드 ${g.n==='frodo'?(G.players.length===4?2:4):g.n}장 이상 획득`;
+    case 'tricksGE': return `트릭 ${g.n}개 이상 획득`;
+    case 'tricksGEno1': return `트릭 ${g.n}개 이상 획득 (1의 반지는 금지)`;
+    case 'fewest': return '가장 적은 트릭 획득 (동률 가능)';
+    case 'tricksRange': return g.a==='threat'?`트릭 정확히 ${v}개 획득`:`트릭 ${g.a}~${g.b}개 획득`;
+    case 'suitCardThreat': return `${v}의 ${SUITNAME[g.suit]} 카드 획득`;
+    case 'rankCardsGEThreat': return `숫자 ${v} 카드 ${g.n}장 이상 획득`;
+    case 'lastTrickSuit': return `마지막 트릭에 ${SUITNAME[g.suit]} 카드를 냄`;
+    case 'sameSuitGE': return `같은 무늬 ${g.n}장 이상 획득 + 그 무늬를 손에 남김`;
+    case 'consecTricks': return `트릭 ${g.n}개를 연속으로 획득`;
+    case 'underhill': return '반지가 든 트릭만 획득 (반지 없는 트릭 획득 금지)';
+    case 'lastN': return `마지막 ${g.n}트릭 중 1개 이상 획득`;
+    case 'moreFewer': return `위협 ${v}보다 ${p.threatAnnounce==='more'?'많게':'적게'} 트릭 획득`;
+    case 'suitExact': return `${SUITNAME[g.suit]} 카드 정확히 ${g.n}장 획득`;
+    case 'allWinRings': return '모든 캐릭터가 반지 카드 1장 이상 획득';
+    case 'mostSuit': return `${SUITNAME[g.suit]} 카드를 가장 많이 획득 (동률 불가)`;
+    case 'lastTrickNo1': return '마지막 트릭 획득 (1의 반지 금지)';
+    case 'tricksWithSuitGE': return `${SUITNAME[g.suit]} 카드가 든 트릭 ${g.n}개 이상 획득`;
+    case 'rankEach18': return '1~8 숫자 카드를 각각 1장 이상 획득';
+    case 'mountConsec': return '연속 숫자의 산맥 카드 4장 이상 획득';
+    case 'neitherMostNorFewest': return '가장 많지도 가장 적지도 않은 트릭 수';
+    case 'sameRankGE': return `같은 숫자 카드 ${g.n}장 이상 획득`;
+    case 'twoSuitThreat': return `${v}의 ${g.suits.map(s=>SUITNAME[s]).join('·')} 카드 획득`;
+    case 'zeroAllOthers': return '트릭 0개 · 다른 모두는 1개 이상';
+    case 'lastTrickNoRings': return '마지막 트릭 획득 (반지 카드 금지)';
+    case 'none': return '목표 없음';
+  }
+  return '';
+}
+
+function checkGoal(p){
+  if(!p||!p.char) return {ok:true,prog:''};
+  const g=goalOf(p), w=wonCards(p.seat), cnt=trickCount(p.seat);
+  if(p.varGoal==='saruman'||p.varGoal==='doors'||p.varGoal==='balin'){
+    if(p.varGoal==='saruman'){
+      const ranks=new Set(w.map(rankOf)); let n=0; for(let r=1;r<=8;r++) if(ranks.has(r)) n++;
+      return {ok:n>=8,prog:`숫자 ${n}/8`};
+    }
+    if(p.varGoal==='doors'){
+      const got=['H','M','F'].map(s=>w.some(c=>suitOf(c)===s));
+      return {ok:got.every(Boolean),prog:['언덕','산맥','숲'].map((n,i)=>`${n} ${got[i]?'✓':'✗'}`).join(' · ')};
+    }
+    if(p.varGoal==='balin'){
+      const rs=w.filter(c=>suitOf(c)==='M').map(rankOf).sort((a,b)=>a-b);
+      let best=1,run=1; for(let i=1;i<rs.length;i++){ if(rs[i]===rs[i-1]+1){run++;best=Math.max(best,run);} else if(rs[i]!==rs[i-1]) run=1; }
+      return {ok:best>=4,prog:`연속 산맥 ${best}/4`};
+    }
+  }
+  const ringN=w.filter(c=>suitOf(c)==='R').length;
+  const suitN=s=>w.filter(c=>suitOf(c)===s).length;
+  const last=(G.history||[])[G.history.length-1];
+  const isLastWin=last&&last.winner===p.seat;
+  const ok=(v)=>({ok:!!v,prog:''});
+  switch(g.k){
+    case 'ringsGE': {
+      let n=ringN;
+      if(G.players.some(x=>x.char==='samwise')){ G.players.filter(x=>x.char==='samwise').forEach(x=>{ if(x.seat!==p.seat) n+=wonCards(x.seat).filter(c=>suitOf(c)==='R').length; }); }
+      const need=g.n==='frodo'?(G.players.length===4?2:4):g.n;
+      return {ok:n>=need,prog:`반지 ${n}/${need}`};
+    }
+    case 'tricksGE': return {ok:cnt>=g.n,prog:`트릭 ${cnt}/${g.n}`};
+    case 'tricksGEno1': return {ok:cnt>=g.n&&!w.includes('R1'),prog:`트릭 ${cnt}/${g.n}${w.includes('R1')?' · 1의 반지 획득!':''}`};
+    case 'fewest': {
+      const others=G.players.filter(x=>x.seat!==p.seat).map(x=>trickCount(x.seat));
+      const mn=Math.min(...others, cnt);
+      return {ok:cnt<=Math.min(...others),prog:`트릭 ${cnt} (최소 ${Math.min(...others)})`};
+    }
+    case 'tricksRange': {
+      const a=g.a==='threat'?threatVal(p):g.a, b=g.b==='threat'?threatVal(p):g.b;
+      return {ok:cnt>=a&&cnt<=b,prog:`트릭 ${cnt} (목표 ${a}${a===b?'':`~${b}`})`};
+    }
+    case 'suitCardThreat': {
+      const v=threatVal(p), has=w.some(c=>suitOf(c)===g.suit&&rankOf(c)===v);
+      return {ok:has,prog:`${v}의 ${SUITNAME[g.suit]} ${has?'획득':'미획득'}`};
+    }
+    case 'rankCardsGEThreat': {
+      const v=threatVal(p), n=w.filter(c=>rankOf(c)===v).length;
+      return {ok:n>=g.n,prog:`숫자 ${v} 카드 ${n}/${g.n}`};
+    }
+    case 'lastTrickSuit': {
+      if(!last) return {ok:false,prog:'마지막 트릭 없음'};
+      const has=last.cards.some(x=>x.s===p.seat&&suitOf(x.c)===g.suit);
+      return {ok:!!has,prog:has?'마지막 트릭에 숲 카드 냄':'마지막 트릭에 숲 없음'};
+    }
+    case 'sameSuitGE': {
+      let best=0,bestS=null;
+      for(const s of ['H','M','F','S','R','V']){ const n=suitN(s); if(n>best){best=n;bestS=s;} }
+      const keep=p.hand.some(c=>suitOf(c)===bestS);
+      return {ok:best>=g.n&&(!g.keep||keep),prog:`같은 무늬 ${best}/${g.n}${g.keep?(keep?' · 손에 남김':' · 손에 없음'):''}`};
+    }
+    case 'consecTricks': {
+      const wins=(G.history||[]).filter(h=>h.winner===p.seat).map(h=>h.no).sort((a,b)=>a-b);
+      let run=1,best=1;
+      for(let i=1;i<wins.length;i++){ if(wins[i]===wins[i-1]+1){ run++; best=Math.max(best,run);} else run=1; }
+      const total=wins.length;
+      return {ok:total===g.n&&best>=g.n,prog:`트릭 ${total}개 · 최장 연속 ${best}`};
+    }
+    case 'underhill': {
+      const ringT=w.filter(c=>suitOf(c)==='R').length? true:false;
+      // 트릭 단위 판정
+      const myTricks=(G.history||[]).filter(h=>h.winner===p.seat);
+      const bad=myTricks.filter(h=>!h.cards.some(x=>suitOf(x.c)==='R')).length;
+      const good=myTricks.filter(h=>h.cards.some(x=>suitOf(x.c)==='R')).length;
+      return {ok:good>=1&&bad===0,prog:`반지 트릭 ${good} · 반지 없는 트릭 ${bad}`};
+    }
+    case 'lastN': {
+      const lastN=(G.history||[]).slice(-g.n);
+      return {ok:lastN.some(h=>h.winner===p.seat),prog:`마지막 ${g.n}트릭 중 ${lastN.filter(h=>h.winner===p.seat).length}개`};
+    }
+    case 'moreFewer': {
+      const v=threatVal(p); const more=p.threatAnnounce==='more';
+      return {ok:more?cnt>v:cnt<v,prog:`트릭 ${cnt} (${more?'많게':''}${!more?'적게':''} > ${v} 기준)`};
+    }
+    case 'suitExact': return {ok:suitN(g.suit)===g.n,prog:`${SUITNAME[g.suit]} ${suitN(g.suit)}/${g.n}`};
+    case 'allWinRings': {
+      const bad=G.players.filter(x=>x.char&&wonCards(x.seat).every(c=>suitOf(c)!=='R'));
+      return {ok:bad.length===0,prog:bad.length?`${bad.length}명 반지 없음`:'모두 반지 획득'};
+    }
+    case 'mostSuit': {
+      const mine=suitN(g.suit);
+      const others=G.players.filter(x=>x.seat!==p.seat).map(x=>wonCards(x.seat).filter(c=>suitOf(c)===g.suit).length);
+      return {ok:mine>Math.max(...others,0),prog:`${SUITNAME[g.suit]} ${mine} (최대 ${Math.max(...others,0)})`};
+    }
+    case 'lastTrickNo1': return {ok:isLastWin&&!w.includes('R1'),prog:isLastWin?'마지막 트릭 획득':'마지막 트릭 미획득'};
+    case 'tricksWithSuitGE': {
+      const n=(G.history||[]).filter(h=>h.winner===p.seat&&h.cards.some(x=>suitOf(x.c)===g.suit)).length;
+      return {ok:n>=g.n,prog:`${SUITNAME[g.suit]} 트릭 ${n}/${g.n}`};
+    }
+    case 'rankEach18': {
+      const ranks=new Set(w.map(rankOf)); let n=0; for(let r=1;r<=8;r++) if(ranks.has(r)) n++;
+      return {ok:n>=8,prog:`숫자 ${n}/8`};
+    }
+    case 'mountConsec': {
+      const rs=w.filter(c=>suitOf(c)==='M').map(rankOf).sort((a,b)=>a-b);
+      let best=1,run=1; for(let i=1;i<rs.length;i++){ if(rs[i]===rs[i-1]+1){run++;best=Math.max(best,run);} else if(rs[i]!==rs[i-1]) run=1; }
+      return {ok:best>=4,prog:`연속 산맥 ${best}/4`};
+    }
+    case 'neitherMostNorFewest': {
+      const all=G.players.map(x=>trickCount(x.seat));
+      const mn=Math.min(...all), mx=Math.max(...all);
+      return {ok:cnt>mn&&cnt<mx,prog:`트릭 ${cnt} (최소 ${mn} · 최대 ${mx})`};
+    }
+    case 'sameRankGE': {
+      const m={}; w.forEach(c=>{ m[rankOf(c)]=(m[rankOf(c)]||0)+1; });
+      const best=Math.max(0,...Object.values(m));
+      return {ok:best>=g.n,prog:`같은 숫자 최대 ${best}/${g.n}`};
+    }
+    case 'twoSuitThreat': {
+      const v=threatVal(p);
+      const got=g.suits.map(s=>w.some(c=>suitOf(c)===s&&rankOf(c)===v));
+      return {ok:got.every(Boolean),prog:g.suits.map((s,i)=>`${SUITNAME[s]} ${got[i]?'✓':'✗'}`).join(' · ')};
+    }
+    case 'zeroAllOthers': {
+      const others=G.players.filter(x=>x.seat!==p.seat);
+      const bad=others.filter(x=>trickCount(x.seat)===0);
+      return {ok:cnt===0&&bad.length===0,prog:`내 트릭 ${cnt}${bad.length?' · 0트릭 '+bad.length+'명':''}`};
+    }
+    case 'lastTrickNoRings': {
+      const ringW=w.some(c=>suitOf(c)==='R');
+      return {ok:isLastWin&&!ringW,prog:isLastWin?'마지막 트릭 획득':'마지막 트릭 미획득'};
+    }
+    case 'none': return {ok:true,prog:'목표 없음'};
+  }
+  return {ok:false,prog:''};
+}
+
+/* ---------- 위협 ---------- */
+function initThreatDeck(kind){
+  const max=kind==='br'?4:7;
+  G.threatDeck=[]; for(let v=1;v<=max;v++) G.threatDeck.push({v,kind});
+  shuffle(G.threatDeck);
+}
+function requiredCardMissing(p,suit,v){
+  return G.lost.includes(suit+v);
+}
+function drawThreat(seat, suitCheck){
+  const ch=CHAPTERS[G.chapter];
+  if(!G.threatDeck||!G.threatDeck.length) initThreatDeck(ch.threat||'th');
+  if(!G.threatDeck.length) initThreatDeck(ch.threat||'th');
+  let t=G.threatDeck.pop();
+  if(suitCheck && requiredCardMissing(G.players[seat],suitCheck,t.v)){
+    const alt=G.threatDeck.filter(x=>!requiredCardMissing(G.players[seat],suitCheck,x.v));
+    t=alt.length?alt[alt.length-1]:t;
+    G.threatDeck=G.threatDeck.filter(x=>x!==t);
+  }
+  return t;
+}
+function aiThreat(seat,task){
+  const p=G.players[seat], g=goalOf(p);
+  const suitCheck=(g.k==='suitCardThreat')?g.suit:null;
+  if(g.k==='suitCardThreat'){ /* 목표 카드가 잃어버린 카드면 다시 뽑기 */ }
+  if(task.choose){ // 아라곤: 원하는 값 선택
+    if(!G.threatDeck||!G.threatDeck.length) initThreatDeck(CHAPTERS[G.chapter].threat||'th');
+    const want=Math.max(1,Math.min(3,Math.round(p.hand.length/3)));
+    G.threatDeck.sort((a,b)=>Math.abs(a.v-want)-Math.abs(b.v-want));
+    p.threat=G.threatDeck.shift(); shuffle(G.threatDeck);
+  } else if(task.two){
+    const a=drawThreat(seat,null), b=drawThreat(seat,null);
+    p.threat=a.v<=b.v?a:b; p.threatAlt=a.v<=b.v?b:a;
+  } else {
+    const cd=p.char?CHARS[p.char]:null;
+    let sc=null;
+    if(cd&&cd.goal&&cd.goal.k==='suitCardThreat') sc=cd.goal.suit;
+    if(cd&&cd.goal&&cd.goal.k==='twoSuitThreat'){
+      // 둘 중 하나라도 잃어버린 카드면 다시
+      let t=drawThreat(seat,null);
+      let guard=0;
+      while(guard++<20 && cd.goal.suits.some(s=>requiredCardMissing(p,s,t.v))) t=drawThreat(seat,null);
+      p.threat=t;
+    } else p.threat=drawThreat(seat,sc);
+  }
+  if(p.char==='strider'){ p.threatAnnounce = p.threat.v>=2?'fewer':'more'; }
+  if(p.char==='aragorn'&&p.gift==='sword'){ p.threat={v:2,kind:'sword'}; }
+  logMsg(`${p.name}가 위협 카드 ${p.threat?p.threat.v:'?'} 을(를) 뽑았습니다`,'threat');
+}
+
+/* ---------- AI: 카드 플레이 ---------- */
+function trickRings(cards){ return cards.filter(x=>suitOf(x.c)==='R').length; }
+function trickHas(cards,suit){ return cards.some(x=>suitOf(x.c)===suit); }
+function simulateWinner(cards){
+  let w=trickWinnerCards(cards);
+  if(G.trick&&G.trick.omw){
+    const wc=cards.find(x=>x.s===w);
+    if(wc && rankOf(wc.c)<rankOf(G.trick.omw) && !(suitOf(wc.c)==='R'&&rankOf(wc.c)===1&&wc.trump)) w=-1;
+  }
+  return w;
+}
+function utilFor(p,winSeat,cards,isLast){
+  const g=goalOf(p), me=p.seat===winSeat, cnt=trickCount(p.seat), v=threatVal(p);
+  let u=0;
+  switch(g.k){
+    case 'ringsGE': if(me) u+=trickRings(cards)*1.5; else if(trickRings(cards)) u-=0.85; break;
+    case 'tricksGE': if(me) u+=0.75; break;
+    case 'tricksGEno1': if(me) u+= (cards.some(x=>x.c==='R1')?-2.5:0.75); break;
+    case 'fewest': if(me) u-=1.15; break;
+    case 'tricksRange': {
+      const a=g.a==='threat'?v:g.a, b=g.b==='threat'?v:g.b;
+      if(me) u+= (cnt+1<=b)?0.95:-2.2;
+      break;
+    }
+    case 'suitCardThreat': {
+      const has=cards.some(x=>suitOf(x.c)===g.suit&&rankOf(x.c)===v);
+      if(has) u+= me?2.4:-1.1;
+      break;
+    }
+    case 'twoSuitThreat': {
+      (g.suits||[]).forEach(s=>{ if(cards.some(x=>suitOf(x.c)===s&&rankOf(x.c)===v)) u+= me?1.7:-0.9; });
+      break;
+    }
+    case 'rankCardsGEThreat': {
+      const n=cards.filter(x=>rankOf(x.c)===v).length;
+      if(n) u+= me?0.9*n:-0.25*n;
+      break;
+    }
+    case 'lastTrickSuit': if(isLast&&me) u+=1.5; break;
+    case 'sameSuitGE': if(me) u+=0.5; break;
+    case 'consecTricks': if(me) u+= cnt<3?0.75:-1.3; break;
+    case 'underhill': if(me) u+= trickRings(cards)?1.7:-3.2; break;
+    case 'lastN': if(isLast&&me) u+=1.3; break;
+    case 'moreFewer': if(me) u+= (p.threatAnnounce==='more'? (cnt+1>v?0.8:-0.5) : (cnt+1<v?0.8:-0.5)); break;
+    case 'suitExact': if(me) u+=cards.filter(x=>suitOf(x.c)===g.suit).length*1.0; break;
+    case 'allWinRings': if(me&&trickRings(cards)) u+=0.85; break;
+    case 'mostSuit': if(me) u+=cards.filter(x=>suitOf(x.c)===g.suit).length*0.9; break;
+    case 'lastTrickNo1': if(isLast&&me) u+=cards.some(x=>x.c==='R1')?-3:1.9; break;
+    case 'lastTrickNoRings': if(isLast&&me) u+=trickRings(cards)?-3:1.9; break;
+    case 'tricksWithSuitGE': if(me&&trickHas(cards,g.suit)) u+=0.95; break;
+    case 'rankEach18': if(me) u+=0.55; break;
+    case 'mountConsec': if(me) u+=0.5; break;
+    case 'neitherMostNorFewest': if(me) u-=0.55; break;
+    case 'sameRankGE': if(me) u+=0.45; break;
+    case 'zeroAllOthers': if(me) u-=2.4; else if(cnt===0) u+=0.35; break;
+    case 'none': break;
+  }
+  return u;
+}
+function aiBestPlay(seat){
+  const p=G.players[seat];
+  const legal=legalCards(seat);
+  const cards0=G.trick?G.trick.cards.slice():[];
+  const isLast=G.tricks===(G.totalTricks||maxTricks());
+  let best=legal[0], bestScore=-1e9, bestTrump=false;
+  for(const c of legal){
+    for(const trump of (suitOf(c)==='R'&&rankOf(c)===1?[false,true]:[false])){
+      const sim=cards0.concat([{s:seat,c,trump}]);
+      const win=simulateWinner(cards0.concat([{s:seat,c,trump}]));
+      let score=0;
+      G.players.forEach(q=>{ score+=utilFor(q,win,sim,isLast); });
+      // 리드일 때: 동료가 원하는 무늬를 열어 준다
+      if(cards0.length===0){
+        const lead=suitOf(c);
+        G.players.forEach(q=>{
+          if(q.seat===seat||!q.char) return;
+          const g=goalOf(q);
+          if(g.k==='ringsGE'&&lead==='R'&&G.ringsBroken) score+=1.25;
+          if(g.k==='suitCardThreat'&&g.suit===lead&&rankOf(c)<6) score+=0.25;
+          if(g.k==='tricksWithSuitGE'&&g.suit===lead&&rankOf(c)<5) score+=0.2;
+        });
+        if(lead==='R'&&!G.ringsBroken) score-=5;
+        // 반지가 아직 열리지 않았고 프로도가 반지를 필요로 하면 반지를 흘려 반지를 연다
+        const needRing=G.players.some(q=>q.char&&goalOf(q).k==='ringsGE'&&!checkGoal(q).ok);
+        if(!G.ringsBroken&&needRing&&suitOf(c)==='R') score+=0.5;
+      }
+      // 높은 카드를 아끼는 편향
+      score -= rankOf(c)*0.012;
+      if(win===seat) score -= 0.05;
+      // 발록 합계
+      if(G.trick&&G.trick.balrog){
+        const sum=sim.reduce((a,x)=>a+rankOf(x.c),0);
+        const bs=G.trick.balrog.reduce((a,x)=>a+rankOf(x),0);
+        if(sum<bs) score-=2.5;
+      }
+      if(suitOf(c)==='R'&&rankOf(c)===1&&trump&&p.char==='frodo'){
+        const g=goalOf(p); if(g.k==='ringsGE'&&!checkGoal(p).ok) score+=2.6;
+      }
+      if(score>bestScore){ bestScore=score; best=c; bestTrump=trump; }
+    }
+  }
+  return {c:best,trump:bestTrump};
+}
+function aiPlay(seat){
+  if(!G.trick) return;
+  if(G.trick.cards.some(x=>x.s===seat)) return;
+  const {c,trump}=aiBestPlay(seat);
+  if(!c) return;
+  placeCard(seat,c,{trump});
+}
+
+/* ---------- AI: 캐릭터 선택 ---------- */
+function aiPickChar(seat,avail){
+  const p=G.players[seat];
+  const hand=p.hand.map(card);
+  const score=id=>{
+    const cd=CHARS[id]; let s=0;
+    if((CHAPTERS[G.chapter].star||[]).includes(id)) s+=2;
+    const g=cd.goal;
+    const hi=hand.filter(c=>c.r>=6).length, lo=hand.filter(c=>c.r<=3).length, rings=hand.filter(c=>c.s==='R').length;
+    switch(g.k){
+      case 'tricksGE': case 'tricksGEno1': s+=hi*0.6; break;
+      case 'fewest': s+=lo*0.5; break;
+      case 'tricksRange': s+=1; break;
+      case 'suitCardThreat': s+=hand.filter(c=>c.s===g.suit).length*0.35; break;
+      case 'twoSuitThreat': s+=hand.filter(c=>g.suits.includes(c.s)).length*0.3; break;
+      case 'sameSuitGE': case 'mostSuit': s+=hand.filter(c=>c.s===(g.suit||'F')).length*0.4; break;
+      case 'ringsGE': s+=rings*0.7; break;
+      case 'tricksWithSuitGE': s+=hand.filter(c=>c.s===g.suit).length*0.35; break;
+      case 'suitExact': s+=hand.filter(c=>c.s===g.suit).length*0.3; break;
+      case 'lastTrickSuit': s+=hand.filter(c=>c.s===g.suit).length*0.25; break;
+      case 'zeroAllOthers': s-=hand.filter(c=>c.r>=6).length*0.4; break;
+      default: s+=0.5;
+    }
+    if(id==='frodo'&&seat!==G.ringSeat) s-=99;
+    if(id==='frodo'&&seat===G.ringSeat) s+=5;
+    return s+Math.random()*0.8;
+  };
+  avail.sort((a,b)=>score(b)-score(a));
+  chooseChar(seat,avail[0]);
+}
+
+/* ---------- AI: 교환 ---------- */
+function usableTargets(seat,task){
+  let list=task.who?task.who.slice():G.players.filter(x=>x.seat!==seat&&x.char).map(x=>x.seat);
+  list=list.filter(s=>s!=null&&s!==seat&&G.players[s].char);
+  if(task.not){ const bad=task.not.map(k=>seatOfChar(k)).filter(x=>x!=null); list=list.filter(s=>!bad.includes(s)); }
+  // 저주: 교환 불가
+  list=list.filter(s=>G.players[s].curse!=='wraith'&&G.players[seat].curse!=='wraith');
+  return list;
+}
+function lowestCard(p){
+  return p.hand.slice().sort((a,b)=>rankOf(a)-rankOf(b))[0];
+}
+function cardHelps(p,c){
+  if(!p||!p.char) return 0;
+  const g=goalOf(p), v=threatVal(p);
+  const s=suitOf(c), r=rankOf(c);
+  switch(g.k){
+    case 'suitCardThreat': return (s===g.suit&&r===v)?3:0;
+    case 'twoSuitThreat': return (g.suits.includes(s)&&r===v)?2.5:0;
+    case 'ringsGE': return s==='R'?2.2:0;
+    case 'underhill': return s==='R'?1.2:0;
+    case 'sameSuitGE': case 'mostSuit': return 0.6;
+    case 'tricksGE': case 'tricksGEno1': return r>=6?1.0:0;
+    case 'suitExact': return s===g.suit?1.4:0;
+    case 'tricksWithSuitGE': return s===g.suit?1.2:0;
+    case 'lastTrickSuit': return s===g.suit?1.0:0;
+    case 'fewest': return r<=3?0.5:0;
+  }
+  return 0;
+}
+function bestGiveCard(from,to){
+  let best=null,bs=-1;
+  from.hand.forEach(c=>{ const v=cardHelps(to,c)-rankOf(c)*0.02; if(v>bs){bs=v;best=c;} });
+  if(bs<0.35) best=lowestCard(from);
+  return best;
+}
+function aiExchange(seat,task){
+  const p=G.players[seat];
+  const targets=usableTargets(seat,task);
+  if(!targets.length){ logMsg(`${p.name}가 교환할 상대가 없습니다`); return; }
+  const times=task.twice?2:1;
+  for(let i=0;i<times;i++){
+    const tt=i===0?targets[0]:targets[Math.floor(Math.random()*targets.length)];
+    if(!p.hand.length) break;
+    const q=G.players[tt];
+    const give=bestGiveCard(p,q);
+    if(q.human && G.mode!=='online'){
+      G.ask={type:'giveback',seat:tt,from:seat,card:give};
+      logMsg(`${p.name}가 ${q.name}에게 카드 1장을 건넵니다`);
+      uiRender();
+      return; // 태스크는 유지, 응답 뒤 완료
+    }
+    if(!q.hand.length){ p.hand.push(give); break; }
+    const back=lowestCard(q);
+    doExchange(seat,tt,give,back);
+  }
+}
+
+/* ---------- AI 목표 진행 판단(별 토큰) ---------- */
+function goalStar(p){
+  const r=checkGoal(p);
+  return r.ok;
+}
+
+/* ============================================================
+   온라인 협동 (Firebase Realtime Database, 방장 권한 처리)
+   ============================================================ */
+const FB_URL='https://suzume-jong-default-rtdb.firebaseio.com';
+const FB_PATH='lotr-rooms';
+UI.lobby=false;
+
+const Online={
+  active:false,isHost:false,mySeat:0,code:null,db:null,ref:null,
+  clientId:'c'+Math.random().toString(36).slice(2,10),
+  name:'',players:[],listeners:[],presRef:null,joinedAt:0,lastCastAt:0,
+  init(){
+    if(this.db) return true;
+    if(typeof firebase==='undefined') return false;
+    try{ if(!firebase.apps||!firebase.apps.length) firebase.initializeApp({databaseURL:FB_URL});
+      this.db=firebase.database(); return true; }catch(e){ return false; }
+  },
+  initUI(){},
+  listen(path,ev,cb){
+    const r=this.ref.child(path);
+    const h=r.on(ev,cb,err=>console.warn('[FB]',ev,err));
+    this.listeners.push([r,ev,h]);
+  },
+  offAll(){ for(const [r,ev,h] of this.listeners){ try{ r.off(ev,h); }catch(e){} } this.listeners=[];
+    if(this.presRef){ try{ this.presRef.onDisconnect().cancel(); this.presRef.remove(); }catch(e){} this.presRef=null; } },
+
+  /* ---------- 로비 ---------- */
+  openLobby(){
+    UI.lobby=true;
+    const m=$('#modal'), mc=$('#modalCard');
+    m.classList.add('on');
+    mc.innerHTML=`<h3 class="mt">온라인 협동</h3>
+      <p class="ms">방 코드로 최대 4명이 함께합니다. 빈자리는 AI 동료가 채웁니다.</p>
+      <div style="display:grid;gap:8px">
+        <input id="onName" placeholder="이름" maxlength="10" style="padding:12px;border-radius:12px;border:1px solid rgba(217,180,90,.3);background:rgba(0,0,0,.25);color:#f5ecd8;font-size:13px">
+        <div style="display:flex;gap:8px">
+          <input id="onCode" placeholder="방 코드" maxlength="6" style="flex:1;padding:12px;border-radius:12px;border:1px solid rgba(217,180,90,.3);background:rgba(0,0,0,.25);color:#f5ecd8;font-size:13px;text-transform:uppercase">
+          <button class="btn ghost" id="onJoin" style="flex:0 0 96px">참가</button>
+        </div>
+        <button class="btn gold" id="onCreate">방 만들기</button>
+        <button class="btn ghost" id="onClose">닫기</button>
+      </div>
+      <div id="onStatus" class="ms" style="margin-top:12px"></div>
+      <div id="onPlayers" style="margin-top:10px"></div>`;
+    $('#onName').value=this.name||'';
+    $('#onClose').onclick=()=>{ UI.lobby=false; closeModal(); };
+    $('#onCreate').onclick=()=>{ this.name=($('#onName').value||'방장').slice(0,10); this.createRoom(); };
+    $('#onJoin').onclick=()=>{ this.name=($('#onName').value||'참가자').slice(0,10); this.joinRoom($('#onCode').value); };
+  },
+  setStatus(t){ const e=$('#onStatus'); if(e) e.textContent=t; },
+  renderLobby(){
+    const box=$('#onPlayers'); if(!box) return;
+    const seatRow=[0,1,2,3].map(s=>{
+      const p=this.players.find(x=>x.seat===s);
+      return `<div class="rrow"><span class="mk">${p?'●':'○'}</span><span class="nn">${esc(p?p.name:'빈자리 (AI)')}</span><span class="pp">좌석 ${s+1}</span></div>`;
+    }).join('');
+    box.innerHTML=seatRow+(this.isHost?`<div class="mbtns" style="margin-top:10px"><button class="btn gold" id="onStart">게임 시작</button></div>`
+      :`<div class="ms" style="margin-top:10px">방장이 시작하기를 기다리는 중…</div>`);
+    const st=$('#onStart'); if(st) st.onclick=()=>this.startGame();
+  },
+  async genCode(){
+    for(let i=0;i<8;i++){
+      const c=Math.random().toString(36).slice(2,7).toUpperCase().replace(/[^A-Z0-9]/g,'');
+      if(c.length<4) continue;
+      try{ const s=await this.db.ref(FB_PATH+'/'+c).once('value'); if(!s.exists()) return c; }catch(e){ return null; }
+    }
+    return null;
+  },
+  async createRoom(){
+    if(!this.init()){ this.setStatus('온라인 모듈을 불러오지 못했습니다. (인터넷 연결 확인)'); return; }
+    this.setStatus('방을 만드는 중…');
+    const code=await this.genCode();
+    if(!code){ this.setStatus('방을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.'); return; }
+    this.active=true; this.isHost=true; this.mySeat=0; this.code=code;
+    this.ref=this.db.ref(FB_PATH+'/'+code);
+    const me={seat:0,name:this.name||'방장',clientId:this.clientId};
+    this.players=[me];
+    try{
+      await this.ref.set({meta:{host:this.clientId,status:'lobby',createdAt:Date.now(),chapter:Progress.max()},players:{0:me}});
+    }catch(e){ this.active=false; this.isHost=false; this.ref=null; this.setStatus('방을 만들지 못했습니다. (권한/네트워크)'); return; }
+    this.listen('joinRequests','child_added',s=>this.onJoin(s));
+    this.listen('actions','child_added',s=>this.onAction(s));
+    this.listen('presence','child_removed',s=>this.onGone(s));
+    this.presence();
+    this.setStatus('방 코드 · '+code);
+    this.renderLobby();
+  },
+  async joinRoom(raw){
+    const code=(raw||'').trim().toUpperCase();
+    if(code.length<4){ this.setStatus('방 코드를 입력해 주세요.'); return; }
+    if(!this.init()){ this.setStatus('온라인 모듈을 불러오지 못했습니다.'); return; }
+    this.ref=this.db.ref(FB_PATH+'/'+code);
+    let snap; try{ snap=await this.ref.once('value'); }catch(e){ this.setStatus('서버에 연결하지 못했습니다.'); this.ref=null; return; }
+    const room=snap.val();
+    if(!room||!room.meta){ this.setStatus('방을 찾을 수 없습니다. 코드('+code+')를 확인해 주세요.'); this.ref=null; return; }
+    this.active=true; this.isHost=false; this.code=code; this.joinedAt=Date.now();
+    this.players=Object.keys(room.players||{}).map(k=>Object.assign({seat:+k},room.players[k]));
+    this.listen('players','value',s=>{ const v=s.val(); if(v){ this.players=Object.keys(v).map(k=>Object.assign({},v[k],{seat:+k})); this.renderLobby(); } });
+    this.listen('assign/'+this.clientId,'value',s=>{ const v=s.val(); if(v&&v.seat!=null){ this.mySeat=v.seat; this.presence(); this.setStatus('좌석 '+(v.seat+1)+' 배정'); this.renderLobby(); } });
+    this.listen('reject/'+this.clientId,'value',s=>{ if(s.val()){ this.setStatus('방이 가득 찼습니다.'); this.leave(); } });
+    this.listen('cast/'+this.clientId,'value',s=>{ const v=s.val(); if(v&&v.json) this.onCast(v); });
+    this.listen('meta/status','value',s=>{ if(s.val()==='playing'&&this.active) this.setStatus('게임이 시작되었습니다…'); });
+    const me={seat:null,name:this.name||'참가자',clientId:this.clientId};
+    this.players.push(me); this.renderLobby();
+    this.presence();
+    try{ await this.ref.child('joinRequests').push({name:me.name,clientId:this.clientId,at:Date.now()}); }
+    catch(e){ this.offAll(); this.active=false; this.setStatus('참가에 실패했습니다.'); }
+  },
+  onJoin(snap){
+    const req=snap.val(); try{ snap.ref.remove(); }catch(e){}
+    if(!req||!this.isHost||!this.ref) return;
+    const exist=this.players.find(p=>p.clientId===req.clientId);
+    if(exist&&exist.seat!=null){ this.ref.child('assign/'+req.clientId).set({seat:exist.seat}).catch(()=>{}); return; }
+    const free=[1,2,3].find(s=>!this.players.some(p=>p.seat===s));
+    if(free==null){ this.ref.child('reject/'+req.clientId).set(1).catch(()=>{}); return; }
+    const p={seat:free,name:(req.name||('모험가'+(free+1))).slice(0,10),clientId:req.clientId};
+    this.players=this.players.filter(x=>x.clientId!==req.clientId).concat([p]);
+    this.ref.child('players/'+free).set(p).catch(()=>{});
+    this.ref.child('assign/'+req.clientId).set({seat:free}).catch(()=>{});
+    this.renderLobby();
+  },
+  onGone(snap){
+    if(!this.isHost) return;
+    const gone=this.players.find(p=>p.clientId===snap.key);
+    if(!gone) return;
+    this.players=this.players.filter(p=>p.clientId!==snap.key);
+    if(gone.seat!=null) try{ this.ref.child('players/'+gone.seat).remove(); }catch(e){}
+    this.renderLobby();
+    if(G&&G.mode==='online'&&G.players[gone.seat]){ G.players[gone.seat].human=false; logMsg(`${G.players[gone.seat].name} 님이 나가 AI가 이어받습니다`); this.cast(); }
+  },
+  presence(){
+    if(!this.ref) return;
+    const r=this.ref.child('presence/'+this.clientId);
+    r.set({seat:this.mySeat,name:this.name,at:Date.now()}).catch(()=>{});
+    try{ r.onDisconnect().remove(); }catch(e){}
+    this.presRef=r;
+  },
+
+  /* ---------- 게임 시작 ---------- */
+  startGame(){
+    const humans=this.players.filter(p=>p.seat!=null);
+    const names=[0,1,2,3].map(s=>{ const p=humans.find(x=>x.seat===s); return p?p.name:['아라고른','레골라스','김리','보로미르'][s]||('동료 '+s); });
+    const chapter=Math.min(Progress.max(),CHAPTERS.length-1);
+    newGame('online',chapter,{count:4,names});
+    G.online={isHost:true,mySeat:0,code:this.code,clientId:this.clientId};
+    G.players.forEach(p=>{ p.human=humans.some(h=>h.seat===p.seat); });
+    G.players[0].human=true;
+    this.active=true; this.isHost=true;
+    this.ref.child('meta').update({status:'playing',chapter}).catch(()=>{});
+    UI.lobby=false; closeModal(); show('game'); uiRender();
+  },
+
+  /* ---------- 방장: 상태 전송 ---------- */
+  scheduleCast(){ clearTimeout(this._ct); this._ct=setTimeout(()=>this.cast(),70); },
+  cast(){
+    if(!this.isHost||!this.ref||!G) return;
+    const humans=this.players.filter(p=>p.seat!=null&&p.clientId!==this.clientId);
+    humans.forEach(h=>{
+      try{
+        const view=serializeFor(h.seat);
+        this.ref.child('cast/'+h.clientId).set({json:JSON.stringify(view),askSeat:G.ask&&G.ask.seat,at:Date.now()}).catch(()=>{});
+      }catch(e){ console.warn('cast',e); }
+    });
+  },
+  onCast(v){
+    try{
+      const st=JSON.parse(v.json);
+      G=st; G.online={isHost:false,mySeat:this.mySeat,code:this.code,clientId:this.clientId};
+      UI.lobby=false; closeModal(); show('game'); uiRender();
+    }catch(e){ console.warn('onCast',e); }
+  },
+  send(action,payload){
+    if(!this.ref) return;
+    this.ref.child('actions').push({seat:this.mySeat,clientId:this.clientId,action,payloadJson:JSON.stringify(payload||{}),at:Date.now()}).catch(()=>{});
+  },
+  act(action,payload){
+    if(this.isHost) return hostAct(this.mySeat,action,payload);
+    this.send(action,payload);
+  },
+  onAction(snap){
+    const msg=snap.val(); try{ snap.ref.remove(); }catch(e){}
+    if(!msg||!this.isHost) return;
+    const p=this.players.find(x=>x.seat===msg.seat&&x.clientId===msg.clientId);
+    if(!p) return;
+    let payload={}; try{ payload=JSON.parse(msg.payloadJson||'{}'); }catch(e){}
+    hostAct(msg.seat,msg.action,payload);
+  },
+  leave(){
+    this.offAll(); this.active=false; this.isHost=false; this.code=null; this.ref=null; this.players=[];
+    UI.lobby=false; closeModal();
+  }
+};
+window.Online=Online;
+window.openOnline=()=>Online.openLobby();
+
+function serializeFor(viewSeat){
+  const base={};
+  for(const k of Object.keys(G)){
+    if(k==='online') continue;
+    base[k]=G[k];
+  }
+  const copy=JSON.parse(JSON.stringify(base));
+  copy.players=copy.players.map((p,i)=>({...p, hand: p.seat===viewSeat?p.hand:p.hand.map(()=>'??'),
+    ...(p.seat===viewSeat?{}:{tucked:p.tucked?'??':null})}));
+  copy.viewSeat=viewSeat;
+  return copy;
+}
+function hostAct(seat,action,payload){
+  if(!G||G.mode!=='online') return;
+  if(action==='char'){ if(G.ask&&G.ask.type==='char'&&G.ask.seat===seat){ chooseChar(seat,payload.id); setTimeout(()=>Online.cast(),120); } return; }
+  if(action==='play'){
+    if(!(G.ask&&G.ask.type==='play'&&G.ask.seat===seat)) return;
+    const p=G.players[seat];
+    if(!legalCards(seat).includes(payload.card)) return;
+    if(payload.card==='R1'){ G.ask={type:'ring',seat,card:'R1'}; uiRender(); Online.cast(); return; }
+    placeCard(seat,payload.card,{});
+    setTimeout(()=>Online.cast(),60);
+    return;
+  }
+  if(action==='ring'){
+    if(!(G.ask&&G.ask.type==='ring'&&G.ask.seat===seat)) return;
+    const card=G.ask.card;
+    if(payload.trump) playWithTrump(seat,card,true); else { G.ask=null; placeCard(seat,card,{}); }
+    G.ask=null; uiRender(); setTimeout(()=>Online.cast(),80);
+    return;
+  }
+}
+
+/* ============================================================
+   UI · 연출 · 사운드
+   ============================================================ */
+let UI={sel:null,exch:null,donate:null,seenStars:{},lastLog:-1,mode:'ai',sound:true,help:false};
+let uiLogDirty=false;
+
+const $=s=>document.querySelector(s);
+const el=(t,c,h)=>{const e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e;};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+
+/* ---------------- 사운드 ---------------- */
+const SND={ctx:null,master:null,noise:null,on:true};
+function ac(){
+  if(!UI.sound) return null;
+  try{
+    if(!SND.ctx){
+      const A=window.AudioContext||window.webkitAudioContext; if(!A) return null;
+      SND.ctx=new A();
+      const comp=SND.ctx.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=4; comp.connect(SND.ctx.destination);
+      SND.master=SND.ctx.createGain(); SND.master.gain.value=.8; SND.master.connect(comp);
+      const len=SND.ctx.sampleRate*2, b=SND.ctx.createBuffer(1,len,SND.ctx.sampleRate), d=b.getChannelData(0);
+      for(let i=0;i<len;i++) d[i]=Math.random()*2-1; SND.noise=b;
+    }
+    if(SND.ctx.state==='suspended') SND.ctx.resume();
+  }catch(e){ return null; }
+  return SND.ctx;
+}
+function env(g,t,a,peak,dec){ g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(Math.max(peak,.0002),t+a); g.gain.exponentialRampToValueAtTime(.0001,t+a+dec); }
+function nz(t,o){
+  const c=SND.ctx; const s=c.createBufferSource(); s.buffer=SND.noise;
+  const f=c.createBiquadFilter(); f.type=o.type||'bandpass'; f.frequency.setValueAtTime(o.f||2000,t); if(o.f2) f.frequency.exponentialRampToValueAtTime(o.f2,t+.2); f.Q.value=o.q||1;
+  const g=c.createGain(); env(g,t,o.a||.004,o.peak||.3,o.dec||.08);
+  s.connect(f); f.connect(g); g.connect(SND.master); s.start(t,Math.random()); s.stop(t+.4);
+}
+function tone(t,f,dur,peak,type,f2){
+  const c=SND.ctx; const o=c.createOscillator(); o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+  if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  const g=c.createGain(); env(g,t,.006,peak||.2,dur);
+  o.connect(g); g.connect(SND.master); o.start(t); o.stop(t+dur+.06);
+}
+function sfx(kind){
+  const c=ac(); if(!c) return; const t=c.currentTime+.01;
+  if(kind==='card'){ nz(t,{f:3600,f2:1600,q:.7,peak:.12,a:.01,dec:.05}); nz(t+.02,{type:'highpass',f:1400,q:.6,peak:.4,a:.002,dec:.03}); nz(t+.02,{type:'lowpass',f:700,q:.6,peak:.3,a:.003,dec:.05}); return; }
+  if(kind==='select'){ tone(t,1320,.05,.12,'triangle'); return; }
+  if(kind==='trick'){ nz(t,{f:2200,f2:1100,q:.6,peak:.1,a:.04,dec:.14}); tone(t+.05,587,.5,.14,'sine'); tone(t+.13,880,.6,.1,'sine'); return; }
+  if(kind==='star'){ [1319,1661,1976].forEach((f,i)=>tone(t+i*.06,f,.5,.14,'sine')); return; }
+  if(kind==='ring'){ // 절대반지
+    tone(t,55,1.1,.35,'sine',42); tone(t,110,.9,.18,'triangle',70);
+    [523,659,784,1047,1319,1568].forEach((f,i)=>tone(t+.05+i*.05,f,1.2,.09,'sine'));
+    nz(t,{f:400,f2:4000,q:.4,peak:.22,a:.25,dec:.9});
+    return; }
+  if(kind==='fail'){ tone(t,160,1.6,.3,'sawtooth',55); nz(t,{type:'lowpass',f:400,q:.5,peak:.3,a:.3,dec:1.2}); tone(t+.2,110,1.4,.2,'sine',40); return; }
+  if(kind==='clear'){ [392,523,659,784,1047].forEach((f,i)=>tone(t+i*.11,f,1.4,.16,'sine')); tone(t,196,2,.1,'triangle'); return; }
+  if(kind==='ui'){ tone(t,880,.06,.09,'triangle'); return; }
+  if(kind==='bad'){ tone(t,220,.2,.18,'square',140); return; }
+}
+
+/* ---------------- FX ---------------- */
+function fxAura(){ const d=el('div','aura'); document.body.appendChild(d); setTimeout(()=>d.remove(),1200); }
+function fxShake(){ const a=$('#app'); if(!a) return; a.classList.add('shake'); setTimeout(()=>a.classList.remove('shake'),460); }
+function fxDark(){ const d=el('div','dark-veil'); document.body.appendChild(d); setTimeout(()=>d.remove(),950); }
+function fxRunes(txt,n){
+  for(let i=0;i<(n||10);i++){
+    const r=el('div','rune',['◯','ᚱ','✦','᛭','◈'][i%5]);
+    r.style.left=(40+Math.random()*20)+'%'; r.style.top=(45+Math.random()*18)+'%';
+    r.style.animationDelay=(i*40)+'ms'; document.body.appendChild(r); setTimeout(()=>r.remove(),1600);
+  }
+}
+function fxFly(fromR,toR,html){
+  const d=el('div','flyer',html);
+  d.style.left=fromR.left+'px'; d.style.top=fromR.top+'px'; d.style.width=fromR.width+'px'; d.style.height=fromR.height+'px';
+  document.body.appendChild(d);
+  requestAnimationFrame(()=>{
+    const dx=toR.left-fromR.left, dy=toR.top-fromR.top;
+    const sx=toR.width/fromR.width, sy=toR.height/fromR.height;
+    d.style.transform=`translate(${dx}px,${dy}px) scale(${sx},${sy})`;
+    d.style.opacity='.95';
+  });
+  setTimeout(()=>d.remove(),520);
+}
+function flyCardTo(fromEl, selector){
+  if(!fromEl||!selector) return;
+  const r=fromEl.getBoundingClientRect(); const t=document.querySelector(selector);
+  if(!t) return; const tr=t.getBoundingClientRect();
+  fxFly(r,tr,fromEl.outerHTML);
+}
+function toast(txt,ms){
+  let t=$('#toast'); if(!t){ t=el('div','toast'); t.id='toast'; document.body.appendChild(t); }
+  t.textContent=txt; t.classList.add('on'); clearTimeout(toast._t);
+  toast._t=setTimeout(()=>t.classList.remove('on'),ms||2200);
+}
+
+/* ---------------- 카드 마크업 ---------------- */
+function cardHTML(c,cls){
+  const s=suitOf(c), r=rankOf(c);
+  const one=(s==='R'&&r===1);
+  const art = s==='V' ? 'assets/suit-forests.jpg' : (SUITS[s]?SUITS[s].art:'assets/card-back.jpg');
+  return `<div class="card ${cls||''} ${one?'one-ring':''}" data-c="${c}">
+    <img class="art" src="${art}" alt="">
+    <div class="bars"></div>
+    <span class="rk">${r===9?'9':r}</span>
+    <span class="stx">${SUITS[s]?SUITS[s].ico:''}</span>
+  </div>`;
+}
+function cardBackHTML(cls){ return `<div class="card ${cls||''} facedown"><img class="art" src="assets/card-back.jpg" alt=""></div>`; }
+
+/* ---------------- 홈 ---------------- */
+function renderHome(){
+  const maxCh=Progress.max();
+  const total=CHAPTERS.length;
+  const done=Math.min(maxCh,total);
+  $('#progCard').innerHTML=`
+    <div class="ring"></div>
+    <div class="pc-t">
+      <b>${done>=total?'모든 챕터 완료':`챕터 ${Math.min(maxCh+1,total)} / ${total}`}</b>
+      <span>${done>=total?'원정대의 여정을 모두 마쳤습니다':CHAPTERS[Math.min(maxCh,total-1)].ko}</span>
+      <div class="bar"><i style="width:${Math.round(done/total*100)}%"></i></div>
+    </div>`;
+  $('#modeBtns').innerHTML=`
+    <button class="mode" data-mode="ai"><div class="em">🤝</div><div><b>AI 동료 4인 협동</b><span>나 + 협력 AI 3명 · 4인 규칙</span></div><div class="chev">›</div></button>
+    <button class="mode" data-mode="solo"><div class="em">🕯️</div><div><b>공식 솔로 · 4핸드</b><span>룰북 p.22 그대로 · 4개 손패 운영</span></div><div class="chev">›</div></button>
+    <button class="mode" data-mode="online"><div class="em">🌐</div><div><b>온라인 협동</b><span>방 코드로 최대 4명 · 빈자리 AI</span></div><div class="chev">›</div></button>`;
+  $('#chapGrid').innerHTML=CHAPTERS.map((c,i)=>{
+    const locked=i>maxCh;
+    return `<button class="ch ${locked?'locked':''} ${i<maxCh?'done':''} ${i===maxCh?'next':''}" data-ch="${i}">
+      <b>CHAPTER ${c.n}</b><span>${esc(c.ko)}</span><small>${c.victory==='long'?'롱':c.victory==='special'?'특별':'숏'}${c.bonus?' · 보너스':''}</small>
+    </button>`;
+  }).join('');
+  $('#rulesBox').innerHTML=`<b>규칙 요약</b> — 37장 메인 덱(언덕·산맥·숲·어둠 1~8, 반지 1~5)에서 잃어버린 카드 1장을 공개하고, 4인은 9장씩 나눕니다. 선 무늬를 따라야 하고 가장 높은 카드가 트릭을 이깁니다.
+   반지 무늬는 누군가 반지를 낸 뒤에만 리드할 수 있고, <b>1의 반지</b>는 낼 때 이 트릭을 이길지(트럼프) 질지 고를 수 있습니다. 모든 캐릭터의 목표를 달성하면 챕터 클리어.`;
+  document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{
+    const m=b.dataset.mode;
+    if(m==='online'){ openOnline(); return; }
+    UI.mode=m; startChapter(Math.min(maxCh,total-1),m);
+  });
+  document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.ch;
+    if(i>Progress.max()){ toast('아직 잠긴 챕터입니다'); return; }
+    startChapter(i,UI.mode||'ai');
+  });
+  show('home');
+}
+function mySeat(){ if(G&&G.mode==='online'&&G.online&&G.online.mySeat!=null) return G.online.mySeat; return 0; }
+function show(which){
+  $('#scr-home').classList.toggle('on',which==='home');
+  $('#scr-game').classList.toggle('on',which==='game');
+  window.scrollTo(0,0);
+}
+
+/* ---------------- 게임 시작 ---------------- */
+function startChapter(idx,mode){
+  idx=Math.max(0,Math.min(CHAPTERS.length-1,idx));
+  UI.mode=mode||'ai'; UI.seenStars={}; UI.lastLog=-1;
+  newGame(UI.mode,idx,{names:UI.mode==='solo'?['손패 1','손패 2','손패 3','손패 4']:null});
+  show('game'); uiRender(); ac();
+}
+
+/* ---------------- 렌더 ---------------- */
+function uiRender(){
+  if(!G) return;
+  const ch=CHAPTERS[G.chapter];
+  $('#gChap').textContent=`챕터 ${ch.n} · ${ch.ko}`;
+  $('#gSub').textContent=`라운드 ${G.round} · ${G.mode==='solo'?'솔로 4핸드':G.mode==='online'?'온라인':'AI 협동'}${G.moriaEvent?' · '+MORIA.find(m=>m.id===G.moriaEvent).ko:''}${G.ch18group?' · 무리 '+G.ch18group:''}`;
+  $('#ringToken').classList.toggle('on',G.ringsBroken);
+  renderSeats(); renderTable(); renderMe(); renderHand(); renderStatus(); renderModal();
+  if(G.mode==='online'&&G.online&&G.online.isHost&&window.Online) Online.scheduleCast();
+  if(UI.lastLog!==G.log.length){ UI.lastLog=G.log.length; }
+}
+function renderSeats(){
+  const box=$('#seats'); if(!box) return;
+  const others=G.mode==='solo'?G.players:G.players.filter(p=>p.seat!==0);
+  box.style.gridTemplateColumns=`repeat(${Math.max(1,others.length)},1fr)`;
+  box.innerHTML=others.map(p=>{
+    const cd=p.char?CHARS[p.char]:null;
+    return `<div class="seat ${G.turn===p.seat?'turn':''} ${p.star?'done':''}" data-seat="${p.seat}">
+      ${cd&&cd.art?`<div class="av"><img src="${cd.art}" alt=""></div>`:`<div class="av"><div class="ini">${esc((cd?cd.ko:p.name).slice(0,1))}</div></div>`}
+      <div class="si">
+        <div class="nm">${esc(p.name)}</div>
+        <div class="ch">${cd?esc(cd.ko):'선택 대기'}</div>
+        <div class="tt">트릭 ${trickCount(p.seat)} · 패 ${p.hand.length}</div>
+      </div>
+      ${p.star?'<div class="st"></div>':''}
+      ${p.threat?`<div class="cnt">위협 ${p.threat.v}</div>`:''}
+    </div>`;
+  }).join('');
+}
+function renderTable(){
+  const box=$('#trick'); if(!box) return;
+  const trick=G.trick;
+  const pos={0:'p0',1:'p1',2:'p2',3:'p3'};
+  let h='';
+  if(trick&&trick.cards.length){
+    h=trick.cards.map(x=>{
+      const p=x.s;
+      const fd=x.faceDown&&!x.reveal;
+      return fd?cardBackHTML(pos[p]):cardHTML(x.c,pos[p]);
+    }).join('');
+    // 승자 표시
+    if(G.lastTrick&&G.trick&&G.trick.cards.length===G.players.length){ }
+  }
+  box.innerHTML=h;
+  // 정보줄
+  const ti=$('#tblInfo');
+  let info='';
+  if(trick){
+    const lead=G.players[trick.leader];
+    info=`트릭 ${G.tricks} · 리드 ${esc(lead.name)}`;
+    if(trick.omw) info+=` · 늙은 버드나무 ${cardName(trick.omw)}`;
+  }
+  ti.textContent=info;
+  // 늙은 버드나무/발록
+  const ob=$('#omwBox'); let oh='';
+  if(trick&&trick.omw) oh+=`<div class="mini"><img src="${SUITS.F.art}"></div><span>${rankOf(trick.omw)} 필요</span>`;
+  if(trick&&trick.balrog) oh+=trick.balrog.map(c=>`<div class="mini"><img src="${SUITS.S.art}"></div>`).join('')+`<span>발록 ${trick.balrog.reduce((a,c)=>a+rankOf(c),0)}</span>`;
+  ob.innerHTML=oh;
+}
+function renderMe(){
+  const seat=G.mode==='online'?mySeat():activeSeat();
+  const p=G.players[seat]||G.players[0];
+  const cd=p.char?CHARS[p.char]:null;
+  const box=$('#meChar');
+  if(!cd){ box.innerHTML=`<div class="mi"><div class="nm">${esc(p.name)}</div><div class="gl">캐릭터를 고르는 중…</div></div>`; return; }
+  const g=checkGoal(p);
+  const chips=[];
+  if(p.threat) chips.push(`<span class="chip threat">위협 ${p.threat.v}${p.char==='strider'?' · '+(p.threatAnnounce==='more'?'많게':'적게'):''}</span>`);
+  if(p.gift) chips.push(`<span class="chip gift">${esc(GIFTS[p.gift]?GIFTS[p.gift].ko:p.gift)}</span>`);
+  if(p.curse) chips.push(`<span class="chip curse">저주 · ${esc(CURSES[p.curse].ko)}</span>`);
+  if(p.tucked) chips.push(`<span class="chip">품에 든 카드 1</span>`);
+  if(p.reserved) chips.push(`<span class="chip">마지막 트릭 예약</span>`);
+  const star=!!g.ok;
+  const changed=UI.seenStars[seat]!==star;
+  UI.seenStars[seat]=star;
+  box.innerHTML=`
+    ${cd.art?`<div class="av"><img src="${cd.art}" alt=""></div>`:`<div class="av"><div class="ini">${esc(cd.ko.slice(0,1))}</div></div>`}
+    <div class="mi">
+      <div class="nm">${esc(cd.ko)} <span style="font-weight:400;color:#b79ecb;font-size:10px">${esc(cd.sub||'')}</span></div>
+      <div class="gl">${esc(goalText(p))}</div>
+      <div class="chips">${chips.join('')}</div>
+    </div>
+    <div class="trk"><b>${trickCount(p.seat)}</b><span>TRICKS</span><span style="display:block;margin-top:2px;color:#cbb7e0">${esc(g.prog||'')}</span></div>
+    <div class="starbadge ${star?'on':''}"></div>`;
+  if(star&&changed&&UI.seenStars[seat]) { /* 새 별 */ }
+}
+function renderHand(){
+  const seat=G.mode==='online'?mySeat():activeSeat();
+  const p=G.players[seat];
+  const box=$('#hand'); if(!box) return;
+  const playable=(G.ask&&G.ask.type==='play'&&G.ask.seat===seat);
+  const legal=playable?legalCards(seat):[];
+  let h='';
+  if(G.mode==='solo'){
+    // 다른 손패 공개
+    h+=`<div class="solohands" style="width:100%">`+G.players.filter(x=>x.seat!==seat).map(x=>{
+      const cd=x.char?CHARS[x.char]:null;
+      return `<div class="shrow"><b>${esc(cd?cd.ko:x.name)}</b>${x.hand.map(c=>cardHTML(c,'tiny')).join('')}</div>`;
+    }).join('')+`</div>`;
+  }
+  h+=`<div style="display:flex;gap:5px;align-items:flex-end;min-width:100%">`;
+  p.hand.forEach(c=>{
+    const can=playable&&legal.includes(c);
+    h+=cardHTML(c, can?'playable':'dim');
+  });
+  h+=`</div>`;
+  box.innerHTML=h;
+  if(playable){
+    box.querySelectorAll('.card.playable').forEach(e=>{
+      e.onclick=()=>uiPlay(seat,e.dataset.c,e);
+    });
+  }
+  if(G.mode==='solo'&&G.ask&&G.ask.type==='exch'&&G.ask.seat!==seat){ /* 교환 모달에서 처리 */ }
+}
+function renderStatus(){
+  const s=$('#status');
+  if(!s) return;
+  if(G.ask&&G.ask.type==='play'){
+    const p=G.players[G.ask.seat];
+    s.textContent=`${p.name} 차례 — 카드를 고르세요${G.trick&&G.trick.cards.length?' (리드 '+SUITNAME[G.trick.leadSuit]+')':''}`;
+    return;
+  }
+  if(G.phase==='clear'){ s.textContent='챕터 클리어!'; return; }
+  if(G.phase==='over'){ s.textContent='라운드 종료 — 목표를 확인하세요'; return; }
+  const t=G.players.find(x=>x.seat===G.turn);
+  s.textContent=t?`${t.name}가 카드를 고르는 중…`:'';
+}
+function activeSeat(){
+  if(G.ask&&G.ask.seat!=null) return G.ask.seat;
+  if(G.mode==='solo') return G.turn!=null?G.turn:0;
+  if(G.mode==='online') return G.online&&G.online.mySeat!=null?G.online.mySeat:0;
+  return 0;
+}
+
+/* ---------------- 카드 내기 ---------------- */
+function uiPlay(seat,cardId,elm){
+  if(!G.ask||G.ask.type!=='play'||G.ask.seat!==seat) return;
+  if(G.mode==='online'&&G.online&&!G.online.isHost){ sfx('card'); Online.act('play',{card:cardId}); return; }
+  const p=G.players[seat];
+  if(cardId==='R1'){
+    const legal=legalCards(seat);
+    // 절대반지의 힘 선택
+    G.ask={type:'ring',seat,card:cardId};
+    uiRender(); return;
+  }
+  const rec=elm?elm.getBoundingClientRect():null;
+  sfx('card');
+  placeCard(seat,cardId,{});
+  if(rec){ flyCardTo({outerHTML:cardHTML(cardId)}, `.trick .card[data-c="${cardId}"]`); }
+}
+function playWithTrump(seat,cardId,trump){
+  sfx(trump?'ring':'card');
+  if(trump){ fxAura(); fxRunes('◯',12); fxShake(); }
+  placeCard(seat,cardId,{trump});
+  G.ask=null; uiRender();
+}
+
+/* ---------------- 모달 ---------------- */
+function closeModal(){ $('#modal').classList.remove('on'); }
+function renderModal(){
+  const m=$('#modal'), mc=$('#modalCard');
+  if(UI.lobby) return;
+  if(!G){ closeModal(); return; }
+  if(G.phase==='clear'&&G.result){ m.classList.add('on'); mc.innerHTML=clearHTML(); bindClear(); return; }
+  if(G.phase==='over'&&G.result){ m.classList.add('on'); mc.innerHTML=resultHTML(); bindResult(); return; }
+  if(!G.ask){ closeModal(); return; }
+  const a=G.ask;
+  if(G.mode==='online'&&a.seat!=null&&mySeat()!==a.seat){
+    m.classList.add('on');
+    mc.innerHTML=`<h3 class="mt">기다리는 중</h3><p class="ms">${esc(G.players[a.seat]?G.players[a.seat].name:'다른')} 님의 차례입니다…</p>`;
+    return;
+  }
+  let html='',binder=null;
+  if(a.type==='char'){ html=charPickHTML(a); binder=bindChar; }
+  else if(a.type==='threat'){ html=threatHTML(a); binder=bindThreat; }
+  else if(a.type==='exch'){ html=exchHTML(a); binder=bindExch; }
+  else if(a.type==='giveback'){ html=givebackHTML(a); binder=bindGiveback; }
+  else if(a.type==='donate'){ html=donateHTML(a); binder=bindDonate; }
+  else if(a.type==='passright'){ html=pickCardHTML('오른쪽 이웃에게 건넬 카드','모두 동시에 오른쪽 이웃에게 카드 1장을 건넵니다.',activeSeat()); binder=bindPassRight; }
+  else if(a.type==='tuck'){ html=pickCardHTML('품에 넣을 카드','이 카드는 손패로 쓰지 못하고, 필요할 때 꺼내 쓸 수 있습니다.',a.seat); binder=()=>bindPick(a.seat,c=>{const p=G.players[a.seat]; p.tucked=c; p.hand=p.hand.filter(x=>x!==c); G.ask=null; G.tasks.shift(); uiRender(); setTimeout(nextTask,150);});}
+  else if(a.type==='reserve'){ html=reserveHTML(a); binder=bindReserve; }
+  else if(a.type==='simall'){ html=`<h3 class="mt">동시 교환</h3><p class="ms">${esc(CHARS[G.players[a.seat].char].ko)} — 모든 캐릭터와 동시에 카드 1장씩을 맞바꿉니다.</p>
+      <div class="hand" style="justify-content:center;flex-wrap:wrap;min-height:0">${G.players[a.seat].hand.map(c=>cardHTML(c,'picksim')).join('')}</div>
+      <p class="ms" style="margin-top:8px">건넬 카드를 차례로 고르세요 (남은 ${Math.max(0,G.players.filter(x=>x.seat!==a.seat).length-(UI.simN||0))}장)</p>`;
+    binder=()=>{ let n=UI.simN||0; const others=G.players.filter(x=>x.seat!==a.seat&&x.char);
+      document.querySelectorAll('#modal .picksim').forEach(b=>b.onclick=()=>{
+        const p=G.players[a.seat], c=b.dataset.c, q=others[n]; if(!q) return;
+        const back=q.hand.slice().sort((x,y)=>rankOf(x)-rankOf(y))[0];
+        doExchange(a.seat,q.seat,c,back); n++; UI.simN=n;
+        if(n>=others.length){ UI.simN=0; G.ask=null; G.tasks.shift(); uiRender(); setTimeout(nextTask,150); }
+        else uiRender();
+      }); };}
+  else if(a.type==='ring'){ html=ringHTML(a); binder=bindRing; }
+  else if(a.type==='moria'){ html=moriaHTML(a); binder=bindMoria; }
+  else if(a.type==='ch18'){ html=ch18HTML(a); binder=bindCh18; }
+  else if(a.type==='info'){ html=infoHTML(); binder=bindInfo; }
+  else { closeModal(); return; }
+  m.classList.add('on'); mc.innerHTML=html; if(binder) binder(a);
+}
+function bindPick(seat,cb){
+  document.querySelectorAll('#modal .pickcard').forEach(e=>{
+    e.onclick=()=>{ sfx('select'); cb(e.dataset.c); };
+  });
+}
+function pickCardHTML(title,desc,seat,filter){
+  const p=G.players[seat];
+  const cards=filter?p.hand.filter(filter):p.hand;
+  return `<h3 class="mt">${esc(title)}</h3><p class="ms">${esc(desc)}</p>
+    <div class="hand" style="justify-content:center;flex-wrap:wrap;min-height:0;padding:4px">
+      ${cards.map(c=>cardHTML(c,'playable pickcard')).join('')}
+    </div>`;
+}
+function charPickHTML(a){
+  const avail=a.avail;
+  return `<h3 class="mt">캐릭터 선택</h3><p class="ms">${esc(G.players[a.seat].name)}의 캐릭터 · ★ 표시는 반드시 골라야 합니다<br>손패를 보고 달성할 수 있는 목표를 고르세요</p>
+   <div class="charpick">${avail.map(id=>{
+     const c=CHARS[id]; const star=(a.stars||[]).includes(id);
+     return `<button class="cp" data-id="${id}">
+       <div class="top">${c.art?`<div class="av"><img src="${c.art}"></div>`:`<div class="av"><div class="ini">${esc(c.ko.slice(0,1))}</div></div>`}
+       <div><b>${esc(c.ko)}</b><small>${esc(c.sub||'')}</small></div></div>
+       <p>${esc(goalText({char:id,threat:null,threatAnnounce:null}))}</p>
+       ${star?'<span class="star">★ 반드시 선택</span>':''}
+     </button>`;
+   }).join('')}</div>`;
+}
+function bindChar(){ document.querySelectorAll('#modal .cp').forEach(b=>{ b.onclick=()=>{ sfx('select');
+  if(G.mode==='online'&&G.online&&!G.online.isHost){ Online.act('char',{id:b.dataset.id}); return; }
+  chooseChar(G.ask.seat,b.dataset.id); }; }); }
+
+function threatHTML(a){
+  const p=G.players[a.seat];
+  const t=a.task||{};
+  if(t.choose||t.two){
+    const vals=[1,2,3,4,5,6,7];
+    return `<h3 class="mt">위협 카드 선택</h3><p class="ms">${esc(p.name)} — ${t.two?'2장을 뽑아 1장을 고릅니다':'위협 덱에서 원하는 값을 고릅니다'}</p>
+      <div class="mbtns" style="grid-template-columns:repeat(4,1fr);display:grid">
+        ${vals.map(v=>`<button class="btn gold tpick" data-v="${v}">${v}</button>`).join('')}
+      </div>`;
+  }
+  return `<h3 class="mt">위협 카드</h3><p class="ms">${esc(p.name)} — 위협 덱에서 카드를 뽑습니다.</p>
+    <div class="threatCard"><img src="assets/art-rider.jpg"><div class="v">?</div></div>
+    <div class="mbtns"><button class="btn gold" id="mDraw">카드 뽑기</button></div>`;
+}
+function bindThreat(a){
+  const t=a.task||{}; const p=G.players[a.seat];
+  const drawOne=v=>{
+    if(v!=null){ p.threat={v,kind:CHAPTERS[G.chapter].threat||'th'}; }
+    else aiThreat(a.seat,t);
+    if(p.char==='strider'){ if(p.threatAnnounce==null) p.threatAnnounce=p.threat.v>=3?'fewer':'more'; }
+    G.ask=null; G.tasks.shift(); sfx('ui'); uiRender(); setTimeout(nextTask,220);
+  };
+  const d=$('#mDraw'); if(d) d.onclick=()=>{ ac(); drawOne(null); };
+  document.querySelectorAll('#modal .tpick').forEach(b=>b.onclick=()=>{ drawOne(+b.dataset.v); });
+}
+
+function usableTargetsUI(a){
+  return usableTargets(a.seat,a.task);
+}
+function exchHTML(a){
+  const p=G.players[a.seat]; const t=a.task;
+  if(!UI.exch||UI.exch.key!==a.seat){ UI.exch={key:a.seat,stage:'target',target:null,mine:null}; }
+  const st=UI.exch.stage;
+  if(st==='target'){
+    const tg=usableTargetsUI(a);
+    return `<h3 class="mt">카드 교환</h3><p class="ms">${esc(p.name)} — ${esc(CHARS[p.char].setupText||'')}<br>누구와 교환할까요?</p>
+      <div class="mbtns">${tg.map(s=>`<button class="btn ghost tg" data-s="${s}">${esc(G.players[s].name)} · ${esc(CHARS[G.players[s].char].ko)}</button>`).join('')||'<div class="ms">교환할 수 있는 상대가 없습니다</div>'}
+      <button class="btn ghost" id="mSkip">건너뛰기</button></div>`;
+  }
+  return `<h3 class="mt">건넬 카드를 고르세요</h3><p class="ms">${esc(p.name)} → ${esc(G.players[UI.exch.target].name)}</p>
+    <div class="hand" style="justify-content:center;flex-wrap:wrap;min-height:0">
+      ${p.hand.map(c=>cardHTML(c,'playable pickone')).join('')}
+    </div>`;
+}
+function bindExch(a){
+  const t=a.task;
+  document.querySelectorAll('#modal .tg').forEach(b=>b.onclick=()=>{
+    UI.exch.stage='card'; UI.exch.target=+b.dataset.s; sfx('select'); uiRender();
+  });
+  const sk=$('#mSkip'); if(sk) sk.onclick=()=>{ G.tasks.shift(); G.ask=null; UI.exch=null; uiRender(); setTimeout(nextTask,120); };
+  document.querySelectorAll('#modal .pickone').forEach(b=>b.onclick=()=>{
+    const c=b.dataset.c, tt=UI.exch.target, q=G.players[tt];
+    if(q.human){
+      G.ask={type:'giveback',seat:tt,from:a.seat,card:c};
+      UI.exch=null; uiRender(); return;
+    }
+    const p=G.players[a.seat];
+    const back=q.hand.slice().sort((x,y)=>rankOf(x)-rankOf(y))[0];
+    doExchange(a.seat,tt,c,back);
+    G.tasks.shift(); G.ask=null; UI.exch=null; sfx('ui'); uiRender(); setTimeout(nextTask,150);
+  });
+}
+function givebackHTML(a){
+  const p=G.players[a.seat];
+  return `<h3 class="mt">카드를 돌려주세요</h3><p class="ms">${esc(G.players[a.from].name)}가 카드 1장을 건넸습니다.<br>${esc(p.name)} — 돌려줄 카드를 고르세요.</p>
+    <div class="hand" style="justify-content:center;flex-wrap:wrap;min-height:0">
+      ${p.hand.map(c=>cardHTML(c,'playable pickback')).join('')}
+    </div>`;
+}
+function bindGiveback(a){
+  document.querySelectorAll('#modal .pickback').forEach(b=>b.onclick=()=>{
+    doExchange(a.from,a.seat,a.card,b.dataset.c);
+    G.tasks.shift(); G.ask=null; sfx('ui'); uiRender(); setTimeout(nextTask,150);
+  });
+}
+function donateHTML(a){
+  const p=G.players[a.seat];
+  const targets=G.players.filter(x=>x.seat!==a.seat);
+  if(!UI.donate||UI.donate.key!==a.seat) UI.donate={key:a.seat,idx:0};
+  const idx=Math.min(UI.donate.idx,targets.length-1);
+  const tgt=targets[idx];
+  if(!targets.length) return `<h3 class="mt">건넬 상대가 없습니다</h3>`;
+  return `<h3 class="mt">카드를 건네세요 (${idx+1}/${targets.length})</h3><p class="ms">${esc(p.name)} → ${esc(tgt.name)}</p>
+    <div class="hand" style="justify-content:center;flex-wrap:wrap;min-height:0">
+      ${p.hand.map(c=>cardHTML(c,'playable pickdon')).join('')}
+    </div>`;
+}
+function bindDonate(a){
+  const targets=G.players.filter(x=>x.seat!==a.seat);
+  document.querySelectorAll('#modal .pickdon').forEach(b=>b.onclick=()=>{
+    const p=G.players[a.seat]; const c=b.dataset.c;
+    const tgt=targets[UI.donate.idx];
+    p.hand=p.hand.filter(x=>x!==c); tgt.hand.push(c); sortHand(tgt); sortHand(p);
+    UI.donate.idx++;
+    if(UI.donate.idx>=targets.length){ UI.donate=null; G.tasks.shift(); G.ask=null; uiRender(); setTimeout(nextTask,120); }
+    else uiRender();
+  });
+}
+function bindPassRight(){
+  const seat=activeSeat();
+  document.querySelectorAll('#modal .pickcard').forEach(b=>b.onclick=()=>{
+    const p=G.players[seat]; const c=b.dataset.c;
+    const n=G.players.length;
+    G.players.forEach(q=>{ const cc=(q.seat===seat)?c:q.hand.slice().sort((x,y)=>rankOf(x)-rankOf(y))[0]; q.hand=q.hand.filter(x=>x!==cc); q._give=cc; });
+    G.players.forEach(q=>{ q.hand.push(G.players[(q.seat-1+n)%n]._give); sortHand(q); });
+    logMsg('모두 오른쪽 이웃에게 카드 1장을 건넸습니다');
+    G.tasks.shift(); G.ask=null; uiRender(); setTimeout(nextTask,120);
+  });
+}
+function reserveHTML(a){
+  const p=G.players[a.seat];
+  if(!UI.res){ UI.res={key:a.seat,step:0}; }
+  const step=UI.res.step;
+  return `<h3 class="mt">${step===0?'마지막 트릭에 낼 카드':'첫 트릭에 낼 카드'}</h3>
+    <p class="ms">${esc(p.name)} — ${step===0?'마지막 트릭까지 아껴 둘 카드를 고르세요.':'지금 첫 트릭에 낼 카드를 고르세요.'}</p>
+    <div class="hand" style="justify-content:center;flex-wrap:wrap;min-height:0">
+      ${p.hand.map(c=>cardHTML(c,'playable pickres')).join('')}
+    </div>`;
+}
+function bindReserve(a){
+  document.querySelectorAll('#modal .pickres').forEach(b=>b.onclick=()=>{
+    const p=G.players[a.seat], c=b.dataset.c;
+    if(UI.res.step===0){ p.reserved=c; p.hand=p.hand.filter(x=>x!==c); UI.res.step=1; uiRender(); }
+    else { p.firstTrickCard=c; p.hand=p.hand.filter(x=>x!==c); UI.res=null; G.tasks.shift(); G.ask=null; uiRender(); setTimeout(nextTask,120); }
+  });
+}
+function ringHTML(a){
+  const p=G.players[a.seat];
+  return `<h3 class="mt" style="color:#ffe9a8">1의 반지</h3>
+    <p class="ms">절대반지의 힘을 쓸까요?<br>쓴다면 이 트릭을 반드시 가져갑니다.</p>
+    <div style="display:grid;place-items:center;margin:8px 0 4px"><img src="assets/card-ring1.jpg" style="width:104px;border-radius:10px;border:1px solid rgba(246,227,168,.6);box-shadow:0 0 30px rgba(246,227,168,.35)"></div>
+    <div class="mbtns">
+      <button class="btn gold" id="rWin">힘을 쓴다 — 이 트릭을 가져간다</button>
+      <button class="btn ghost" id="rPlain">평범한 1로 낸다</button>
+    </div>`;
+}
+function bindRing(a){
+  const client=(G.mode==='online'&&G.online&&!G.online.isHost);
+  $('#rWin').onclick=()=>{ if(client){ Online.act('ring',{trump:true}); return; } playWithTrump(a.seat,a.card,true); };
+  $('#rPlain').onclick=()=>{ if(client){ Online.act('ring',{trump:false}); return; } G.ask=null; uiRender(); placeCard(a.seat,a.card,{}); };
+}
+function moriaHTML(a){
+  return `<h3 class="mt">모리아 이벤트 선택</h3><p class="ms">라운드에서 시도할 이벤트를 고르세요.</p>
+   <div class="mbtns">${a.opts.map(m=>`<button class="btn ghost mo" data-id="${m.id}"><b>${esc(m.ko)}</b><br><span style="font-size:9.5px;opacity:.8">${esc(m.text)}</span></button>`).join('')}</div>`;
+}
+function bindMoria(){ document.querySelectorAll('#modal .mo').forEach(b=>b.onclick=()=>{ sfx('ui'); applyMoria(b.dataset.id); }); }
+function ch18HTML(a){
+  return `<h3 class="mt">원정대의 붕괴</h3><p class="ms">2개 무리로 나누어 진행합니다. 이번 라운드의 무리를 고르세요.<br>1무리: 프로도 · 보로미르 · 샘와이즈 · 아라곤<br>2무리: 메리아독 · 페레그린 · 레골라스 · 김리</p>
+    <div class="mbtns">${a.opts.map(g=>`<button class="btn gold g18" data-g="${g}">${g}무리 시작</button>`).join('')}</div>`;
+}
+function bindCh18(){ document.querySelectorAll('#modal .g18').forEach(b=>b.onclick=()=>{ sfx('ui'); chooseBreaking(+b.dataset.g); }); }
+
+/* ---------------- 결과 ---------------- */
+function uiResult(){
+  if(G.result&&G.result.ok){ sfx('clear'); }
+  else { sfx('fail'); fxDark(); }
+  uiRender();
+}
+function resultHTML(){
+  const r=G.result;
+  return `<h3 class="mt" style="color:${r.ok?'#bfe8d2':'#f0b3c0'}">${r.ok?'라운드 성공':'라운드 실패'}</h3>
+   <div class="rlist">${r.results.map(x=>`<div class="rrow ${x.res.ok?'ok':'bad'}">
+      <span class="mk">${x.res.ok?'★':'✕'}</span>
+      <span class="nn">${esc(CHARS[x.p.char].ko)}<span style="color:#9f8bb0;font-size:9px"> · ${esc(x.p.name)}</span></span>
+      <span class="pp">${esc(x.res.prog||'')}</span></div>`).join('')}</div>
+   ${r.saved?'<p class="ms" style="margin-top:10px;color:#bfe8d2">미스릴 셔츠로 실패 1개를 구했습니다.</p>':''}
+   ${r.balrog?'<p class="ms" style="color:#f0b3c0">발록의 힘에 밀려 원정대가 무너졌습니다.</p>':''}
+   <div class="mbtns">
+     ${r.ok&&!r.clear?'<button class="btn gold" id="mNextRound">다음 라운드</button>':''}
+     ${r.ok&&r.clear?'<button class="btn gold" id="mNextCh">다음 챕터로</button>':''}
+     ${!r.ok?'<button class="btn gold" id="mRetry">다시 도전</button>':''}
+     <button class="btn ghost" id="mHome2">홈으로</button>
+   </div>`;
+}
+function bindResult(){
+  const nb=$('#mNextRound'); if(nb) nb.onclick=()=>{ G.result=null; G.round++; if(G.ch18group&&G.ch18done.indexOf(G.ch18group)<0){} buildRound(); uiRender(); };
+  const nc=$('#mNextCh'); if(nc) nc.onclick=()=>{ const nx=G.chapter+1; G.result=null; if(nx<CHAPTERS.length){ startChapter(nx,G.mode);} else { renderHome(); } };
+  const rt=$('#mRetry'); if(rt) rt.onclick=()=>{ G.result=null; if(G.mode!=='solo'||true) buildRound(); uiRender(); };
+  $('#mHome2').onclick=()=>{ G.result=null; renderHome(); };
+}
+function uiCelebrate(){
+  const cv=$('#fxCanvas'); if(!cv) return;
+  const ctx=cv.getContext('2d');
+  cv.width=innerWidth; cv.height=innerHeight;
+  const parts=[];
+  for(let i=0;i<90;i++) parts.push({x:innerWidth/2+(Math.random()-.5)*120,y:innerHeight/2+(Math.random()-.5)*80,
+    vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7-1.5,r:2+Math.random()*4,a:.5+Math.random()*.5,
+    c:['#f6e3a8','#d9b45a','#fff6d0','#c9a8ff'][i%4]});
+  let t0=performance.now();
+  (function loop(t){
+    const dt=Math.min(32,t-t0); t0=t;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(p=>{ p.x+=p.vx*dt/16; p.y+=p.vy*dt/16; p.vy+=.06*dt/16; p.a-=.006*dt/16;
+      ctx.globalAlpha=Math.max(0,p.a); ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); });
+    ctx.globalAlpha=1;
+    if(parts.some(p=>p.a>0)) requestAnimationFrame(loop); else ctx.clearRect(0,0,cv.width,cv.height);
+  })(t0);
+}
+function clearHTML(){
+  const ch=CHAPTERS[G.chapter];
+  const next=CHAPTERS[G.chapter+1];
+  return `<div class="result-good">
+     <div style="width:86px;height:86px;border-radius:50%;background:url(assets/token-star.jpg) center/contain no-repeat;filter:drop-shadow(0 0 22px rgba(246,227,168,.6))"></div>
+     <div class="rg-title">챕터 ${ch.n} 클리어</div>
+     <p class="ms">${esc(ch.ko)} — 원정대가 목표를 모두 이루었습니다.</p>
+   </div>
+   <div class="mbtns">
+     ${next?`<button class="btn gold" id="cNext">챕터 ${next.n} · ${esc(next.ko)}</button>`:''}
+     <button class="btn ghost" id="cHome">홈으로</button>
+   </div>`;
+}
+function bindClear(){
+  const n=$('#cNext'); if(n) n.onclick=()=>{ sfx('ui'); startChapter(G.chapter+1,G.mode); };
+  $('#cHome').onclick=()=>{ G.result=null; renderHome(); };
+}
+
+/* ---------------- 정보/메뉴 ---------------- */
+function infoHTML(){
+  return `<h3 class="mt">원정대 정보</h3>
+   <div class="mbtns" style="grid-template-columns:1fr 1fr;display:grid">
+     <button class="btn ghost" id="iLog">기록 보기</button>
+     <button class="btn ghost" id="iRules">규칙</button>
+     <button class="btn ghost" id="iChars">캐릭터 목표</button>
+     <button class="btn ghost" id="iSound">소리 ${UI.sound?'끄기':'켜기'}</button>
+     <button class="btn danger" id="iRestart">이 라운드 다시</button>
+     <button class="btn ghost" id="iExit">홈으로</button>
+   </div>
+   <div id="iBody" style="margin-top:12px"></div>
+   <div class="mbtns"><button class="btn ghost" id="mClose">닫기</button></div>`;
+}
+function bindInfo(){
+  $('#iLog').onclick=()=>{ $('#iBody').innerHTML='<div class="logbox">'+G.log.slice().reverse().map(l=>`<div class="l ${l.cls}">${esc(l.t)}</div>`).join('')+'</div>'; };
+  $('#iRules').onclick=()=>{ $('#iBody').innerHTML=rulesHTML(); };
+  $('#iChars').onclick=()=>{ $('#iBody').innerHTML=G.players.map(p=>p.char?`<div class="rrow"><span class="nn">${esc(CHARS[p.char].ko)}</span><span class="pp">${esc(goalText(p))}</span></div>`:'').join(''); };
+  const s=$('#iSound'); if(s) s.onclick=()=>{ UI.sound=!UI.sound; localStorage.setItem('lotr_sound',UI.sound?'1':'0'); s.textContent='소리 '+(UI.sound?'끄기':'켜기'); };
+  $('#iRestart').onclick=()=>{ G.ask=null; G.result=null; buildRound(); uiRender(); };
+  $('#iExit').onclick=()=>{ G.ask=null; G.result=null; renderHome(); };
+  $('#mClose').onclick=()=>{ G.ask=null; uiRender(); };
+}
+function rulesHTML(){
+  return `<div class="logbox" style="max-height:44vh">
+  <b>트릭테이킹</b><br>선(리드)이 낸 카드의 무늬를 따라야 하고, 그 무늬에서 가장 높은 숫자가 트릭을 이깁니다. 이긴 사람이 다음 트릭을 리드합니다.<br><br>
+  <b>반지 무늬</b><br>누군가 반지 카드를 트릭에 내기 전에는 반지로 리드할 수 없습니다. 손에 반지뿐이면 예외. <b>1의 반지</b>를 낼 때 '힘을 쓴다'를 고르면 그 트릭을 무조건 이깁니다.<br><br>
+  <b>목표</b><br>캐릭터마다 목표가 다릅니다. 모든 캐릭터가 목표를 이루면 챕터 클리어. 하나라도 실패하면 라운드 실패.<br><br>
+  <b>숏/롱</b><br>숏 챕터는 한 라운드, 롱 챕터는 완료한 캐릭터를 모아 여러 라운드에 걸쳐 진행합니다.<br><br>
+  <b>교환</b><br>준비 단계에서 카드를 1장 주고받습니다. 받은 쪽은 아무 카드나 1장 돌려줍니다.<br><br>
+  <b>위협·저주·선물</b><br>위협 카드는 목표 숫자를 정하고, 저주는 제한을 겁니다. 선물은 챕터당 1회 도움을 줍니다.
+  </div>`;
+}
+
+/* ============================================================
+   부트스트랩
+   ============================================================ */
+(function(){
+  try{ const sv=localStorage.getItem('lotr_sound'); if(sv==='0') UI.sound=false; }catch(e){}
+  function boot(){
+    renderHome();
+    const s=$('#splash'); if(s){ setTimeout(()=>{ s.classList.add('gone'); setTimeout(()=>s.remove(),700); },1250); }
+    const bh=$('#btnHome'); if(bh) bh.onclick=()=>{
+      if(G&&G.phase!=='clear'&&G.phase!=='over'){
+        if(!window.confirm('게임을 나갈까요? 이번 라운드 진행은 사라집니다.')) return;
+      }
+      if(G&&G.mode==='online'&&window.Online) Online.leave();
+      G=null; renderHome();
+    };
+    const bs=$('#btnSound'); if(bs){
+      bs.style.opacity=UI.sound?'1':'.42';
+      bs.onclick=()=>{ UI.sound=!UI.sound; try{localStorage.setItem('lotr_sound',UI.sound?'1':'0');}catch(e){}
+        bs.style.opacity=UI.sound?'1':'.42'; toast(UI.sound?'소리 켜짐':'소리 꺼짐'); if(UI.sound) sfx('ui'); };
+    }
+    const bi=$('#btnInfo'); if(bi) bi.onclick=()=>{ if(!G) return; G.ask={type:'info'}; uiRender(); };
+    if(window.Online) Online.initUI();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+})();
+
+</script>
+</body>
+</html>
