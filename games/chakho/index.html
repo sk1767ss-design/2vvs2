@@ -1715,7 +1715,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     Net.onPlayers = list => { drawSeats(list); };
     $('#btnCopy').onclick = () => {
       const url = roomUrl(code);
-      copy(url).then(() => toast('초대 링크를 복사했습니다.')).catch(() => toast(url));
+      copy(url).then(() => toast('초대 링크를 복사했습니다.')).catch(() => showLink(url, code));
     };
     $('#btnShare').onclick = () => shareRoom(code);
     $('#btnLeave').onclick = () => { Net.leave(true); V.mode = 'solo'; lobby(); };
@@ -1741,8 +1741,19 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     if (navigator.share) {
       try { await navigator.share({ title: '착호갑사 온라인 대전', text: text, url: url }); toast('초대를 보냈습니다.'); return; } catch (e) { }
     }
-    try { await copy(url); toast('초대 링크를 복사했습니다.'); } catch (e) { toast(url); }
+    try { await copy(url); toast('초대 링크를 복사했습니다.'); } catch (e) { showLink(url, code); }
   }
+  function showLink(url, code) {
+    const ov = $('#overlays');
+    ov.innerHTML = '<div class="sheet"><div class="panel">' +
+      '<h3>초대 링크 <button class="x" id="xLink">✕</button></h3>' +
+      '<p style="font-size:11px;color:var(--tx2);margin:2px 0 6px">아래 주소를 길게 눌러 복사한 뒤 친구에게 보내세요. 방 코드는 <b style="color:var(--gold2)">' + code + '</b> 입니다.</p>' +
+      '<div id="linkText" style="user-select:text;-webkit-user-select:text;word-break:break-all;font-size:11px;line-height:1.5;color:var(--gold3);background:rgba(0,0,0,.4);border:1px solid var(--line2);border-radius:8px;padding:8px">' + url + '</div>' +
+      '<div class="tip">게임 안에서는 카톡 공유 버튼을 쓰면 더 편합니다.</div>' +
+      '</div></div>';
+    const x = $('#xLink'); if (x) x.onclick = () => { ov.innerHTML = ''; };
+  }
+
   function copy(t) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
     return new Promise((res, rej) => {
