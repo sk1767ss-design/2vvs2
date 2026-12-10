@@ -25,7 +25,7 @@
       --text: #f5f5f4;
       --muted: #a8a29e;
       /* 버림패(강) 패 크기: 좌우 좌석 2열 배치에 맞춰 화면 폭을 따라 커진다 */
-      --disc-w: clamp(30px, 9vw, 54px);
+      --disc-w: clamp(30px, 9.8vw, 56px);
       --disc-h: calc(var(--disc-w) * 4 / 3);
     }
 
@@ -365,13 +365,13 @@
       min-height: 0;
       display: grid;
       grid-template-rows: auto 1fr auto;
-      grid-template-columns: minmax(72px, 22vw) 1fr minmax(72px, 22vw);
+      grid-template-columns: minmax(72px, 23vw) 1fr minmax(72px, 23vw);
       grid-template-areas:
         "top top top"
         "left center right"
         "bottom bottom bottom";
-      gap: 4px;
-      padding: 4px 6px 6px;
+      gap: 3px;
+      padding: 3px 4px 4px;
       overflow: hidden;
     }
     .seat-top { grid-area: top; display: flex; justify-content: center; align-items: center; min-height: 0; }
