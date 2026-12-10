@@ -122,9 +122,19 @@
   var A = document.getElementById('a');
   var B = document.getElementById('b');
 
+  // 같은 탭의 두 iframe 은 sessionStorage 를 공유하므로, 기기 두 대를 흉내내려고
+  // iframe 마다 다른 sessionStorage 를 주입한다.
+  function withClientId(html, cid) {
+    var inject = '<script>(function(){var v="' + cid + '";'
+      + 'var o={getItem:function(k){return k==="suzume_client_id"?v:null;},'
+      + 'setItem:function(k,val){},removeItem:function(){}};'
+      + 'try{Object.defineProperty(window,"sessionStorage",{configurable:true,get:function(){return o;}});}catch(e){}'
+      + '})();<\/script>';
+    return html.replace('<head>', '<head>' + inject);
+  }
   fetch('../index.html', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
-    A.srcdoc = html;
-    B.srcdoc = html;
+    A.srcdoc = withClientId(html, 'simHostAAA1');
+    B.srcdoc = withClientId(html, 'simGuestBBB2');
     log('두 iframe에 게임 페이지를 넣었습니다. ① 을 눌러 주세요.');
   }).catch(function (e) { log('페이지를 못 불러왔습니다: ' + e); });
 
