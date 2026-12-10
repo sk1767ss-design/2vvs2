@@ -1004,12 +1004,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
       }
       if (!winners.length) mode = 'draw';
     }
+    // 표시 순서는 승자를 맨 앞으로, 나머지는 점수 순
+    var display = winners.concat(order.filter(function (i) { return winners.indexOf(i) < 0; }));
     return {
       order: order,
       winners: winners,
       mode: mode,
       scores: scores,
-      ranking: order.map(function (i, k) {
+      ranking: display.map(function (i, k) {
         return { seat: i, score: scores[i], place: k + 1, winner: winners.indexOf(i) >= 0 };
       })
     };
