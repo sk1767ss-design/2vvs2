@@ -2176,6 +2176,9 @@
       // 4. FIREBASE REALTIME DATABASE ONLINE MODULE (방 생성 / 참가 / 대국 동기화)
       // =========================================================================
       const FIREBASE_DB_URL = 'https://suzume-jong-default-rtdb.firebaseio.com';
+      // 접속이 끊긴 사람을 바로 내보내지 않고 기다려 주는 시간.
+      // (카톡으로 코드를 보내려고 앱을 잠깐 벗어나도 방이 살아 있게)
+      const PRESENCE_GRACE = 20000;
 
       const VoiceNet = {
         db: null,
@@ -2186,6 +2189,10 @@
         mySeat: 0,
         listeners: [],
         presenceRef: null,
+        presenceTimer: null,
+        missingSince: {},
+        hostClientId: null,
+        connRef: null,
         stateSeq: 0,
         lastStateSeq: 0,
         voicePeer: null,
@@ -2218,10 +2225,13 @@
         },
 
         cleanup() {
+          this.stopPresenceSweep();
+          this.missingSince = {};
           this.listeners.forEach((item) => {
             try { item.ref.off(item.event, item.cb); } catch (_) {}
           });
           this.listeners = [];
+          this.connRef = null;
           if (this.presenceRef) {
             try { this.presenceRef.onDisconnect().cancel(); } catch (_) {}
             try { this.presenceRef.remove(); } catch (_) {}
@@ -2239,6 +2249,7 @@
           this.roomCode = null;
           this.isHost = false;
           this.mySeat = 0;
+          this.hostClientId = null;
           this.stateSeq = 0;
           this.lastStateSeq = 0;
           this.voiceConns = {};
@@ -2307,11 +2318,9 @@
             try { payload = msg.payloadJson ? JSON.parse(msg.payloadJson) : (msg.payload || {}); } catch (_) { payload = {}; }
             GameEngine.handleRemoteAction(msg.seat, msg.action, payload);
           });
-          // 접속 끊김 처리
-          this.listen(ref.child('presence'), 'child_removed', (snap) => {
-            const gone = snap.val();
-            if (gone && gone.clientId) this.handlePlayerGone(gone.clientId);
-          });
+          // 접속 상태 감시 (잠깐 앱을 벗어나도 방이 유지되도록 유예를 두고 정리)
+          this.startPresenceSweep();
+          this.sweepOldRooms();
 
           this.trackPresence(ref, 0);
         },
@@ -2330,11 +2339,111 @@
           return null;
         },
 
+        // 끊기면 지우지 않고 'gone' 표시만 남긴다. 다시 돌아오면 gone 이 풀린다.
         trackPresence(ref, seat) {
           const myRef = ref.child(`presence/${this.clientId}`);
-          myRef.set({ seat, at: Date.now() }).catch(() => {});
-          try { myRef.onDisconnect().remove(); } catch (_) {}
           this.presenceRef = myRef;
+          const markPresent = () => {
+            myRef.set({ seat: seat, at: Date.now(), gone: false }).catch(() => {});
+            try {
+              myRef.onDisconnect().set({
+                seat: seat,
+                at: firebase.database.ServerValue.TIMESTAMP,
+                gone: true
+              });
+            } catch (_) {}
+          };
+          markPresent();
+          try {
+            const conn = firebase.database().ref('.info/connected');
+            this.connRef = conn;
+            this.listen(conn, 'value', (s) => { if (s.val() === true) markPresent(); });
+          } catch (_) {}
+        },
+
+        // 3시간 넘은 방은 새 방을 만들 때 확인해서 치운다.
+        sweepOldRooms() {
+          try {
+            const cutoff = Date.now() - 3 * 3600 * 1000;
+            const self = this;
+            this.db.ref('rooms').orderByChild('createdAt').endAt(cutoff).once('value').then((snap) => {
+              const val = snap.val() || {};
+              Object.keys(val).forEach((code) => {
+                if (code === self.roomCode) return;
+                self.db.ref(`rooms/${code}`).remove().catch(() => {});
+              });
+            }).catch(() => {});
+          } catch (_) {}
+        },
+
+        startPresenceSweep() {
+          this.stopPresenceSweep();
+          this.missingSince = {};
+          const self = this;
+          this.presenceTimer = setInterval(() => self.sweepPresence(), 3000);
+          setTimeout(() => self.sweepPresence(), 1500);
+        },
+
+        stopPresenceSweep() {
+          if (this.presenceTimer) { clearInterval(this.presenceTimer); this.presenceTimer = null; }
+        },
+
+        // 끊긴 사람을 바로 내보내지 않고 PRESENCE_GRACE 만큼 기다렸다가 정리한다.
+        sweepPresence() {
+          if (!this.roomRef || !this.roomCode || typeof firebase === 'undefined') return;
+          const now = Date.now();
+          const self = this;
+          const ref = this.roomRef;
+          ref.child('presence').once('value').then((snap) => {
+            if (!self.roomRef || self.roomRef !== ref) return;
+            const val = snap.val() || {};
+            if (self.isHost) {
+              LobbyUI.roomPlayers.slice().forEach((p) => {
+                if (!p.clientId || p.clientId === self.clientId) return;
+                const v = val[p.clientId];
+                if (v && v.left) { delete self.missingSince[p.clientId]; self.handlePlayerGone(p.clientId); return; }
+                const gone = !v || !!v.gone;
+                if (!gone) { delete self.missingSince[p.clientId]; return; }
+                if (!self.missingSince[p.clientId]) self.missingSince[p.clientId] = now;
+                if (now - self.missingSince[p.clientId] > PRESENCE_GRACE) {
+                  delete self.missingSince[p.clientId];
+                  self.handlePlayerGone(p.clientId);
+                }
+              });
+              return;
+            }
+            const hostId = self.hostClientId;
+            if (!hostId) return;
+            const hv = val[hostId];
+            const hostGone = !hv || !!hv.gone;
+            if (!hostGone) { delete self.missingSince.host; return; }
+            if (!self.missingSince.host) self.missingSince.host = now;
+            if (now - self.missingSince.host <= PRESENCE_GRACE) return;
+            ref.child('host').once('value').then((hs) => {
+              delete self.missingSince.host;
+              if (!self.roomCode) return;
+              showToast(hs.val() === null ? '🔌 방장이 방을 닫았습니다.' : '🔌 방장과의 연결이 끊어졌습니다.');
+              LobbyUI.leaveOnlineRoom();
+            }).catch(() => {});
+          }).catch(() => {});
+        },
+
+        // 명시적으로 나가기: 방장이면 방 자체를 정리하고, 참가자면 '나갔다'고 표시만 남긴다.
+        leaveRoom() {
+          const ref = this.roomRef;
+          const wasHost = this.isHost;
+          const seat = this.mySeat;
+          this.reset();
+          if (!ref) return;
+          if (wasHost) {
+            try { ref.remove().catch(() => {}); } catch (_) {}
+          } else {
+            try {
+              ref.child(`presence/${this.clientId}`)
+                .set({ seat: seat, at: Date.now(), gone: true, left: true })
+                .catch(() => {});
+            } catch (_) {}
+          }
         },
 
         handleJoinRequest(snap) {
@@ -2437,14 +2546,8 @@
           });
           this.listen(ref.child('broadcast/lobby'), 'value', (s) => this.handleLobbyBroadcast(s.val()));
           this.listen(ref.child('broadcast/game'), 'value', (s) => this.handleGameBroadcast(s.val()));
-          if (hostClientId) {
-            this.listen(ref.child(`presence/${hostClientId}`), 'value', (s) => {
-              if (s.val() === null && this.roomCode) {
-                showToast('🔌 방장과의 연결이 끊어졌습니다.');
-                LobbyUI.leaveOnlineRoom();
-              }
-            });
-          }
+          this.hostClientId = hostClientId || null;
+          this.startPresenceSweep();
 
           try {
             await ref.child('joinRequests').push({
@@ -3073,6 +3176,11 @@
 
         showRoomBox(code, isHost) {
           showRoomBoxShared(code, isHost);
+        },
+
+        // 명시적으로 나가기 (reset 이 서버에 leave 를 알린다)
+        leaveRoom() {
+          this.reset();
         }
       };
 
@@ -3162,19 +3270,24 @@
           if (!this.code) return;
           const text = this.text();
           const url = this.url();
-          let shared = false;
           if (navigator.share) {
             try {
-              if (url) await navigator.share({ title: '🀄 참새작 온라인 초대', text: text, url: url });
-              else await navigator.share({ title: '🀄 참새작 온라인 초대', text: text });
-              shared = true;
-            } catch (err) {
-              if (err && err.name === 'AbortError') return;
-            }
-          }
-          if (shared) {
-            showToast('💬 초대장을 보냈습니다.');
-            return;
+              const sharePromise = url
+                ? navigator.share({ title: '🀄 참새작 온라인 초대', text: text, url: url })
+                : navigator.share({ title: '🀄 참새작 온라인 초대', text: text });
+              // 공유 시트가 열리지 않고 멈춰 있는 환경도 있어서 기다릴 시간을 정해 둔다.
+              const outcome = await Promise.race([
+                sharePromise.then(() => 'done').catch((err) => (
+                  (err && err.name === 'AbortError') ? 'abort' : 'fail'
+                )),
+                new Promise((resolve) => setTimeout(() => resolve('timeout'), 1500))
+              ]);
+              if (outcome === 'done') {
+                showToast('💬 초대장을 보냈습니다.');
+                return;
+              }
+              if (outcome === 'abort') return;
+            } catch (_) {}
           }
           const ok = await copyText(text);
           this.showBox(text);
@@ -3380,7 +3493,7 @@
         },
 
         leaveOnlineRoom() {
-          Net.reset();
+          Net.leaveRoom();
           this.onlineMode = false;
           this.settingsDirty = false;
           this.roomPlayers = [];
