@@ -276,6 +276,20 @@
       font-weight: 800;
     }
 
+    .share-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .share-input {
+      width: 100%;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--gold-light);
+      background: rgba(12, 10, 9, 0.82);
+      border: 1px dashed rgba(251, 191, 36, 0.5);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif;
+    }
+    .share-input:focus { border-color: var(--gold); outline: none; }
+    .text-input.share-input { letter-spacing: 0; }
+    .mini-app-note { color: #a7f3d0; }
+
     /* ===================== GAME SCREEN ===================== */
     #game-screen {
       width: 100%;
@@ -985,6 +999,7 @@
           <input id="inp-room-code" class="text-input" type="text" maxlength="8" placeholder="친구 방 코드 입력" />
           <button type="button" id="btn-join-room" class="btn-sub">🚪 참가</button>
         </div>
+        <div id="mini-app-invite-note" class="mini-note mini-app-note hidden">피클 앱 안에서 함께 하려면 상단 ⋯ → 공유로 상대방을 먼저 초대해 주세요.</div>
       </div>
 
       <div id="online-room-box" class="online-room-box hidden">
@@ -997,8 +1012,13 @@
         </div>
         <div class="input-row" style="justify-content:space-between;">
           <span id="lbl-room-code" class="room-code-pill">------</span>
-          <button type="button" id="btn-copy-code" class="btn-sub">📋 코드 복사</button>
+          <div class="share-row">
+            <button type="button" id="btn-copy-code" class="btn-sub">📋 코드 복사</button>
+            <button type="button" id="btn-share-room" class="btn-sub">💬 카톡으로 초대</button>
+          </div>
         </div>
+        <input id="inp-share-text" class="text-input share-input hidden" type="text" readonly value="" />
+        <div id="room-share-hint" class="mini-note"></div>
         <div id="room-players-list" style="display:flex;flex-direction:column;gap:5px;"></div>
         <button type="button" id="btn-room-start" class="btn-main">🚀 온라인 대국 시작 (빈 자리 AI 자동 채움)</button>
       </div>
@@ -2037,6 +2057,122 @@
       // 4. OPTIONAL ONLINE P2P & TOGGLE VOICE MODULE (Error-Isolated)
       // =========================================================================
       // =========================================================================
+      // 3-B. 환경 감지 · 기기 식별자 · 미니앱 API 브릿지
+      // =========================================================================
+      // 미니앱(피클 앱)은 페이지의 localStorage 를 모든 기기·모든 사용자에게
+      // 똑같이 물려준다. 그래서 플레이어 식별자는 탭/기기마다 따로 있는
+      // sessionStorage 에 둔다. (같은 기기 두 탭, 같은 계정 두 기기가 서로 다른 사람으로 잡힌다)
+      function storeGet(store, key) {
+        try { return store ? store.getItem(key) : null; } catch (_) { return null; }
+      }
+      function storeSet(store, key, value) {
+        try { if (store) store.setItem(key, value); } catch (_) {}
+      }
+      function makeClientId() {
+        const key = 'suzume_client_id';
+        let ss = null;
+        try { ss = window.sessionStorage; } catch (_) { ss = null; }
+        const saved = storeGet(ss, key);
+        if (saved && saved.length >= 8) return saved;
+        const id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        storeSet(ss, key, id);
+        return id;
+      }
+
+      // 미니앱 안에서는 게임이 런처의 srcdoc(about:srcdoc) iframe 에서 돈다.
+      function isMiniAppEnv() {
+        try {
+          return window.parent !== window && String(window.location.protocol) === 'about:';
+        } catch (_) { return false; }
+      }
+      const NET_MODE = isMiniAppEnv() ? 'mini' : 'firebase';
+      // 폴링 대전에서 수가 오가는 데 걸리는 시간만큼 쟁탈전 타이머를 늦춰 준다.
+      function netLatencyGrace() { return NET_MODE === 'mini' ? 700 : 0; }
+
+      // 부모 런처에 부탁해 미니앱 백엔드를 부르는 다리.
+      // iframe → postMessage({__miniApi}) → 부모가 fetch(path) → postMessage({__miniApiRes})
+      let miniApiSeq = 0;
+      const miniApiPref = { direct: false };
+
+      function miniApiDirect(method, path, body) {
+        const opts = { method: method, headers: { 'Content-Type': 'application/json' }, cache: 'no-store' };
+        if (method !== 'GET') opts.body = JSON.stringify(body || {});
+        return fetch(path, opts).then((res) => res.text().then((text) => {
+          let data = null;
+          try { data = text ? JSON.parse(text) : null; } catch (_) { data = { raw: text }; }
+          return { ok: res.ok, status: res.status, data: data };
+        }));
+      }
+
+      function miniApiViaBridge(method, path, body) {
+        return new Promise((resolve, reject) => {
+          const reqId = 'r' + (++miniApiSeq) + Math.random().toString(36).slice(2, 6);
+          let done = false;
+          const timer = setTimeout(() => {
+            if (done) return;
+            done = true;
+            window.removeEventListener('message', onMsg);
+            reject(new Error('bridge_timeout'));
+          }, 2500);
+          function onMsg(ev) {
+            const d = ev.data;
+            if (!d || d.__miniApiRes !== true || d.reqId !== reqId) return;
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            window.removeEventListener('message', onMsg);
+            resolve({ ok: !!d.ok, status: d.status || 0, data: d.data });
+          }
+          window.addEventListener('message', onMsg);
+          try {
+            window.parent.postMessage({ __miniApi: true, reqId: reqId, method: method, path: path, body: body || null }, '*');
+          } catch (err) {
+            done = true;
+            clearTimeout(timer);
+            window.removeEventListener('message', onMsg);
+            reject(err);
+          }
+        });
+      }
+
+      function miniApi(method, path, body) {
+        if (miniApiPref.direct) return miniApiDirect(method, path, body);
+        return miniApiViaBridge(method, path, body).catch(() => (
+          miniApiDirect(method, path, body).then((res) => { miniApiPref.direct = true; return res; })
+        ));
+      }
+
+      function copyText(text) {
+        return new Promise((resolve) => {
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text)
+                .then(() => resolve(true))
+                .catch(() => resolve(legacyCopy(text)));
+              return;
+            }
+          } catch (_) {}
+          resolve(legacyCopy(text));
+        });
+      }
+      function legacyCopy(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { ta.setSelectionRange(0, text.length); } catch (_) {}
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return !!ok;
+        } catch (_) { return false; }
+      }
+
+      // =========================================================================
       // 4. FIREBASE REALTIME DATABASE ONLINE MODULE (방 생성 / 참가 / 대국 동기화)
       // =========================================================================
       const FIREBASE_DB_URL = 'https://suzume-jong-default-rtdb.firebaseio.com';
@@ -2044,7 +2180,7 @@
       const VoiceNet = {
         db: null,
         roomRef: null,
-        clientId: 'c' + Math.random().toString(36).slice(2, 10),
+        clientId: makeClientId(),
         roomCode: null,
         isHost: false,
         mySeat: 0,
@@ -2380,12 +2516,7 @@
         },
 
         showRoomBox(code, isHost) {
-          document.getElementById('online-entry-box').classList.add('hidden');
-          document.getElementById('online-room-box').classList.remove('hidden');
-          document.getElementById('lbl-room-code').textContent = code;
-          const startBtn = document.getElementById('btn-room-start');
-          if (isHost) startBtn.classList.remove('hidden');
-          else startBtn.classList.add('hidden');
+          showRoomBoxShared(code, isHost);
         },
 
         // ---- 방장 → 참가자 송신 ----
@@ -2545,6 +2676,515 @@
       };
 
       // =========================================================================
+      // 4-B. 미니앱 폴링 네트워크 어댑터 (피클 앱 안 전용)
+      //   피클 앱 안에서는 외부망(Firebase)이 막히므로, 런처의 API 브릿지로
+      //   백엔드 방에 붙어 450ms 간격으로 상태를 주고받는다.
+      //   공개 메서드 이름은 VoiceNet 과 같게 맞춰 로비/엔진 코드를 그대로 쓴다.
+      // =========================================================================
+      const POLL_MS = 450;
+
+      const MiniApiNet = {
+        clientId: makeClientId(),
+        token: '',
+        roomCode: null,
+        isHost: false,
+        mySeat: 0,
+        joined: false,
+        roomState: 'lobby',
+        pollTimer: null,
+        polling: false,
+        pollFails: 0,
+        lastGameSeq: 0,
+        lastLobbyRev: -1,
+        q: null,
+        flushing: false,
+        session: 0,
+        micHintShown: false,
+
+        // ---- VoiceNet 과 맞추기 위한 껍데기 ----
+        initDb() { return true; },
+        listen() {},
+        cleanup() {},
+        trackPresence() {},
+        makeRoomCode() { return Promise.resolve(null); },
+        bindCall() {},
+        startCall() {},
+        ensureVoicePeer() { return false; },
+        updateMicUI() {},
+        toggleMic() {
+          if (!this.micHintShown) {
+            this.micHintShown = true;
+            showToast('🎙️ 피클 앱 안에서는 마이크를 쓸 수 없습니다. 웹(브라우저)에서 열면 됩니다.');
+          }
+        },
+        toggleMutePeers() { showToast('🎧 피클 앱 안에서는 음성 통화를 쓰지 않습니다.'); },
+
+        reset() {
+          this.stopPoll();
+          this.session += 1;
+          const code = this.roomCode;
+          const wasJoined = this.joined;
+          this.roomCode = null;
+          this.isHost = false;
+          this.mySeat = 0;
+          this.joined = false;
+          this.token = '';
+          this.q = null;
+          this.polling = false;
+          this.pollFails = 0;
+          this.lastGameSeq = 0;
+          this.lastLobbyRev = -1;
+          this.roomState = 'lobby';
+          if (code && wasJoined) {
+            miniApi('POST', 'api/suzume/leave', { code: code, clientId: this.clientId }).catch(() => {});
+          }
+        },
+
+        // ---- 폴링 ----
+        startPoll() {
+          this.stopPoll();
+          const self = this;
+          this.pollTimer = setInterval(() => self.pollOnce(), POLL_MS);
+          setTimeout(() => self.pollOnce(), 80);
+        },
+
+        stopPoll() {
+          if (this.pollTimer) { clearInterval(this.pollTimer); this.pollTimer = null; }
+        },
+
+        async pollOnce() {
+          if (this.polling || !this.roomCode) return;
+          this.polling = true;
+          const code = this.roomCode;
+          const role = this.isHost ? 'host' : 'guest';
+          try {
+            let path = 'api/suzume/poll?code=' + encodeURIComponent(code) + '&role=' + role
+              + '&clientId=' + encodeURIComponent(this.clientId);
+            if (!this.isHost) path += '&since=' + this.lastGameSeq + '&lobbyRev=' + this.lastLobbyRev;
+            const res = await miniApi('GET', path);
+            if (this.roomCode !== code) return;
+            if (res.status === 404) { this.onRoomClosed(); return; }
+            if (!res.ok) {
+              this.pollFails += 1;
+              if (this.pollFails === 5) showToast('📶 연결이 불안정합니다. 계속 다시 시도합니다.');
+              return;
+            }
+            this.pollFails = 0;
+            const data = res.data || {};
+            if (this.isHost) this.onHostPoll(data);
+            else this.onGuestPoll(data);
+            if (this.isHost && this.q) this.flushHost();
+          } catch (_) {
+            this.pollFails += 1;
+            if (this.pollFails === 5) showToast('📶 연결이 불안정합니다. 계속 다시 시도합니다.');
+          } finally {
+            this.polling = false;
+          }
+        },
+
+        onRoomClosed() {
+          showToast('🔌 방장이 방을 닫았거나 방이 만료됐습니다.');
+          LobbyUI.leaveOnlineRoom();
+        },
+
+        onHostPoll(data) {
+          (data.joins || []).forEach((req) => this.handleJoinRequest(req));
+          const msgs = data.inbox || [];
+          if (msgs.length) {
+            const acks = [];
+            msgs.forEach((m) => {
+              acks.push(m.id);
+              if (m.action === '__left') {
+                this.handlePlayerGone((m.payload || {}).clientId);
+                return;
+              }
+              GameEngine.handleRemoteAction(m.seat, m.action, m.payload || {});
+            });
+            this.queueHost({ ackInbox: acks });
+          }
+          (data.gone || []).forEach((id) => this.handlePlayerGone(id));
+          if (typeof data.lobbyRev === 'number') this.lastLobbyRev = data.lobbyRev;
+        },
+
+        onGuestPoll(data) {
+          if (data.rejected) {
+            showToast('❌ 방이 가득 찼습니다.');
+            LobbyUI.leaveOnlineRoom();
+            return;
+          }
+          if (typeof data.seat === 'number' && data.seat !== this.mySeat) {
+            this.mySeat = data.seat;
+            showToast(`✅ 좌석 ${data.seat + 1} 배정 완료`);
+          }
+          if (Array.isArray(data.players) && data.players.length) {
+            LobbyUI.roomPlayers = data.players
+              .map((p) => Object.assign({}, p))
+              .sort((a, b) => a.seat - b.seat);
+            LobbyUI.renderRoomPlayers();
+          }
+          if (typeof data.lobbyRev === 'number' && data.lobbyRev !== this.lastLobbyRev) {
+            this.lastLobbyRev = data.lobbyRev;
+            if (data.lobby && data.lobby.type) this.handleLobbyBroadcast(data.lobby);
+          }
+          if (data.game) this.handleGameBroadcast(data.game);
+        },
+
+        // ---- 방장: 방 만들기 ----
+        async createRoom() {
+          this.reset();
+          showToast('🏠 방을 만드는 중…');
+          let res = null;
+          try {
+            res = await miniApi('POST', 'api/suzume/host', {
+              clientId: this.clientId,
+              hostName: LobbyUI.getNickname(),
+              settings: LobbyUI.settings
+            });
+          } catch (_) {
+            showToast('❌ 방 생성에 실패했습니다. 연결을 확인해 주세요.');
+            return;
+          }
+          const data = (res && res.data) || {};
+          if (!res || !res.ok || !data.code) {
+            showToast('❌ 방 생성에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+            return;
+          }
+          this.roomCode = data.code;
+          this.token = data.token || '';
+          this.isHost = true;
+          this.mySeat = 0;
+          this.joined = true;
+          const me = { seat: 0, name: LobbyUI.getNickname(), isHost: true, clientId: this.token || this.clientId };
+          LobbyUI.roomPlayers = [me];
+          LobbyUI.renderRoomPlayers();
+          this.showRoomBox(data.code, true);
+          showToast(`🏠 방 생성 완료! 코드: ${data.code}`);
+          this.startPoll();
+        },
+
+        // ---- 참가자: 방 참가 ----
+        async joinRoom(codeRaw) {
+          const code = String(codeRaw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+          if (code.length < 4) { showToast('방 코드를 입력해 주세요.'); return; }
+          this.reset();
+          this.roomCode = code;
+          this.isHost = false;
+          showToast(`🔎 방(${code})을 찾는 중…`);
+          let res = null;
+          try {
+            res = await miniApi('POST', 'api/suzume/join', {
+              code: code, clientId: this.clientId, name: LobbyUI.getNickname()
+            });
+          } catch (_) {
+            this.roomCode = null;
+            showToast('❌ 서버에 연결하지 못했습니다. 연결을 확인해 주세요.');
+            return;
+          }
+          const data = (res && res.data) || {};
+          if (!res || res.status === 404 || data.error === 'not_found') {
+            this.roomCode = null;
+            showToast(`❌ 방을 찾을 수 없습니다. 코드(${code})를 확인해 주세요.`);
+            return;
+          }
+          if (!res.ok) {
+            this.roomCode = null;
+            showToast('❌ 방 참가에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+            return;
+          }
+          this.token = data.token || '';
+          this.joined = true;
+          if (typeof data.seat === 'number') this.mySeat = data.seat;
+          if (data.settings) Object.assign(LobbyUI.settings, data.settings);
+          LobbyUI.onlineMode = true;
+          LobbyUI.roomPlayers = (Array.isArray(data.players) ? data.players : [])
+            .map((p) => Object.assign({}, p))
+            .sort((a, b) => a.seat - b.seat);
+          LobbyUI.renderRoomPlayers();
+          this.showRoomBox(code, false);
+          showToast(typeof data.seat === 'number'
+            ? `🚪 방(${code})에 참가했습니다! (좌석 ${data.seat + 1})`
+            : `🚪 방(${code})에 참가 요청을 보냈습니다. 방장의 배정을 기다립니다…`);
+          this.startPoll();
+        },
+
+        handleJoinRequest(req) {
+          if (!req || !req.clientId) return;
+          const id = req.clientId;
+          if (LobbyUI.roomPlayers.some((p) => p.clientId === id)) {
+            const exist = LobbyUI.roomPlayers.find((p) => p.clientId === id);
+            this.queueHost({ assigns: [{ clientId: id, seat: exist.seat }], ack: [req.id] });
+            return;
+          }
+          const maxP = Math.min(4, LobbyUI.settings.playerCount || 4);
+          if (LobbyUI.roomPlayers.length >= maxP) {
+            this.queueHost({ rejects: [{ clientId: id, reason: 'full' }], ack: [req.id] });
+            showToast('❗ 자리가 없어 입장을 거절했습니다.');
+            return;
+          }
+          let seat = 0;
+          while (LobbyUI.roomPlayers.some((p) => p.seat === seat)) seat += 1;
+          const player = {
+            seat: seat,
+            name: req.name || `플레이어${seat + 1}`,
+            isHost: false,
+            clientId: id
+          };
+          LobbyUI.roomPlayers.push(player);
+          LobbyUI.roomPlayers.sort((a, b) => a.seat - b.seat);
+          LobbyUI.renderRoomPlayers();
+          this.queueHost({ players: LobbyUI.roomPlayers, assigns: [{ clientId: id, seat: seat }], ack: [req.id] });
+          this.broadcast({ type: 'room_list', players: LobbyUI.roomPlayers, settings: LobbyUI.settings });
+          showToast(`👤 ${player.name} 님이 입장했습니다. (좌석 ${seat + 1})`);
+        },
+
+        handlePlayerGone(id) {
+          if (!this.isHost || !id) return;
+          const target = LobbyUI.roomPlayers.find((p) => p.clientId === id);
+          if (!target) return;
+          LobbyUI.roomPlayers = LobbyUI.roomPlayers.filter((p) => p.clientId !== id);
+          LobbyUI.renderRoomPlayers();
+          this.queueHost({ players: LobbyUI.roomPlayers });
+          this.broadcast({ type: 'room_list', players: LobbyUI.roomPlayers, settings: LobbyUI.settings });
+          GameEngine.markSeatLeft(target.seat);
+          showToast(`👋 ${target.name} 님이 나갔습니다.`);
+        },
+
+        handleLobbyBroadcast(msg) {
+          if (!msg || !msg.type) return;
+          if (msg.type === 'room_list') {
+            if (Array.isArray(msg.players) && msg.players.length) LobbyUI.roomPlayers = msg.players;
+            if (msg.settings) Object.assign(LobbyUI.settings, msg.settings);
+            LobbyUI.renderRoomPlayers();
+          } else if (msg.type === 'room_full') {
+            showToast('❌ 방이 가득 찼습니다.');
+            LobbyUI.leaveOnlineRoom();
+          } else if (msg.type === 'room_closed') {
+            showToast('🔌 방장이 방을 닫았습니다.');
+            LobbyUI.leaveOnlineRoom();
+          }
+        },
+
+        handleGameBroadcast(payload) {
+          if (!payload) return;
+          const seq = Number(payload.seq) || 0;
+          if (seq && this.lastGameSeq && seq <= this.lastGameSeq) return;
+          this.lastGameSeq = seq || this.lastGameSeq;
+          let state = null;
+          let evt = null;
+          try {
+            state = payload.json ? JSON.parse(payload.json) : null;
+          } catch (_) { return; }
+          if (!state) return;
+          try {
+            evt = payload.eventJson ? JSON.parse(payload.eventJson) : null;
+          } catch (_) { evt = null; }
+          GameEngine.applyRemoteState(state, evt);
+        },
+
+        // ---- 방장 → 참가자: 보낼 것을 모아서 한 번에 밀어넣기 ----
+        queueHost(patch) {
+          if (!patch) return;
+          const q = this.q || (this.q = {});
+          if (patch.players) q.players = patch.players;
+          if (patch.lobby) q.lobby = patch.lobby;
+          if (patch.settings) q.settings = patch.settings;
+          if (patch.game) q.game = patch.game;
+          if (patch.assigns) q.assigns = (q.assigns || []).concat(patch.assigns);
+          if (patch.rejects) q.rejects = (q.rejects || []).concat(patch.rejects);
+          if (patch.ack) q.ack = (q.ack || []).concat(patch.ack);
+          if (patch.ackInbox) q.ackInbox = (q.ackInbox || []).concat(patch.ackInbox);
+        },
+
+        async flushHost() {
+          if (this.flushing || !this.isHost || !this.roomCode) return;
+          const sess = this.session;
+          this.flushing = true;
+          try {
+            let guard = 0;
+            while (this.q && this.isHost && this.roomCode && guard < 8) {
+              guard += 1;
+              const payload = this.q;
+              this.q = null;
+              payload.code = this.roomCode;
+              payload.role = 'host';
+              payload.clientId = this.clientId;
+              let res = null;
+              try { res = await miniApi('POST', 'api/suzume/push', payload); } catch (_) { res = null; }
+              if (sess !== this.session) return;
+              if (!res || !res.ok) {
+                // 실패하면 다음 폴링에서 다시 보낸다
+                const back = this.q || (this.q = {});
+                ['players', 'lobby', 'settings', 'game'].forEach((k) => {
+                  if (payload[k] !== undefined && back[k] === undefined) back[k] = payload[k];
+                });
+                ['assigns', 'rejects', 'ack', 'ackInbox'].forEach((k) => {
+                  if (payload[k]) back[k] = (back[k] || []).concat(payload[k]);
+                });
+                break;
+              }
+              if (res.data && typeof res.data.lobbyRev === 'number') this.lastLobbyRev = res.data.lobbyRev;
+            }
+          } finally {
+            this.flushing = false;
+          }
+        },
+
+        broadcast(msg) {
+          if (!this.isHost || !this.roomCode) return;
+          if (msg && msg.type === 'state_sync') {
+            this.queueHost({
+              game: {
+                json: JSON.stringify(msg.state === undefined ? null : msg.state),
+                eventJson: msg.event ? JSON.stringify(msg.event) : ''
+              }
+            });
+          } else {
+            this.queueHost({
+              lobby: {
+                type: (msg && msg.type) || 'room_list',
+                players: LobbyUI.roomPlayers,
+                settings: LobbyUI.settings,
+                at: Date.now()
+              }
+            });
+          }
+          this.flushHost();
+        },
+
+        // ---- 참가자 → 방장 ----
+        async sendActionToHost(action, payload) {
+          if (!this.roomCode || this.isHost) return;
+          try {
+            const res = await miniApi('POST', 'api/suzume/push', {
+              code: this.roomCode,
+              role: 'guest',
+              clientId: this.clientId,
+              inbox: { seat: this.mySeat, action: action, payload: payload || {} }
+            });
+            if (!res || !res.ok) showToast('⚠️ 수를 서버로 보내지 못했습니다.');
+          } catch (_) {
+            showToast('⚠️ 수를 서버로 보내지 못했습니다.');
+          }
+        },
+
+        setRoomState(state) {
+          this.roomState = state;
+        },
+
+        showRoomBox(code, isHost) {
+          showRoomBoxShared(code, isHost);
+        }
+      };
+
+      // =========================================================================
+      // 4-C. 초대 공유 (카톡·공유 시트 · 클립보드 · ?room= 자동 입력)
+      // =========================================================================
+      // 미니앱에서는 폴링 백엔드, 일반 웹에서는 Firebase 를 쓴다.
+      const Net = (NET_MODE === 'mini') ? MiniApiNet : VoiceNet;
+
+      function showRoomBoxShared(code, isHost) {
+        document.getElementById('online-entry-box').classList.add('hidden');
+        document.getElementById('online-room-box').classList.remove('hidden');
+        document.getElementById('lbl-room-code').textContent = code;
+        const startBtn = document.getElementById('btn-room-start');
+        if (startBtn) {
+          if (isHost) startBtn.classList.remove('hidden');
+          else startBtn.classList.add('hidden');
+        }
+        RoomShare.begin(code, isHost);
+      }
+
+      const RoomShare = {
+        code: '',
+        isHost: false,
+
+        begin(code, isHost) {
+          this.code = code || '';
+          this.isHost = !!isHost;
+          const box = document.getElementById('inp-share-text');
+          if (box) { box.value = ''; box.classList.add('hidden'); }
+          const btn = document.getElementById('btn-share-room');
+          if (btn) btn.textContent = '💬 카톡으로 초대';
+          const hint = document.getElementById('room-share-hint');
+          if (hint) {
+            if (this.isHost) {
+              hint.textContent = NET_MODE === 'mini'
+                ? '방 코드를 친구에게 보내면 피클 앱에서 바로 들어올 수 있어요.'
+                : '초대 링크나 방 코드를 친구에게 보내면 바로 들어올 수 있어요.';
+            } else {
+              hint.textContent = '방장이 대국을 시작할 때까지 기다려 주세요.';
+            }
+          }
+        },
+
+        // 웹에서만 의미 있는 참가 링크. 미니앱 방은 이 백엔드에만 있어서 링크로는 못 들어온다.
+        url() {
+          if (NET_MODE === 'mini' || !this.code) return '';
+          try {
+            const u = new URL(window.location.href);
+            u.search = '';
+            u.hash = '';
+            u.searchParams.set('room', this.code);
+            return u.toString();
+          } catch (_) {
+            return '';
+          }
+        },
+
+        text() {
+          const code = this.code;
+          if (!code) return '';
+          if (NET_MODE === 'mini') {
+            return `🀄 참새작 온라인 초대\n방 코드: ${code}\n`
+              + "피클 앱에서 'AI 보드게임' → 참새작 온라인을 열고 '친구 방 코드 입력'에 이 코드를 넣어 주세요.";
+          }
+          return `🀄 참새작 온라인 초대\n방 코드: ${code}\n바로 참가: ${this.url()}`;
+        },
+
+        showBox(text) {
+          const box = document.getElementById('inp-share-text');
+          if (!box) return;
+          box.value = text;
+          box.classList.remove('hidden');
+          const selectAll = function () {
+            try {
+              box.focus();
+              box.select();
+              box.setSelectionRange(0, box.value.length);
+            } catch (_) {}
+          };
+          box.onclick = selectAll;
+          box.onfocus = selectAll;
+          selectAll();
+        },
+
+        async send() {
+          if (!this.code) return;
+          const text = this.text();
+          const url = this.url();
+          let shared = false;
+          if (navigator.share) {
+            try {
+              if (url) await navigator.share({ title: '🀄 참새작 온라인 초대', text: text, url: url });
+              else await navigator.share({ title: '🀄 참새작 온라인 초대', text: text });
+              shared = true;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
+          if (shared) {
+            showToast('💬 초대장을 보냈습니다.');
+            return;
+          }
+          const ok = await copyText(text);
+          this.showBox(text);
+          showToast(ok
+            ? '📋 초대 문구를 복사했어요 · 채팅방에 붙여넣기 하세요'
+            : '👇 아래 문구를 길게 눌러 복사해 주세요');
+        }
+      };
+
+      // =========================================================================
       // 5. LOBBY & RESTART MODAL CONTROLLER
       // =========================================================================
       const LobbyUI = {
@@ -2625,31 +3265,30 @@
           document.getElementById('btn-start-solo').addEventListener('click', () => {
             AudioFX.ensure();
             this.onlineMode = false;
-            VoiceNet.mySeat = 0;
-            VoiceNet.isHost = true;
+            Net.mySeat = 0;
+            Net.isHost = true;
             GameEngine.startNewMatch(this.settings, [{ seat: 0, name: this.getNickname(), isAI: false }]);
           });
 
-          document.getElementById('btn-create-room').addEventListener('click', () => { AudioFX.ensure(); VoiceNet.createRoom(); });
+          document.getElementById('btn-create-room').addEventListener('click', () => { AudioFX.ensure(); Net.createRoom(); });
           document.getElementById('btn-join-room').addEventListener('click', () => {
             AudioFX.ensure();
-            VoiceNet.joinRoom(document.getElementById('inp-room-code').value);
+            Net.joinRoom(document.getElementById('inp-room-code').value);
           });
-          document.getElementById('btn-copy-code').addEventListener('click', () => {
-            const code = VoiceNet.roomCode || '';
-            const ta = document.createElement('textarea');
-            ta.value = code;
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); showToast(`방 코드(${code}) 복사 완료!`); } catch (_) {}
-            document.body.removeChild(ta);
+          document.getElementById('btn-copy-code').addEventListener('click', async () => {
+            const code = Net.roomCode || '';
+            if (!code) return;
+            const ok = await copyText(code);
+            showToast(ok ? `📋 방 코드(${code}) 복사 완료!` : `방 코드: ${code}`);
+            RoomShare.showBox(RoomShare.text());
           });
-          document.getElementById('btn-room-mic').addEventListener('click', () => VoiceNet.toggleMic());
+          document.getElementById('btn-share-room').addEventListener('click', () => RoomShare.send());
+          document.getElementById('btn-room-mic').addEventListener('click', () => Net.toggleMic());
           document.getElementById('btn-room-leave').addEventListener('click', () => this.leaveOnlineRoom());
           document.getElementById('btn-room-start').addEventListener('click', () => {
             AudioFX.ensure();
             this.onlineMode = true;
-            VoiceNet.setRoomState('playing');
+            Net.setRoomState('playing');
             const humans = this.roomPlayers.map((p) => ({ seat: p.seat, name: p.name, isAI: false }));
             GameEngine.startNewMatch(this.settings, humans);
           });
@@ -2681,7 +3320,7 @@
             this.settings.startCoins = parseInt(rstRng.value, 10);
             document.getElementById('modal-restart').classList.add('hidden');
             document.getElementById('modal-result').classList.add('hidden');
-            if (this.onlineMode && !VoiceNet.isHost) {
+            if (this.onlineMode && !Net.isHost) {
               showToast('방장만 모드를 변경할 수 있습니다.');
               return;
             }
@@ -2691,14 +3330,14 @@
             GameEngine.startNewMatch(this.settings, humans);
           });
 
-          document.getElementById('btn-mic').addEventListener('click', () => VoiceNet.toggleMic());
-          document.getElementById('btn-mute-peers').addEventListener('click', () => VoiceNet.toggleMutePeers());
+          document.getElementById('btn-mic').addEventListener('click', () => Net.toggleMic());
+          document.getElementById('btn-mute-peers').addEventListener('click', () => Net.toggleMutePeers());
           document.getElementById('btn-audio-pop').addEventListener('click', () => document.getElementById('audio-popover').classList.toggle('hidden'));
           document.getElementById('pop-audio-close').addEventListener('click', () => document.getElementById('audio-popover').classList.add('hidden'));
           document.getElementById('btn-back-lobby').addEventListener('click', () => {
             GameEngine.stopAllTimers();
             AudioFX.riichiTension = false;
-            VoiceNet.setRoomState('lobby');
+            Net.setRoomState('lobby');
             document.getElementById('audio-popover').classList.add('hidden');
             document.getElementById('game-screen').classList.add('hidden');
             document.getElementById('lobby-screen').classList.remove('hidden');
@@ -2719,7 +3358,7 @@
         },
 
         openRestartModal() {
-          if (this.onlineMode && !VoiceNet.isHost) {
+          if (this.onlineMode && !Net.isHost) {
             showToast('방장만 재시작/모드 변경을 할 수 있습니다.');
             return;
           }
@@ -2741,7 +3380,7 @@
         },
 
         leaveOnlineRoom() {
-          VoiceNet.reset();
+          Net.reset();
           this.onlineMode = false;
           this.settingsDirty = false;
           this.roomPlayers = [];
@@ -2775,9 +3414,17 @@
         reflexRaf: null,
         reflexShownAt: 0,
         reflexSubmitted: false,
+        leftSeats: {},
 
         isAuthority() {
-          return !LobbyUI.onlineMode || VoiceNet.isHost;
+          return !LobbyUI.onlineMode || Net.isHost;
+        },
+
+        // 도중에 나간 참가자 자리는 AI 가 대신하게 표시한다 (대국이 멈추지 않게)
+        markSeatLeft(seat) {
+          if (typeof seat !== 'number' || seat < 0) return;
+          this.leftSeats[seat] = true;
+          if (this.state && this.state.players[seat]) this.state.players[seat].left = true;
         },
 
         stopAllTimers() {
@@ -2789,6 +3436,7 @@
 
         startNewMatch(settings, humans) {
           this.stopAllTimers();
+          this.leftSeats = {};
           const count = Math.max(2, Math.min(4, settings.playerCount || 4));
           const aiNames = [...THREE_KINGDOMS].sort(() => Math.random() - 0.5);
           const players = [];
@@ -2879,7 +3527,7 @@
             const s = this.state;
             if (!s || s.phase === 'round_over' || s.phase === 'game_over') return;
             const cur = s.players[s.turnSeat];
-            if (cur && cur.isAI && (s.phase === 'draw' || s.phase === 'discard' || s.phase === 'ura_pick')) {
+            if (cur && (cur.isAI || this.leftSeats[cur.seat]) && (s.phase === 'draw' || s.phase === 'discard' || s.phase === 'ura_pick')) {
               if (nowMs() - this.lastProgressAt > 2400) {
                 this.lastProgressAt = nowMs();
                 this.runAITurn();
@@ -2899,9 +3547,9 @@
 
         requestAction(action, payload) {
           if (this.isAuthority()) {
-            this.executeAction(VoiceNet.mySeat, action, payload);
+            this.executeAction(Net.mySeat, action, payload);
           } else {
-            VoiceNet.sendActionToHost(action, payload);
+            Net.sendActionToHost(action, payload);
           }
         },
 
@@ -2968,7 +3616,7 @@
             const tile = p.hand.splice(hIdx, 1)[0];
             p.discards.push(tile);
             s.lastDiscard = { seat, tile };
-            if (seat === VoiceNet.mySeat) {
+            if (seat === Net.mySeat) {
               this.riichiArmed = false;
               this.selectedHandIdx = null;
             }
@@ -3118,6 +3766,8 @@
 
           clearTimeout(this.ronTimer);
           if (reflexOn) {
+            // 미니앱(폴링) 대전에서는 수가 한 박자 늦게 도착하므로 쟁탈 시간을 조금 늘려 준다.
+            const grace = netLatencyGrace();
             if (fastestAiMs !== null) {
               this.ronTimer = setTimeout(() => {
                 if (!this.state || this.state.phase !== 'ron_window' || !this.state.ronWindow) return;
@@ -3127,12 +3777,12 @@
                   if (rw.claims[st] == null) rw.claims[st] = ms;
                 });
                 this.finalizeRonWindow();
-              }, fastestAiMs);
+              }, fastestAiMs + grace);
             } else {
               this.ronTimer = setTimeout(() => {
                 if (!this.state || this.state.phase !== 'ron_window') return;
                 this.finalizeRonWindow();
-              }, limitMs + 280);
+              }, limitMs + 280 + grace);
             }
           }
         },
@@ -3141,7 +3791,7 @@
           const s = this.state;
           if (!s || s.phase !== 'ron_window' || !s.ronWindow) return;
           const rw = s.ronWindow;
-          const allHumansDone = rw.humanEligible.every((st) => rw.claims[st] != null || rw.passes[st]);
+          const allHumansDone = rw.humanEligible.every((st) => rw.claims[st] != null || rw.passes[st] || this.leftSeats[st]);
 
           if (!rw.reflexOn) {
             const humanClaim = rw.humanEligible.find((st) => rw.claims[st] != null);
@@ -3396,8 +4046,8 @@
         },
 
         syncAndRender(evt) {
-          if (LobbyUI.onlineMode && VoiceNet.isHost) {
-            VoiceNet.broadcast({ type: 'state_sync', state: this.state, event: evt || null });
+          if (LobbyUI.onlineMode && Net.isHost) {
+            Net.broadcast({ type: 'state_sync', state: this.state, event: evt || null });
           }
           this.handleVisualEvent(evt);
           GameUI.render();
@@ -3486,7 +4136,7 @@
             if (!s) return;
             document.getElementById('modal-result').classList.add('hidden');
             if (s.phase === 'game_over') {
-              if (!LobbyUI.onlineMode || VoiceNet.isHost) {
+              if (!LobbyUI.onlineMode || Net.isHost) {
                 const humans = LobbyUI.onlineMode
                   ? LobbyUI.roomPlayers.map((p) => ({ seat: p.seat, name: p.name, isAI: false }))
                   : [{ seat: 0, name: LobbyUI.getNickname(), isAI: false }];
@@ -3496,7 +4146,7 @@
               }
             } else {
               if (GameEngine.isAuthority()) {
-                GameEngine.executeAction(VoiceNet.mySeat, 'next_round', {});
+                GameEngine.executeAction(Net.mySeat, 'next_round', {});
               } else {
                 showToast('방장이 다음 국을 시작합니다...');
               }
@@ -3575,7 +4225,7 @@
         render() {
           const s = GameEngine.state;
           if (!s) return;
-          const mySeat = VoiceNet.mySeat;
+          const mySeat = Net.mySeat;
           const me = s.players[mySeat] || s.players[0];
 
           document.getElementById('lbl-round-wall').textContent = `${s.round}국 · 패 ${s.wall.length}`;
@@ -4127,11 +4777,35 @@
       window.addEventListener('touchstart', unlockAudioOnce, { passive: true });
       window.addEventListener('click', unlockAudioOnce, { passive: true });
 
+      // 초대 링크(?room=CODE)로 들어오면 방 코드를 미리 채워 둔다.
+      function autoFillRoomFromUrl() {
+        if (NET_MODE === 'mini') return;
+        let room = '';
+        try {
+          room = new URLSearchParams(window.location.search || '').get('room') || '';
+        } catch (_) { room = ''; }
+        room = String(room).trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+        if (!room) return;
+        const inp = document.getElementById('inp-room-code');
+        if (!inp) return;
+        inp.value = room;
+        const box = document.getElementById('online-entry-box');
+        if (box) {
+          try { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {}
+        }
+        showToast(`💌 초대 코드 ${room} 를 넣어 두었습니다 · 🚪 참가를 눌러 주세요`);
+      }
+
       function boot() {
         try {
           AudioFX.initPrefs();
+          if (NET_MODE === 'mini') {
+            const note = document.getElementById('mini-app-invite-note');
+            if (note) note.classList.remove('hidden');
+          }
           LobbyUI.init();
           GameUI.init();
+          autoFillRoomFromUrl();
         } catch (err) {
           showToast(`초기화 오류: ${err && err.message ? err.message : err}`);
         }
