@@ -346,7 +346,7 @@ h1,h2,h3,p{margin:0}
       <img src="assets/heroes/captainmarvel.jpg" alt="캡틴 마블" />
       <div class="hh-shade"></div>
       <div class="hh-txt">
-        <div class="kicker">SOLO TRICK-TAKING</div>
+        <div class="kicker">혼자 하는 트릭테이킹</div>
         <h1>북쪽 숲을 위하여<span>마블 얼라이언스</span></h1>
         <p>8개 영지의 지배자와 대화(트릭)를 나눠 아군으로 만드세요. 정확한 점수로만 마음을 얻을 수 있습니다.</p>
       </div>
@@ -415,7 +415,7 @@ h1,h2,h3,p{margin:0}
           <div class="side-lbl">지배자의 말</div>
           <div class="slot" id="stmtSlot"></div>
         </div>
-        <div class="vs">VS</div>
+        <div class="vs">대결</div>
         <div class="side">
           <div class="side-lbl">나의 응답</div>
           <div class="slot" id="respSlot"></div>
@@ -480,84 +480,60 @@ var STAR=[4,3,2,1,1,2,3,4];
    ========================================================= */
 var HEROES=[
   /* ---- 방패 (파랑) ---- */
-  {id:'captainmarvel',name:'캡틴 마블',en:'CAPTAIN MARVEL',suit:'shield',role:'ally',ab:'captainmarvel',
-   ko:'손이 8장보다 적으면 8장이 될 때까지 카드를 뽑습니다.',
-   enT:'If you are holding fewer than eight cards, draw cards until you have eight cards.'},
-  {id:'storm',name:'스톰',en:'STORM',suit:'shield',role:'ruler',ab:'storm',
-   ko:'손에서 가장 값이 높은 카드(여럿이면 모두)를 점수 더미로 보냅니다.',
-   enT:'Put the highest-valued card or cards in your hand into the score pile.'},
-  {id:'wolverine',name:'울버린',en:'WOLVERINE',suit:'shield',role:'ruler',ab:'wolverine',
-   ko:'손에서 가장 낮은 카드 하나를 버리고, 그 값만큼 카드를 뽑습니다.',
-   enT:'Discard your lowest card (choose if more than one). Draw a number of cards equal to its value.'},
-  {id:'bw',name:'블랙 위도우',en:'BLACK WIDOW',suit:'shield',role:'elite',ab:'bw',
-   ko:'덱·버림 더미·점수 더미의 맨 위 카드를 한 장씩 손으로 가져옵니다.',
-   enT:'Draw the top card of the deck, discard pile, and score pile.'},
-  {id:'colossus',name:'콜로서스',en:'COLOSSUS',suit:'shield',role:'elite',ab:'colossus',
-   ko:'상대 문양 카드가 나오거나 내가 멈출 때까지 덱에서 한 장씩 뽑습니다.',
-   enT:"Draw cards one at a time until you draw a card of the opponent's suit or you decide to stop."},
-  {id:'surfer',name:'실버 서퍼',en:'SILVER SURFER',suit:'shield',role:'elite',ab:'surfer',
-   ko:'손에서 카드를 골라, 덱에서 같은 값의 카드를 모두 찾아 뽑고 덱을 섞습니다.',
-   enT:'Choose a card in hand. Search the deck for all cards of that value, draw them, then shuffle the deck.'},
+  {id:'captainmarvel',name:'캡틴 마블',suit:'shield',role:'ally',ab:'captainmarvel',
+   ko:'손이 8장보다 적으면 8장이 될 때까지 카드를 뽑습니다.'},
+  {id:'storm',name:'스톰',suit:'shield',role:'ruler',ab:'storm',
+   ko:'손에서 가장 값이 높은 카드(여럿이면 모두)를 점수 더미로 보냅니다.'},
+  {id:'wolverine',name:'울버린',suit:'shield',role:'ruler',ab:'wolverine',
+   ko:'손에서 가장 낮은 카드 하나를 버리고, 그 값만큼 카드를 뽑습니다.'},
+  {id:'bw',name:'블랙 위도우',suit:'shield',role:'elite',ab:'bw',
+   ko:'덱·버림 더미·점수 더미의 맨 위 카드를 한 장씩 손으로 가져옵니다.'},
+  {id:'colossus',name:'콜로서스',suit:'shield',role:'elite',ab:'colossus',
+   ko:'상대 문양 카드가 나오거나 내가 멈출 때까지 덱에서 한 장씩 뽑습니다.'},
+  {id:'surfer',name:'실버 서퍼',suit:'shield',role:'elite',ab:'surfer',
+   ko:'손에서 카드를 골라, 덱에서 같은 값의 카드를 모두 찾아 뽑고 덱을 섞습니다.'},
 
   /* ---- 가면 (보라) ---- */
-  {id:'spiderman',name:'스파이더맨',en:'SPIDER-MAN',suit:'mask',role:'ally',ab:'spiderman',
-   ko:"상대(지배자)의 문양과 같은 카드를 손에서 모두 버립니다.",
-   enT:"Discard all cards that match the current opponent's suit."},
-  {id:'daredevil',name:'데어데블',en:'DAREDEVIL',suit:'mask',role:'ruler',ab:'daredevil',
-   ko:'값이 1·2·3인 카드를 손에서 모두 버립니다.',
-   enT:'Discard all cards with value 1, 2, or 3.'},
-  {id:'jeangrey',name:'진 그레이',en:'JEAN GREY',suit:'mask',role:'ruler',ab:'jeangrey',
-   ko:'점수 더미 맨 위 카드를 덱 맨 위로 뒤집어 놓습니다.',
-   enT:'Place the top card of the score pile face down on the top of the deck.'},
-  {id:'blade',name:'블레이드',en:'BLADE',suit:'mask',role:'elite',ab:'blade',
-   ko:'손에 든 장수와 같은 값의 카드를 하나 버립니다.',
-   enT:'Discard a card with value equal to the number of cards in your hand.'},
-  {id:'scarletwitch',name:'스칼렛 위치',en:'SCARLET WITCH',suit:'mask',role:'elite',ab:'scarletwitch',
-   ko:'값 1~8마다 손에 한 장씩만 남기고 나머지 중복 카드를 버립니다.',
-   enT:'For each value from 1-8, keep a card in your hand with that value. Discard all duplicates.'},
-  {id:'captainamerica',name:'캡틴 아메리카',en:'CAPTAIN AMERICA',suit:'mask',role:'elite',ab:'captainamerica',
-   ko:'값의 합이 정확히 9가 되는 카드 두 장을 버립니다.',
-   enT:'Discard two cards whose values sum exactly nine.'},
+  {id:'spiderman',name:'스파이더맨',suit:'mask',role:'ally',ab:'spiderman',
+   ko:"상대(지배자)의 문양과 같은 카드를 손에서 모두 버립니다."},
+  {id:'daredevil',name:'데어데블',suit:'mask',role:'ruler',ab:'daredevil',
+   ko:'값이 1·2·3인 카드를 손에서 모두 버립니다.'},
+  {id:'jeangrey',name:'진 그레이',suit:'mask',role:'ruler',ab:'jeangrey',
+   ko:'점수 더미 맨 위 카드를 덱 맨 위로 뒤집어 놓습니다.'},
+  {id:'blade',name:'블레이드',suit:'mask',role:'elite',ab:'blade',
+   ko:'손에 든 장수와 같은 값의 카드를 하나 버립니다.'},
+  {id:'scarletwitch',name:'스칼렛 위치',suit:'mask',role:'elite',ab:'scarletwitch',
+   ko:'값 1~8마다 손에 한 장씩만 남기고 나머지 중복 카드를 버립니다.'},
+  {id:'captainamerica',name:'캡틴 아메리카',suit:'mask',role:'elite',ab:'captainamerica',
+   ko:'값의 합이 정확히 9가 되는 카드 두 장을 버립니다.'},
 
   /* ---- 번개 (노랑) ---- */
-  {id:'beast',name:'비스트',en:'BEAST',suit:'bolt',role:'ally',ab:'beast',
-   ko:'카드 두 장을 뽑고 두 장을 버립니다.',
-   enT:'Draw two cards then discard two cards.'},
-  {id:'cyclops',name:'사이클롭스',en:'CYCLOPS',suit:'bolt',role:'ruler',ab:'cyclops',
-   ko:'문양 하나를 외칩니다. 두 장 뽑고, 손에서 그 문양 카드를 모두 버립니다.',
-   enT:'Name any suit. Draw two cards, then discard all cards of that suit in your hand.'},
-  {id:'doctorstrange',name:'닥터 스트레인지',en:'DOCTOR STRANGE',suit:'bolt',role:'ruler',ab:'doctorstrange',
-   ko:'다음 응답이 짝수면 응답 후 한 장 뽑고, 홀수면 대신 한 장 버립니다.',
-   enT:"If your next play is even, draw a card after playing. If it's odd instead discard a card."},
-  {id:'moonknight',name:'문 나이트',en:'MOON KNIGHT',suit:'bolt',role:'elite',ab:'moonknight',
-   ko:'덱 위 3장을 보고 그대로 되돌려 놓습니다.',
-   enT:'Look at the top three cards of the deck then return them in the same order.'},
-  {id:'blackpanther',name:'블랙 팬서',en:'BLACK PANTHER',suit:'bolt',role:'elite',ab:'blackpanther',
-   ko:'카드 한 장 버리고 한 장 뽑습니다. 다른 소진된 동료 수만큼 되풀이합니다.',
-   enT:'Discard a card then draw a card. Repeat this for each other exhausted ally.'},
-  {id:'thor',name:'토르',en:'THOR',suit:'bolt',role:'elite',ab:'thor',
-   ko:'두 장 뽑고, 그 두 장 값의 합과 똑같은 합이 되게 손에서 원하는 만큼 버립니다.',
-   enT:'Draw two cards, then discard any number of cards that sum up exactly to those two cards total value.'},
+  {id:'beast',name:'비스트',suit:'bolt',role:'ally',ab:'beast',
+   ko:'카드 두 장을 뽑고 두 장을 버립니다.'},
+  {id:'cyclops',name:'사이클롭스',suit:'bolt',role:'ruler',ab:'cyclops',
+   ko:'문양 하나를 외칩니다. 두 장 뽑고, 손에서 그 문양 카드를 모두 버립니다.'},
+  {id:'doctorstrange',name:'닥터 스트레인지',suit:'bolt',role:'ruler',ab:'doctorstrange',
+   ko:'다음 응답이 짝수면 응답 후 한 장 뽑고, 홀수면 대신 한 장 버립니다.'},
+  {id:'moonknight',name:'문 나이트',suit:'bolt',role:'elite',ab:'moonknight',
+   ko:'덱 위 3장을 보고 그대로 되돌려 놓습니다.'},
+  {id:'blackpanther',name:'블랙 팬서',suit:'bolt',role:'elite',ab:'blackpanther',
+   ko:'카드 한 장 버리고 한 장 뽑습니다. 다른 소진된 동료 수만큼 되풀이합니다.'},
+  {id:'thor',name:'토르',suit:'bolt',role:'elite',ab:'thor',
+   ko:'두 장 뽑고, 그 두 장 값의 합과 똑같은 합이 되게 손에서 원하는 만큼 버립니다.'},
 
   /* ---- 주먹 (빨강) ---- */
-  {id:'gambit',name:'갬빗',en:'GAMBIT',suit:'fist',role:'ally',ab:'gambit',
-   ko:'지배자를 2칸 이내의 아직 방문하지 않은 지배자와 맞바꿉니다.',
-   enT:'Exchange the current opponent with an unchallenged opponent up to 2 spots away.'},
-  {id:'hulk',name:'헐크',en:'HULK',suit:'fist',role:'ruler',ab:'hulk',
-   ko:'지배자를 위나 아래 칸의 아직 방문하지 않은 지배자와 맞바꿉니다.',
-   enT:'Switch your opponent to either the next higher or lower unchallenged opponent.'},
-  {id:'vision',name:'비전',en:'VISION',suit:'fist',role:'ruler',ab:'vision',
-   ko:'덱 맨 위 카드를 보고 손의 카드 한 장과 맞바꿉니다.',
-   enT:'Look at the top card of the deck. Exchange it with a card in your hand.'},
-  {id:'ironman',name:'아이언맨',en:'IRON MAN',suit:'fist',role:'elite',ab:'ironman',
-   ko:'지금 마주한 지배자의 능력을 그대로 사용합니다.',
-   enT:"Use the current opponent's ability."},
-  {id:'deadpool',name:'데드풀',en:'DEADPOOL',suit:'fist',role:'elite',ab:'deadpool',
-   ko:'같은 값이면 손의 카드를 버림 더미 맨 위와 맞바꿀 수 있습니다. 점수 더미도 그렇게 합니다.',
-   enT:'You may exchange a card in hand with the top card of the discard pile if it has the same value. Do the same for the score pile.'},
-  {id:'professorx',name:'프로페서 X',en:'PROFESSOR X',suit:'fist',role:'elite',ab:'professorx',
-   ko:'한 장 뽑고, 소진된 다른 동료 하나를 다시 세웁니다.',
-   enT:'Draw a card. Un-exhaust another exhausted ally.'}
+  {id:'gambit',name:'갬빗',suit:'fist',role:'ally',ab:'gambit',
+   ko:'지배자를 2칸 이내의 아직 방문하지 않은 지배자와 맞바꿉니다.'},
+  {id:'hulk',name:'헐크',suit:'fist',role:'ruler',ab:'hulk',
+   ko:'지배자를 위나 아래 칸의 아직 방문하지 않은 지배자와 맞바꿉니다.'},
+  {id:'vision',name:'비전',suit:'fist',role:'ruler',ab:'vision',
+   ko:'덱 맨 위 카드를 보고 손의 카드 한 장과 맞바꿉니다.'},
+  {id:'ironman',name:'아이언맨',suit:'fist',role:'elite',ab:'ironman',
+   ko:'지금 마주한 지배자의 능력을 그대로 사용합니다.'},
+  {id:'deadpool',name:'데드풀',suit:'fist',role:'elite',ab:'deadpool',
+   ko:'같은 값이면 손의 카드를 버림 더미 맨 위와 맞바꿀 수 있습니다. 점수 더미도 그렇게 합니다.'},
+  {id:'professorx',name:'프로페서 엑스',suit:'fist',role:'elite',ab:'professorx',
+   ko:'한 장 뽑고, 소진된 다른 동료 하나를 다시 세웁니다.'}
 ];
 var HIDX={}; HEROES.forEach(function(h){HIDX[h.id]=h});
 function heroById(id){return HIDX[id]||null}
@@ -669,7 +645,7 @@ function toast(msg,ms){
 }
 function cutin(hero){
   var d=document.createElement('div'); d.className='cutin';
-  d.innerHTML='<div class="burst"><b>'+hero.name+'</b><span>ABILITY!</span></div>';
+  d.innerHTML='<div class="burst"><b>'+hero.name+'</b><span>능력!</span></div>';
   document.body.appendChild(d);
   setTimeout(function(){d.remove()},560);
 }
@@ -1075,7 +1051,7 @@ ABIL.professorx=async function(ctx){
   var others=[];
   G.allies.forEach(function(a,i){ if(i!==slot&&a.exhausted) others.push({a:a,i:i}) });
   if(!others.length){ toast('다시 세울 동료가 없습니다'); return; }
-  var t=await chooseOne({title:'프로페서 X',sub:'소진된 동료 하나를 다시 세웁니다',
+  var t=await chooseOne({title:'프로페서 엑스',sub:'소진된 동료 하나를 다시 세웁니다',
     options:others.map(function(o){var h=heroById(o.a.sub||o.a.base);return {v:o.i,label:h.name+' 다시 세우기',img:'assets/heroes/'+h.id+'.jpg'}}),skip:true,skipLabel:'그만두기'});
   if(t==null) return;
   G.allies[t].exhausted=false;
@@ -1266,7 +1242,7 @@ function openAbility(i){
     '<div class="ab-hero"><img src="assets/heroes/'+h.id+'.jpg" alt="">'+
       '<div class="m"><div class="nm">'+h.name+'</div>'+
       '<div class="su">'+SUITS[h.suit].icon+' '+SUITS[h.suit].ko+(a.sub?' · 교체 중':'')+'</div>'+
-      '<div class="en">'+h.enT+'</div></div></div>'+
+      '</div></div>'+
     '<div class="ab-ko">'+h.ko+'</div>'+
     '<div class="sh-btns"><button class="btn ghost" data-a="no">닫기</button><button class="btn primary" data-a="yes">능력 사용</button></div>');
   ov.addEventListener('click',function(e){
