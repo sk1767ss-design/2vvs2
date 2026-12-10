@@ -308,6 +308,7 @@ button:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
     </div>
     <div id="lbRoom" hidden>
       <div class="lb-codebox"><span>방 코드</span><b id="lbRoomCode">-----</b><button class="lb-mini" id="lbCopy" type="button">복사</button></div>
+      <button class="lb-btn gold" id="lbShare" type="button" style="margin:2px 0 8px">💬 카톡·앱으로 초대장 보내기</button>
       <ul class="lb-players" id="lbPlayers"></ul>
       <div class="lb-actions"><button class="lb-btn gold" id="lbStart" type="button">대국 시작</button><button class="lb-btn ghost" id="lbLeave" type="button">나가기</button></div>
       <p class="lb-note" id="lbRoomNote"></p>
@@ -1383,6 +1384,7 @@ const Online={
   active:false,isHost:false,mySeat:0,code:null,db:null,ref:null,
   clientId:'c'+Math.random().toString(36).slice(2,10),
   name:'',players:[],seq:0,lastSeq:0,listeners:[],presRef:null,joinedAt:0,
+  connRef:null,connHandler:null,connSeen:false,beatTimer:null,hostLost:null,
   init(){
     if(this.db) return true;
     if(typeof firebase==='undefined') return false;
@@ -1400,6 +1402,8 @@ const Online={
     for(const it of this.listeners){ try{ it[0].off(it[1],it[2]); }catch(e){} }
     this.listeners=[];
     if(this.presRef){ try{ this.presRef.onDisconnect().cancel(); this.presRef.remove(); }catch(e){} this.presRef=null; }
+    this.unbindConn(); this.connSeen=false;
+    if(this.hostLost){ clearTimeout(this.hostLost); this.hostLost=null; }
   },
   presence(){
     if(!this.ref) return;
@@ -1407,6 +1411,47 @@ const Online={
     r.set({seat:this.mySeat,name:this.name,at:Date.now()}).catch(()=>{});
     try{ r.onDisconnect().remove(); }catch(e){}
     this.presRef=r;
+  },
+  bindConn(){
+    if(!this.db) return;
+    this.unbindConn();
+    try{
+      this.connRef=this.db.ref('.info/connected');
+      this.connHandler=this.connRef.on('value',sn=>{
+        if(sn.val()!==true){ this.connSeen=false; return; }
+        if(!this.active||!this.ref){ this.connSeen=true; return; }
+        try{
+          this.presence();
+          if(this.isHost){ this.ref.child('meta/beat').set(Date.now()).catch(()=>{}); }
+          else if(!this.connSeen){
+            this.ref.child('joinRequests').push({name:this.name||'참가자',clientId:this.clientId,at:Date.now()}).catch(()=>{});
+          }
+        }catch(e){}
+        this.connSeen=true;
+      });
+    }catch(e){}
+  },
+  unbindConn(){
+    if(this.connRef&&this.connHandler){ try{ this.connRef.off('value',this.connHandler); }catch(e){} }
+    this.connRef=null; this.connHandler=null;
+  },
+  startBeat(){
+    if(this.beatTimer) clearInterval(this.beatTimer);
+    this.beatTimer=setInterval(()=>{ try{ if(this.active&&this.isHost&&this.ref) this.ref.child('meta/beat').set(Date.now()).catch(()=>{}); }catch(e){} },25000);
+  },
+  sweepStale(cur){
+    if(!this.db) return;
+    try{
+      this.db.ref(FB_PATH).once('value').then(snap=>{
+        const all=snap.val()||{};
+        for(const k of Object.keys(all)){
+          if(k===cur) continue;
+          const m=all[k]&&all[k].meta;
+          const t=m?Number(m.beat||m.createdAt||0):0;
+          if(!t||Date.now()-t>7200000) this.db.ref(FB_PATH+'/'+k).remove().catch(()=>{});
+        }
+      }).catch(()=>{});
+    }catch(e){}
   },
   async genCode(){
     for(let i=0;i<6;i++){
@@ -1427,12 +1472,13 @@ const Online={
     const me={seat:0,name:this.name||'방장',clientId:this.clientId};
     this.players=[me];
     try{
-      await this.ref.set({meta:{host:this.clientId,status:'lobby',createdAt:Date.now()},players:{0:me}});
+      await this.ref.set({meta:{host:this.clientId,status:'lobby',createdAt:Date.now(),beat:Date.now()},players:{0:me}});
     }catch(e){ this.active=false; this.isHost=false; this.ref=null; toast('방을 만들지 못했습니다. (권한 또는 네트워크)'); return; }
     this.listen('joinRequests','child_added',s=>this.onJoin(s));
     this.listen('actions','child_added',s=>this.onAction(s));
     this.listen('presence','child_removed',s=>this.onGone(s));
     this.presence();
+    this.connSeen=true; this.bindConn(); this.startBeat(); this.sweepStale(code);
     this.showRoom();
     toast('방을 만들었습니다 · 코드 '+code);
   },
@@ -1445,7 +1491,8 @@ const Online={
     let snap;
     try{ snap=await this.ref.once('value'); }catch(e){ toast('서버에 연결하지 못했습니다. 네트워크를 확인해 주세요.'); this.ref=null; return; }
     const room=snap.val();
-    if(!room||!room.meta){ toast('방을 찾을 수 없습니다. 코드('+code+')를 확인해 주세요.'); this.ref=null; return; }
+    const roomBeat=room&&room.meta?Number(room.meta.beat||room.meta.createdAt||0):0;
+    if(!room||!room.meta||(roomBeat&&Date.now()-roomBeat>7200000)){ toast('방을 찾을 수 없습니다. 코드('+code+')를 확인해 주세요.'); this.ref=null; return; }
     this.active=true; this.isHost=false; this.code=code; this.joinedAt=Date.now();
     this.players=Object.keys(room.players||{}).map(k=>Object.assign({seat:Number(k)},room.players[k])).sort((a,b)=>a.seat-b.seat);
     this.listen('players','value',s=>this.setPlayers(s.val()));
@@ -1456,13 +1503,17 @@ const Online={
     this.listen('reject/'+this.clientId,'value',s=>{ if(s.val()){ toast('방이 가득 찼습니다.'); this.leave(); } });
     this.listen('cast/'+this.clientId,'value',s=>this.onCast(s.val()));
     this.listen('presence/'+room.meta.host,'value',s=>{
-      if(s.val()===null&&this.active&&!this.isHost&&Date.now()-this.joinedAt>2500){
-        toast('방장의 연결이 끊어졌습니다.'); this.leave();
+      if(s.val()!==null){
+        if(this.hostLost){ clearTimeout(this.hostLost); this.hostLost=null; if(this.active&&!this.isHost) toast('방장과 다시 연결되었습니다.'); }
+        return;
       }
+      if(!this.active||this.isHost||this.hostLost||Date.now()-this.joinedAt<2500) return;
+      this.hostLost=setTimeout(()=>{ this.hostLost=null; if(this.active&&!this.isHost){ toast('방장의 연결이 끊어졌습니다.'); this.leave(); } },45000);
     });
     const me={seat:null,name:this.name||'참가자',clientId:this.clientId};
     this.players.push(me); this.players.sort((a,b)=>(a.seat==null?9:a.seat)-(b.seat==null?9:b.seat));
     this.presence();
+    this.connSeen=true; this.bindConn();
     try{ await this.ref.child('joinRequests').push({name:this.name||'참가자',clientId:this.clientId,at:Date.now()}); }
     catch(e){ this.off(); this.active=false; this.ref=null; toast('방 참가에 실패했습니다. (권한 또는 네트워크)'); return; }
     this.showRoom();
@@ -1564,6 +1615,8 @@ const Online={
     newHand();
   },
   leave(silent){
+    if(this.beatTimer){ clearInterval(this.beatTimer); this.beatTimer=null; }
+    if(this.hostLost){ clearTimeout(this.hostLost); this.hostLost=null; }
     if(this.ref){
       if(this.isHost){ try{ this.ref.remove(); }catch(e){} }
       else{
@@ -1637,8 +1690,28 @@ function bootLobby(){
       toast('코드를 길게 눌러 복사하세요');
     }
   };
+  $('lbShare').onclick=async()=>{
+    const c=Online.code||'';
+    if(!c){ toast('방 코드가 아직 없습니다.'); return; }
+    const url='https://sk1767ss-design.github.io/2vvs2/games/tichu-ai/?room='+encodeURIComponent(c);
+    const text='티츄 한 판? 방 코드 '+c;
+    if(navigator.share){
+      try{ await navigator.share({title:'티츄 초대',text:text,url:url}); toast('초대장을 보냈습니다.'); return; }
+      catch(e){ if(e&&e.name==='AbortError') return; }
+    }
+    const payload=text+'\n'+url;
+    try{ await navigator.clipboard.writeText(payload); toast('초대 링크를 복사했습니다. 카톡에 붙여넣으세요.'); }
+    catch(e){
+      try{ const t=document.createElement('textarea'); t.value=payload; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast('초대 링크를 복사했습니다. 카톡에 붙여넣으세요.'); }
+      catch(_){ toast('초대 링크: '+url); }
+    }
+  };
   $('lbLeave').onclick=()=>Online.leave();
   $('lbStart').onclick=()=>Online.startMatch();
+  try{
+    const q=new URLSearchParams(location.search).get('room');
+    if(q){ const f=$('lbCode'); if(f) f.value=q.trim().toUpperCase(); toast('초대 링크로 접속했습니다 · \'참가\'를 눌러 주세요.'); }
+  }catch(e){}
   const note=$('lbNote');
   if(note) note.textContent=(typeof firebase==='undefined')
     ? '지금 화면은 앱 안 미리보기라 온라인 연결이 되지 않습니다. 브라우저에서 https://sk1767ss-design.github.io/2vvs2/games/tichu-ai/ 를 열면 온라인 대전이 됩니다.'
