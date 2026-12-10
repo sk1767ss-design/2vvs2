@@ -50,7 +50,7 @@ h1,h2,h3,p{margin:0}
 
 /* ---------- 홈 ---------- */
 .home-hero{position:relative;height:270px;overflow:hidden;border-bottom:1px solid var(--line)}
-.home-hero img{width:100%;height:100%;object-fit:cover;object-position:center 22%;transform:scale(1.02)}
+.home-hero img{width:100%;height:100%;object-fit:cover;object-position:58% 26%;transform:scale(1.34)}
 .hh-shade{position:absolute;inset:0;background:
   linear-gradient(180deg,rgba(8,10,15,.1) 0%,rgba(8,10,15,.35) 42%,rgba(8,10,15,.93) 86%,#080a0f 100%)}
 .hh-txt{position:absolute;left:0;right:0;bottom:16px;padding:0 20px}
@@ -76,7 +76,7 @@ h1,h2,h3,p{margin:0}
 
 /* ---------- 게임 화면 ---------- */
 #s-game{height:100vh;height:100dvh;overflow:hidden}
-.gb{height:100vh;height:100dvh;display:flex;flex-direction:column;
+.gb{height:100vh;height:100dvh;display:flex;flex-direction:column;justify-content:center;
   padding:calc(6px + env(safe-area-inset-top,0px)) 8px calc(6px + env(safe-area-inset-bottom,0px));gap:5px}
 .topbar{display:flex;align-items:center;gap:5px;height:34px;flex:none}
 .tb{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:14px;
@@ -115,13 +115,13 @@ h1,h2,h3,p{margin:0}
 .rb-sc.hit b{color:#7dffb8}
 
 /* 대결 테이블 */
-.table{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;
+.table{flex:1 1 auto;min-height:142px;max-height:300px;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;
   border-radius:14px;border:1px solid var(--line);
   background:
     radial-gradient(80% 70% at 50% 40%,rgba(255,201,60,.055),transparent 70%),
     repeating-linear-gradient(115deg,rgba(255,255,255,.018) 0 2px,transparent 2px 9px),
     linear-gradient(180deg,#0e141d,#0a0f16)}
-.slot{width:74px;height:102px;border-radius:8px;position:relative;flex:none}
+.slot{width:clamp(66px,18vw,100px);height:clamp(92px,25vw,138px);border-radius:8px;position:relative;flex:none}
 .slot .ph{width:100%;height:100%;border-radius:8px;border:1px dashed rgba(255,255,255,.14);
   display:grid;place-items:center;font-size:9px;color:var(--tx3);text-align:center;line-height:1.4}
 .dcard{width:100%;height:100%;border-radius:8px;overflow:hidden;position:relative;
@@ -191,8 +191,8 @@ h1,h2,h3,p{margin:0}
 .hcard .tip.bad{color:#ff9aa2}
 
 /* 안내 & 액션 */
-.coach{flex:none;font-size:10.5px;line-height:1.45;color:#b9c9da;text-align:center;
-  min-height:28px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.coach{flex:none;font-size:10.5px;line-height:1.42;color:#b9c9da;text-align:center;
+  min-height:30px;display:flex;align-items:center;justify-content:center;padding:1px 4px}
 .coach b{color:#ffd76a}
 .actionbar{flex:none;display:flex;gap:6px}
 .actionbar .btn{flex:1;padding:11px;font-size:13.5px}
@@ -1200,21 +1200,28 @@ function renderHand(){
 function renderCoach(){
   var el=$('#coach'), tr=trumpSuit(); if(!el) return;
   var msg='';
+  var f=G.visiting!=null?G.fiefs[G.visiting]:null;
   if(G.phase==='ability'){
-    msg = G.usedAbility
-      ? '능력을 사용했습니다. <b>진술 공개</b>를 누르면 지배자가 말을 꺼냅니다.'
-      : '① 원하면 동료 능력을 <b>하나</b> 쓴 뒤 <b>진술 공개</b>를 누르세요.';
+    var turns='<b>손패 '+G.hand.length+'장</b> = 남은 대화 '+G.hand.length+'번 · 점수 '+G.score.length+'/'+(f?f.n:0);
+    if(f&&G.score.length===f.n){ turns+=' · <b>목표 달성!</b> 이제는 지면 됩니다'; }
+    else if(f&&G.score.length<f.n){ turns+=' · '+(f.n-G.score.length)+'점 더 필요'; }
+    else if(f){ turns+=' · <b>초과!</b> 이 영지는 실패합니다'; }
+    msg = (G.usedAbility?'능력을 사용했습니다. ':'① 원하면 동료 능력을 <b>하나</b> 쓰고, ')+'<b>진술 공개</b> → '+turns;
   }else if(G.phase==='statement'){
     msg='지배자가 입을 엽니다…';
   }else if(G.phase==='respond'){
-    var st=G.statement, same=st?G.hand.filter(function(c){return c.s===st.s}).length:0;
+    var st=G.statement;
+    var same=st?G.hand.filter(function(c){return c.s===st.s}):[];
+    var hasTrump=st?G.hand.some(function(c){return c.s===tr}):false;
     if(!st){ msg=''; }
-    else if(same){
-      msg='③ 같은 문양('+SUITS[st.s].icon+' '+SUITS[st.s].ko+')으로만 낼 수 있습니다. '+
-          (st.s===tr?'숫자가 '+st.v+'보다 커야 이깁니다.':SUITS[tr].ko+' '+SUITS[tr].icon+'로 내면 숫자와 상관없이 이깁니다.');
+    else if(same.length){
+      msg='③ 같은 문양('+SUITS[st.s].icon+' '+SUITS[st.s].ko+')으로만 낼 수 있습니다 — 숫자가 '+st.v+'보다 크면 이깁니다.';
+    }else if(st.s===tr){
+      msg='③ 낼 카드가 없어 아무 카드나 가능하지만, 지배자의 말이 영지 문양이라 이 대화는 이길 수 없습니다.';
+    }else if(hasTrump){
+      msg='③ 같은 문양이 없어 아무 카드나 가능합니다. 영지 문양('+SUITS[tr].icon+' '+SUITS[tr].ko+')으로 내면 숫자와 상관없이 이깁니다.';
     }else{
-      msg='③ 같은 문양이 없어 아무 카드나 낼 수 있습니다. '+
-          (st.s===tr?'이 대화는 이길 수 없으니 점수를 아끼세요.':SUITS[tr].ko+' '+SUITS[tr].icon+' 카드면 이깁니다.');
+      msg='③ 같은 문양도 영지 문양('+SUITS[tr].ko+')도 없습니다. 이 대화는 질 수밖에 없으니 가장 낮은 카드를 쓰세요.';
     }
   }else if(G.phase==='resolve'){
     msg='판정 중…';
@@ -1416,10 +1423,9 @@ function renderFiefScreen(){
     if(G.sel===f.n) el.classList.add('sel');
     var h=f.ruler?heroById(f.ruler):null;
     el.innerHTML='<img src="assets/fiefs/'+f.n+'.jpg" alt="">'+
-      '<div class="fs">'+'★'.repeat(f.stars)+'</div>'+
-      '<div class="fn">'+f.n+'</div>'+
-      (f.state==='friendly'?'<div class="badge">⭐</div>':f.state==='lost'?'<div class="badge">✕</div>':'')+
-      (h?'<div style="position:absolute;right:2px;bottom:2px;font-size:11px;background:rgba(0,0,0,.62);border-radius:4px;padding:0 3px;color:'+SUITS[h.suit].c+'">'+SUITS[h.suit].icon+'</div>':'');
+      (h?'<div style="position:absolute;left:3px;top:3px;font-size:11px;line-height:1.3;background:rgba(8,10,15,.72);border:1px solid rgba(255,255,255,.18);border-radius:5px;padding:0 3px">'+SUITS[h.suit].icon+'</div>':'')+
+      (f.state==='friendly'?'<div style="position:absolute;right:0;top:0;font-size:11px;background:#36d98a;color:#04180d;border-radius:0 0 0 7px;padding:1px 5px;font-weight:900">아군</div>':'')+
+      (f.state==='lost'?'<div style="position:absolute;right:0;top:0;font-size:11px;background:#ff5f6d;color:#1a0206;border-radius:0 0 0 7px;padding:1px 5px;font-weight:900">실패</div>':'');
     if(f.state==='unvisited') el.onclick=function(){ G.sel=f.n; sfx('tap'); renderFiefScreen(); save(); };
     grid.appendChild(el);
   });
@@ -1661,6 +1667,9 @@ function boot(){
   var sv=loadSave();
   if(sv&&sv.G&&sv.G.mode){ SEL.mode=sv.G.mode; SEL.diff=sv.G.diff; updateHomeUI(); }
 }
+/* TEMP_TEST_HOOK_START */
+window.__NWTEST={go:function(){ G.fiefs.forEach(function(f,i){ f.state=(i===2||i===5)?'lost':'friendly'; }); endGame(); }};
+/* TEMP_TEST_HOOK_END */
 var __booted=false;function bootOnce(){if(__booted)return;__booted=true;boot()}
 document.addEventListener('DOMContentLoaded',bootOnce);
 if(document.readyState!=='loading') bootOnce();
