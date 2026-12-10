@@ -103,6 +103,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .met{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:0 2px;font-size:9px;color:var(--tx2);font-family:Pretendard,sans-serif}
 .met .dot{width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
 .met .sp{flex:1}
+.feed{flex:0 0 auto;font-size:9px;color:#9d8f76;font-family:Pretendard,sans-serif;padding:0 3px;height:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:-.01em}
 
 /* ── 하단 ───────────────────────────────────── */
 .dock{flex:0 0 auto;padding:5px 8px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:linear-gradient(0deg,rgba(201,162,39,.07),transparent)}
@@ -271,6 +272,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
       <span class="dot"></span><span id="metName">—</span>
       <span class="sp"></span><span id="metHint">—</span>
     </div>
+    <div class="feed" id="feed"></div>
     <div class="map" id="map"></div>
     <div class="foes" id="foes"></div>
   </div>
@@ -1775,11 +1777,20 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     else hint = '지도에서 호랑이를 고르세요';
     $('#metHint').textContent = hint;
 
+    renderFeed();
     renderMap();
     renderFoes();
     renderHand();
     renderActs();
     if (st.over) showResult();
+  }
+
+  function renderFeed() {
+    const st = V.st;
+    const box = $('#feed'); if (!box) return;
+    const last = st.log && st.log.length ? st.log[st.log.length - 1] : null;
+    if (!last) { box.textContent = '호랑이의 기척이 느껴진다…'; return; }
+    box.innerHTML = '<span style="color:#c9a227">·</span> ' + last.text;
   }
 
   function renderMap() {
@@ -2102,6 +2113,14 @@ body.force-m .lobby .boxart{width:96px;height:140px}
       '<h3>' + R[h.region].name + ' · ' + K.TIGER[h.tiger].name +
       '<span style="font-size:9px;color:var(--tx3)">' + K.TIGER[h.tiger].score + '점 · 실패 ' + (h.limit > 9 ? '∞' : h.limit) + '회</span>' +
       '<button class="x" id="xHunt">✕</button></h3>' +
+      '<div style="display:flex;gap:5px;justify-content:center;margin:2px 0 4px">' +
+      h.cards.map(c => {
+        const r = R[c.c], hurt = h.injured.indexOf(c.id) >= 0;
+        return '<div style="width:38px;height:52px;border-radius:5px;overflow:hidden;border:1px solid #2a2117;background:' + (hurt ? '#4a201c' : 'linear-gradient(170deg,#f3e7cd,#ded0b0)') + ';position:relative;font-family:Pretendard,sans-serif">' +
+          '<div style="height:13px;background:' + (hurt ? '#7a2a22' : r.hex) + ';display:grid;place-items:center;font-size:9px;font-weight:900;color:#fff">' + (hurt ? '부상' : c.n) + '</div>' +
+          '<div style="position:absolute;left:0;right:0;bottom:0;height:12px;font-size:6.5px;display:grid;place-items:center;color:' + (hurt ? '#e8c7bf' : '#2b2117') + ';background:rgba(255,255,255,.25)">' + K.CLASSES[c.n].ko + '</div>' +
+          '</div>';
+      }).join('') + '</div>' +
       '<div class="dicebox" id="diceBox"></div>' +
       '<div class="dsum" id="dsum">—<small>눈금의 합</small></div>' +
       '<div class="tokens" id="tokRow"></div>' +
