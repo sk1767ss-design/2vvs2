@@ -2419,9 +2419,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     $('#handCount').textContent = me.hand.length;
     document.querySelectorAll('#gearStrip button').forEach(b => b.classList.toggle('on', Number(b.dataset.gear) === sel.gear));
     const btn = $('#btnGo');
-    const maxC = sel.gear + sel.cards.filter(id => (me.hand.find(c => c.id === id) || {}).extra).length;
-    btn.disabled = sel.cards.length !== sel.gear || V.animating || V.submitted;
-    btn.textContent = V.submitted ? (V.mode === 'solo' ? '주행 중…' : '다른 드라이버 대기') : (sel.cards.length >= sel.gear ? '주행!' : (sel.gear + '장 선택'));
+    const playable = me.hand.filter(c => c.t !== 'heat').length;
+    const stuck = playable < sel.gear;
+    const enough = sel.cards.length >= sel.gear || (stuck && sel.cards.length === playable);
+    btn.disabled = !enough || V.animating || V.submitted;
+    btn.textContent = V.submitted ? (V.mode === 'solo' ? '주행 중…' : '다른 드라이버 대기') : (sel.cards.length >= sel.gear ? '주행!' : (stuck ? '정지로 출발' : (sel.gear + '장 선택')));
     const cost = H.shiftCost(S, me, sel.gear);
     $('#hint').innerHTML = sel.cards.length >= sel.gear
       ? `준비 완료 · 예상 <b>${spd}</b>${cost.cost ? ' · 열 ' + cost.cost : ''}`
