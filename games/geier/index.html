@@ -21,7 +21,7 @@
   --crimson:#e34a45; --crimson2:#ff8a7a; --violet:#6a4bd6;
   --jade:#2fae7d;
   --shadow:0 10px 28px rgba(0,0,0,.45);
-  --seat-h:132px;
+  --seat-h:124px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
@@ -112,7 +112,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .foot-row .btn{flex:1}
 
 /* ═══ 게임 ═══════════════════════════════════════════════ */
-#game{padding:calc(6px + env(safe-area-inset-top,0px)) 10px calc(8px + env(safe-area-inset-bottom,0px));gap:5px}
+#game{padding:calc(6px + env(safe-area-inset-top,0px)) 10px calc(8px + env(safe-area-inset-bottom,0px));gap:4px;overflow:hidden}
 .g-top{display:flex;align-items:center;gap:7px;height:40px;flex:0 0 auto}
 .round-pill{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
   background:rgba(10,13,19,.72);border:1px solid var(--line);font-size:11.5px;font-weight:700;letter-spacing:.02em}
@@ -189,7 +189,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   100%{opacity:0;transform:translate(-50%,-56%) scale(.98)}}
 
 /* 내 자리 */
-.g-me{flex:0 0 auto;display:flex;align-items:center;gap:9px;height:78px;padding:0 4px}
+.g-me{flex:0 0 auto;display:flex;align-items:center;gap:9px;height:72px;padding:0 4px}
 .me-badge{display:flex;align-items:center;gap:7px;padding:5px 9px;border-radius:11px;
   background:rgba(23,29,41,.8);border:1px solid var(--line)}
 .me-badge .nm{font-size:11.5px;font-weight:700;color:#e6eaf1;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -198,23 +198,26 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .me-card .slot{width:100%;height:100%}
 
 /* 손패 */
-.g-hand{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:2px 0 0}
-.hcard{position:relative;height:74px;border-radius:9px;overflow:hidden;transition:transform .16s,box-shadow .16s,filter .2s;
+.g-hand{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:0}
+.hcard{position:relative;height:64px;border-radius:9px;overflow:hidden;transition:transform .16s,box-shadow .16s,filter .2s;
   border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;
   box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22)}
-.hcard .num{font-family:"Barlow Condensed","Black Han Sans",Pretendard,sans-serif;font-size:30px;font-weight:700;
-  line-height:1;letter-spacing:-.02em;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.hcard .corner{position:absolute;top:2px;left:4px;font-size:8.5px;opacity:.72;font-weight:700}
+.hcard .num{font-family:"Barlow Condensed","Black Han Sans",Pretendard,sans-serif;font-size:27px;font-weight:700;
+  line-height:1;letter-spacing:-.02em;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.hcard .corner{position:absolute;top:2px;left:4px;font-size:8px;opacity:.8;font-weight:700;letter-spacing:.02em}
+.hcard .corner.b{top:auto;left:auto;bottom:2px;right:4px;transform:rotate(180deg)}
+.hcard::before{content:"";position:absolute;inset:2px;border-radius:6px;border:1px solid rgba(255,255,255,.22);pointer-events:none}
+.hcard::after{content:"";position:absolute;inset:0;border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -8px 12px rgba(0,0,0,.22);pointer-events:none}
 .hcard .suit{font-size:8.5px;opacity:.75;margin-top:1px;letter-spacing:.06em}
 .hcard:active{transform:translateY(-2px)}
 .hcard.sel{transform:translateY(-7px) scale(1.04);box-shadow:0 10px 22px rgba(232,180,85,.4),0 0 0 2px #ffd583;
   z-index:3}
-.hcard.used{filter:grayscale(1) brightness(.42);border-color:rgba(255,255,255,.06)}
-.hcard.used::after{content:"";position:absolute;inset:0;background:
+.hcard.used{filter:grayscale(.6) brightness(.48);border-color:rgba(255,255,255,.06)}
+.hcard.used .xline{position:absolute;inset:0;z-index:2;background:
   linear-gradient(45deg,transparent 46%,rgba(255,120,110,.55) 47% 53%,transparent 54%),
   linear-gradient(-45deg,transparent 46%,rgba(255,120,110,.55) 47% 53%,transparent 54%)}
 .hcard.locked{pointer-events:none}
-.g-foot{flex:0 0 auto;height:46px;display:flex;align-items:center;gap:8px;padding-top:2px}
+.g-foot{flex:0 0 auto;height:44px;display:flex;align-items:center;gap:8px;padding-top:2px}
 .status-line{flex:1;font-size:11.5px;color:var(--ink3);letter-spacing:.01em}
 .status-line b{color:#e8d3a4}
 .confirm-btn{min-height:44px;padding:0 18px;border-radius:12px;font-weight:800;font-size:14px;
@@ -2129,7 +2132,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
       b.setAttribute('data-card', c);
       b.style.background = 'linear-gradient(165deg,' + col.a + ',' + col.b + ')';
       b.style.color = col.ink;
-      b.innerHTML = '<span class="corner">' + c + '</span><span class="num">' + c + '</span>';
+      b.innerHTML = '<span class="corner">' + c + '</span><span class="corner b">' + c + '</span><span class="num">' + c + '</span><span class="xline"></span>';
       if (used.indexOf(c) >= 0 || (me.removed || []).indexOf(c) >= 0) {
         b.classList.add('used');
         b.disabled = true;
