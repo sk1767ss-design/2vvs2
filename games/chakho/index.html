@@ -1698,7 +1698,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
   function showRoom(code) {
     const ov = $('#overlays');
     ov.innerHTML = '<div class="lobby"><div class="hero">' +
-      '<div class="tat">' + TIGER_SVG('#e8c96a') + '</div>' +
+      '<div class="tat" style="border-color:rgba(201,162,39,.55)"><span style="font-family:\'Noto Serif KR\',serif;font-size:40px;color:#e8c96a;text-shadow:0 0 22px rgba(232,201,106,.6)">虎</span></div>' +
       '<h1 class="title" style="font-size:24px">사냥 준비</h1>' +
       '<div class="room"><div class="code"><span>방 코드</span><b id="roomCode">' + code + '</b></div>' +
       '<div class="seats" id="seats"></div>' +
@@ -1838,7 +1838,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
       return '<button class="' + cls.join(' ') + '" data-r="' + id + '" style="--rc:' + r.hex + '">' +
         '<span class="mark">' + mark + '</span>' +
         (tig ? '<span class="tiger ' + tig + '">虎<span class="tp">' + K.TIGER[tig].score + '</span></span>' : '') +
-        '<span class="terrain">' + terrainSvg(id) + '</span><span class="shade"></span>' +
+        '<span class="terrain">' + terrainSvg(id) + '</span><span class="shade"></span>' + (reach && reach[id] ? '<span class="cand"></span>' : '') +
         '<span class="bigchar">' + ['平','咸','黃','江','京','忠','全','慶'][id] + '</span>' +
         '<span class="rn">' + r.name + '</span><span class="re">' + r.en + '</span>' +
         '<span class="rr">' + r.short + '</span></button>';
