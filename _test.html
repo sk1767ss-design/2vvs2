@@ -147,7 +147,11 @@ window.__hz = { freeze: false, target: 5 };
     }
     setTimeout(loop, 650);
   }
-  frames.forEach(function (f) { f.el.addEventListener('load', function () { setTimeout(loop, 800); }); });
+  var bust = Date.now();
+  frames.forEach(function (f, i) {
+    f.el.addEventListener('load', function () { setTimeout(loop, 800); });
+    f.el.src = 'index.html?frame=' + (i + 1) + '&cv=' + bust;
+  });
 })();
 </script>
 </body>
