@@ -248,6 +248,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .boost-btn.on{background:linear-gradient(150deg,#ff8a4b,#d63a12);border-color:#ffb27a;box-shadow:0 0 16px rgba(255,106,0,.5)}
 .boost-btn:disabled{opacity:.35}
 .rivals{display:none}
+.piles{display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--ink3);margin:1px 0 0;min-width:0}
+.pile{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:999px;background:rgba(255,255,255,.04);
+  border:1px solid var(--line)}
+.pile b{color:var(--cream);font-family:"Barlow Condensed";font-size:11px}
+.pk{width:8px;height:10px;border-radius:2px;display:block}
+.pk.deck{background:#4a6b5c;box-shadow:1px 1px 0 #2d4438}
+.pk.disc{background:#6b4a4a;box-shadow:1px 1px 0 #432d2d}
+.pk.eng{background:#c25a2a;box-shadow:0 0 5px #e26a2a88}
+.pile.spd{margin-left:auto;border-color:rgba(227,179,65,.35);color:#ffe7ae}
 .hand{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:8px 2px 4px;min-height:96px;min-width:0;
   scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 .hand::-webkit-scrollbar{display:none}
@@ -538,6 +547,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <button class="icon-btn" id="btnMenu" style="margin-left:auto">⋯</button>
     </div>
     <div class="rivals" id="rivalStrip"></div>
+    <div class="piles">
+      <span class="pile"><i class="pk deck"></i>드로우 <b id="deckN">0</b></span>
+      <span class="pile"><i class="pk disc"></i>버림 <b id="discN">0</b></span>
+      <span class="pile"><i class="pk eng"></i>엔진 <b id="engN">0</b></span>
+      <span class="pile spd" id="lastSpd"></span>
+    </div>
     <div class="hand" id="hand"></div>
     <div class="dash-act">
       <div id="hint">카드를 고르세요</div>
@@ -2419,6 +2434,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     $('#speedNum').classList.toggle('danger', spd > 16);
     $('#heatCount').textContent = me.engine.length;
     $('#handCount').textContent = me.hand.length;
+    if ($('#deckN')) $('#deckN').textContent = me.deck.length;
+    if ($('#discN')) $('#discN').textContent = me.discard.length;
+    if ($('#engN')) $('#engN').textContent = me.engine.length;
+    if ($('#lastSpd')) $('#lastSpd').textContent = me.speed ? ('지난 속도 ' + me.speed) : '';
     document.querySelectorAll('#gearStrip button').forEach(b => b.classList.toggle('on', Number(b.dataset.gear) === sel.gear));
     const btn = $('#btnGo');
     const playable = me.hand.filter(c => c.t !== 'heat').length;
