@@ -1940,12 +1940,29 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     $('#mySlot').className = 'slot empty';
     $('#myScore').textContent = '0';
     $('#myName').textContent = V.myName;
-    renderHand(range(1, 15).filter(function (c) { return V.removal.indexOf(c) < 0; }));
+    renderPickHand(V.removal);
     $('#statusLine').innerHTML = '<b>2인 변형</b> · 버릴 카드 3장을 고르세요 <b id="rmCount">0/3</b>';
     $('#confirmBtn').classList.add('on');
     $('#confirmBtn').innerHTML = '3장 제외';
     $('#confirmBtn').disabled = true;
     setPlayable(true);
+  }
+
+  function renderPickHand(picked) {
+    var box = $('#hand');
+    box.innerHTML = '';
+    var col = A_.COLORS[0];
+    range(1, 15).forEach(function (c) {
+      var b = el('button', 'hcard');
+      b.type = 'button';
+      b.setAttribute('data-card', c);
+      b.style.background = 'linear-gradient(165deg,' + col.a + ',' + col.b + ')';
+      b.style.color = col.ink;
+      b.innerHTML = '<span class="corner">' + c + '</span><span class="corner b">' + c + '</span><span class="num">' + c + '</span><span class="xline"></span>';
+      if (picked.indexOf(c) >= 0) b.classList.add('used');
+      b.addEventListener('click', function () { onCardTap(c); });
+      box.appendChild(b);
+    });
   }
 
   function range(a, b) { var r = []; for (var i = a; i <= b; i++) r.push(i); return r; }
@@ -1959,7 +1976,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     btn.disabled = V.removal.length !== 3;
     btn.innerHTML = '3장 제외' + (V.removal.length === 3 ? ' · 시작' : '');
     $('#rmCount').textContent = V.removal.length + '/3';
-    renderHand(range(1, 15), V.removal);
+    renderPickHand(V.removal);
     S.tap();
   }
 
