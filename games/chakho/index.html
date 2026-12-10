@@ -665,7 +665,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     const h = st.hunt;
     h.used = h.used || {};
     h.plusUsed = false;
-    const targets0 = h.view.map(c => c.n);
+    const targets0 = h.view.filter(c => h.injured.indexOf(c.id) < 0).map(c => c.n);
     const replaceable = (idx, val) => { const c = dice.slice(); c[idx] = val; return c; };
     const sumOf = a => a.reduce((x, y) => x + y, 0);
     function useFaceChange(abilityKey, value) {
@@ -712,7 +712,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
         pushLog(st, T('포수', pl.name + '의 포수가 11을 보고 투지 ' + g + '개를 얻었다.'));
       }
     });
-    const targets = h.view.map(c => c.n);
+    const targets = h.view.filter(c => h.injured.indexOf(c.id) < 0).map(c => c.n);
     const hit = targets.indexOf(sum) >= 0;
     return { ok: true, dice: dice, bonus: bonus, sum: sum, hit: hit, targets: targets };
   }
@@ -1061,6 +1061,36 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     return null;
   }
 
+  // 봇: 사냥을 끝까지 진행 (투지 +2 활용)
+  function botPlayHunt(st) {
+    const h0 = st.hunt;
+    if (!h0) return;
+    const p = st.players[h0.by];
+    let guard = 0;
+    let result = null;
+    while (st.hunt && guard++ < 40) {
+      const h = st.hunt;
+      const targets = h.view.filter(c => h.injured.indexOf(c.id) < 0).map(c => c.n);
+      if (!targets.length) break;
+      const b = diceBounds(st);
+      let bestK = b.min, bestP = -1;
+      for (let k = b.min; k <= b.max; k++) {
+        const pr = sumProb(targets, k);
+        if (pr > bestP) { bestP = pr; bestK = k; }
+      }
+      const roll = rollDice(st, bestK);
+      if (!roll.ok) break;
+      let sum = roll.sum, hit = roll.hit;
+      // 투지 +2: 빗나갔지만 2를 더하면 맞는 경우
+      if (!hit && p.courage > 0 && !st.hunt.plusUsed && targets.indexOf(sum + 2) >= 0) {
+        spendCourage(st, 'plus');
+        sum += 2; hit = true;
+      }
+      result = resolveRoll(st, sum, hit);
+    }
+    return result;
+  }
+
   const API = {
     REGIONS: REGIONS, CLASSES: CLASSES, ABILITIES: ABILITIES, NUMBERS: NUMBERS,
     TIGER: TIGER, TIGER_STOCK: TIGER_STOCK, SOLO_TURNS: SOLO_TURNS, HAND_LIMIT: HAND_LIMIT,
@@ -1070,7 +1100,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     startHunt: startHunt, diceBounds: diceBounds, rollDice: rollDice, resolveRoll: resolveRoll,
     actFree: actFree, spendCourage: spendCourage, reroll: reroll, endTurn: endTurn,
     score: score, soloTitle: soloTitle, finish: finish,
-    botPlan: botPlan, botBestDice: botBestDice, botDraw: botDraw, sumProb: sumProb,
+    botPlan: botPlan, botBestDice: botBestDice, botDraw: botDraw, sumProb: sumProb, botPlayHunt: botPlayHunt,
     isStraight: isStraight, isFlush: isFlush, comboKind: comboKind,
     pushLog: pushLog
   };
@@ -2009,7 +2039,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     V.diceCount = Math.max(b.min, V.diceCount || b.min);
     V.diceCount = Math.min(b.max, V.diceCount);
     const ov = $('#overlays');
-    const targets = h.view.map(c => c.n).sort((a, b2) => a - b2);
+    const targets = h.view.filter(c => h.injured.indexOf(c.id) < 0).map(c => c.n).sort((a, b2) => a - b2);
     const tk = (n, tot, cls) => {
       let s = '';
       for (let i = 0; i < tot; i++) s += '<span class="s ' + (i < n ? 'on' : '') + '"></span>';
@@ -2146,8 +2176,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
       toast('명중! 타격 ' + h.successes + '/2');
     }
     renderHuntState();
-    renderHand();
-    renderMap();
+    render();
     const btn = $('#btnRoll'); if (btn) { btn.disabled = false; btn.textContent = '다시 굴리기'; }
     const plus = $('#btnPlus'); if (plus) plus.disabled = true;
   }
@@ -2210,13 +2239,9 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     V.botTimer = setTimeout(() => {
       if (st.over || K.cur(st) !== p) return;
       if (st.hunt) {
-        // 사냥 이어가기
-        const h = st.hunt;
-        const k = K.botBestDice(st, h.view.map(c => c.n));
-        const r = K.rollDice(st, k);
-        K.resolveRoll(st, r.sum, r.hit);
+        K.botPlayHunt(st);
         render();
-        if (st.hunt) { if (st.hunt.by === V.seat) openHuntSheet(); botStep(); return; }
+        if (st.over) { showResult(); return; }
         endTurnNow();
         return;
       }
@@ -2225,8 +2250,13 @@ body.force-m .lobby .boxart{width:96px;height:140px}
         const rr = K.startHunt(st, plan.opt.cards, plan.opt.region, null);
         if (!rr.ok) { const d = K.botDraw(st); if (d) K.actDraw(st, d); endTurnNow(); return; }
         render();
-        if (st.hunt && st.hunt.by === V.seat) openHuntSheet();
-        botStep();
+        setTimeout(() => {
+          if (!st.hunt) { endTurnNow(); return; }
+          K.botPlayHunt(st);
+          render();
+          if (st.over) { showResult(); return; }
+          endTurnNow();
+        }, 500);
         return;
       }
       const d = K.botDraw(st);
