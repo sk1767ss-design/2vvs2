@@ -940,9 +940,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     if (cfg.weather) {
       S.weather = WEATHERS[Math.floor(S.rnd() * WEATHERS.length)];
       S.track.heat = 6; S.track.stress = 3;
-      const w = S.weather;
-      if (w.setup.engineHeat) S.track.heat += w.setup.engineHeat;
-      if (w.setup.stress) S.track.stress = clamp(3 + w.setup.stress, 0, 9);
+      // 열·스트레스 조정은 makeCar 에서 한 번만 적용한다
     }
     if (cfg.road) {
       const cornerN = S.track.corners.length;
@@ -1238,13 +1236,38 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   /* ── 턴: 사람/AI공통(계획 실행) ───────────────────────────── */
   function runPlannedTurn(S, car) {
     const plan = car.plan || { gear: car.gear, cards: [], boost: false };
-    car.gearOld = car.planGear || car.gear;
-    car.gear = car.planGear || car.gear;
+    const oldGear = car.gear;
+    let target = car.planGear || car.gear;
+    // 변속 비용 (두 단 · 침수 감속)
+    const sc = shiftCost(S, car, target);
+    if (sc.cost) {
+      const paid = payHeat(S, car, sc.cost, sc.reasons.join(' · ') || '변속');
+      if (paid < sc.cost) {
+        target = oldGear + Math.sign(target - oldGear);
+        pushLog(S, car.name + ' 열이 모자라 한 단만 변속', 'move');
+      } else {
+        pushLog(S, car.name + ' 변속 비용 열 ' + sc.cost + ' 지불 (' + sc.reasons.join(' · ') + ')', 'move');
+      }
+    }
+    car.gearOld = oldGear;
+    car.gear = target;
     const played = (car.planCards || []).slice();
     car.played = played;
     car.hand = car.hand.filter(c => !played.some(p => p.id === c.id));
     // 열 카드는 낼 수 없음
     car.played = car.played.filter(c => c.t !== 'heat');
+
+    // 손이 막힌 경우 (낼 카드가 기어 수보다 적음)
+    const needN = car.gear;
+    if (car.played.length < needN) {
+      pushLog(S, car.name + ' 손이 막혀 이번 라운드 정지 · 기어 1단', 'move');
+      for (const c of car.played) car.discard.push(c);
+      car.played = [];
+      car.gear = 1;
+      car.speed = 0;
+      endTurnCards(S, car);
+      return;
+    }
 
     let base = 0;
     const flipLogs = [];
@@ -2398,7 +2421,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     const cost = H.shiftCost(S, me, sel.gear);
     $('#hint').innerHTML = sel.cards.length >= sel.gear
       ? `준비 완료 · 예상 <b>${spd}</b>${cost.cost ? ' · 열 ' + cost.cost : ''}`
-      : `<b>${sel.gear}단</b> · 카드 ${sel.cards.length}/${sel.gear}장`;
+      : (stuck ? `<b>손이 막혔습니다</b> · 낼 카드 ${playable}장 · 출발하면 정지` : `<b>${sel.gear}단</b> · 카드 ${sel.cards.length}/${sel.gear}장`);
     const b = $('#btnBoost');
     b.classList.toggle('on', sel.boost);
     b.disabled = me.engine.length === 0 || V.submitted;
@@ -2521,7 +2544,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   UI.submit = function () {
     const S = V.S, me = UI.myCar();
     if (!S || !me || V.animating) return;
-    if (V.sel.cards.length < V.sel.gear) return;
+    const playableNow = me.hand.filter(c => c.t !== 'heat').length;
+    if (V.sel.cards.length < V.sel.gear && playableNow >= V.sel.gear) return;
     if (V.mode === 'online' && V.room && V.room.role === 'guest') {
       V.submitted = true;
       N.sendAction('plan', { gear: V.sel.gear, cards: V.sel.cards.slice(), boost: V.sel.boost });
