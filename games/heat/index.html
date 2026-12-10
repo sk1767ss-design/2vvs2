@@ -46,14 +46,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ── 로비 ───────────────────────────────── */
 #setup{position:relative;z-index:1;height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+  padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
 .hero{position:relative;min-height:224px;display:flex;flex-direction:column;justify-content:flex-end;
   padding:18px 16px 20px;overflow:hidden;isolation:isolate}
 .hero-img{position:absolute;inset:0;background:url(assets/hero.jpg) center 30%/cover no-repeat;z-index:-2;
   filter:saturate(1.05) contrast(1.02)}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(180deg,rgba(11,15,18,.15) 0%,rgba(11,15,18,.55) 55%,var(--bg) 100%)}
+  background:linear-gradient(180deg,rgba(11,15,18,.35) 0%,rgba(11,15,18,.72) 46%,var(--bg) 100%)}
 .hero .kicker{font-family:"Barlow Condensed",Pretendard,sans-serif;letter-spacing:.34em;font-size:11px;
   color:var(--gold2);font-weight:700}
 .hero h1{margin:6px 0 0;font-family:"Black Han Sans",Pretendard,sans-serif;font-size:44px;line-height:.98;
@@ -116,8 +116,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .diffrow button.on{background:linear-gradient(140deg,#e3b341,#c9902a);color:#1a1206;border-color:#f0cd77}
 .diffrow button:disabled{opacity:.35}
 
-.startrow{position:sticky;bottom:0;margin-top:16px;padding:12px 0 calc(14px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,transparent,var(--bg) 38%);display:flex;gap:8px}
+.startrow{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(11,15,18,0),rgba(11,15,18,.92) 42%,rgba(11,15,18,.99));display:flex;gap:8px;
+  max-width:792px;margin-left:auto;margin-right:auto;box-sizing:border-box}
 .startrow .btn{flex:1;min-height:52px;font-size:15.5px}
 .startrow .btn.solo{background:linear-gradient(140deg,#e23b2e,#a5201a);border-color:#f0685a;color:#fff;
   box-shadow:0 8px 22px rgba(226,59,46,.3)}
@@ -148,7 +149,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .icon-btn{width:29px;height:29px;border-radius:8px;border:1px solid var(--line);background:#141c22;font-size:13px;
   display:grid;place-items:center}
 
-.stage{position:relative;overflow:hidden;min-height:0;
+.stage{position:relative;overflow:hidden;min-height:0;min-width:0;
   background:radial-gradient(90% 70% at 50% 45%,#182229 0%,#0b0f12 78%)}
 .stage::before{content:"";position:absolute;inset:0;
   background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
@@ -223,8 +224,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ── 하단 대시 ───────────────────────────── */
 .dash{background:linear-gradient(180deg,#101820,#0a0f13);border-top:1px solid var(--line2);
-  padding:7px 8px 8px;z-index:5}
-.dash-top{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+  padding:7px 8px 8px;z-index:5;min-width:0}
+.dash-top{display:flex;align-items:center;gap:6px;margin-bottom:6px;min-width:0}
 .gear-strip{display:flex;gap:3px;background:#0d1418;border:1px solid var(--line);border-radius:9px;padding:3px}
 .gear-strip button{width:30px;height:30px;border-radius:6px;font-family:"Barlow Condensed";font-weight:700;
   font-size:14px;color:var(--ink3);border:1px solid transparent}
@@ -244,7 +245,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .boost-btn.on{background:linear-gradient(150deg,#ff8a4b,#d63a12);border-color:#ffb27a;box-shadow:0 0 16px rgba(255,106,0,.5)}
 .boost-btn:disabled{opacity:.35}
 .rivals{display:none}
-.hand{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:8px 2px 4px;min-height:96px;
+.hand{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:8px 2px 4px;min-height:96px;min-width:0;
   scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 .hand::-webkit-scrollbar{display:none}
 .hcard{flex:0 0 60px;width:60px;height:84px;border-radius:8px;position:relative;padding:4px 4px 3px;text-align:center;
@@ -266,7 +267,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hcard.t-up .cl{color:#8fb6c9}
 .hcard.sel{transform:translateY(-7px);box-shadow:0 0 0 2px var(--gold),0 10px 20px rgba(0,0,0,.5)}
 .hcard:active{transform:translateY(-3px)}
-.dash-act{display:flex;align-items:center;gap:8px;margin-top:4px}
+.dash-act{display:flex;align-items:center;gap:8px;margin-top:4px;min-width:0}
 #hint{flex:1;min-width:0;font-size:11px;color:var(--ink2);line-height:1.35}
 #hint b{color:var(--cream)}
 #btnGo{min-width:104px;height:44px;border-radius:11px;font-size:15px;font-weight:900;
