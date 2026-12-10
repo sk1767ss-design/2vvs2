@@ -2164,7 +2164,9 @@
             const msg = snap.val();
             try { snap.ref.remove(); } catch (_) {}
             if (!msg || !msg.action) return;
-            GameEngine.handleRemoteAction(msg.seat, msg.action, msg.payload || {});
+            let payload = {};
+            try { payload = msg.payloadJson ? JSON.parse(msg.payloadJson) : (msg.payload || {}); } catch (_) { payload = {}; }
+            GameEngine.handleRemoteAction(msg.seat, msg.action, payload);
           });
           // 접속 끊김 처리
           this.listen(ref.child('presence'), 'child_removed', (snap) => {
@@ -2355,11 +2357,22 @@
         },
 
         handleGameBroadcast(payload) {
-          if (!payload || !payload.state) return;
+          if (!payload) return;
           const seq = Number(payload.seq) || 0;
           if (seq && this.lastStateSeq && seq <= this.lastStateSeq) return;
           this.lastStateSeq = seq || this.lastStateSeq;
-          GameEngine.applyRemoteState(payload.state, payload.event || null);
+          let state = null;
+          let evt = null;
+          try {
+            if (payload.json) state = JSON.parse(payload.json);
+            else state = payload.state || null;
+          } catch (_) { return; }
+          if (!state) return;
+          try {
+            if (payload.eventJson) evt = JSON.parse(payload.eventJson);
+            else evt = payload.event || null;
+          } catch (_) { evt = null; }
+          GameEngine.applyRemoteState(state, evt);
         },
 
         showRoomBox(code, isHost) {
@@ -2376,12 +2389,11 @@
           if (!this.isHost || !this.roomRef) return;
           try {
             if (msg && msg.type === 'state_sync') {
-              const safeState = JSON.parse(JSON.stringify(msg.state || null));
-              const safeEvent = msg.event ? JSON.parse(JSON.stringify(msg.event)) : null;
+              // Firebase RTDB는 null・빈 배열을 지우므로 상태를 JSON 문자열로 보존한다.
               this.roomRef.child('broadcast/game').set({
                 seq: ++this.stateSeq,
-                state: safeState,
-                event: safeEvent,
+                json: JSON.stringify(msg.state || null),
+                eventJson: msg.event ? JSON.stringify(msg.event) : '',
                 at: Date.now()
               });
             } else {
@@ -2400,12 +2412,12 @@
         // ---- 참가자 → 방장 송신 ----
         sendActionToHost(action, payload) {
           if (!this.roomRef) return;
-          let safePayload = {};
-          try { safePayload = payload ? JSON.parse(JSON.stringify(payload)) : {}; } catch (_) { safePayload = {}; }
+          let payloadJson = '{}';
+          try { payloadJson = JSON.stringify(payload || {}); } catch (_) { payloadJson = '{}'; }
           this.roomRef.child('actions').push({
             seat: this.mySeat,
             action,
-            payload: safePayload,
+            payloadJson,
             clientId: this.clientId,
             at: Date.now()
           }).catch(() => showToast('⚠️ 수를 서버로 보내지 못했습니다.'));
