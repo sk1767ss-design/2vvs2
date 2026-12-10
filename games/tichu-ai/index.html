@@ -1558,6 +1558,12 @@ const Online={
     this.players=[]; this.seq=0; this.lastSeq=0; this.mySeat=0;
     if(!silent){ openLobby(); resetLobbyPanels(); }
   },
+  showRoom(){
+    const m=$('lbMain'), r=$('lbRoom');
+    if(m) m.hidden=true;
+    if(r) r.hidden=false;
+    this.renderRoom();
+  },
   renderRoom(){
     const box=$('lbRoom'); if(!box||box.hidden) return;
     const codeEl=$('lbRoomCode'); if(codeEl) codeEl.textContent=this.code||'-----';
