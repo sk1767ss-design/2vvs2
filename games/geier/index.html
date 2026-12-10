@@ -2262,7 +2262,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     });
     S.land(); vibrate(12);
     $('#statusLine').innerHTML = '카드를 냈습니다 · <b>공개!</b>';
-    setTimeout(function () { soloReveal(); }, 460);
+    setTimeout(function () { soloReveal(); }, 460 * (V.animScale || 1));
   }
 
   function soloReveal() {
@@ -2323,6 +2323,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 
   function playReveal(st, done) {
     var res = st.res;
+    var AS = V.animScale || 1;
+    var T = function (ms) { return ms * AS; };
     if (!res) { if (done) done(); return; }
     // 1) 동시 공개
     st.seats.forEach(function (s, i) {
@@ -2333,7 +2335,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
         sl.classList.remove('land');
         sl.classList.add('flip');
         S.flip();
-      }, 40 + i * 90);
+      }, T(40 + i * 90));
     });
     S.reveal();
     $('#statusLine').innerHTML = '공개!';
@@ -2348,7 +2350,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
         }
       });
       if (hit) { S.collide(); vibrate(40); }
-    }, 640);
+    }, T(640));
 
     // 3) 판정
     setTimeout(function () {
@@ -2382,15 +2384,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
           if (s.seat === V.mySeat) $('#myScore').textContent = (s.score > 0 ? '+' : '') + s.score;
         });
         $('#sumChip').classList.toggle('on', st.pile.length > 1);
-      }, 320);
-    }, 1020);
+      }, T(320));
+    }, T(1020));
 
     // 4) 다음 라운드
     var wait = res.kind === 'carry' ? 2500 : 2650;
     setTimeout(function () {
       $('#banner').className = 'banner';
       if (done) done();
-    }, wait);
+    }, T(wait));
   }
 
   function resultLine(res, st) {
