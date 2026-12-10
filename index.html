@@ -3261,7 +3261,8 @@
         showBox(text, doSelect) {
           const box = document.getElementById('inp-share-text');
           if (!box) return;
-          box.value = text;
+          // 한 줄짜리 input 이라 줄바꿈은 '·' 로 바꿔 읽히게 한다 (복사되는 값은 그대로 줄바꿈 유지).
+          box.value = String(text || '').replace(/\s*\n+\s*/g, ' · ');
           box.classList.remove('hidden');
           const selectAll = function () {
             try {
