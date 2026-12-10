@@ -140,7 +140,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .tip{font-size:9px;color:var(--tx3);text-align:center;margin-top:4px;font-family:Pretendard,sans-serif;min-height:11px}
 
 /* ── 오버레이 ───────────────────────────────── */
-.sheet{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(4,3,2,.72);backdrop-filter:blur(3px)}
+.sheet{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(4,3,2,.72);backdrop-filter:blur(3px)}
 .sheet .panel{background:linear-gradient(180deg,#17130d,#0e0b08);border-top:1px solid var(--line2);border-radius:16px 16px 0 0;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));max-height:88dvh;overflow:auto;box-shadow:0 -20px 40px rgba(0,0,0,.6)}
 .sheet h3{margin:2px 0 8px;font-size:13px;color:var(--gold2);letter-spacing:.06em;display:flex;align-items:center;gap:6px}
 .sheet h3 .x{margin-left:auto;width:26px;height:26px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;font-size:12px;color:var(--tx2)}
@@ -174,7 +174,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .chip.on{background:linear-gradient(180deg,#c9a227,#8c6f16);color:#1a1408;border-color:#f6e3a8;font-weight:800}
 
 /* 룰북 */
-.rulewrap{position:fixed;inset:0;z-index:70;background:linear-gradient(180deg,#141009,#0a0806);display:flex;flex-direction:column}
+.rulewrap{position:absolute;inset:0;z-index:70;background:linear-gradient(180deg,#141009,#0a0806);display:flex;flex-direction:column}
 .rh{padding:calc(10px + env(safe-area-inset-top,0px)) 14px 8px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
 .rh h2{margin:0;font-size:15px;color:var(--gold2);letter-spacing:.08em}
 .rtabs{display:flex;gap:4px;padding:8px 10px 0;overflow-x:auto}
@@ -205,7 +205,7 @@ table.rt td.n{white-space:nowrap;color:var(--gold3);font-weight:700}
 @keyframes fadeUp{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 
 /* 로비 */
-.lobby{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:
+.lobby{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:
   radial-gradient(70% 50% at 50% 20%,rgba(201,162,39,.16),transparent 60%),
   linear-gradient(180deg,#0d0b08,#080605)}
 .lobby .hero{width:100%;max-width:340px;text-align:center}
@@ -234,7 +234,7 @@ table.rt td.n{white-space:nowrap;color:var(--gold3);font-weight:700}
 .seat em{margin-left:auto;font-size:8.5px;color:var(--tx3);font-style:normal}
 .row{display:flex;gap:6px}
 input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);border-radius:9px;padding:9px 10px;color:var(--gold2);font-size:14px;letter-spacing:.2em;font-family:Pretendard,sans-serif;text-transform:uppercase}
-.ovl{position:fixed;inset:0;z-index:65;display:flex;align-items:center;justify-content:center;background:rgba(4,3,2,.82);padding:16px}
+.ovl{position:absolute;inset:0;z-index:65;display:flex;align-items:center;justify-content:center;background:rgba(4,3,2,.82);padding:16px}
 .ovl .card2{width:100%;max-width:330px;border:1px solid var(--line2);border-radius:14px;padding:14px;background:linear-gradient(180deg,#17130d,#0c0a07);font-family:Pretendard,sans-serif}
 .ovl h3{margin:0 0 6px;font-size:14px;color:var(--gold2);font-family:"Noto Serif KR",serif}
 .ovl p{margin:4px 0;font-size:11px;color:var(--tx2);line-height:1.6}
@@ -303,9 +303,8 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     </div>
     <div class="tip" id="tip">카드를 눌러 고르고, 지도에서 호랑이를 노리세요.</div>
   </footer>
+  <div id="overlays"></div>
 </div>
-
-<div id="overlays"></div>
 <script>
 /* 착호갑사 (CHAKHO) — 원작 규칙 엔진
  * 공식 규칙 영상(우주티비) 자막·화면 판독 + 텀블벅 창작자 업데이트 기반.
