@@ -1989,6 +1989,53 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     ov.innerHTML = html(); bind();
   }
 
+  function openDiscard() {
+    const p = me();
+    const need = p.hand.length - K.HAND_LIMIT;
+    let chosen = [];
+    const ov = $('#overlays');
+    function html() {
+      return '<div class="sheet"><div class="panel">' +
+        '<h3>손패 정리 <span style="font-size:9px;color:var(--tx3);letter-spacing:0">' + need + '장을 버려야 합니다</span>' +
+        '<button class="x" id="xDisc">✕</button></h3>' +
+        '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">' +
+        p.hand.map(c => {
+          const r = R[c.c], on = chosen.indexOf(c.id) >= 0;
+          return '<button class="pcard ' + (on ? 'sel' : '') + '" data-id="' + c.id + '" style="--cc:' + r.hex + ';height:64px">' +
+            '<div class="band"><b>' + c.n + '</b></div><div class="top">' + r.name + '</div><div class="nm">' + K.CLASSES[c.n].ko + '</div></button>';
+        }).join('') +
+        '</div>' +
+        '<div class="tip">' + chosen.length + ' / ' + need + '장 선택</div>' +
+        '<button class="btn pri" id="okDisc" style="width:100%;margin-top:8px" disabled>버리고 차례 마치기</button>' +
+        '</div></div>';
+    }
+    function bind() {
+      ov.querySelectorAll('.pcard[data-id]').forEach(b => b.onclick = () => {
+        const id = b.dataset.id, i = chosen.indexOf(id);
+        if (i >= 0) chosen.splice(i, 1);
+        else {
+          if (chosen.length >= need) chosen.shift();
+          chosen.push(id);
+        }
+        Snd.tap();
+        ov.innerHTML = html(); bind();
+      });
+      const ok = $('#okDisc');
+      ok.disabled = chosen.length !== need;
+      ok.onclick = () => {
+        const r = dispatch('end', { discard: chosen });
+        $('#overlays').innerHTML = '';
+        if (V.mode === 'online' && V.isGuest) return;
+        if (V.st.over) { render(); showResult(); return; }
+        V.sel = []; V.region = null; V.aim = false;
+        render();
+        if (V.mode !== 'online') setTimeout(botStep, 380);
+      };
+      $('#xDisc').onclick = () => { $('#overlays').innerHTML = ''; };
+    }
+    ov.innerHTML = html(); bind();
+  }
+
   function openFree() {
     if (!canAct()) return;
     Snd.tap();
@@ -2420,10 +2467,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
   $('#btnEnd').onclick = () => {
     if (!canAct()) return;
     const p = me();
-    if (p.hand.length > K.HAND_LIMIT) {
-      // 자동 정리 안내
-      toast('손패 8장 초과분을 정리합니다.');
-    }
+    if (p.hand.length > K.HAND_LIMIT) { openDiscard(); return; }
     Snd.drum();
     dispatch('end', {});
     V.sel = []; V.region = null; V.aim = false;
