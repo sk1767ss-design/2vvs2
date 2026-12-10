@@ -2324,6 +2324,23 @@ input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);bord
 
   /* ?room= 자동 안내 */
   window.addEventListener('load', () => {
+    // 개발용 화면 크기 확인 (?vw=390&vh=844)
+    try {
+      const q0 = new URLSearchParams(location.search);
+      const vw = q0.get('vw'), vh = q0.get('vh');
+      if (vw && vh) {
+        const app = document.getElementById('app');
+        app.style.width = vw + 'px';
+        app.style.height = vh + 'px';
+        app.style.margin = '0 auto';
+        app.style.boxShadow = '0 0 0 1px #333, 0 20px 60px rgba(0,0,0,.8)';
+        document.body.style.background = '#000';
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center';
+        wrap.appendChild(app);
+        document.body.appendChild(wrap);
+      }
+    } catch (e) { }
     lobby();
     const q = new URLSearchParams(location.search).get('room');
     if (q) { netSetup(); }
