@@ -957,7 +957,10 @@ function nextTask(){
 
 /* 교환 공통 */
 function doExchange(aSeat,bSeat,cardFromA,cardFromB){
+  // 1의 반지는 교환할 수 없다 (공식 규칙)
+  if(cardFromA==='R1'||cardFromB==='R1') return;
   const A=G.players[aSeat], B=G.players[bSeat];
+  if(!A.hand.includes(cardFromA)||!B.hand.includes(cardFromB)) return;
   A.hand=A.hand.filter(c=>c!==cardFromA);
   B.hand=B.hand.filter(c=>c!==cardFromB);
   A.hand.push(cardFromB); B.hand.push(cardFromA);
@@ -1293,7 +1296,7 @@ function goalText(p){
     case 'tricksGEno1': return `트릭 ${g.n}개 이상 획득 (1의 반지는 금지)`;
     case 'fewest': return '가장 적은 트릭 획득 (동률 가능)';
     case 'tricksRange': return g.a==='threat'?`트릭 정확히 ${v}개 획득`:`트릭 ${g.a}~${g.b}개 획득`;
-    case 'suitCardThreat': return `${v}의 ${SUITNAME[g.suit]} 카드 획득`;
+    case 'suitCardThreat': return v?`${v}의 ${SUITNAME[g.suit]} 카드 획득`:`위협 값과 같은 숫자의 ${SUITNAME[g.suit]} 카드 획득`;
     case 'rankCardsGEThreat': return `숫자 ${v} 카드 ${g.n}장 이상 획득`;
     case 'lastTrickSuit': return `마지막 트릭에 ${SUITNAME[g.suit]} 카드를 냄`;
     case 'sameSuitGE': return `같은 무늬 ${g.n}장 이상 획득 + 그 무늬를 손에 남김`;
@@ -1678,7 +1681,7 @@ function cardHelps(p,c){
 }
 function bestGiveCard(from,to){
   let best=null,bs=-1;
-  from.hand.forEach(c=>{ const v=cardHelps(to,c)-rankOf(c)*0.02; if(v>bs){bs=v;best=c;} });
+  from.hand.filter(c=>c!=='R1').forEach(c=>{ const v=cardHelps(to,c)-rankOf(c)*0.02; if(v>bs){bs=v;best=c;} });
   if(bs<0.35) best=lowestCard(from);
   return best;
 }
@@ -2234,7 +2237,7 @@ function renderStatus(){
   if(G.phase==='clear'){ s.textContent='챕터 클리어!'; return; }
   if(G.phase==='over'){ s.textContent='라운드 종료 — 목표를 확인하세요'; return; }
   const t=G.players.find(x=>x.seat===G.turn);
-  s.textContent=t?`${t.seat===0&&G.mode!=='solo'?'내':t.name}가 카드를 고르는 중…`:'';
+  s.textContent=t?(G.turn===activeSeat()&&!G.ask?'잠시만요…':`${t.seat===0&&G.mode!=='solo'?'내':t.name}가 카드를 고르는 중…`):'';
 }
 function activeSeat(){
   if(G.ask&&G.ask.seat!=null) return G.ask.seat;
@@ -2292,7 +2295,7 @@ function renderModal(){
   else if(a.type==='tuck'){ html=pickCardHTML('품에 넣을 카드','이 카드는 손패로 쓰지 못하고, 필요할 때 꺼내 쓸 수 있습니다.',a.seat); binder=()=>bindPick(a.seat,c=>{const p=G.players[a.seat]; p.tucked=c; p.hand=p.hand.filter(x=>x!==c); G.ask=null; G.tasks.shift(); uiRender(); setTimeout(nextTask,150);});}
   else if(a.type==='reserve'){ html=reserveHTML(a); binder=bindReserve; }
   else if(a.type==='simall'){ html=`<h3 class="mt">동시 교환</h3><p class="ms">${esc(CHARS[G.players[a.seat].char].ko)} — 모든 캐릭터와 동시에 카드 1장씩을 맞바꿉니다.</p>
-      <div class="hand" style="justify-content:center;flex-wrap:wrap;min-height:0">${G.players[a.seat].hand.map(c=>cardHTML(c,'picksim')).join('')}</div>
+      <div class="hand" style="justify-content:center;flex-wrap:wrap;min-height:0">${G.players[a.seat].hand.filter(c=>c!=='R1').map(c=>cardHTML(c,'picksim')).join('')}</div>
       <p class="ms" style="margin-top:8px">건넬 카드를 차례로 고르세요 (남은 ${Math.max(0,G.players.filter(x=>x.seat!==a.seat).length-(UI.simN||0))}장)</p>`;
     binder=()=>{ let n=UI.simN||0; const others=G.players.filter(x=>x.seat!==a.seat&&x.char);
       document.querySelectorAll('#modal .picksim').forEach(b=>b.onclick=()=>{
@@ -2319,7 +2322,7 @@ function pickCardHTML(title,desc,seat,filter){
   const cards=filter?p.hand.filter(filter):p.hand;
   return `<h3 class="mt">${esc(title)}</h3><p class="ms">${esc(desc)}</p>
     <div class="hand" style="justify-content:center;flex-wrap:wrap;min-height:0;padding:4px">
-      ${cards.map(c=>cardHTML(c,'playable pickcard')).join('')}
+      ${cards.filter(c=>c!=='R1').map(c=>cardHTML(c,'playable pickcard')).join('')}
     </div>`;
 }
 function charPickHTML(a){
@@ -2380,7 +2383,7 @@ function exchHTML(a){
   }
   return `<h3 class="mt">건넬 카드를 고르세요</h3><p class="ms">${esc(p.name)} → ${esc(G.players[UI.exch.target].name)}</p>
     <div class="hand" style="justify-content:center;flex-wrap:wrap;min-height:0">
-      ${p.hand.map(c=>cardHTML(c,'playable pickone')).join('')}
+      ${p.hand.filter(c=>c!=='R1').map(c=>cardHTML(c,'playable pickone')).join('')}
     </div>`;
 }
 function bindExch(a){
@@ -2405,7 +2408,7 @@ function givebackHTML(a){
   const p=G.players[a.seat];
   return `<h3 class="mt">카드를 돌려주세요</h3><p class="ms">${esc(G.players[a.from].name)}가 카드 1장을 건넸습니다.<br>${esc(p.name)} — 돌려줄 카드를 고르세요.</p>
     <div class="hand" style="justify-content:center;flex-wrap:wrap;min-height:0">
-      ${p.hand.map(c=>cardHTML(c,'playable pickback')).join('')}
+      ${p.hand.filter(c=>c!=='R1').map(c=>cardHTML(c,'playable pickback')).join('')}
     </div>`;
 }
 function bindGiveback(a){
@@ -2423,7 +2426,7 @@ function donateHTML(a){
   if(!targets.length) return `<h3 class="mt">건넬 상대가 없습니다</h3>`;
   return `<h3 class="mt">카드를 건네세요 (${idx+1}/${targets.length})</h3><p class="ms">${esc(p.name)} → ${esc(tgt.name)}</p>
     <div class="hand" style="justify-content:center;flex-wrap:wrap;min-height:0">
-      ${p.hand.map(c=>cardHTML(c,'playable pickdon')).join('')}
+      ${p.hand.filter(c=>c!=='R1').map(c=>cardHTML(c,'playable pickdon')).join('')}
     </div>`;
 }
 function bindDonate(a){
