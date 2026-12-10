@@ -24,6 +24,9 @@
       --panel-soft: rgba(28, 25, 23, 0.88);
       --text: #f5f5f4;
       --muted: #a8a29e;
+      /* 버림패(강) 패 크기: 좌우 좌석 2열 배치에 맞춰 화면 폭을 따라 커진다 */
+      --disc-w: clamp(30px, 9vw, 54px);
+      --disc-h: calc(var(--disc-w) * 4 / 3);
     }
 
     * {
@@ -362,7 +365,7 @@
       min-height: 0;
       display: grid;
       grid-template-rows: auto 1fr auto;
-      grid-template-columns: minmax(66px, 19vw) 1fr minmax(66px, 19vw);
+      grid-template-columns: minmax(72px, 22vw) 1fr minmax(72px, 22vw);
       grid-template-areas:
         "top top top"
         "left center right"
@@ -413,7 +416,15 @@
       border: 1px solid #86efac;
       box-shadow: 0 1px 0 #052e16;
     }
+    .seat-left .opp-card, .seat-right .opp-card { padding: 5px 4px; }
     .opp-discards { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; min-height: 28px; }
+    /* 좌우 좌석은 폭이 좁아 2열 고정으로 깔고, 좁은 화면에서는 패가 그만큼 줄어 겹치지 않는다 */
+    .seat-left .opp-discards .mj-tile.sz-discard,
+    .seat-right .opp-discards .mj-tile.sz-discard {
+      width: min(var(--disc-w), calc((100% - 2px) / 2));
+      height: auto;
+      aspect-ratio: 3 / 4;
+    }
 
     /* Center Hub */
     .table-center { grid-area: center; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
@@ -571,6 +582,7 @@
     }
     .my-discards-label { font-size: 10px; font-weight: 800; color: var(--muted); flex-shrink: 0; }
     .my-discards-row { display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; }
+    .my-discards-bar { padding: 4px 6px; }
 
     .my-controls-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
     .my-info-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 900; }
@@ -627,7 +639,29 @@
     }
     .mj-tile.sz-hand { width: clamp(46px, 13vw, 58px); height: clamp(64px, 17.5vw, 78px); cursor: grab; }
     .mj-tile.sz-dora { width: 28px; height: 38px; border-radius: 5px; box-shadow: 0 2px 0 #15803d, 0 3px 0 #064e3b; }
-    .mj-tile.sz-discard { width: 24px; height: 32px; border-radius: 4px; box-shadow: 0 2px 0 #15803d, 0 3px 0 #064e3b; }
+    .mj-tile.sz-discard {
+      width: var(--disc-w);
+      height: var(--disc-h);
+      border-radius: calc(var(--disc-w) * 0.13);
+      box-shadow: 0 calc(var(--disc-w) * 0.07) 0 #15803d, 0 calc(var(--disc-w) * 0.11) 0 #064e3b, 0 calc(var(--disc-w) * 0.16) calc(var(--disc-w) * 0.3) rgba(0, 0, 0, 0.42);
+    }
+    .mj-tile.sz-discard.dora-glow {
+      box-shadow: 0 calc(var(--disc-w) * 0.07) 0 #d97706, 0 calc(var(--disc-w) * 0.11) 0 #78350f, 0 0 calc(var(--disc-w) * 0.38) rgba(251, 191, 36, 0.85);
+    }
+    .mj-tile.sz-discard.latest-discard {
+      outline: calc(var(--disc-w) * 0.07) solid #fbbf24;
+      outline-offset: calc(var(--disc-w) * 0.035);
+    }
+    .mj-tile.sz-discard.riichi-sideways {
+      transform: rotate(90deg);
+      margin: 0 calc(var(--disc-w) * 0.19 + 1px);
+    }
+    .mj-tile.sz-discard .dora-star, .mj-tile.sz-discard .ura-star {
+      font-size: calc(var(--disc-w) * 0.3);
+      top: 2%;
+      right: 4%;
+    }
+    .mj-tile.sz-discard .ura-star { left: 4%; right: auto; }
     .mj-tile.sz-result { width: 46px; height: 62px; border-radius: 7px; }
     .mj-tile.sz-reflex { width: 64px; height: 86px; border-radius: 10px; box-shadow: 0 6px 0 #15803d, 0 8px 0 #064e3b, 0 12px 24px rgba(0, 0, 0, 0.72); }
 
