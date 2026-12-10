@@ -73,7 +73,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .reg .rn{position:relative;font-size:13px;font-weight:800;letter-spacing:-.02em;text-shadow:0 1px 0 rgba(255,255,255,.25);line-height:1.1;flex:0 0 auto}
 .reg .re{position:relative;font-size:7.5px;letter-spacing:.06em;opacity:.6;font-family:Pretendard,sans-serif;line-height:1;flex:0 0 auto}
 .reg .rr{position:relative;font-size:8px;line-height:1.15;margin-top:2px;padding:2px 4px;border-radius:4px;background:rgba(0,0,0,.3);color:rgba(255,255,255,.95);font-family:Pretendard,sans-serif;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto}
-.reg .bigchar{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:46px;font-family:"Noto Serif KR",serif;opacity:.16;color:#000;pointer-events:none;letter-spacing:0}
+.reg .bigchar{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:clamp(30px,7.5vmin,58px);font-family:"Noto Serif KR",serif;opacity:.16;color:#000;pointer-events:none;letter-spacing:0}
 .reg.span2{grid-column:span 2}
 .reg.has-tiger{cursor:pointer}
 .reg.has-tiger:active{transform:scale(.97)}
@@ -247,6 +247,10 @@ body.force-m .handwrap{height:84px}
 body.force-m .reg .rn{font-size:13px}
 body.force-m .lobby .title{font-size:34px}
 body.force-m .lobby .boxart{width:96px;height:140px}
+@media (min-width:520px){
+  body{display:flex;align-items:center;justify-content:center}
+  #app{height:min(100dvh, 900px);box-shadow:0 0 80px rgba(0,0,0,.7);border-left:1px solid rgba(201,162,39,.08);border-right:1px solid rgba(201,162,39,.08)}
+}
 @media (min-width:900px){
   .lobby .hero{max-width:420px}
   .lobby .title{font-size:46px}
