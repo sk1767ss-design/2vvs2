@@ -109,7 +109,7 @@ img{display:block;max-width:100%}
 .seat.done{box-shadow:inset 0 0 20px rgba(126,200,160,.12)}
 .seat .cnt{position:absolute;right:5px;bottom:4px;font-size:8.5px;color:var(--gold-dim)}
 
-.table{position:relative;flex:1;min-height:150px;margin-top:8px;border-radius:18px;overflow:hidden;
+.table{position:relative;flex:1 1 auto;min-height:150px;max-height:44vh;margin-top:8px;border-radius:18px;overflow:hidden;
   border:1px solid rgba(217,180,90,.2);
   background:
     radial-gradient(circle at 50% 44%,rgba(94,54,150,.42),transparent 62%),
@@ -163,7 +163,7 @@ img{display:block;max-width:100%}
 .meChar .av{width:38px;height:38px;flex:0 0 38px;border-radius:50%;overflow:hidden;border:1.5px solid var(--line-2)}
 .meChar .av img{width:100%;height:100%;object-fit:cover;object-position:center 15%}
 .meChar .av .ini{display:grid;place-items:center;width:100%;height:100%;font-size:13px;font-weight:800;color:var(--gold)}
-.meChar .mi{min-width:0;flex:1}
+.meChar .mi{min-width:0;flex:1 1 auto;overflow:hidden;padding-right:6px}
 .meChar .nm{font-size:12px;font-weight:700;color:#f8eed6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meChar .gl{font-size:10px;color:#d6c2a2;margin-top:2px;line-height:1.3}
 .meChar .chips{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
@@ -171,7 +171,7 @@ img{display:block;max-width:100%}
 .chip.curse{border-color:rgba(224,100,122,.45);color:#f0b3c0;background:rgba(90,30,50,.5)}
 .chip.gift{border-color:rgba(126,200,160,.4);color:#bfe8d2;background:rgba(30,70,55,.45)}
 .chip.threat{border-color:rgba(160,150,220,.45);color:#d7d0ff;background:rgba(50,40,100,.5)}
-.meChar .trk{text-align:right;flex:0 0 auto;padding-left:4px}
+.meChar .trk{text-align:right;flex:0 0 62px;padding-left:4px}
 .meChar .trk b{display:block;font-size:17px;color:#f6e3a8;font-family:Georgia,serif;line-height:1}
 .meChar .trk span{font-size:8.5px;color:var(--ink-3);letter-spacing:.06em}
 .starbadge{position:absolute;right:10px;bottom:8px;width:20px;height:20px;background:url(assets/token-star.jpg) center/contain no-repeat;
@@ -183,7 +183,7 @@ img{display:block;max-width:100%}
 .hand{flex:0 0 auto;display:flex;gap:5px;padding:9px 2px 4px;overflow-x:auto;overflow-y:visible;min-height:84px;align-items:flex-end;
   scrollbar-width:none}
 .hand::-webkit-scrollbar{display:none}
-.hand .card{width:52px;height:72px;transition:transform .16s ease,box-shadow .16s}
+.hand .card{width:clamp(36px,8.4vw,52px);height:auto;aspect-ratio:46/64;transition:transform .16s ease,box-shadow .16s}
 .hand .card.sel{transform:translateY(-9px);box-shadow:0 0 0 1.5px var(--gold-hi),0 8px 18px rgba(0,0,0,.5)}
 .hand .card.playable{cursor:pointer}
 .hand .card.dim{opacity:.42}
@@ -310,7 +310,7 @@ img{display:block;max-width:100%}
     <div class="wrap">
       <div class="prog-card" id="progCard"></div>
       <div class="modes" id="modeBtns"></div>
-      <div class="sec"><h2>챕터</h2><span>18개 챕터 · 1~4인 협동</span></div>
+      <div class="sec"><h2>챕터</h2><span>챕터 1~18 + 16.5 보너스 · 1~4인 협동</span></div>
       <div class="chapgrid" id="chapGrid"></div>
       <div class="rules" id="rulesBox"></div>
     </div>
@@ -761,7 +761,9 @@ function startCharacterSelect(){
 function askNextChar(){
   if(G.pickIdx>=G.selOrder.length){ afterCharacterSelect(); return; }
   const seat=G.selOrder[G.pickIdx];
-  const avail=selectableChars().filter(c=>!Object.values(G.chosen).includes(c));
+  let avail=selectableChars().filter(c=>!Object.values(G.chosen).includes(c));
+  if(seat===G.ringSeat && G.pendingStars.includes('frodo')) avail=['frodo'];
+  else avail=avail.filter(c=>c!=='frodo'||seat===G.ringSeat);
   if(!avail.length){ G.pickIdx++; askNextChar(); return; }
   const p=G.players[seat];
   if(!p.human){ aiPickChar(seat,avail); return; }
@@ -1944,6 +1946,17 @@ const $=s=>document.querySelector(s);
 const el=(t,c,h)=>{const e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e;};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 
+/* ---------------- 한국어 조사 ---------------- */
+function hasBatchim(s){
+  s=String(s||''); if(!s) return false;
+  const c=s.charCodeAt(s.length-1);
+  if(c>=0xAC00&&c<=0xD7A3) return (c-0xAC00)%28!==0;
+  if(c>=48&&c<=57) return true;
+  return false;
+}
+function subj(s){ if(s==='나') return '내가'; if(s==='너') return '네가'; return s+(hasBatchim(s)?'이':'가'); }
+function objp(s){ if(s==='나') return '나를'; return s+(hasBatchim(s)?'을':'를'); }
+
 /* ---------------- 사운드 ---------------- */
 const SND={ctx:null,master:null,noise:null,on:true};
 function ac(){
@@ -2020,6 +2033,11 @@ function flyCardTo(fromEl, selector){
   if(!t) return; const tr=t.getBoundingClientRect();
   fxFly(r,tr,fromEl.outerHTML);
 }
+function flyFromRect(rec, selector, html){
+  if(!rec) return;
+  const t=document.querySelector(selector); if(!t) return;
+  fxFly(rec, t.getBoundingClientRect(), html);
+}
 function toast(txt,ms){
   let t=$('#toast'); if(!t){ t=el('div','toast'); t.id='toast'; document.body.appendChild(t); }
   t.textContent=txt; t.classList.add('on'); clearTimeout(toast._t);
@@ -2048,7 +2066,7 @@ function renderHome(){
   $('#progCard').innerHTML=`
     <div class="ring"></div>
     <div class="pc-t">
-      <b>${done>=total?'모든 챕터 완료':`챕터 ${Math.min(maxCh+1,total)} / ${total}`}</b>
+      <b>${done>=total?'모든 챕터 완료':`챕터 ${CHAPTERS[Math.min(maxCh,total-1)].n} · 진행 ${done}/${total}`}</b>
       <span>${done>=total?'원정대의 여정을 모두 마쳤습니다':CHAPTERS[Math.min(maxCh,total-1)].ko}</span>
       <div class="bar"><i style="width:${Math.round(done/total*100)}%"></i></div>
     </div>`;
@@ -2210,13 +2228,13 @@ function renderStatus(){
   if(!s) return;
   if(G.ask&&G.ask.type==='play'){
     const p=G.players[G.ask.seat];
-    s.textContent=`${p.name} 차례 — 카드를 고르세요${G.trick&&G.trick.cards.length?' (리드 '+SUITNAME[G.trick.leadSuit]+')':''}`;
+    s.textContent=`${G.ask.seat===0&&G.mode!=='solo'?'내':p.name} 차례 — 카드를 고르세요${G.trick&&G.trick.cards.length?' (리드 '+SUITNAME[G.trick.leadSuit]+')':''}`;
     return;
   }
   if(G.phase==='clear'){ s.textContent='챕터 클리어!'; return; }
   if(G.phase==='over'){ s.textContent='라운드 종료 — 목표를 확인하세요'; return; }
   const t=G.players.find(x=>x.seat===G.turn);
-  s.textContent=t?`${t.name}가 카드를 고르는 중…`:'';
+  s.textContent=t?`${t.seat===0&&G.mode!=='solo'?'내':t.name}가 카드를 고르는 중…`:'';
 }
 function activeSeat(){
   if(G.ask&&G.ask.seat!=null) return G.ask.seat;
@@ -2237,9 +2255,10 @@ function uiPlay(seat,cardId,elm){
     uiRender(); return;
   }
   const rec=elm?elm.getBoundingClientRect():null;
+  const html=cardHTML(cardId);
   sfx('card');
   placeCard(seat,cardId,{});
-  if(rec){ flyCardTo({outerHTML:cardHTML(cardId)}, `.trick .card[data-c="${cardId}"]`); }
+  if(rec) flyFromRect(rec, `.trick .card[data-c="${cardId}"]`, html);
 }
 function playWithTrump(seat,cardId,trump){
   sfx(trump?'ring':'card');
