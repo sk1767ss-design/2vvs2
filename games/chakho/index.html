@@ -78,10 +78,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .reg.has-tiger:active{transform:scale(.97)}
 .reg.target{box-shadow:0 0 0 2px var(--gold3), 0 0 22px rgba(232,201,106,.5);transform:translateY(-1px)}
 .reg.dim{filter:saturate(.55) brightness(.8)}
-.tiger{position:absolute;right:4px;top:4px;width:26px;height:26px;display:grid;place-items:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.tiger{position:absolute;right:5px;top:5px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 28%,#f6c256,#d1852a 55%,#8d5312);
+  border:1.5px solid #3a2308;box-shadow:0 2px 5px rgba(0,0,0,.55),inset 0 -2px 4px rgba(0,0,0,.3),inset 0 2px 3px rgba(255,255,255,.4);
+  color:#3a1c05;font-weight:900;font-size:12px;line-height:1;font-family:"Noto Serif KR",serif;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.tiger.white{background:radial-gradient(circle at 35% 28%,#ffffff,#e6e1d4 55%,#b8b0a0);color:#2b2620}
 .tiger svg{width:100%;height:100%}
 .tiger.white svg{filter:brightness(1.1)}
-.tiger .tp{position:absolute;right:-3px;bottom:-3px;font-size:7px;font-weight:800;background:#12100c;color:var(--gold2);border-radius:999px;padding:0 3px;border:1px solid var(--line2);font-family:Pretendard,sans-serif}
+.tiger .tp{position:absolute;right:-4px;bottom:-4px;font-size:7px;font-weight:800;background:#12100c;color:var(--gold2);border-radius:999px;padding:0 3px;border:1px solid var(--line2);font-family:Pretendard,sans-serif}
 .reg .mark{position:absolute;left:4px;top:4px;font-size:7px;padding:1px 3px;border-radius:3px;background:rgba(0,0,0,.3);color:#fff;font-family:Pretendard,sans-serif;letter-spacing:.02em}
 
 /* 상대 패널 */
@@ -1711,7 +1715,7 @@ input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);bord
       const mark = r.marks === '3dice' ? '🎲🎲🎲' : r.marks === '2dice' ? '🎲🎲' : r.marks === '∞' ? '∞' : r.marks;
       return '<button class="' + cls.join(' ') + '" data-r="' + id + '" style="--rc:' + r.hex + '">' +
         '<span class="mark">' + mark + '</span>' +
-        (tig ? '<span class="tiger ' + tig + '">' + TIGER_SVG(tig === 'yellow' ? '#f0a12c' : '#efeadf') + '<span class="tp">' + K.TIGER[tig].score + '</span></span>' : '') +
+        (tig ? '<span class="tiger ' + tig + '">虎<span class="tp">' + K.TIGER[tig].score + '</span></span>' : '') +
         '<span class="rn">' + r.name + '</span><span class="re">' + r.en + '</span>' +
         '<span class="rr">' + r.short + '</span></button>';
     }).join('');
@@ -1842,38 +1846,44 @@ input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);bord
     const slots = K.drawSlots(V.st);
     let pick = [];
     const ov = $('#overlays');
-    const col = (deck) => slots.filter(s => s.deck === deck).map(s => s).sort((a, b) => (a.at.indexOf('top') >= 0 ? -1 : 1) - (b.at.indexOf('top') >= 0 ? -1 : 1));
-    function cardHtml(s, i) {
+    const group = (deck) => {
+      const list = slots.filter(s => s.deck === deck);
+      list.sort((a, b) => (a.at.indexOf('top') >= 0 ? -1 : 0) - (b.at.indexOf('top') >= 0 ? -1 : 0) || a.at.localeCompare(b.at));
+      return list;
+    };
+    function cardHtml(s) {
       if (!s || !s.card) return '<div class="pcard dim"></div>';
       const c = s.card, r = R[c.c];
       const on = pick.indexOf(s.at) >= 0;
+      const isTop = s.at.indexOf('top') >= 0;
       return '<button class="pcard ' + (on ? 'sel' : '') + '" data-at="' + s.at + '" style="--cc:' + r.hex + '">' +
-        '<div class="band"><b>' + c.n + '</b></div><div class="top">' + r.name + '</div>' +
+        '<div class="band"><b>' + c.n + '</b></div>' +
+        '<div class="top">' + r.name + '</div>' +
+        (isTop ? '<div style="position:absolute;left:2px;top:16px;font-size:6.5px;color:#6a4a1a;opacity:.8">더미 위</div>' : '') +
         '<div class="nm">' + K.CLASSES[c.n].ko + '</div></button>';
     }
     function html() {
-      const A = col('A'), B = col('B');
-      return '<div class="sheet" id="shDraw"><div class="panel">' +
-        '<h3>착호갑사 소집 <span style="font-size:9px;color:var(--tx3);letter-spacing:0">더미마다 한 장씩, 두 장</span><button class="x" id="xDraw">✕</button></h3>' +
-        '<div class="pick6">' +
-        '<div class="pickcol"><div class="lab">갑사 더미 甲</div>' + A.map(s => cardHtml(s)).join('') + '</div>' +
-        '<div class="pickcol"><div class="lab">공개된 갑사</div>' + A.slice(1).map(s => cardHtml(s)).join('') + B.slice(1).map(s => cardHtml(s)).join('') + '</div>' +
-        '<div class="pickcol"><div class="lab">갑사 더미 乙</div>' + B.map(s => cardHtml(s)).join('') + '</div>' +
+      const A = group('A'), B = group('B');
+      return '<div class="sheet"><div class="panel">' +
+        '<h3>착호갑사 소집 <span style="font-size:9px;color:var(--tx3);letter-spacing:0">두 더미에서 한 장씩</span><button class="x" id="xDraw">✕</button></h3>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+        '<div><div class="lab" style="font-size:8.5px;color:var(--tx3);text-align:center;margin-bottom:4px;letter-spacing:.1em">갑사 더미 甲</div>' +
+        '<div style="display:flex;flex-direction:column;gap:5px">' + A.map(cardHtml).join('') + '</div></div>' +
+        '<div><div class="lab" style="font-size:8.5px;color:var(--tx3);text-align:center;margin-bottom:4px;letter-spacing:.1em">갑사 더미 乙</div>' +
+        '<div style="display:flex;flex-direction:column;gap:5px">' + B.map(cardHtml).join('') + '</div></div>' +
         '</div>' +
-        '<div class="tip" id="drawTip">두 장을 고르세요 (같은 더미에서 두 장은 불가)</div>' +
+        '<div class="tip" id="drawTip">각 더미에서 한 장씩, 두 장을 고르세요</div>' +
         '<button class="btn pri" id="okDraw" style="width:100%;margin-top:8px" disabled>가져오기</button>' +
         '</div></div>';
     }
-    ov.innerHTML = html();
-    const bind = () => {
+    function bind() {
       ov.querySelectorAll('.pcard[data-at]').forEach(b => b.onclick = () => {
-        const at = b.dataset.at;
-        const deck = at[0];
+        const at = b.dataset.at, deck = at[0];
         const i = pick.indexOf(at);
         if (i >= 0) pick.splice(i, 1);
         else {
           pick = pick.filter(a => a[0] !== deck);
-          if (pick.length >= 2) pick = [];
+          if (pick.length >= 2) pick = pick.slice(1);
           pick.push(at);
         }
         Snd.tap();
@@ -1886,11 +1896,13 @@ input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);bord
           const r = dispatch('draw', { ats: pick });
           if (r && r.ok === false) { toast(r.why || '소집할 수 없습니다.'); return; }
           $('#overlays').innerHTML = '';
+          if (V.mode === 'online' && V.isGuest) return;
+          render();
         };
       }
       const x = $('#xDraw'); if (x) x.onclick = () => { $('#overlays').innerHTML = ''; };
-    };
-    bind();
+    }
+    ov.innerHTML = html(); bind();
   }
 
   function openFree() {
