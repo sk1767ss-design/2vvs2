@@ -1919,7 +1919,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 
     $('#startBtn').addEventListener('click', function () {
       S.init(); S.tap();
-      if (V.mode === 'solo') startSolo();
+      if (V.mode === 'solo') { if (V.twoP && V.n === 2) startRemoval(); else startSolo(); }
       else startOnlineGame();
     });
     $('#rulesBtnLobby').addEventListener('click', function () { openRules(); });
@@ -2053,7 +2053,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
         return {
           seat: idx, name: p.name, score: p.score, used: p.used.slice(),
           persona: p.persona, ai: idx !== 0, me: idx === 0,
-          ready: false, play: null, color: idx
+          ready: false, play: null, color: idx, removed: p.removed.slice()
         };
       }),
       plays: new Array(g.n).fill(null),
