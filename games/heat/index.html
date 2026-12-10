@@ -48,7 +48,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #setup{position:relative;z-index:1;height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
-.hero{position:relative;min-height:236px;display:flex;flex-direction:column;justify-content:flex-end;
+.hero{position:relative;min-height:224px;display:flex;flex-direction:column;justify-content:flex-end;
   padding:18px 16px 20px;overflow:hidden;isolation:isolate}
 .hero-img{position:absolute;inset:0;background:url(assets/hero.jpg) center 30%/cover no-repeat;z-index:-2;
   filter:saturate(1.05) contrast(1.02)}
@@ -69,23 +69,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .sec h2{margin:0;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#d9cfb8;font-weight:800}
 .sec span{margin-left:auto;font-size:11px;color:var(--ink3)}
 
-.track-group{margin:12px 0 6px;display:flex;align-items:baseline;gap:8px}
+.track-group{grid-column:1/-1;margin:12px 0 2px;display:flex;align-items:baseline;gap:8px}
 .track-group span{font-size:13px;font-weight:800;color:var(--gold2)}
 .track-group small{font-size:10.5px;color:var(--ink3)}
 #trackGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .track-card{position:relative;border-radius:13px;overflow:hidden;background:linear-gradient(165deg,#18242b,#0f161b);
-  border:1px solid var(--line);padding:8px 9px 9px;text-align:left;min-height:112px;display:flex;flex-direction:column;
-  transition:transform .14s,border-color .15s,box-shadow .15s}
+  border:1px solid var(--line);padding:8px 9px 9px;text-align:left;min-height:106px;display:flex;flex-direction:column;
+  transition:transform .14s,border-color .15s,box-shadow .15s;isolation:isolate}
 .track-card:active{transform:scale(.985)}
 .track-card.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 8px 22px rgba(227,179,65,.18);
   background:linear-gradient(165deg,#233035,#131c21)}
-.track-card .tp{position:absolute;right:4px;top:12px;width:86px;height:126px;opacity:.5}
-.track-card .tp path{fill:none;stroke:#7f8f98;stroke-width:26;stroke-linejoin:round}
+.track-card .tp{position:absolute;right:-10px;top:6px;width:84px;height:120px;opacity:.42;z-index:0}
+.track-card .tp path{fill:none;stroke:#7f8f98;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
 .track-card.on .tp path{stroke:var(--gold);opacity:.55}
-.tc-flag{font-size:16px}
-.tc-name{margin-top:4px;font-weight:800;font-size:13.5px;line-height:1.25;letter-spacing:-.01em}
-.tc-meta{margin-top:3px;font-size:10.5px;color:var(--ink3)}
-.tc-badge{margin-top:auto;align-self:flex-start;font-size:9.5px;font-weight:800;letter-spacing:.04em;
+.tc-flag{position:relative;z-index:1;font-size:15px;line-height:1}
+.tc-name{position:relative;z-index:1;margin-top:3px;font-weight:800;font-size:13px;line-height:1.25;letter-spacing:-.01em;text-shadow:0 2px 8px #000}
+.tc-meta{position:relative;z-index:1;margin-top:2px;font-size:10px;color:var(--ink3)}
+.tc-badge{position:relative;z-index:1;margin-top:auto;align-self:flex-start;font-size:9.5px;font-weight:800;letter-spacing:.04em;
   padding:3px 7px;border-radius:999px;background:rgba(227,179,65,.12);color:var(--gold2);border:1px solid rgba(227,179,65,.28)}
 #trackInfo{margin:12px 2px 0;padding:11px 12px;border-radius:11px;background:rgba(23,33,40,.72);
   border:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
@@ -126,26 +126,26 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ── 게임 화면 ───────────────────────────── */
 #game{position:relative;z-index:1;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
   padding-bottom:env(safe-area-inset-bottom)}
-.hud{display:flex;align-items:center;gap:8px;padding:calc(7px + env(safe-area-inset-top)) 10px 7px;
+.hud{display:flex;align-items:center;gap:5px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;min-width:0;
   background:linear-gradient(180deg,rgba(10,14,17,.98),rgba(10,14,17,.82));border-bottom:1px solid var(--line);
   z-index:5}
-.hud .logo{font-family:"Black Han Sans";font-size:15px;letter-spacing:.02em;color:var(--gold2);
-  display:flex;align-items:center;gap:5px}
+.hud .logo{font-family:"Black Han Sans";font-size:14px;letter-spacing:.02em;color:var(--gold2);
+  display:flex;align-items:center;gap:4px;flex:0 0 auto}
 .hud .logo i{font-style:normal;font-size:13px}
-.hud-mid{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink2)}
-.hud-mid b{font-family:"Barlow Condensed";font-size:16px;letter-spacing:.04em;color:var(--ink)}
-.hud-right{margin-left:auto;display:flex;align-items:center;gap:5px}
+.hud-mid{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--ink2);min-width:0;white-space:nowrap}
+.hud-mid b{font-family:"Barlow Condensed";font-size:15px;letter-spacing:.03em;color:var(--ink)}
+.hud-right{margin-left:auto;display:flex;align-items:center;gap:4px;flex:0 0 auto}
 .gear-badge{font-family:"Barlow Condensed";font-weight:700;font-size:15px;padding:3px 8px;border-radius:7px;
   background:#1b252c;border:1px solid var(--line2);color:var(--cream)}
 .gear-badge.g1{background:#1d3b2c;border-color:#2fbf71;color:#bdf5d6}
 .gear-badge.g2{background:#1f3a45;border-color:#3fa8bf;color:#c6f1fb}
 .gear-badge.g3{background:#3d2f16;border-color:#e3b341;color:#ffe7ae}
 .gear-badge.g4{background:#421913;border-color:#e23b2e;color:#ffc7bd}
-.pips{display:flex;gap:2px;align-items:center;max-width:74px;overflow:hidden}
+.pips{display:flex;gap:2px;align-items:center;max-width:44px;overflow:hidden;flex:0 0 auto}
 .pip{width:5px;height:13px;border-radius:2px;background:linear-gradient(180deg,#ff9b6a,#e23b2e);display:block;
   box-shadow:0 0 5px rgba(226,59,46,.6)}
 .pip.empty{width:auto;height:auto;background:none;box-shadow:none;color:var(--ink3);font-size:9px;font-style:normal}
-.icon-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#141c22;font-size:13px;
+.icon-btn{width:29px;height:29px;border-radius:8px;border:1px solid var(--line);background:#141c22;font-size:13px;
   display:grid;place-items:center}
 
 .stage{position:relative;overflow:hidden;min-height:0;
@@ -241,6 +241,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   display:grid;place-items:center}
 .boost-btn.on{background:linear-gradient(150deg,#ff8a4b,#d63a12);border-color:#ffb27a;box-shadow:0 0 16px rgba(255,106,0,.5)}
 .boost-btn:disabled{opacity:.35}
+.rivals{display:none}
 .hand{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:8px 2px 4px;min-height:96px;
   scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 .hand::-webkit-scrollbar{display:none}
@@ -417,7 +418,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .stage{grid-area:stage}
   .dash{grid-area:dash;border-left:1px solid var(--line2);display:flex;flex-direction:column;justify-content:flex-end;
     padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
-  .hand{flex-wrap:wrap;overflow-x:visible;max-height:330px}
+  .rivals{display:flex;flex-direction:column;gap:4px;margin:4px 0 8px;max-height:34dvh;overflow:auto}
+  .rivals .rv{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--ink2);padding:5px 6px;border-radius:7px;background:rgba(255,255,255,.03)}
+  .rivals .rv.me{background:rgba(227,179,65,.1);color:var(--cream)}
+  .rivals .rv i{width:8px;height:8px;border-radius:50%}
+  .rivals .rv b{font-family:"Barlow Condensed";font-size:11px;color:var(--gold2);min-width:22px}
+  .rivals .rv span{margin-left:auto;font-size:10px;color:var(--ink3)}
+  .hand{flex-wrap:wrap;overflow-x:visible;max-height:300px}
   .dash-act .btn{min-width:130px}
   #legendCard{width:132px;right:10px;top:44px}
   .hcard{flex:0 0 68px;width:68px;height:94px}
@@ -492,7 +499,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div class="pips" id="hudHeat"></div>
     <div class="hud-right">
       <button class="icon-btn" id="btnRank" title="순위">🏁</button>
-      <button class="icon-btn" id="btnLog" title="기록">📜</button>
       <button class="icon-btn" id="btnRulesGame" title="룰">?</button>
       <button class="icon-btn" id="btnMute" title="소리">🔊</button>
     </div>
@@ -521,6 +527,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       </div>
       <button class="icon-btn" id="btnMenu" style="margin-left:auto">⋯</button>
     </div>
+    <div class="rivals" id="rivalStrip"></div>
     <div class="hand" id="hand"></div>
     <div class="dash-act">
       <div id="hint">카드를 고르세요</div>
@@ -2037,7 +2044,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     V.mode = 'solo';
     const cfg = {
       trackId: V.cfg.trackId, legends: V.cfg.legends, difficulty: V.cfg.difficulty,
-      weather: V.cfg.weather, road: V.cfg.road, garage: false, rivals: V.cfg.rivals,
+      weather: V.cfg.weather, road: V.cfg.road, garage: !!V.cfg.garage, rivals: V.cfg.rivals,
       aggressive: V.cfg.aggressive, laps: V.cfg.laps,
       players: [{ id: 'p0', name: '나', color: H.PLAYER_COLORS[0].body, trim: H.PLAYER_COLORS[0].trim }]
     };
@@ -2093,19 +2100,25 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
         </pattern>
       </defs>
       <g id="trackLayer">
+        <path d="${GEO.d}" fill="#0d2019" stroke="none" opacity=".92"/>
+        <path d="${GEO.d}" fill="none" stroke="#0c1013" stroke-width="58" stroke-linejoin="round" opacity=".7"/>
         <path d="${GEO.d}" fill="none" stroke="#0c1013" stroke-width="52" stroke-linejoin="round" opacity=".95"/>
         <path d="${GEO.d}" fill="none" stroke="#c8ccce" stroke-width="40" stroke-linejoin="round"/>
         <path d="${GEO.d}" fill="none" stroke="#e23b2e" stroke-width="40" stroke-dasharray="16 16" stroke-linejoin="round"/>
         <path id="mainPath" d="${GEO.d}" fill="none" stroke="url(#asph)" stroke-width="32" stroke-linejoin="round"/>
       </g>
+      <g id="decoLayer"></g>
       <g id="featureLayer"></g>
       <g id="cornerLayer"></g>
+      <g id="gridLayer"></g>
       <g id="carLayer"></g>`;
     const mp = svg.querySelector('#mainPath');
     GEO.len = mp.getTotalLength();
     GEO.mainPath = mp;
+    UI.drawDecor(S);
     UI.drawFeatures(S);
     UI.drawCorners(S);
+    UI.drawGrid(S);
     GEO.svg = svg;
   };
 
@@ -2138,6 +2151,51 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       pts.push((i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1));
     }
     return pts.join(' ');
+  };
+
+  UI.drawDecor = function (S) {
+    const g = $('#decoLayer');
+    if (!g) return;
+    const T = S.track;
+    const c = UI.posPoint(T.spaces / 2, 0);
+    let html = '';
+    // 관람석 · 스폰서 보드
+    html += `<g opacity=".9">
+      <rect x="150" y="332" width="200" height="15" rx="3" fill="#243b30" stroke="#3c5a4b"/>
+      <rect x="150" y="332" width="200" height="5" fill="#e3b341" opacity=".55"/>
+      <rect x="150" y="352" width="200" height="15" rx="3" fill="#243b30" stroke="#3c5a4b"/>
+      <rect x="150" y="352" width="200" height="5" fill="#e23b2e" opacity=".5"/>
+      <circle cx="150" cy="300" r="13" fill="#1b2b23" stroke="#2f4a3c"/>
+      <circle cx="350" cy="300" r="13" fill="#1b2b23" stroke="#2f4a3c"/>
+    </g>
+    <text x="250" y="292" text-anchor="middle" fill="#f4ead6" opacity=".16"
+      style="font-family:'Black Han Sans',sans-serif;font-size:52px;letter-spacing:4px">HEAT</text>
+    <text x="250" y="312" text-anchor="middle" fill="#e3b341" opacity=".5"
+      style="font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:5px">PEDAL TO THE METAL</text>
+    <g opacity=".75">
+      <rect x="212" y="392" width="76" height="30" rx="4" fill="#0b1418" stroke="#3f5a4d"/>
+      <text x="250" y="405" text-anchor="middle" fill="#8d8779" style="font-family:'Barlow Condensed';font-size:8px;letter-spacing:2px">LAP</text>
+      <text x="250" y="417" text-anchor="middle" fill="#f4ead6" style="font-family:'Barlow Condensed';font-size:13px">${S.track.laps} LAPS</text>
+    </g>
+    <g opacity=".55">
+      <path d="M196 432 h30 M196 438 h22 M310 432 h30 M318 438 h22" stroke="#3f5a4d" stroke-width="2"/>
+      <circle cx="228" cy="452" r="5" fill="#2f4a3c"/><circle cx="246" cy="458" r="4" fill="#2f4a3c"/>
+      <circle cx="292" cy="450" r="5" fill="#2f4a3c"/><circle cx="272" cy="457" r="4" fill="#2f4a3c"/>
+    </g>`;
+    g.innerHTML = html;
+  };
+
+  UI.drawGrid = function (S) {
+    const g = $('#gridLayer');
+    if (!g) return;
+    let html = '';
+    for (let i = 0; i < 12; i++) {
+      const p = -1 - i;
+      const q = UI.posPoint(p, i % 2 === 0 ? -9 : 9);
+      if (i < 6) html += `<g transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)}) rotate(${q.a.toFixed(1)})" opacity=".5">
+        <rect x="-7" y="-5" width="14" height="10" rx="2" fill="none" stroke="#f4ead6" stroke-width="1" stroke-dasharray="2 2"/></g>`;
+    }
+    g.innerHTML = html;
   };
 
   UI.drawFeatures = function (S) {
@@ -2213,16 +2271,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     const col = car.color, trim = car.trim || '#fff';
     const isHuman = car.kind !== 'legend';
     return `<g class="car-body ${isHuman ? 'human' : 'legend'}">
-      <ellipse cx="0" cy="0" rx="14" ry="9" fill="#000" opacity=".45"/>
-      <path d="M-13 -3 L-13 3 L-9 5 L-4 5 L-4 9 L-2 9 L-1 5 L6 5 L7 9 L9 9 L9 4 L13 2 L13 -2 L9 -4 L9 -9 L7 -9 L6 -5 L-1 -5 L-2 -9 L-4 -9 L-4 -5 L-9 -5 Z"
-        fill="${col}" stroke="${trim}" stroke-width="1.4"/>
-      <rect x="-3.4" y="-3.2" width="7" height="6.4" rx="2" fill="#0d1013" opacity=".85"/>
-      <text x="0" y="2.6" text-anchor="middle" class="car-num">${car.num || ''}</text>
-      ${isHuman ? '' : '<circle cy="-10" r="3.2" fill="' + col + '" stroke="#111" stroke-width="1"/>'}
+      <ellipse cx="0" cy="1" rx="12" ry="8" fill="#000" opacity=".5"/>
+      <path d="M-11 -2.6 L-11 2.6 L-7.6 4.2 L-3.4 4.2 L-3.4 7.6 L-1.8 7.6 L-1 4.2 L5 4.2 L5.8 7.6 L7.4 7.6 L7.4 3.4 L11 1.8 L11 -1.8 L7.4 -3.4 L7.4 -7.6 L5.8 -7.6 L5 -4.2 L-1 -4.2 L-1.8 -7.6 L-3.4 -7.6 L-3.4 -4.2 L-7.6 -4.2 Z"
+        fill="${col}" stroke="${trim}" stroke-width="1.2"/>
+      <rect x="-3" y="-2.8" width="6" height="5.6" rx="1.6" fill="#0d1013" opacity=".9"/>
+      <text x="0" y="2.2" text-anchor="middle" class="car-num">${car._num || ''}</text>
+      ${isHuman ? '<circle cy="-11" r="2.6" fill="#e3b341" stroke="#1a1206" stroke-width=".8"/>' : ''}
     </g>`;
   };
 
   UI.renderCars = function (map) {
+    const S0 = V.S;
+    if (S0) S0.cars.forEach((c, i) => { c._num = i + 1; });
     const S = V.S;
     if (!S) return;
     const layer = $('#carLayer');
@@ -2236,7 +2296,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     });
     cars.forEach(car => {
       const pos = positions[car.id] != null ? positions[car.id] : car.pos;
-      const off = (car.spot === 1 ? 7 : -7);
+      const off = (car.spot === 1 ? 8 : -8) + (car.pos < 0 ? (car._num % 2 ? 3 : -3) : 0);
       const q = UI.posPoint(pos, off);
       let node = layer.querySelector('[data-car="' + car.id + '"]');
       if (!node) {
@@ -2507,6 +2567,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     UI.renderHud();
     UI.renderHand();
     UI.renderLegendCard();
+    UI.renderRivals();
     UI.renderLog();
     UI.renderStatus();
   };
@@ -2522,6 +2583,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     box.innerHTML = `<div class="lc-head">전설 카드</div>
       ${S.powerCard ? `<div class="lc-power"><b>${H.abilityName(S.powerCard.primary)}</b><span>${H.abilityName(S.powerCard.secondary)}</span></div>` : ''}
       <div class="lc-rows">${mine.map(c => `<span class="lc-row"><i style="background:${c.color}"></i>${c.name.replace(' 전설', '')}<b>◆${d[c.legendKey] != null ? d[c.legendKey] : 0}</b>${c.rival ? '<em>R</em>' : ''}</span>`).join('')}</div>`;
+  };
+
+  UI.renderRivals = function () {
+    const box = $('#rivalStrip');
+    if (!box || !V.S) return;
+    const list = V.S.cars.slice().sort((a, b) => (a.finished ? a.rank : 99) - (b.finished ? b.rank : 99) || b.pos - a.pos);
+    box.innerHTML = list.map((c, i) => `<div class="rv ${c.id === V.seatId ? 'me' : ''}">
+      <b>${c.finished ? '🏁' : (i + 1)}</b><i style="background:${c.color}"></i><span style="margin:0;color:inherit">${c.name}</span>
+      <span>${c.finished ? c.rank + '위' : (c.kind === 'legend' ? '코너' : c.gear + '단')}</span></div>`).join('');
   };
 
   UI.renderLog = function () {
@@ -2579,6 +2649,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   UI.backToSetup = function () {
     V.S = null; V.submitted = false; V.animating = false;
     document.body.classList.remove('in-game');
+    if (UI.stopEngineSound) UI.stopEngineSound();
     $('#game').classList.add('hidden');
     $('#setup').classList.remove('hidden');
     V.screen = 'setup';
@@ -2692,7 +2763,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     const src = ctx.createBufferSource();
     src.buffer = noiseBuffer(dur);
     const f = ctx.createBiquadFilter();
-    f.type = 'bandpass'; f.Q = q || 1;
+    f.type = 'bandpass'; try { f.Q.value = q || 1; } catch (e) {}
     f.frequency.setValueAtTime(filterFrom || 800, ctx.currentTime);
     f.frequency.exponentialRampToValueAtTime(filterTo || 200, ctx.currentTime + dur);
     const g = ctx.createGain();
@@ -2703,6 +2774,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   }
 
   UI.startEngineSound = function () {
+    try {
     const ctx = UI.initAudio();
     if (!ctx || A.engineOsc) return;
     const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
@@ -2714,41 +2786,60 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     o.start(); o2.start();
     g.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + 1.2);
     A.engineOsc = o; A.engineSub = o2; A.engineGain = g;
-  };
+  
+    } catch (e) {}};
   UI.stopEngineSound = function () {
     if (!A.ctx || !A.engineGain) return;
     try { A.engineGain.gain.exponentialRampToValueAtTime(0.0001, A.ctx.currentTime + 0.4); } catch (e) {}
     setTimeout(() => { try { A.engineOsc.stop(); A.engineSub.stop(); } catch (e) {} A.engineOsc = null; A.engineSub = null; A.engineGain = null; }, 500);
   };
   UI.audioEngine = function (gear, speed) {
+    try {
     if (!A.engineOsc) return;
     const base = 46 + gear * 16 + Math.min(24, speed * 1.6);
     try {
       A.engineOsc.frequency.setTargetAtTime(base, A.ctx.currentTime, 0.06);
       A.engineSub.frequency.setTargetAtTime(base / 2, A.ctx.currentTime, 0.06);
     } catch (e) {}
-  };
+  
+    } catch (e) {}};
   UI.audioShift = function (g) {
+    try {
     tone(220 + g * 90, 0.12, 'square', 0.12, 180 + g * 80);
     noise(0.09, 0.14, 2400, 600, 1.4);
     const me = UI.myCar && UI.myCar();
     if (me) UI.audioEngine(g, me.speed || 0);
-  };
+  
+    } catch (e) {}};
   UI.audioBoost = function () {
+    try {
     noise(0.5, 0.3, 300, 3600, 0.7);
     tone(120, 0.5, 'sawtooth', 0.12, 340);
-  };
-  UI.audioSlip = function () { noise(0.3, 0.18, 1400, 200, 1.1); };
+  
+    } catch (e) {}};
+  UI.audioSlip = function () {
+    try { noise(0.3, 0.18, 1400, 200, 1.1); 
+    } catch (e) {}};
   UI.audioSpin = function () {
+    try {
     noise(0.7, 0.34, 1800, 120, 0.6);
     tone(360, 0.5, 'sawtooth', 0.16, 60);
-  };
-  UI.audioWarn = function () { tone(880, 0.12, 'square', 0.14); setTimeout(() => tone(760, 0.12, 'square', 0.12), 130); };
+  
+    } catch (e) {}};
+  UI.audioWarn = function () {
+    try { tone(880, 0.12, 'square', 0.14); setTimeout(() => tone(760, 0.12, 'square', 0.12), 130); 
+    } catch (e) {}};
   UI.audioFinish = function () {
+    try {
     [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.28, 'triangle', 0.2), i * 120));
-  };
-  UI.audioTick = function () { tone(520, 0.05, 'sine', 0.07); };
-  UI.audioMove = function (draft) { noise(draft ? 0.18 : 0.12, 0.1, draft ? 900 : 1600, 400, 0.8); };
+  
+    } catch (e) {}};
+  UI.audioTick = function () {
+    try { tone(520, 0.05, 'sine', 0.07); 
+    } catch (e) {}};
+  UI.audioMove = function (draft) {
+    try { noise(draft ? 0.18 : 0.12, 0.1, draft ? 900 : 1600, 400, 0.8); 
+    } catch (e) {}};
 
   /* ── 화면 효과 ───────────────────────────────────────────── */
   UI.fxBurst = function (text, cls) {
