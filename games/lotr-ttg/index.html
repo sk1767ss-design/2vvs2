@@ -2601,10 +2601,8 @@ function rulesHTML(){
     renderHome();
     const s=$('#splash'); if(s){ setTimeout(()=>{ s.classList.add('gone'); setTimeout(()=>s.remove(),700); },1250); }
     const bh=$('#btnHome'); if(bh) bh.onclick=()=>{
-      if(G&&G.phase!=='clear'&&G.phase!=='over'){
-        if(!window.confirm('게임을 나갈까요? 이번 라운드 진행은 사라집니다.')) return;
-      }
       if(G&&G.mode==='online'&&window.Online) Online.leave();
+      if(G) toast('라운드를 나갑니다');
       G=null; renderHome();
     };
     const bs=$('#btnSound'); if(bs){
