@@ -1572,11 +1572,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
   function uid() {
     let v = '';
+    let sameTab = false;
+    try { sameTab = String(window.name || '').indexOf('heattab') >= 0; } catch (e) {}
     try { v = sessionStorage.getItem('heat-uid') || ''; } catch (e) {}
-    if (!v) {
+    if (!v || !sameTab) {
+      // 새 탭은 sessionStorage 가 복사되므로 창 이름으로 같은 탭인지 구분한다
       v = 'h' + Math.random().toString(36).slice(2, 9);
       try { sessionStorage.setItem('heat-uid', v); } catch (e) {}
     }
+    try { if (!sameTab) window.name = (window.name || '') + '|heattab'; } catch (e) {}
     return v;
   }
   function code4() {
