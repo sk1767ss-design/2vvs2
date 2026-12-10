@@ -167,7 +167,10 @@ h1,h2,h3,p{margin:0}
   background:rgba(255,201,60,.14);color:#ffd76a;border-top:1px solid rgba(255,201,60,.22)}
 .ally.sub{box-shadow:inset 0 0 0 1px #36d98a55}
 .ally.sub .abtn{background:rgba(54,217,138,.14);color:#8df3bd;border-top-color:rgba(54,217,138,.25)}
-.ally.exhausted{filter:grayscale(.85) brightness(.6);transform:rotate(-4deg) scale(.97)}
+.ally.exhausted{filter:grayscale(.85) brightness(.62);transform:rotate(-6deg) scale(.97)}
+.ally.exhausted::after{content:'소진';position:absolute;inset:0;display:grid;place-items:center;
+  transform:rotate(-16deg);font-size:12px;font-weight:900;letter-spacing:.06em;color:#ffd0d0;
+  text-shadow:0 1px 6px #000;background:linear-gradient(180deg,transparent 36%,rgba(226,54,54,.3) 36%,rgba(226,54,54,.3) 64%,transparent 64%)}
 .ally.exhausted .abtn{background:rgba(255,255,255,.05);color:var(--tx3)}
 .ally .x{position:absolute;top:-1px;right:-1px;font-size:9px;padding:1px 4px;background:#36d98a;color:#05210f;border-radius:0 0 0 5px;font-weight:900}
 .ally.pick{outline:2px solid #ffd76a}
