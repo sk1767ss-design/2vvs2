@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#120a1c" />
 <meta name="description" content="반지의 제왕: 반지 원정대 — 18개 챕터 협동 트릭테이킹 카드 게임" />
 <title>반지의 제왕 · 반지 원정대 — 트릭테이킹</title>
+<script>window.__ERRS=[];window.addEventListener('error',function(e){window.__ERRS.push(String(e.message)+' @'+(e.filename||'').split('/').pop()+':'+e.lineno)});</script>
 <style>
 :root{
   color-scheme:dark;
@@ -1712,9 +1713,7 @@ function goalStar(p){
    ============================================================ */
 const FB_URL='https://suzume-jong-default-rtdb.firebaseio.com';
 const FB_PATH='lotr-rooms';
-UI.lobby=false;
-
-const Online={
+	const Online={
   active:false,isHost:false,mySeat:0,code:null,db:null,ref:null,
   clientId:'c'+Math.random().toString(36).slice(2,10),
   name:'',players:[],listeners:[],presRef:null,joinedAt:0,lastCastAt:0,
@@ -1938,7 +1937,7 @@ function hostAct(seat,action,payload){
 /* ============================================================
    UI · 연출 · 사운드
    ============================================================ */
-let UI={sel:null,exch:null,donate:null,seenStars:{},lastLog:-1,mode:'ai',sound:true,help:false};
+let UI={sel:null,exch:null,donate:null,seenStars:{},lastLog:-1,mode:'ai',sound:true,help:false,lobby:false};
 let uiLogDirty=false;
 
 const $=s=>document.querySelector(s);
