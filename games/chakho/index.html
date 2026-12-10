@@ -539,6 +539,7 @@ input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);bord
 
   function actDraw(st, ats) {
     if (st.phase !== 'action' || st.over) return { ok: false, why: '지금은 소집할 수 없습니다.' };
+    if (st.acted) return { ok: false, why: '이번 차례의 행동은 이미 마쳤습니다.' };
     if (!ats || ats.length !== 2) return { ok: false, why: '두 장을 골라야 합니다.' };
     const slots = drawSlots(st);
     const picks = ats.map(a => slots.find(s => s.at === a)).filter(Boolean);
@@ -589,6 +590,7 @@ input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);bord
 
   function startHunt(st, ids, region, overrides) {
     if (st.phase !== 'action' || st.over) return { ok: false, why: '지금은 사냥할 수 없습니다.' };
+    if (st.acted) return { ok: false, why: '이번 차례의 행동은 이미 마쳤습니다.' };
     const v = validateSelection(st, ids, region, overrides);
     if (!v.ok) return v;
     const p = cur(st);
@@ -1682,7 +1684,7 @@ input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);bord
     $('#acts').style.visibility = 'visible';
     // 상단
     const myTurn = isMyTurn();
-    if (st.solo) $('#hudTurn').innerHTML = '턴 <b>' + (K.SOLO_TURNS - st.soloTurnsLeft + 1) + '/' + K.SOLO_TURNS + '</b>';
+    if (st.solo) $('#hudTurn').innerHTML = '턴 <b>' + Math.min(K.SOLO_TURNS, K.SOLO_TURNS - st.soloTurnsLeft + (st.acted || st.hunt ? 0 : 0) + 1) + '/' + K.SOLO_TURNS + '</b>';
     else $('#hudTurn').innerHTML = '턴 <b>' + (st.turnCount + 1) + '</b>';
     $('#hudScore').innerHTML = '점수 <b>' + K.score(st, V.seat) + '</b>';
     $('#hudCour').innerHTML = '투지 <b>' + me().courage + '</b>';
@@ -2107,7 +2109,14 @@ input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);bord
     $('#overlays').innerHTML = '';
     V.huntSheet = false;
     render();
-    if (st.over) showResult();
+    if (st.over) { showResult(); return; }
+    const b = $('#btnEnd');
+    if (b) {
+      b.classList.add('pri');
+      b.style.boxShadow = '0 0 16px rgba(232,201,106,.6)';
+      setTimeout(() => { b.style.boxShadow = ''; }, 2600);
+    }
+    toast('사냥을 마쳤습니다. 자유 행동을 하거나 턴 종료를 누르세요.', 2600);
   }
 
   /* ── 결과 ─────────────────────────────────────────── */
