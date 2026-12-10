@@ -719,6 +719,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
       const again = 1 + Math.floor(rand() * 6);
       if (again > before) { dice[low] = again; h.used.b6 = true; }
     }
+    h.dice = dice.slice();
     let bonus = 0;
     if (p.abilities.indexOf(12) >= 0 && !h.used.b12) { bonus += 1; h.used.b12 = true; }
     const sum = dice.reduce((a, b2) => a + b2, 0) + bonus;
