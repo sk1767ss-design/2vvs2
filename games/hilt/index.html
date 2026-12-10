@@ -635,13 +635,16 @@ function viewFor(id){let copy=JSON.parse(JSON.stringify(s));copy.players=copy.pl
 let voiceStream=null,voicePeers=new Set(),voiceOutgoing=new Map(),voiceIncoming=new Map(),voiceAudio=new Map(),pttHeld=false,voiceStarting=null;function setVoiceRoster(ids){voicePeers=new Set((ids||[]).filter(id=>id&&id!==peer?.id));if(voiceStream&&pttHeld)connectVoicePeers()}function broadcastVoiceRoster(){if(!isHost||!peer?.id)return;let ids=[peer.id,...Array.from(conns.values()).filter(c=>c.open).map(c=>c.peer)];setVoiceRoster(ids);for(const c of conns.values())if(c.open)c.send({type:'voiceRoster',peers:ids})}function attachRemoteVoice(id,stream){let old=voiceAudio.get(id);if(old){old.srcObject=stream;old.play().catch(()=>{}) ;return}let audio=document.createElement('audio');audio.autoplay=true;audio.playsInline=true;audio.setAttribute('playsinline','');audio.srcObject=stream;audio.dataset.voicePeer=id;audio.style.display='none';document.body.appendChild(audio);voiceAudio.set(id,audio);audio.play().catch(()=>toast('음성 재생을 허용하려면 화면을 한 번 터치해 주세요.'))}function clearRemoteVoice(id){let audio=voiceAudio.get(id);if(audio){audio.pause();audio.srcObject=null;audio.remove();voiceAudio.delete(id)}}function handleVoiceCall(call){const prior=voiceIncoming.get(call.peer);if(prior)prior.close();voiceIncoming.set(call.peer,call);call.on('stream',stream=>attachRemoteVoice(call.peer,stream));call.on('close',()=>{if(voiceIncoming.get(call.peer)===call)voiceIncoming.delete(call.peer);clearRemoteVoice(call.peer)});call.on('error',()=>{if(voiceIncoming.get(call.peer)===call)voiceIncoming.delete(call.peer);clearRemoteVoice(call.peer)});try{call.answer()}catch(e){console.warn('음성 연결 응답 실패',e)}}function connectVoicePeers(){if(!peer||!voiceStream)return;for(const id of voicePeers){if(id===peer.id||voiceOutgoing.has(id))continue;try{let call=peer.call(id,voiceStream,{metadata:{kind:'hilt-ptt'}});if(!call)continue;voiceOutgoing.set(id,call);call.on('close',()=>{if(voiceOutgoing.get(id)===call)voiceOutgoing.delete(id)});call.on('error',()=>{if(voiceOutgoing.get(id)===call)voiceOutgoing.delete(id)})}catch(e){console.warn('음성 연결 시작 실패',e)}}}function updatePttButton(speaking=false,loading=false){let b=$('pttButton');if(!b)return;b.classList.toggle('speaking',speaking);b.classList.toggle('connecting',loading);b.setAttribute('aria-pressed',String(speaking));b.textContent=loading?'🎙 마이크 연결 중…':speaking?'🎙 말하는 중 · 놓으면 음소거':'🎙 눌러 말하기'}async function startPtt(){if(!online){toast('푸시투톡은 친구와 온라인 방에서 사용할 수 있어요.');return}if(!peer){toast('음성 채팅은 이번 온라인 방식에서 지원하지 않습니다. 게임 진행에는 문제 없습니다.');return}pttHeld=true;updatePttButton(false,true);try{if(!voiceStream){if(!navigator.mediaDevices?.getUserMedia){throw new Error('secure-context')}voiceStarting??=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});voiceStream=await voiceStarting;voiceStarting=null;voiceStream.getAudioTracks().forEach(t=>t.enabled=false)}if(!pttHeld){voiceStream.getAudioTracks().forEach(t=>t.enabled=false);updatePttButton();return}voiceStream.getAudioTracks().forEach(t=>t.enabled=true);connectVoicePeers();updatePttButton(true,false)}catch(e){pttHeld=false;voiceStarting=null;updatePttButton();if(e?.message==='secure-context')toast('마이크 사용은 HTTPS 주소에서 열어야 합니다.');else if(e?.name==='NotAllowedError'||e?.name==='PermissionDeniedError')toast('브라우저에서 마이크 권한을 허용해 주세요.');else toast('마이크에 연결할 수 없습니다. 기기 설정을 확인해 주세요.');console.warn('마이크 사용 실패',e)}}function stopPtt(){pttHeld=false;if(voiceStream)voiceStream.getAudioTracks().forEach(t=>t.enabled=false);updatePttButton()}function resetVoice(){stopPtt();for(const c of voiceOutgoing.values())try{c.close()}catch(e){}for(const c of voiceIncoming.values())try{c.close()}catch(e){}voiceOutgoing.clear();voiceIncoming.clear();for(const id of voiceAudio.keys())clearRemoteVoice(id);if(voiceStream){voiceStream.getTracks().forEach(t=>t.stop());voiceStream=null}voicePeers.clear();voiceStarting=null}
 // ===== Firebase Realtime Database 온라인 (기존 PeerJS 데이터 채널 대체) =====
 const FB_URL="https://suzume-jong-default-rtdb.firebaseio.com",FB_PATH="hilt-rooms",FB_UID="u"+Math.random().toString(36).slice(2,10);
-let fbDb=null,fbRef=null,fbPresence=null,fbListeners=[];
+let fbDb=null,fbRef=null,fbPresence=null,fbListeners=[],fbBeat=null,fbWatch=null,fbJoinTimer=null,fbHeard=false;
 const FB={
   ok(){if(fbDb)return true;if(typeof firebase==="undefined")return false;try{if(!firebase.apps||!firebase.apps.length)firebase.initializeApp({databaseURL:FB_URL});fbDb=firebase.database();return true}catch(e){console.warn("[FB]",e);return false}},
   watch(r,ev,cb){const h=r.on(ev,cb,e=>console.warn("[FB]",ev,e));fbListeners.push([r,ev,h])},
-  cleanup(){for(const [r,ev,h] of fbListeners){try{r.off(ev,h)}catch(e){}}fbListeners=[];try{if(fbPresence){fbPresence.onDisconnect().cancel();fbPresence.remove()}}catch(e){}fbPresence=null;try{if(fbRef&&isHost)fbRef.remove()}catch(e){}fbRef=null},
+  cleanup(){this.stopTimers();fbHeard=false;for(const [r,ev,h] of fbListeners){try{r.off(ev,h)}catch(e){}}fbListeners=[];try{if(fbPresence){fbPresence.onDisconnect().cancel();fbPresence.remove()}}catch(e){}fbPresence=null;try{if(fbRef&&isHost)fbRef.remove()}catch(e){}fbRef=null},
   send(pid,msg){if(!fbRef||!pid)return;try{fbRef.child("out/"+pid).push({j:JSON.stringify(msg)}).catch(()=>{})}catch(e){}},
   sendToHost(msg){if(!fbRef)return;try{fbRef.child("inbox").push({from:FB_UID,j:JSON.stringify(msg)}).catch(()=>{})}catch(e){}},
+  stopTimers(){ if(fbBeat){clearInterval(fbBeat);fbBeat=null} if(fbWatch){clearTimeout(fbWatch);fbWatch=null} if(fbJoinTimer){clearTimeout(fbJoinTimer);fbJoinTimer=null} },
+  startBeat(){ if(fbBeat)clearInterval(fbBeat); fbBeat=setInterval(()=>{ try{ if(fbRef&&isHost)fbRef.child("meta/beat").set(Date.now()).catch(()=>{}) }catch(e){} },25000) },
+  armWatch(){ if(fbWatch)clearTimeout(fbWatch); fbWatch=setTimeout(()=>{ if(online&&!isHost){ toast("방장과의 연결이 끊어졌습니다."); leave(false); show("lobby") } },75000) },
   once(r){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error("timeout")),15000);r.once("value").then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})})},
   create(code,h){
     if(!this.ok()){h.error&&h.error("sdk");return}
@@ -650,7 +653,7 @@ const FB={
       const room=snap.val();
       if(room&&room.meta&&room.presence&&room.presence[room.meta.host]){h.error&&h.error("busy");return null}
       const sess=fbRef.child("msg").push().key;
-      return fbRef.set({meta:{host:FB_UID,at:Date.now(),sess:sess}}).then(()=>{
+      return fbRef.set({meta:{host:FB_UID,at:Date.now(),beat:Date.now(),sess:sess}}).then(()=>{
         try{fbRef.onDisconnect().remove()}catch(e){}
         fbPresence=fbRef.child("presence/"+FB_UID);
         fbPresence.set({host:true,name:clean($("name").value),at:Date.now()});
@@ -662,6 +665,7 @@ const FB={
           hostRecv(m.from,d);
         });
         this.watch(fbRef.child("presence"),"child_removed",sn=>{if(sn.key&&sn.key!==FB_UID)hostGone(sn.key)});
+        this.startBeat();
         h.open&&h.open();
       });
     }).catch(e=>{console.warn("[FB]",e);h.error&&h.error("network")});
@@ -680,9 +684,13 @@ const FB={
         const m=sn.val();try{sn.ref.remove()}catch(e){}
         if(!m||typeof m.j!=="string")return;
         let d=null;try{d=JSON.parse(m.j)}catch(e){return}
+        fbHeard=true; if(fbJoinTimer){clearTimeout(fbJoinTimer);fbJoinTimer=null}
         guestRecv(d);
       });
       this.watch(fbRef.child("presence/"+hostId),"value",sn=>{if(!sn.exists()&&online&&!isHost){toast("방장과의 연결이 끊어졌습니다.");leave(false);show("lobby")}});
+      this.watch(fbRef.child("meta/beat"),"value",()=>{ if(online&&!isHost) this.armWatch(); });
+      this.armWatch();
+      fbJoinTimer=setTimeout(()=>{ if(online&&!isHost&&!fbHeard){ toast("방장의 응답이 없습니다. 코드를 확인하고 다시 시도해 주세요."); leave(false); show("lobby") } },15000);
       h.open&&h.open();
     }).catch(e=>{console.warn("[FB]",e);h.error&&h.error("network")});
   }

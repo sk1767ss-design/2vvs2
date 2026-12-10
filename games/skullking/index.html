@@ -1482,6 +1482,7 @@ const Net = (function () {
   const PATH = 'skullking-rooms';
   const UID = 'u' + Math.random().toString(36).slice(2, 10);
   let db = null, ref = null, mode = 'solo', H = {}, listeners = [], myPresence = null;
+  let beatTimer = null, hostWatch = null, joinTimer = null, heard = false;
   function ready() {
     if (db) return true;
     if (typeof firebase === 'undefined') return false;
@@ -1506,6 +1507,23 @@ const Net = (function () {
     try { if (myPresence) { myPresence.onDisconnect().cancel(); myPresence.remove(); } } catch (e) {}
     myPresence = null;
   }
+  function stopTimers() {
+    if (beatTimer) { clearInterval(beatTimer); beatTimer = null; }
+    if (hostWatch) { clearTimeout(hostWatch); hostWatch = null; }
+    if (joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
+  }
+  function startBeat() {
+    if (beatTimer) clearInterval(beatTimer);
+    beatTimer = setInterval(() => {
+      try { if (ref && mode === 'host') ref.child('meta/beat').set(Date.now()).catch(() => {}); } catch (e) {}
+    }, 25000);
+  }
+  function armHostWatch() {
+    if (hostWatch) clearTimeout(hostWatch);
+    hostWatch = setTimeout(() => {
+      if (mode === 'guest') { mode = 'solo'; H.close && H.close(); }
+    }, 75000);
+  }
   function readMsg(snap) {
     const m = snap.val(); try { snap.ref.remove(); } catch (e) {}
     if (!m || typeof m.j !== 'string') return null;
@@ -1522,7 +1540,7 @@ const Net = (function () {
         H.error && H.error({ type: 'unavailable-id' }); return null;
       }
       const sess = ref.child('msg').push().key;
-      return ref.set({ meta: { host: UID, at: Date.now(), sess: sess } }).then(() => {
+      return ref.set({ meta: { host: UID, at: Date.now(), beat: Date.now(), sess: sess } }).then(() => {
         try { ref.onDisconnect().remove(); } catch (e) {}
         myPresence = ref.child('presence/' + UID);
         myPresence.set({ host: true, at: Date.now() });
@@ -1534,6 +1552,7 @@ const Net = (function () {
           H.data && H.data(m.from, d);
         });
         watch(ref.child('presence'), 'child_removed', s => { if (s.key && s.key !== UID) H.close && H.close(s.key); });
+        startBeat();
         H.open && H.open(UID);
       });
     }).catch(e => { console.warn('[FB]', e); mode = 'solo'; ref = null; H.error && H.error({ type: (e && e.message === 'timeout') ? 'timeout' : 'network' }); });
@@ -1552,9 +1571,12 @@ const Net = (function () {
       myPresence = ref.child('presence/' + UID);
       myPresence.set({ host: false, at: Date.now() });
       try { myPresence.onDisconnect().remove(); } catch (e) {}
-      watch(ref.child('msg'), 'child_added', s => { const d = readMsg(s); if (d) H.data && H.data(d); });
-      watch(ref.child('out/' + UID), 'child_added', s => { const d = readMsg(s); if (d) H.data && H.data(d); });
+      watch(ref.child('msg'), 'child_added', s => { const d = readMsg(s); if (d) { heard = true; if (joinTimer) { clearTimeout(joinTimer); joinTimer = null; } H.data && H.data(d); } });
+      watch(ref.child('out/' + UID), 'child_added', s => { const d = readMsg(s); if (d) { heard = true; if (joinTimer) { clearTimeout(joinTimer); joinTimer = null; } H.data && H.data(d); } });
       watch(ref.child('presence/' + hostId), 'value', s => { if (!s.exists() && mode === 'guest') { mode = 'solo'; H.close && H.close(); } });
+      watch(ref.child('meta/beat'), 'value', () => { if (mode === 'guest') armHostWatch(); });
+      armHostWatch();
+      joinTimer = setTimeout(() => { if (mode === 'guest' && !heard) { mode = 'solo'; H.error && H.error({ type: 'no-response' }); } }, 15000);
       H.open && H.open(UID);
     }).catch(e => { console.warn('[FB]', e); mode = 'solo'; ref = null; H.error && H.error({ type: (e && e.message === 'timeout') ? 'timeout' : 'network' }); });
   }
@@ -1577,6 +1599,7 @@ const Net = (function () {
     kick(pid) { if (!ref || !pid) return; },
     destroy() {
       const wasHost = mode === 'host';
+      stopTimers(); heard = false;
       unwatchAll();
       try { if (ref && wasHost) ref.remove(); } catch (e) {}
       ref = null; mode = 'solo'; H = {};
@@ -2560,7 +2583,7 @@ const Voice = (function () {
     try {
       Net.join(code, {
         open: () => { Net.toHost({ t: 'hello', name, cid: App.cid }); },
-        error: e => { if (e && e.type === 'peer-unavailable') toast('⚠ 그 코드의 방을 찾을 수 없습니다.', 4000); else netFail(e); if (!App.v) { App.mode = 'solo'; screen('scr-lobby'); } },
+        error: e => { if (e && e.type === 'peer-unavailable') toast('⚠ 그 코드의 방을 찾을 수 없습니다.', 4000); else if (e && e.type === 'no-response') toast('⚠ 방장의 응답이 없습니다. 코드를 확인하고 다시 시도해 주세요.', 6000); else netFail(e); if (!App.v) { App.mode = 'solo'; screen('scr-lobby'); } },
         data: d => {
           if (d.t === 'lobby') { App.lobby = { players: d.players, total: d.total, opts: d.opts }; App.roomCode = d.code; screen('scr-room'); App.renderRoom(); }
           else if (d.t === 'view') App.receive(d.v);
