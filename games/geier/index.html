@@ -1346,7 +1346,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   var FB_PATH = 'geier-rooms';
   var GRACE = 45000;
   var isMini = (function () {
-    try { return !!(global.parent && global.parent !== global); } catch (e) { return true; }
+    // 미니앱은 srcdoc iframe 으로 실행된다 (about:srcdoc).
+    // 일반 웹에서 다른 페이지에 iframe 으로 들어간 경우와 구분해야 한다.
+    try {
+      var href = String(location.href || '');
+      if (href.indexOf('about:srcdoc') === 0 || location.protocol === 'about:') return true;
+      return false;
+    } catch (e) { return false; }
   })();
 
   function uid() {
