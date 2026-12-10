@@ -177,6 +177,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .tag b{font-family:"Barlow Condensed";font-size:11px;color:var(--cream)}
 .tag.me{border-color:var(--gold);color:var(--cream);background:rgba(40,32,12,.8)}
 .tag.fin{opacity:.75}
+.tag .gr{font-style:normal;font-size:8px;color:#ffe7ae;letter-spacing:.02em;opacity:.9}
 
 #statusStrip{position:absolute;bottom:6px;left:6px;display:flex;gap:4px;z-index:3}
 #statusStrip .st{font-size:9.5px;font-weight:700;padding:3px 7px;border-radius:999px;background:rgba(10,14,17,.75);
@@ -2408,7 +2409,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       const order = S.cars.slice().sort((a, b) => b.pos - a.pos);
       order.forEach((c, i) => {
         const chip = el('div', 'tag' + (c.id === V.seatId ? ' me' : '') + (c.finished ? ' fin' : ''));
-        chip.innerHTML = `<i style="background:${c.color}"></i><b>${i + 1}</b><span>${c.name}</span>${c.finished ? '<em>🏁</em>' : ''}`;
+        chip.innerHTML = `<i style="background:${c.color}"></i><b>${i + 1}</b><span>${c.name}</span>` +
+          (c.finished ? '<em>🏁</em>' : (c.kind === 'legend' ? '<em class="gr">전설</em>' : `<em class="gr">${c.gear}단</em>`));
         tags.appendChild(chip);
       });
     }
