@@ -70,9 +70,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .reg:before{content:"";position:absolute;inset:0;background:
   radial-gradient(100% 70% at 20% 0%,rgba(255,255,255,.35),transparent 60%),
   radial-gradient(80% 60% at 90% 100%,rgba(0,0,0,.28),transparent 60%);opacity:.6}
-.reg .rn{position:relative;font-size:11px;font-weight:800;letter-spacing:-.02em;text-shadow:0 1px 0 rgba(255,255,255,.25);line-height:1.05}
-.reg .re{position:relative;font-size:7px;letter-spacing:.08em;opacity:.62;font-family:Pretendard,sans-serif}
-.reg .rr{position:relative;font-size:7px;line-height:1.1;margin-top:2px;padding:1px 3px;border-radius:4px;background:rgba(0,0,0,.22);color:rgba(255,255,255,.92);font-family:Pretendard,sans-serif;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reg .rn{position:relative;font-size:11px;font-weight:800;letter-spacing:-.02em;text-shadow:0 1px 0 rgba(255,255,255,.25);line-height:1.1;flex:0 0 auto}
+.reg .re{position:relative;font-size:6.5px;letter-spacing:.06em;opacity:.6;font-family:Pretendard,sans-serif;line-height:1;flex:0 0 auto}
+.reg .rr{position:relative;font-size:6.5px;line-height:1.1;margin-top:1px;padding:1px 3px;border-radius:4px;background:rgba(0,0,0,.3);color:rgba(255,255,255,.95);font-family:Pretendard,sans-serif;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto}
+.reg .bigchar{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:46px;font-family:"Noto Serif KR",serif;opacity:.16;color:#000;pointer-events:none;letter-spacing:0}
 .reg.span2{grid-column:span 2}
 .reg.has-tiger{cursor:pointer}
 .reg.has-tiger:active{transform:scale(.97)}
@@ -1748,6 +1749,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
         '<span class="mark">' + mark + '</span>' +
         (tig ? '<span class="tiger ' + tig + '">虎<span class="tp">' + K.TIGER[tig].score + '</span></span>' : '') +
         '<span class="terrain">' + terrainSvg(id) + '</span><span class="shade"></span>' +
+        '<span class="bigchar">' + ['平','咸','黃','江','京','忠','全','慶'][id] + '</span>' +
         '<span class="rn">' + r.name + '</span><span class="re">' + r.en + '</span>' +
         '<span class="rr">' + r.short + '</span></button>';
     }).join('');
