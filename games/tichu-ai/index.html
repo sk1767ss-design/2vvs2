@@ -309,7 +309,7 @@ button:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
     <div id="lbRoom" hidden>
       <div class="lb-codebox"><span>방 코드</span><b id="lbRoomCode">-----</b><button class="lb-mini" id="lbCopy" type="button">복사</button></div>
       <button class="lb-btn gold" id="lbShare" type="button" style="margin:2px 0 8px">💬 카톡·앱으로 초대장 보내기</button>
-      <input id="tichuShareText" class="hidden" readonly style="width:100%;margin:0 0 8px;padding:8px 10px;border-radius:8px;border:1px dashed #b08a4a;background:#241412;color:#f0dcc0;font:inherit;font-size:12px" value="" />
+      <input id="tichuShareText" class="hidden" readonly style="width:100%;margin:0 0 8px;padding:8px 10px;border-radius:8px;border:1px dashed #b08a4a;background:#241412;color:#f0dcc0;font:inherit;font-size:12px;-webkit-user-select:text;user-select:text" value="" />
       <p class="lb-note hidden" id="tichuMiniNote" style="color:#a7f3d0">피클 앱 안에서 함께 하려면 상단 ⋯ → 공유로 상대방을 먼저 초대해 주세요.</p>
       <ul class="lb-players" id="lbPlayers"></ul>
       <div class="lb-actions"><button class="lb-btn gold" id="lbStart" type="button">대국 시작</button><button class="lb-btn ghost" id="lbLeave" type="button">나가기</button></div>
@@ -1766,7 +1766,7 @@ function tichuPollOnce(o){
         const ago=Number(d.hostAgo||0);
         if(ago>45){
           if(!o.hostLost){ o.hostLost=true; toast('방장의 연결이 끊어졌습니다.'); }
-          if(ago>90) o.leave();
+          if(ago>180) o.leave();
         }else if(o.hostLost){ o.hostLost=false; toast('방장과 다시 연결되었습니다.'); }
       }
     }catch(e){}finally{ o.busy=false; }
