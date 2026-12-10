@@ -103,8 +103,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .foot-row .btn{flex:1}
 
 /* ═══ 게임 ═══════════════════════════════════════════════ */
-#game{padding:calc(6px + env(safe-area-inset-top,0px)) 10px calc(8px + env(safe-area-inset-bottom,0px));gap:4px}
-.g-top{display:flex;align-items:center;gap:7px;height:38px;flex:0 0 auto}
+#game{padding:calc(6px + env(safe-area-inset-top,0px)) 10px calc(8px + env(safe-area-inset-bottom,0px));gap:5px}
+.g-top{display:flex;align-items:center;gap:7px;height:40px;flex:0 0 auto}
 .round-pill{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
   background:rgba(10,13,19,.72);border:1px solid var(--line);font-size:11.5px;font-weight:700;letter-spacing:.02em}
 .round-pill b{color:#ffdf9a;font-size:13px}
@@ -117,8 +117,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   border-radius:999px;padding:4px 8px;background:rgba(10,13,19,.6)}
 
 /* 좌석 */
-.g-seats{flex:0 0 auto;display:flex;justify-content:center;align-items:flex-start;gap:6px;min-height:var(--seat-h)}
-.seat{position:relative;flex:1 1 0;min-width:0;max-width:96px;display:flex;flex-direction:column;align-items:center;gap:3px;
+.g-seats{flex:0 0 auto;display:flex;justify-content:center;align-items:flex-start;gap:5px;height:var(--seat-h)}
+.seat{position:relative;flex:1 1 0;min-width:0;max-width:92px;display:flex;flex-direction:column;align-items:center;gap:3px;
   padding:5px 3px 4px;border-radius:12px;transition:background .2s}
 .seat.active{background:rgba(232,180,85,.06)}
 .seat.turn .sname{color:#ffe6ad}
@@ -128,31 +128,33 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .sname{font-size:10.5px;font-weight:700;color:#cfd6e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56px}
 .sscore{font-size:12px;font-weight:800;color:#ffdf9a;letter-spacing:-.01em}
 .sscore.neg{color:#ff9b93}
-.seat-card{width:44px;height:62px;position:relative;margin:1px 0}
+.seat-card{width:46px;height:64px;position:relative;margin:2px 0}
 .seat-card .slot{width:100%;height:100%}
-.used-mini{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;width:100%;max-width:74px;margin-top:1px}
-.used-mini i{height:3px;border-radius:2px;background:rgba(255,255,255,.10);display:block}
-.used-mini i.u{background:linear-gradient(90deg,#d8a24a,#f2d28d)}
+.used-mini{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;width:100%;max-width:62px;margin-top:3px}
+.used-mini i{height:4px;border-radius:1.5px;background:rgba(255,255,255,.07);display:block}
+.used-mini i.u{background:linear-gradient(180deg,#f3d291,#cf9a41);box-shadow:0 0 5px rgba(232,180,85,.45)}
 .seat.ready .seat-card .slot .back{box-shadow:0 0 0 2px rgba(232,180,85,.55),0 6px 14px rgba(0,0,0,.5)}
 
 /* 테이블(아레나) */
-.g-arena{position:relative;flex:1 1 auto;min-height:0;display:grid;place-items:center;margin:2px 0}
-.arena-felt{position:absolute;left:50%;top:50%;width:88%;height:86%;transform:translate(-50%,-50%);
-  border-radius:50%;background:radial-gradient(closest-side,rgba(46,36,20,.55),rgba(14,17,23,0) 72%);
-  border:1px solid rgba(232,180,85,.07);filter:blur(.2px)}
+.g-arena{position:relative;flex:1 1 auto;min-height:0;display:grid;place-items:center;margin:0}
+.arena-felt{position:absolute;left:50%;top:50%;width:94%;height:92%;transform:translate(-50%,-50%);
+  border-radius:50%;background:radial-gradient(closest-side,rgba(72,54,26,.5),rgba(20,23,31,.18) 58%,rgba(14,17,23,0) 76%);
+  box-shadow:inset 0 0 40px rgba(0,0,0,.5)}
+.arena-felt::after{content:"";position:absolute;inset:7% 5%;border-radius:50%;
+  border:1px solid rgba(232,180,85,.10);box-shadow:inset 0 0 22px rgba(232,180,85,.04)}
 .pile{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:0;height:0}
-.pile-card{position:absolute;width:96px;height:134px;left:0;top:0;margin-left:-48px;margin-top:-67px;
+.pile-card{position:absolute;width:120px;height:168px;left:0;top:0;margin-left:-60px;margin-top:-84px;
   border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.5);
   transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .3s}
 .pile-label{position:absolute;left:50%;top:50%;margin-left:52px;margin-top:-8px;font-size:9.5px;color:#c9b183;
   letter-spacing:.08em;white-space:nowrap}
-.scorewrap{position:relative;z-index:3;display:grid;place-items:center;width:132px;height:186px}
-.scorecard{width:120px;height:168px;border-radius:12px;overflow:hidden;position:relative;
+.scorewrap{position:relative;z-index:3;display:grid;place-items:center;width:156px;height:214px}
+.scorecard{width:144px;height:202px;border-radius:13px;overflow:hidden;position:relative;
   box-shadow:0 16px 34px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);
   animation:cardIn .5s cubic-bezier(.2,.9,.25,1.1) both}
 .scorecard svg{width:100%;height:100%;display:block}
 @keyframes cardIn{from{opacity:0;transform:translateY(18px) rotateX(-22deg) scale(.86)}to{opacity:1;transform:none}}
-.sumchip{position:absolute;z-index:4;top:calc(50% - 108px);left:50%;transform:translateX(-50%);
+.sumchip{position:absolute;z-index:4;top:calc(50% - 128px);left:50%;transform:translateX(-50%);
   display:none;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;
   background:rgba(12,15,21,.92);border:1px solid rgba(232,180,85,.45);color:#ffe1a4;
   box-shadow:0 0 18px rgba(232,180,85,.25)}
@@ -178,20 +180,20 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   100%{opacity:0;transform:translate(-50%,-56%) scale(.98)}}
 
 /* 내 자리 */
-.g-me{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:4px 4px 2px}
+.g-me{flex:0 0 auto;display:flex;align-items:center;gap:9px;height:78px;padding:0 4px}
 .me-badge{display:flex;align-items:center;gap:7px;padding:5px 9px;border-radius:11px;
   background:rgba(23,29,41,.8);border:1px solid var(--line)}
 .me-badge .nm{font-size:11.5px;font-weight:700;color:#e6eaf1;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .me-badge .sc{font-size:15px;font-weight:800;color:#ffdf9a}
-.me-card{margin-left:auto;width:52px;height:74px;position:relative}
+.me-card{margin-left:auto;width:56px;height:78px;position:relative}
 .me-card .slot{width:100%;height:100%}
 
 /* 손패 */
-.g-hand{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:3px 0 0}
-.hcard{position:relative;height:52px;border-radius:9px;overflow:hidden;transition:transform .16s,box-shadow .16s,filter .2s;
+.g-hand{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:2px 0 0}
+.hcard{position:relative;height:74px;border-radius:9px;overflow:hidden;transition:transform .16s,box-shadow .16s,filter .2s;
   border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;
   box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22)}
-.hcard .num{font-family:"Barlow Condensed","Black Han Sans",Pretendard,sans-serif;font-size:25px;font-weight:700;
+.hcard .num{font-family:"Barlow Condensed","Black Han Sans",Pretendard,sans-serif;font-size:30px;font-weight:700;
   line-height:1;letter-spacing:-.02em;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .hcard .corner{position:absolute;top:2px;left:4px;font-size:8.5px;opacity:.72;font-weight:700}
 .hcard .suit{font-size:8.5px;opacity:.75;margin-top:1px;letter-spacing:.06em}
@@ -203,7 +205,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   linear-gradient(45deg,transparent 46%,rgba(255,120,110,.55) 47% 53%,transparent 54%),
   linear-gradient(-45deg,transparent 46%,rgba(255,120,110,.55) 47% 53%,transparent 54%)}
 .hcard.locked{pointer-events:none}
-.g-foot{flex:0 0 auto;min-height:46px;display:flex;align-items:center;gap:8px;padding-top:2px}
+.g-foot{flex:0 0 auto;height:46px;display:flex;align-items:center;gap:8px;padding-top:2px}
 .status-line{flex:1;font-size:11.5px;color:var(--ink3);letter-spacing:.01em}
 .status-line b{color:#e8d3a4}
 .confirm-btn{min-height:44px;padding:0 18px;border-radius:12px;font-weight:800;font-size:14px;
@@ -574,90 +576,102 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   /* ── 미어캣 ─────────────────────────────────────────────────── */
   function meerkat(v) {
     var hi = v >= 8, mid = v >= 5;
-    var bg1 = hi ? '#ffe9b3' : mid ? '#f8dda4' : '#f2d6a1';
-    var bg2 = hi ? '#e2ab45' : mid ? '#d9a144' : '#c99a52';
-    var bg3 = hi ? '#a9701f' : mid ? '#a8752a' : '#94642a';
+    var bg1 = hi ? '#fff0c4' : mid ? '#fadfa6' : '#f4d7a0';
+    var bg2 = hi ? '#e6b04a' : mid ? '#dba447' : '#cb9c55';
+    var bg3 = hi ? '#a96d1c' : mid ? '#a5712a' : '#90602a';
     var rays = '';
     if (hi) {
-      for (var i = 0; i < 16; i++) {
-        var a = i * Math.PI / 8;
-        rays += '<line x1="0" y1="0" x2="' + (Math.cos(a) * 86).toFixed(1) + '" y2="' + (Math.sin(a) * 86).toFixed(1) +
-          '" stroke="#fff6d6" stroke-width="' + (i % 2 ? 1.1 : 2.2) + '" opacity="' + (i % 2 ? 0.22 : 0.4) + '"/>';
+      for (var i = 0; i < 18; i++) {
+        var a = i * Math.PI / 9;
+        rays += '<line x1="0" y1="0" x2="' + (Math.cos(a) * 92).toFixed(1) + '" y2="' + (Math.sin(a) * 92).toFixed(1) +
+          '" stroke="#fff8dc" stroke-width="' + (i % 2 ? 1 : 2.4) + '" opacity="' + (i % 2 ? 0.2 : 0.42) + '"/>';
       }
     }
     var gid = 'mg' + v;
     return '<svg viewBox="0 0 120 168" xmlns="http://www.w3.org/2000/svg">' +
       '<defs>' +
-      '<linearGradient id="' + gid + '" x1="0" y1="0" x2=".7" y2="1">' +
-      '<stop offset="0" stop-color="' + bg1 + '"/><stop offset=".55" stop-color="' + bg2 + '"/><stop offset="1" stop-color="' + bg3 + '"/></linearGradient>' +
-      '<radialGradient id="' + gid + 's" cx=".5" cy=".42" r=".5"><stop offset="0" stop-color="#fffbe8" stop-opacity=".95"/><stop offset="1" stop-color="#fff8dd" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="' + gid + '" x1="0" y1="0" x2=".65" y2="1">' +
+      '<stop offset="0" stop-color="' + bg1 + '"/><stop offset=".5" stop-color="' + bg2 + '"/><stop offset="1" stop-color="' + bg3 + '"/></linearGradient>' +
+      '<radialGradient id="' + gid + 's" cx=".5" cy=".4" r=".52"><stop offset="0" stop-color="#fffdf0" stop-opacity=".98"/><stop offset="1" stop-color="#fff8dd" stop-opacity="0"/></radialGradient>' +
       '</defs>' +
       '<rect width="120" height="168" fill="url(#' + gid + ')"/>' +
       '<rect width="120" height="168" fill="url(#' + gid + 's)"/>' +
-      '<g transform="translate(60,80)" opacity=".55">' + rays + '</g>' +
+      '<g transform="translate(60,78)" opacity=".5">' + rays + '</g>' +
       /* 모래 언덕 */
-      '<path d="M0,132 C22,120 44,140 66,130 C88,120 104,132 120,124 L120,168 L0,168Z" fill="#8a5a20" opacity=".45"/>' +
-      '<path d="M0,146 C26,136 48,152 72,144 C94,137 108,146 120,141 L120,168 L0,168Z" fill="#6d4315" opacity=".5"/>' +
+      '<path d="M0,138 C24,126 46,146 68,136 C90,126 106,138 120,130 L120,168 L0,168Z" fill="#8a5a20" opacity=".40"/>' +
+      '<path d="M0,150 C28,140 50,156 74,148 C96,141 110,150 120,145 L120,168 L0,168Z" fill="#6d4315" opacity=".52"/>' +
       /* 미어캣 */
-      '<g transform="translate(60,98)">' +
-      '<ellipse cx="0" cy="48" rx="26" ry="6" fill="#4a2f12" opacity=".25"/>' +
-      '<path d="M-15,36 C-29,42 -35,26 -27,15" stroke="#4a2f12" stroke-width="6.5" fill="none" stroke-linecap="round"/>' +
-      '<path d="M0,-8 C-14,-4 -18,22 -15,40 C-13,52 -6,58 1,58 C9,58 16,52 18,40 C21,22 15,-4 0,-8Z" fill="#4a2f12"/>' +
-      '<path d="M0,4 C-7,9 -9,26 -7,36 C-6,44 -2,48 1,48 C5,48 9,44 10,36 C12,26 8,9 0,4Z" fill="#e8c98f"/>' +
-      '<circle cx="0" cy="-18" r="11.5" fill="#4a2f12"/>' +
-      '<path d="M6,-21 C12,-20 16,-17 17,-13 C15,-10 9,-10 5,-12Z" fill="#4a2f12"/>' +
-      '<circle cx="17" cy="-13" r="1.7" fill="#160e06"/>' +
-      '<circle cx="-8.5" cy="-27" r="3.6" fill="#4a2f12"/><circle cx="-8.5" cy="-27" r="1.6" fill="#7a5527"/>' +
-      '<circle cx="8.5" cy="-28" r="3.6" fill="#4a2f12"/><circle cx="8.5" cy="-28" r="1.6" fill="#7a5527"/>' +
-      '<circle cx="-4" cy="-19" r="2.4" fill="#f8e8bf"/><circle cx="3.5" cy="-19.6" r="2.4" fill="#f8e8bf"/>' +
-      '<circle cx="-4" cy="-19" r="1.1" fill="#160e06"/><circle cx="3.5" cy="-19.6" r="1.1" fill="#160e06"/>' +
-      '<path d="M-8,16 C-10,24 -9,31 -6,34" stroke="#e8c98f" stroke-width="4.2" fill="none" stroke-linecap="round"/>' +
-      '<path d="M8,16 C10,24 9,31 6,34" stroke="#e8c98f" stroke-width="4.2" fill="none" stroke-linecap="round"/>' +
+      '<g transform="translate(60,96)">' +
+      '<ellipse cx="0" cy="51" rx="27" ry="5.5" fill="#4a2f12" opacity=".28"/>' +
+      '<path d="M-15,40 C-30,47 -36,30 -27,19" stroke="#4a2f12" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+      '<path d="M0,-6 C-13,-2 -17,18 -15,33 C-13,46 -6,52 1,52 C9,52 15,46 17,33 C19,18 13,-2 0,-6Z" fill="#4a2f12"/>' +
+      '<path d="M0,6 C-7,10 -9,24 -7,33 C-6,40 -2,44 1,44 C5,44 9,40 10,33 C12,24 8,10 0,6Z" fill="#f2d9a6"/>' +
+      '<ellipse cx="-6" cy="50" rx="6" ry="3.4" fill="#4a2f12"/><ellipse cx="6" cy="50" rx="6" ry="3.4" fill="#4a2f12"/>' +
+      '<ellipse cx="0" cy="-17" rx="12.5" ry="12" fill="#4a2f12"/>' +
+      '<path d="M6,-22 C13,-21 17,-17 18,-13 C16,-9 9,-9 5,-11Z" fill="#4a2f12"/>' +
+      '<circle cx="17.5" cy="-12.5" r="1.9" fill="#170f07"/>' +
+      '<circle cx="-9.5" cy="-26" r="4" fill="#4a2f12"/><circle cx="-9.5" cy="-26" r="1.7" fill="#7d5728"/>' +
+      '<circle cx="9.5" cy="-27" r="4" fill="#4a2f12"/><circle cx="9.5" cy="-27" r="1.7" fill="#7d5728"/>' +
+      '<ellipse cx="-4.2" cy="-18.5" rx="3" ry="3.3" fill="#fbf0d2"/><ellipse cx="3.4" cy="-19" rx="3" ry="3.3" fill="#fbf0d2"/>' +
+      '<circle cx="-4.2" cy="-18.5" r="1.5" fill="#170f07"/><circle cx="3.4" cy="-19" r="1.5" fill="#170f07"/>' +
+      '<circle cx="-3.4" cy="-19.4" r=".55" fill="#fff"/><circle cx="4.2" cy="-19.9" r=".55" fill="#fff"/>' +
+      '<path d="M-7,15 C-9,24 -8,30 -5,33" stroke="#f2d9a6" stroke-width="4.6" fill="none" stroke-linecap="round"/>' +
+      '<path d="M7,15 C9,24 8,30 5,33" stroke="#f2d9a6" stroke-width="4.6" fill="none" stroke-linecap="round"/>' +
       '</g>' +
       /* 라벨·점수 */
-      '<text x="9" y="17" font-family="Barlow Condensed, sans-serif" font-size="8" letter-spacing="1.6" fill="#6b4210" opacity=".75">MEERKAT</text>' +
-      '<text x="9" y="157" font-family="Black Han Sans, sans-serif" font-size="30" fill="#3d2404">+' + v + '</text>' +
-      '<text x="111" y="157" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9" fill="#5c3a0c" opacity=".8">미어캣</text>' +
-      '<rect x=".5" y=".5" width="119" height="167" rx="11" fill="none" stroke="#fff3cf" stroke-opacity=".55"/>' +
+      '<text x="9" y="16" font-family="Barlow Condensed, sans-serif" font-size="8" letter-spacing="1.6" fill="#6b4210" opacity=".7">MEERKAT</text>' +
+      '<text x="9" y="160" font-family="Black Han Sans, sans-serif" font-size="34" fill="#3d2404">+' + v + '</text>' +
+      '<text x="111" y="159" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9" fill="#5c3a0c" opacity=".75">미어캣</text>' +
+      '<rect x=".75" y=".75" width="118.5" height="166.5" rx="11" fill="none" stroke="#fff3cf" stroke-opacity=".5"/>' +
+      '<rect x="4.5" y="4.5" width="111" height="159" rx="8" fill="none" stroke="#6b4210" stroke-opacity=".16"/>' +
       '</svg>';
   }
 
   /* ── 독수리 ─────────────────────────────────────────────────── */
   function eagle(v) {
     var mag = Math.abs(v);
-    var bg1 = mag >= 4 ? '#3a1530' : '#2b1a3c';
-    var bg2 = mag >= 4 ? '#1d0d1e' : '#170f24';
-    var ring = mag >= 4 ? '#ff5b52' : '#b5486a';
+    var bg1 = mag >= 4 ? '#3d1430' : '#2c1938';
+    var bg2 = mag >= 4 ? '#1e0c1d' : '#170f24';
+    var ring = mag >= 4 ? '#ff5b52' : '#c04a6a';
     var gid = 'eg' + mag;
     return '<svg viewBox="0 0 120 168" xmlns="http://www.w3.org/2000/svg">' +
       '<defs>' +
       '<linearGradient id="' + gid + '" x1="0" y1="0" x2=".6" y2="1">' +
-      '<stop offset="0" stop-color="' + bg1 + '"/><stop offset=".6" stop-color="' + bg2 + '"/><stop offset="1" stop-color="#0c0912"/></linearGradient>' +
-      '<radialGradient id="' + gid + 'm" cx=".7" cy=".3" r=".5"><stop offset="0" stop-color="' + ring + '" stop-opacity=".8"/><stop offset="1" stop-color="' + ring + '" stop-opacity="0"/></radialGradient>' +
+      '<stop offset="0" stop-color="' + bg1 + '"/><stop offset=".62" stop-color="' + bg2 + '"/><stop offset="1" stop-color="#0b0810"/></linearGradient>' +
+      '<radialGradient id="' + gid + 'm" cx=".72" cy=".28" r=".5"><stop offset="0" stop-color="' + ring + '" stop-opacity=".85"/><stop offset="1" stop-color="' + ring + '" stop-opacity="0"/></radialGradient>' +
       '</defs>' +
       '<rect width="120" height="168" fill="url(#' + gid + ')"/>' +
-      '<circle cx="84" cy="42" r="34" fill="url(#' + gid + 'm)"/>' +
-      '<circle cx="84" cy="42" r="20" fill="#b8323c" opacity=".55"/>' +
-      '<circle cx="84" cy="42" r="20" fill="none" stroke="#ff8a7a" stroke-opacity=".5"/>' +
-      /* 깃털 결 */
-      '<g opacity=".22" stroke="#8f7bb5" stroke-width="1">' +
-      '<path d="M-6,150 C18,120 30,96 26,64"/><path d="M10,158 C34,126 46,100 42,66"/>' +
-      '<path d="M-22,158 C2,132 12,108 8,78"/></g>' +
-      /* 독수리 머리 */
-      '<g transform="translate(58,92)">' +
-      '<path d="M-27,40 C-23,17 -11,7 0,7 C13,7 25,18 29,41 C15,51 -13,51 -27,40Z" fill="#241a33"/>' +
-      '<path d="M-24,34 C-14,26 14,26 26,34" stroke="#4b3a63" stroke-width="1.4" fill="none" opacity=".8"/>' +
-      '<path d="M-18,-9 C-18,-28 -6,-36 6,-35 C21,-34 29,-21 28,-7 C27,8 17,17 2,16 C-10,15 -18,7 -18,-9Z" fill="#efe6d3"/>' +
-      '<path d="M-3,-15 C4,-21 13,-21 19,-15" stroke="#3a2f4a" stroke-width="2.8" fill="none" stroke-linecap="round"/>' +
-      '<circle cx="9" cy="-9.5" r="3.4" fill="#241a33"/><circle cx="10.2" cy="-10.6" r="1.1" fill="#fff4e0"/>' +
-      '<path d="M-18,-6 C-31,-6 -39,1 -35,8 C-29,13 -20,10 -16,4Z" fill="#e8b455"/>' +
-      '<path d="M-35,8 C-29,11 -23,10 -18,6" stroke="#a9762f" stroke-width="1.2" fill="none"/>' +
-      '<path d="M-24,17 C-17,23 -7,25 0,23" stroke="#cfc4ae" stroke-width="2" fill="none" opacity=".55"/>' +
+      '<circle cx="86" cy="40" r="36" fill="url(#' + gid + 'm)"/>' +
+      '<circle cx="86" cy="40" r="19" fill="#c0323a" opacity=".6"/>' +
+      '<circle cx="86" cy="40" r="19" fill="none" stroke="#ff8a7a" stroke-opacity=".45"/>' +
+      '<g opacity=".18" stroke="#9a86c2" stroke-width="1.1" fill="none">' +
+      '<path d="M-4,158 C20,126 32,98 28,64"/><path d="M12,164 C36,130 48,102 44,66"/>' +
+      '<path d="M-20,162 C4,136 14,110 10,78"/><path d="M28,166 C52,136 60,110 56,80"/></g>' +
+      /* 어깨 깃 */
+      '<g transform="translate(58,98)">' +
+      '<path d="M-33,48 C-27,20 -13,7 1,7 C16,7 30,21 36,48 C36,56 28,60 1,60 C-26,60 -33,56 -33,48Z" fill="#241a33"/>' +
+      '<path d="M-31,44 C-18,52 18,52 34,44" stroke="#4d3a68" stroke-width="1.6" fill="none" opacity=".85"/>' +
+      '<path d="M-27,50 C-20,58 -12,61 -6,60 M6,60 C14,61 22,57 28,50" stroke="#3a2c52" stroke-width="1.4" fill="none" opacity=".9"/>' +
+      /* 머리 */
+      '<path d="M-15,-4 C-15,-26 -2,-37 13,-36 C30,-35 38,-22 37,-5 C36,10 26,19 10,19 C-6,19 -15,10 -15,-4Z" fill="#f1e8d5"/>' +
+      '<path d="M-15,-4 C-15,-24 -4,-35 10,-35 C20,-35 27,-30 31,-22 C20,-27 2,-26 -6,-18 C-11,-13 -13,-8 -13,-2Z" fill="#fff8ea" opacity=".55"/>' +
+      '<path d="M-3,-15 C5,-22 15,-22 22,-16" stroke="#3a2f4a" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="11" cy="-9.5" rx="3.9" ry="4" fill="#241a33"/>' +
+      '<circle cx="12.2" cy="-10.8" r="1.2" fill="#fff4e0"/>' +
+      '<path d="M16,-6 C20,-5 22,-3 22,0" stroke="#cbbca0" stroke-width="1.2" fill="none" opacity=".7"/>' +
+      /* 부리 */
+      '<path d="M-14,-4 C-25,-8 -36,-4 -40,4 C-42,10 -37,15 -30,13 C-23,11 -17,8 -14,4Z" fill="#e8b455"/>' +
+      '<path d="M-40,4 C-36,10 -29,12 -22,9" stroke="#a9762f" stroke-width="1.4" fill="none"/>' +
+      '<path d="M-14,4 C-20,6 -27,9 -32,10" stroke="#b98a34" stroke-width="1.1" fill="none" opacity=".9"/>' +
+      '<circle cx="-26" cy="1" r="1.1" fill="#8d6222"/>' +
+      /* 목 깃 경계 */
+      '<path d="M-14,12 C-8,18 3,20 12,17" stroke="#cfc4ae" stroke-width="2.2" fill="none" opacity=".55"/>' +
       '</g>' +
-      '<text x="9" y="17" font-family="Barlow Condensed, sans-serif" font-size="8" letter-spacing="1.6" fill="#d9a1b8" opacity=".8">VULTURE</text>' +
-      '<text x="9" y="157" font-family="Black Han Sans, sans-serif" font-size="30" fill="#ffb3ab">' + v + '</text>' +
-      '<text x="111" y="157" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9" fill="#d39aa5" opacity=".85">독수리</text>' +
-      '<rect x=".5" y=".5" width="119" height="167" rx="11" fill="none" stroke="#ff8a7a" stroke-opacity=".35"/>' +
+      '<text x="9" y="16" font-family="Barlow Condensed, sans-serif" font-size="8" letter-spacing="1.6" fill="#d9a1b8" opacity=".75">VULTURE</text>' +
+      '<text x="9" y="160" font-family="Black Han Sans, sans-serif" font-size="34" fill="#ffb3ab">' + v + '</text>' +
+      '<text x="111" y="159" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9" fill="#d39aa5" opacity=".8">독수리</text>' +
+      '<rect x=".75" y=".75" width="118.5" height="166.5" rx="11" fill="none" stroke="#ff8a7a" stroke-opacity=".3"/>' +
+      '<rect x="4.5" y="4.5" width="111" height="159" rx="8" fill="none" stroke="#ff8a7a" stroke-opacity=".1"/>' +
       '</svg>';
   }
 
@@ -2082,19 +2096,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     var box = $('#hand');
     box.innerHTML = '';
     var colors = A_.COLORS;
-    hand.forEach(function (c) {
+    var col = colors[V.mySeat % colors.length];
+    // 1~15 자리를 항상 같은 순서로 그린다 — 쓴 카드는 자리를 지키며 흐려진다
+    range(1, 15).forEach(function (c) {
       var b = el('button', 'hcard');
       b.type = 'button';
       b.setAttribute('data-card', c);
-      var col = colors[V.mySeat % colors.length];
       b.style.background = 'linear-gradient(165deg,' + col.a + ',' + col.b + ')';
       b.style.color = col.ink;
       b.innerHTML = '<span class="corner">' + c + '</span><span class="num">' + c + '</span>';
-      if (V.selected === c) b.classList.add('sel');
+      if (used.indexOf(c) >= 0 || (me.removed || []).indexOf(c) >= 0) {
+        b.classList.add('used');
+        b.disabled = true;
+      } else if (V.selected === c) b.classList.add('sel');
       b.addEventListener('click', function () { onCardTap(c); });
       box.appendChild(b);
     });
-    if (fresh) { box.setAttribute('data-handlen', hand.length); }
   }
 
   function onCardTap(c) {
