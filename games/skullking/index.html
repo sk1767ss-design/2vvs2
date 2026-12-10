@@ -1523,6 +1523,7 @@ const Net = (function () {
       }
       const sess = ref.child('msg').push().key;
       return ref.set({ meta: { host: UID, at: Date.now(), sess: sess } }).then(() => {
+        try { ref.onDisconnect().remove(); } catch (e) {}
         myPresence = ref.child('presence/' + UID);
         myPresence.set({ host: true, at: Date.now() });
         try { myPresence.onDisconnect().remove(); } catch (e) {}

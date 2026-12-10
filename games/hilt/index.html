@@ -651,6 +651,7 @@ const FB={
       if(room&&room.meta&&room.presence&&room.presence[room.meta.host]){h.error&&h.error("busy");return null}
       const sess=fbRef.child("msg").push().key;
       return fbRef.set({meta:{host:FB_UID,at:Date.now(),sess:sess}}).then(()=>{
+        try{fbRef.onDisconnect().remove()}catch(e){}
         fbPresence=fbRef.child("presence/"+FB_UID);
         fbPresence.set({host:true,name:clean($("name").value),at:Date.now()});
         try{fbPresence.onDisconnect().remove()}catch(e){}
