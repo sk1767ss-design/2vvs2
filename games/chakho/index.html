@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<meta name="theme-color" content="#0c0a08">
+<title>착호갑사 · CHAKHO</title>
+<style>
+:root{
+  color-scheme:dark;
+  --ink:#0b0907; --ink2:#12100c; --paper:#e9dcc1; --paper2:#d9c9a8;
+  --gold:#c9a227; --gold2:#e8c96a; --gold3:#f6e3a8;
+  --red:#b6362b; --red2:#e2543f; --jade:#2f7a63;
+  --tx:#f2e8d5; --tx2:#b9ab90; --tx3:#8a7d66;
+  --line:rgba(201,162,39,.22); --line2:rgba(201,162,39,.42);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:var(--ink);overflow:hidden}
+body{
+  color:var(--tx);
+  font-family:"Noto Serif KR","Nanum Myeongjo",Pretendard,-apple-system,"Malgun Gothic",serif;
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(201,162,39,.10), transparent 60%),
+    radial-gradient(90% 50% at 50% 110%, rgba(182,54,43,.12), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 2px, transparent 2px 4px),
+    linear-gradient(180deg,#0d0b08,#0a0806 55%,#0c0a07);
+  height:100dvh;overflow:hidden;touch-action:manipulation;
+}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;position:relative}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.hidden{display:none!important}
+
+/* ── 상단 바 ─────────────────────────────────── */
+.top{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(201,162,39,.06),transparent)}
+.seal{width:30px;height:30px;border-radius:5px;display:grid;place-items:center;font-size:13px;font-weight:900;color:#2a0d08;background:linear-gradient(150deg,#e2543f,#a92c22);box-shadow:0 0 0 1px rgba(255,220,180,.25), inset 0 1px 0 rgba(255,255,255,.25);letter-spacing:-1px}
+.brand{display:flex;flex-direction:column;line-height:1.05;min-width:0}
+.brand b{font-size:14px;letter-spacing:.14em;color:var(--gold2)}
+.brand span{font-size:8px;letter-spacing:.28em;color:var(--tx3)}
+.hud{margin-left:auto;display:flex;gap:6px;align-items:center}
+.pill{display:flex;align-items:center;gap:4px;padding:3px 8px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.02);font-size:10px;color:var(--tx2);white-space:nowrap}
+.pill b{color:var(--gold2);font-size:11px;font-family:Pretendard,system-ui,sans-serif}
+.icon-btn{width:28px;height:28px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.02)}
+.icon-btn:active{background:rgba(201,162,39,.15)}
+
+/* ── 지도 ───────────────────────────────────── */
+.stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:6px 8px 0;gap:6px;position:relative}
+.map{
+  flex:1 1 auto;min-height:0;position:relative;display:grid;
+  grid-template-columns:1fr 1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;
+  gap:5px;padding:7px;border-radius:14px;
+  border:1px solid var(--line2);
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(47,122,99,.10), transparent 60%),
+    linear-gradient(180deg,rgba(20,17,12,.9),rgba(12,10,8,.95));
+  box-shadow:inset 0 0 40px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.4);
+  overflow:hidden;
+}
+.map:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.25;
+  background:repeating-linear-gradient(90deg,rgba(201,162,39,.05) 0 1px,transparent 1px 26px),repeating-linear-gradient(0deg,rgba(201,162,39,.04) 0 1px,transparent 1px 26px)}
+.reg{
+  position:relative;border-radius:9px;padding:4px 5px;display:flex;flex-direction:column;justify-content:flex-end;
+  border:1px solid rgba(0,0,0,.45);overflow:hidden;transition:transform .15s, box-shadow .2s, filter .2s;
+  background:var(--rc);color:#12100c;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18), inset 0 -14px 18px rgba(0,0,0,.22);
+  text-align:left;
+}
+.reg:before{content:"";position:absolute;inset:0;background:
+  radial-gradient(100% 70% at 20% 0%,rgba(255,255,255,.35),transparent 60%),
+  radial-gradient(80% 60% at 90% 100%,rgba(0,0,0,.28),transparent 60%);opacity:.6}
+.reg .rn{position:relative;font-size:11px;font-weight:800;letter-spacing:-.02em;text-shadow:0 1px 0 rgba(255,255,255,.25);line-height:1.05}
+.reg .re{position:relative;font-size:7px;letter-spacing:.08em;opacity:.62;font-family:Pretendard,sans-serif}
+.reg .rr{position:relative;font-size:7.5px;line-height:1.15;margin-top:2px;padding:2px 3px;border-radius:4px;background:rgba(0,0,0,.22);color:rgba(255,255,255,.92);font-family:Pretendard,sans-serif;letter-spacing:-.02em}
+.reg.span2{grid-column:span 2}
+.reg.has-tiger{cursor:pointer}
+.reg.has-tiger:active{transform:scale(.97)}
+.reg.target{box-shadow:0 0 0 2px var(--gold3), 0 0 22px rgba(232,201,106,.5);transform:translateY(-1px)}
+.reg.dim{filter:saturate(.55) brightness(.8)}
+.tiger{position:absolute;right:4px;top:4px;width:26px;height:26px;display:grid;place-items:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.tiger svg{width:100%;height:100%}
+.tiger.white svg{filter:brightness(1.1)}
+.tiger .tp{position:absolute;right:-3px;bottom:-3px;font-size:7px;font-weight:800;background:#12100c;color:var(--gold2);border-radius:999px;padding:0 3px;border:1px solid var(--line2);font-family:Pretendard,sans-serif}
+.reg .mark{position:absolute;left:4px;top:4px;font-size:7px;padding:1px 3px;border-radius:3px;background:rgba(0,0,0,.3);color:#fff;font-family:Pretendard,sans-serif;letter-spacing:.02em}
+
+/* 상대 패널 */
+.foes{flex:0 0 auto;display:flex;gap:5px;overflow-x:auto;padding-bottom:1px}
+.foe{flex:1 1 0;min-width:0;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:1px}
+.foe.on{border-color:var(--gold2);background:rgba(201,162,39,.10);box-shadow:0 0 12px rgba(201,162,39,.18)}
+.foe .fn{font-size:9.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:3px}
+.foe .fs{font-size:8px;color:var(--tx2);font-family:Pretendard,sans-serif;display:flex;gap:5px;white-space:nowrap}
+.foe .fs b{color:var(--gold2)}
+.met{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:0 2px;font-size:9px;color:var(--tx2);font-family:Pretendard,sans-serif}
+.met .dot{width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.met .sp{flex:1}
+
+/* ── 하단 ───────────────────────────────────── */
+.dock{flex:0 0 auto;padding:5px 8px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:linear-gradient(0deg,rgba(201,162,39,.07),transparent)}
+.handwrap{position:relative;height:88px;display:flex;align-items:flex-end;justify-content:center}
+.hand{display:flex;align-items:flex-end;justify-content:center;width:100%;height:100%}
+.card{
+  position:relative;width:50px;height:74px;border-radius:6px;flex:0 0 auto;
+  margin-left:-14px;transform-origin:50% 100%;transition:transform .16s ease, box-shadow .16s;
+  background:linear-gradient(170deg,#f3e7cd,#e2d3b3 60%,#d8c6a2);
+  border:1px solid #2a2117;color:#20180f;overflow:hidden;
+  box-shadow:0 3px 8px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.35);
+  font-family:Pretendard,system-ui,sans-serif;
+}
+.card:first-child{margin-left:0}
+.card .band{position:absolute;left:0;right:0;top:0;height:16px;background:var(--cc);display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(0,0,0,.35)}
+.card .band b{font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.45);letter-spacing:-.02em}
+.card .art{position:absolute;top:16px;left:0;right:0;bottom:15px;display:grid;place-items:center;opacity:.9}
+.card .art svg{width:100%;height:100%}
+.card .cn{position:absolute;left:0;right:0;bottom:0;height:15px;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;color:#2b2117;background:rgba(255,255,255,.35);border-top:1px solid rgba(0,0,0,.18);letter-spacing:-.02em}
+.card.sel{transform:translateY(-12px) scale(1.06);box-shadow:0 8px 16px rgba(0,0,0,.6),0 0 0 2px var(--gold3),0 0 18px rgba(232,201,106,.55);z-index:3}
+.card.dis{filter:grayscale(.6) brightness(.7)}
+.card .job{position:absolute;right:1px;top:17px;font-size:6.5px;opacity:.5}
+.acts{display:flex;gap:5px;margin-top:5px}
+.btn{flex:1 1 0;height:34px;border-radius:9px;border:1px solid var(--line2);background:linear-gradient(180deg,rgba(201,162,39,.16),rgba(201,162,39,.04));font-size:11.5px;font-weight:700;letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:4px;color:var(--gold3);transition:transform .12s,filter .2s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(180deg,#c9a227,#8c6f16);color:#1a1408;border-color:#e8c96a;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.btn.ghost{background:rgba(255,255,255,.02);color:var(--tx2)}
+.btn:disabled{opacity:.35;filter:grayscale(.5)}
+.btn sm{font-size:9px;opacity:.7}
+.tip{font-size:9px;color:var(--tx3);text-align:center;margin-top:4px;font-family:Pretendard,sans-serif;min-height:11px}
+
+/* ── 오버레이 ───────────────────────────────── */
+.sheet{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(4,3,2,.72);backdrop-filter:blur(3px)}
+.sheet .panel{background:linear-gradient(180deg,#17130d,#0e0b08);border-top:1px solid var(--line2);border-radius:16px 16px 0 0;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));max-height:88dvh;overflow:auto;box-shadow:0 -20px 40px rgba(0,0,0,.6)}
+.sheet h3{margin:2px 0 8px;font-size:13px;color:var(--gold2);letter-spacing:.06em;display:flex;align-items:center;gap:6px}
+.sheet h3 .x{margin-left:auto;width:26px;height:26px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;font-size:12px;color:var(--tx2)}
+.pick6{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pickcol{display:flex;flex-direction:column;gap:4px}
+.pickcol .lab{font-size:8px;color:var(--tx3);text-align:center;letter-spacing:.08em;font-family:Pretendard,sans-serif}
+.pcard{position:relative;height:70px;border-radius:6px;border:1px solid #2a2117;background:linear-gradient(170deg,#f3e7cd,#ded0b0);color:#20180f;overflow:hidden;font-family:Pretendard,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.pcard .band{height:15px;background:var(--cc);display:grid;place-items:center;border-bottom:1px solid rgba(0,0,0,.3)}
+.pcard .band b{font-size:11px;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.pcard .nm{position:absolute;bottom:0;left:0;right:0;height:14px;font-size:7px;display:grid;place-items:center;background:rgba(255,255,255,.3);border-top:1px solid rgba(0,0,0,.15)}
+.pcard.sel{box-shadow:0 0 0 2px var(--gold3),0 0 16px rgba(232,201,106,.5);transform:translateY(-2px)}
+.pcard .top{position:absolute;top:17px;left:0;right:0;text-align:center;font-size:8px;opacity:.6}
+.pcard.dim{filter:grayscale(.7) brightness(.6)}
+
+.dicebox{display:flex;justify-content:center;gap:14px;padding:8px 0 4px;perspective:600px}
+.die{width:46px;height:46px;border-radius:9px;background:linear-gradient(150deg,#4a3517,#2a1d0c);border:1px solid #6b4d22;box-shadow:inset 0 0 12px rgba(0,0,0,.7),0 4px 10px rgba(0,0,0,.5);display:grid;place-items:center;position:relative;transform-style:preserve-3d}
+.die .pips{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:100%;padding:6px;gap:1px}
+.die .pips i{width:5px;height:5px;border-radius:50%;background:#f0dcae;box-shadow:0 0 6px rgba(255,220,150,.7);align-self:center;justify-self:center}
+.die.rolling{animation:roll .55s cubic-bezier(.3,.9,.4,1) infinite}
+@keyframes roll{0%{transform:rotateX(0) rotateZ(0)}50%{transform:rotateX(200deg) rotateZ(90deg) scale(1.06)}100%{transform:rotateX(360deg) rotateZ(180deg)}}
+.die.hit{box-shadow:0 0 0 2px var(--gold3),0 0 22px rgba(232,201,106,.8)}
+.dsum{text-align:center;font-size:26px;font-weight:900;color:var(--gold2);letter-spacing:.02em;font-family:Pretendard,sans-serif;line-height:1}
+.dsum small{font-size:10px;color:var(--tx3);letter-spacing:.1em;display:block;margin-top:2px;font-weight:600}
+.tokens{display:flex;justify-content:center;gap:8px;margin:8px 0 2px}
+.tok{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px;color:var(--tx2);font-family:Pretendard,sans-serif}
+.tok .slots{display:flex;gap:3px}
+.tok .s{width:9px;height:9px;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.04)}
+.tok .s.on{background:radial-gradient(circle at 30% 30%,#f6e3a8,#c9a227);box-shadow:0 0 8px rgba(232,201,106,.7)}
+.chips{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.chip{padding:5px 9px;border-radius:999px;border:1px solid var(--line2);font-size:10px;color:var(--tx2);font-family:Pretendard,sans-serif;background:rgba(255,255,255,.02)}
+.chip.on{background:linear-gradient(180deg,#c9a227,#8c6f16);color:#1a1408;border-color:#f6e3a8;font-weight:800}
+
+/* 룰북 */
+.rulewrap{position:fixed;inset:0;z-index:70;background:linear-gradient(180deg,#141009,#0a0806);display:flex;flex-direction:column}
+.rh{padding:calc(10px + env(safe-area-inset-top,0px)) 14px 8px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.rh h2{margin:0;font-size:15px;color:var(--gold2);letter-spacing:.08em}
+.rtabs{display:flex;gap:4px;padding:8px 10px 0;overflow-x:auto}
+.rtab{flex:0 0 auto;padding:6px 10px;border-radius:999px;font-size:10.5px;border:1px solid var(--line);color:var(--tx2);font-family:Pretendard,sans-serif}
+.rtab.on{background:rgba(201,162,39,.18);color:var(--gold2);border-color:var(--line2)}
+.rbody{flex:1;overflow:auto;padding:10px 14px 30px;font-family:Pretendard,sans-serif;font-size:12px;line-height:1.62;color:#e6dccb}
+.rbody h4{color:var(--gold2);font-size:12.5px;margin:14px 0 4px;letter-spacing:.03em;font-family:"Noto Serif KR",serif}
+.rbody p{margin:4px 0;color:#d8cdb9}
+.rbody ol,.rbody ul{margin:4px 0;padding-left:16px}
+.rbody li{margin:2px 0}
+.rbody .k{color:var(--gold3);font-weight:700}
+.rbody .box{border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin:6px 0;background:rgba(255,255,255,.02)}
+.rbody .warn{border-color:rgba(182,54,43,.5);background:rgba(182,54,43,.08);font-size:11px;color:#e8c7bf}
+table.rt{width:100%;border-collapse:collapse;font-size:10.5px;margin:5px 0}
+table.rt th,table.rt td{border:1px solid var(--line);padding:4px 5px;text-align:left;vertical-align:top}
+table.rt th{background:rgba(201,162,39,.10);color:var(--gold2);font-weight:700;font-size:10px}
+table.rt td.n{white-space:nowrap;color:var(--gold3);font-weight:700}
+
+@keyframes flashRed{0%{opacity:0}20%{opacity:.85}100%{opacity:0}}
+.blood{position:fixed;inset:0;pointer-events:none;z-index:55;background:radial-gradient(circle at 50% 45%,rgba(220,40,25,.55),rgba(120,10,5,.15) 60%,transparent 75%);animation:flashRed .7s ease-out forwards}
+@keyframes stampIn{0%{transform:scale(2.4) rotate(-14deg);opacity:0}55%{transform:scale(.92) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+.stamp{position:fixed;left:50%;top:42%;z-index:58;transform:translate(-50%,-50%);pointer-events:none;text-align:center}
+.stamp b{display:block;font-size:38px;letter-spacing:.2em;color:#e8c96a;text-shadow:0 0 24px rgba(232,201,106,.8),0 3px 0 #7a5c10;border:3px solid #e8c96a;border-radius:10px;padding:8px 18px;background:rgba(60,20,10,.55);animation:stampIn .55s cubic-bezier(.2,1.5,.4,1) forwards}
+.stamp small{display:block;margin-top:8px;font-size:11px;color:var(--gold3);letter-spacing:.2em;font-family:Pretendard,sans-serif;animation:stampIn .6s .1s both}
+@keyframes roarFlash{0%{opacity:0}15%{opacity:.6}100%{opacity:0}}
+.roar{position:fixed;inset:0;z-index:54;pointer-events:none;background:radial-gradient(circle at 50% 60%,rgba(230,150,30,.35),transparent 65%);animation:roarFlash .8s}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;background:rgba(20,15,9,.95);border:1px solid var(--line2);color:var(--gold2);padding:7px 14px;border-radius:999px;font-size:11px;font-family:Pretendard,sans-serif;max-width:86vw;text-align:center;animation:fadeUp .3s}
+@keyframes fadeUp{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* 로비 */
+.lobby{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:
+  radial-gradient(70% 50% at 50% 20%,rgba(201,162,39,.16),transparent 60%),
+  linear-gradient(180deg,#0d0b08,#080605)}
+.lobby .hero{width:100%;max-width:340px;text-align:center}
+.lobby .title{margin:0;font-size:34px;letter-spacing:.28em;color:var(--gold2);text-shadow:0 0 30px rgba(201,162,39,.45),0 2px 0 #4a3608;line-height:1.1}
+.lobby .sub{margin:6px 0 0;font-size:9px;letter-spacing:.4em;color:var(--tx3)}
+.lobby .tat{width:76px;height:76px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);background:radial-gradient(circle at 40% 30%,rgba(201,162,39,.18),transparent 70%);box-shadow:0 0 40px rgba(201,162,39,.18)}
+.lobby .modes{display:flex;flex-direction:column;gap:8px;margin-top:22px}
+.mbtn{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:linear-gradient(180deg,rgba(201,162,39,.12),rgba(201,162,39,.03));text-align:left}
+.mbtn:active{transform:scale(.985)}
+.mbtn .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:17px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
+.mbtn b{display:block;font-size:13px;color:var(--gold3);letter-spacing:.02em}
+.mbtn span{display:block;font-size:9.5px;color:var(--tx2);margin-top:2px;font-family:Pretendard,sans-serif}
+.mbtn .go{margin-left:auto;color:var(--gold);font-size:14px}
+.lobby .foot{margin-top:16px;font-size:9px;color:var(--tx3);font-family:Pretendard,sans-serif;text-align:center;line-height:1.6}
+
+/* 방 */
+.room{width:100%;max-width:340px;margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px;background:rgba(255,255,255,.02)}
+.code{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.code span{font-size:9px;color:var(--tx3);letter-spacing:.14em;font-family:Pretendard,sans-serif}
+.code b{font-size:24px;letter-spacing:.24em;color:var(--gold2);font-family:Pretendard,sans-serif}
+.seats{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.seat{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;font-size:10.5px;font-family:Pretendard,sans-serif}
+.seat i{width:16px;height:16px;border-radius:50%;background:rgba(201,162,39,.2);display:grid;place-items:center;font-size:8px;font-style:normal}
+.seat em{margin-left:auto;font-size:8.5px;color:var(--tx3);font-style:normal}
+.row{display:flex;gap:6px}
+input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);border-radius:9px;padding:9px 10px;color:var(--gold2);font-size:14px;letter-spacing:.2em;font-family:Pretendard,sans-serif;text-transform:uppercase}
+.ovl{position:fixed;inset:0;z-index:65;display:flex;align-items:center;justify-content:center;background:rgba(4,3,2,.82);padding:16px}
+.ovl .card2{width:100%;max-width:330px;border:1px solid var(--line2);border-radius:14px;padding:14px;background:linear-gradient(180deg,#17130d,#0c0a07);font-family:Pretendard,sans-serif}
+.ovl h3{margin:0 0 6px;font-size:14px;color:var(--gold2);font-family:"Noto Serif KR",serif}
+.ovl p{margin:4px 0;font-size:11px;color:var(--tx2);line-height:1.6}
+.res{text-align:center}
+.res .big{font-size:30px;color:var(--gold2);letter-spacing:.06em;margin:6px 0;font-family:"Noto Serif KR",serif}
+.res .sc{font-size:12px;color:var(--tx2)}
+.res table{width:100%;margin:10px 0;font-size:11px;border-collapse:collapse}
+.res td{padding:4px 2px;border-bottom:1px solid var(--line);text-align:left}
+.res td:last-child{text-align:right;color:var(--gold3);font-weight:700}
+@media (min-width:520px){
+  .card{width:58px;height:84px;margin-left:-12px}
+  .handwrap{height:98px}
+  .reg .rn{font-size:12px}
+  .lobby .title{font-size:40px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="seal">捉<br>虎</div>
+    <div class="brand"><b>착호갑사</b><span>CHAKHO</span></div>
+    <div class="hud">
+      <div class="pill" id="hudTurn">턴 <b>—</b></div>
+      <div class="pill" id="hudScore">점수 <b>0</b></div>
+      <div class="pill" id="hudCour">투지 <b>0</b></div>
+      <button class="icon-btn" id="btnSound" title="소리">♪</button>
+      <button class="icon-btn" id="btnRules" title="룰북">冊</button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="met" id="metLine">
+      <span class="dot"></span><span id="metName">—</span>
+      <span class="sp"></span><span id="metHint">—</span>
+    </div>
+    <div class="map" id="map"></div>
+    <div class="foes" id="foes"></div>
+  </div>
+
+  <footer class="dock">
+    <div class="handwrap"><div class="hand" id="hand"></div></div>
+    <div class="acts" id="acts">
+      <button class="btn" id="btnDraw">소집<sm>2장</sm></button>
+      <button class="btn pri" id="btnHunt">호랑이 사냥</button>
+      <button class="btn ghost" id="btnFree">자유행동</button>
+      <button class="btn ghost" id="btnEnd">턴 종료</button>
+    </div>
+    <div class="tip" id="tip">카드를 눌러 고르고, 지도에서 호랑이를 노리세요.</div>
+  </footer>
+</div>
+
+<div id="overlays"></div>
+<script>
+/* 착호갑사 (CHAKHO) — 원작 규칙 엔진
+ * 공식 규칙 영상(우주티비) 자막·화면 판독 + 텀블벅 창작자 업데이트 기반.
+ * 룰북 미공개 부분은 RESTORED 주석으로 표시한다.
+ */
+(function (global) {
+  'use strict';
+
+  const REGIONS = [
+    { id: 0, name: '평안도', en: 'Pyongan', hex: '#7d72c9', ink: '#2b2557', marks: '3dice',
+      rule: '항상 주사위 3개를 굴린다.', short: '주사위 3개' },
+    { id: 1, name: '함경도', en: 'Hamgyeong', hex: '#a8c8de', ink: '#22384a', marks: '11,12,13',
+      rule: '포수·명포수 계열(11·12·13)이 없으면 첫 실패에 호랑이가 도주한다. 갑사는 부상하지 않고 사냥은 즉시 끝나며 투지도 얻지 못한다.', short: '11·12·13 없으면 도주' },
+    { id: 2, name: '황해도', en: 'Hwanghae', hex: '#dd8a34', ink: '#4e2a0c', marks: '4',
+      rule: '마궁수(4)가 사냥에 참여하면 즉시 투지 토큰 2개를 가져온다.', short: '마궁수 → 투지 2' },
+    { id: 3, name: '강원도', en: 'Gangwon', hex: '#cd4d40', ink: '#471713', marks: '∞',
+      rule: '호랑이를 포획하거나 갑사 카드가 모두 부상해 제거될 때까지 사냥을 계속한다.', short: '포획까지 계속' },
+    { id: 4, name: '경기도', en: 'Gyeonggi', hex: '#928d86', ink: '#2f2b27', marks: '9,10',
+      rule: '사냥에 포함된 당파수(9)마다 이번 사냥에서 한 번씩 주사위를 재굴림할 수 있다.', short: '당파수마다 재굴림' },
+    { id: 5, name: '충청도', en: 'Chungcheong', hex: '#5286c7', ink: '#1b3352', marks: '2dice',
+      rule: '항상 주사위 2개를 굴린다.', short: '주사위 2개' },
+    { id: 6, name: '전라도', en: 'Jeolla', hex: '#dcb53f', ink: '#4a390c', marks: '7,8',
+      rule: '팽배수(8)가 없으면 첫 실패에 갑사 카드 두 장이 부상한다. 두 번째·세 번째 실패는 한 장씩만 부상한다.', short: '팽배수 없으면 2장 부상' },
+    { id: 7, name: '경상도', en: 'Gyeongsang', hex: '#74a256', ink: '#20301a', marks: '2,3',
+      rule: '사냥 조합에 함정(3)이 반드시 한 장 이상 포함되어야 한다.', short: '함정 필수' }
+  ];
+
+  // 병과(2~13). 이름은 실물 카드의 영문명이 확인된 것(3·4·5·8·9·13)과 룰 언급(11 포수)을 따르고,
+  // 나머지는 조선 군제에 맞춘 복원명이다.
+  const CLASSES = {
+    2: { ko: '척후수', en: 'Scout' },
+    3: { ko: '함정', en: 'Trap' },
+    4: { ko: '마궁수', en: 'Horse Archer' },
+    5: { ko: '보궁수', en: 'Foot Archer' },
+    6: { ko: '고수', en: 'Drummer' },
+    7: { ko: '장창수', en: 'Pikeman' },
+    8: { ko: '팽배수', en: 'Shield Bearer' },
+    9: { ko: '당파수', en: 'Trident Bearer' },
+    10: { ko: '도수', en: 'Swordsman' },
+    11: { ko: '포수', en: 'Gunner' },
+    12: { ko: '궁수', en: 'Archer' },
+    13: { ko: '명포수', en: 'Sharpshooter' }
+  };
+
+  // 능력 카드 12종. ✔ = 공식 공개(영상/창작자 업데이트), 나머지는 같은 범주로 복원.
+  const ABILITIES = {
+    2: { name: '척후수', text: '자기 차례에 한 번, 손패 1장을 버리고 덱 맨 위 1장을 가져온다.' },
+    3: { name: '함정', text: '항상 사냥에 참여한 것으로 친다. (경상도의 함정 요구를 혼자서 채운다.)' },
+    4: { name: '마궁수', text: '사냥마다 한 번, 주사위를 1개 더 굴린다. (최대 4개)' },
+    5: { name: '보궁수', text: '주사위를 여러 개 굴렸다면, 한 눈금을 5로 바꾼다. (사냥마다 1회)' },
+    6: { name: '고수', text: '사냥마다 한 번, 주사위 하나를 다시 굴린다.' },
+    7: { name: '장창수', text: '사냥마다 한 번, 실패 1회를 없앤다. (부상도 막는다)' },
+    8: { name: '팽배수', text: '사냥마다 한 번, 부상을 막는다. (사냥시 부상 방지 1회)' },
+    9: { name: '당파수', text: '사냥마다 한 번, 주사위를 재굴림한다. (경기도 효과를 어디서나)' },
+    10: { name: '도수', text: '사냥에서 성공할 때마다 투지 토큰 1개를 가져온다.' },
+    11: { name: '포수', text: '누군가 주사위 눈금의 합으로 11을 굴리면 투지 토큰 2개를 가져온다.' },
+    12: { name: '궁수', text: '사냥마다 한 번, 주사위 눈금의 합에 1을 더한다.' },
+    13: { name: '명포수', text: '사냥마다 한 번, 주사위 눈금 하나를 6으로 바꾼다.' }
+  };
+
+  const NUMBERS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+  const TIGER = {
+    yellow: { key: 'yellow', name: '노랑 호랑이', score: 4, fails: 2, hex: '#e19a2b' },
+    white: { key: 'white', name: '흰 호랑이', score: 7, fails: 3, hex: '#e8e4da' }
+  };
+  // 전체 호랑이 마커 20개 구성 (노랑 8 + 흰색 12) — 룰북 미공개로 복원
+  const TIGER_STOCK = { yellow: 8, white: 12 };
+  // 1인 플레이: 2년 = 24차례
+  const SOLO_TURNS = 24;
+  const HAND_LIMIT = 8;
+  const COURAGE_LIMIT = 4;
+
+  const SOLO_TITLES = [
+    { min: 0, name: '갓 입문한 사냥꾼', desc: '호랑이의 위협을 아직은 막지 못했다.' },
+    { min: 8, name: '견습 갑사', desc: '이제 활을 메는 법을 익혔다.' },
+    { min: 16, name: '정예 갑사', desc: '팔도에 이름이 조금씩 알려지고 있다.' },
+    { min: 24, name: '수석 갑사', desc: '한 고을의 호랑이 걱정을 덜어 주었다.' },
+    { min: 32, name: '팔도 제일 갑사', desc: '호랑이가 그대의 이름을 듣고 산으로 돌아간다.' }
+  ];
+
+  function rng(seed) {
+    let s = (seed >>> 0) || 20261211;
+    return function () {
+      s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0;
+      return s / 4294967296;
+    };
+  }
+  function shuffle(a, rand) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function newDeck(rand) {
+    const cards = [];
+    let n = 0;
+    for (let c = 0; c < 8; c++) for (const num of NUMBERS) {
+      cards.push({ id: 'k' + (n++), c: c, n: num });
+    }
+    shuffle(cards, rand);
+    return cards;
+  }
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function newGame(opts) {
+    opts = opts || {};
+    const rand = rng(opts.seed || Math.floor(Math.random() * 1e9));
+    const names = opts.names || ['나'];
+    const isBot = opts.bots || [];
+    const solo = !!opts.solo;
+    const n = solo ? 1 : Math.max(2, Math.min(4, opts.count || names.length));
+    const r = rng((opts.seed || 12345) + 7);
+
+    const deck = newDeck(r);
+    const half = Math.floor(deck.length / 2);
+    const A = deck.slice(0, half), B = deck.slice(half);
+
+    const players = [];
+    // 시작 손패·투지 (룰북 미공개로 복원): 선 6장, 이후 7·8·8장 / 투지 0·1·1·2
+    const startCards = [6, 7, 8, 8];
+    const startCourage = [0, 1, 1, 2];
+    for (let i = 0; i < n; i++) {
+      const hand = (i === 0 ? A : B).splice(0, startCards[i]);
+      players.push({
+        id: i, name: names[i] || ('갑사 ' + (i + 1)), bot: !!isBot[i],
+        hand: hand, courage: startCourage[i], injuries: [], abilities: [],
+        tigers: [], passed: false
+      });
+    }
+    const pub = { A: A.splice(0, 2), B: B.splice(0, 2) };
+
+    // 보드: 무작위 6개 지역에 노랑 호랑이
+    const order = shuffle([0, 1, 2, 3, 4, 5, 6, 7], r);
+    let onBoard = 6;
+    if (n === 2) onBoard = 4;
+    if (n === 3) onBoard = 2;
+    if (solo) onBoard = 6;
+    const board = {};
+    const usedRegions = order.slice(0, onBoard);
+    usedRegions.forEach(id => { board[id] = 'yellow'; });
+    // 보드에서 쓰인 노랑 호랑이는 재고에서 차감
+    const stock = { yellow: TIGER_STOCK.yellow - usedRegions.length, white: TIGER_STOCK.white };
+
+    const st = {
+      v: 1, solo: solo, mode: opts.mode || 'local', seed: opts.seed || 0,
+      players: players, turn: 0, turnCount: 0, soloTurnsLeft: solo ? SOLO_TURNS : 0,
+      A: A, B: B, pub: pub, discard: [], board: board, stock: stock,
+      phase: 'action', hunt: null, finalRound: false, endTrigger: -1,
+      over: false, log: [], winner: -1, lastRoll: null, firstPlayer: 0
+    };
+    pushLog(st, T('개시', '호랑이 사냥이 시작되었다. ' + players[0].name + '부터 차례를 진행한다.'));
+    if (solo) pushLog(st, T('1인', '24번의 차례 안에 최대한 많은 호랑이를 포획하라.'));
+    return st;
+  }
+
+  function T(tag, text) { return { tag: tag, text: text }; }
+  function pushLog(st, entry) {
+    st.log.push(entry);
+    if (st.log.length > 120) st.log.shift();
+  }
+
+  function cur(st) { return st.players[st.turn]; }
+
+  function cardById(st, id) {
+    const all = cur(st).hand;
+    return all.find(c => c.id === id) || null;
+  }
+  function cardIn(st, id) {
+    for (const p of st.players) {
+      const c = p.hand.find(x => x.id === id);
+      if (c) return c;
+    }
+    return null;
+  }
+
+  /* ── 조합 판정 ───────────────────────────────────────────── */
+  function isStraight(cards) {
+    const ns = cards.map(c => c.n).sort((a, b) => a - b);
+    for (let i = 1; i < ns.length; i++) if (ns[i] !== ns[i - 1] + 1) return false;
+    return true;
+  }
+  function isFlush(cards) {
+    return cards.every(c => c.c === cards[0].c);
+  }
+  function comboKind(cards) {
+    if (!cards || cards.length !== 4) return null;
+    const s = isStraight(cards), f = isFlush(cards);
+    if (s && f) return 'straight-flush';
+    if (s) return 'straight';
+    if (f) return 'flush';
+    return null;
+  }
+
+  // 손패에서 만들 수 있는 사냥 조합 목록
+  function huntOptions(st) {
+    const p = cur(st);
+    const hand = p.hand;
+    const out = [];
+    const regionsWithTiger = Object.keys(st.board).map(Number).filter(id => st.board[id]);
+    const hasTrapAbility = p.abilities.indexOf(3) >= 0;
+    for (let a = 0; a < hand.length - 3; a++)
+      for (let b = a + 1; b < hand.length - 2; b++)
+        for (let c = b + 1; c < hand.length - 1; c++)
+          for (let d = c + 1; d < hand.length; d++) {
+            const cards = [hand[a], hand[b], hand[c], hand[d]];
+            const kind = comboKind(cards);
+            if (!kind) continue;
+            const colors = new Set(cards.map(x => x.c));
+            for (const rid of regionsWithTiger) {
+              if (rid === 7 && !hasTrapAbility && !cards.some(x => x.n === 3)) continue;
+              if (!colors.has(rid)) continue;
+              out.push({ cards: cards.map(x => x.id), region: rid, kind: kind });
+            }
+          }
+    // 중복 제거(같은 카드+지역)
+    const seen = new Set(), uniq = [];
+    for (const o of out) {
+      const k = o.cards.slice().sort().join(',') + '|' + o.region;
+      if (seen.has(k)) continue; seen.add(k); uniq.push(o);
+    }
+    return uniq;
+  }
+
+  // 특정 조합이 유효한지 (색 변경 투지 반영: state.selected에 colorOverride 포함)
+  function validateSelection(st, ids, region, overrides) {
+    const p = cur(st);
+    if (ids.length !== 4) return { ok: false, why: '갑사 카드 4장을 골라야 합니다.' };
+    const uniq = new Set(ids);
+    if (uniq.size !== 4) return { ok: false, why: '같은 카드는 두 번 쓸 수 없습니다.' };
+    const cards = ids.map(id => p.hand.find(c => c.id === id));
+    if (cards.some(c => !c)) return { ok: false, why: '손에 없는 카드입니다.' };
+    const view = cards.map(c => {
+      const o = overrides && overrides[c.id];
+      return o != null ? { id: c.id, n: c.n, c: o } : c;
+    });
+    const kind = comboKind(view);
+    if (!kind) return { ok: false, why: '연속 숫자(스트레이트) 또는 같은 색(플러시) 4장이어야 합니다.' };
+    if (st.board[region] == null) return { ok: false, why: '그 지역에는 호랑이가 없습니다.' };
+    if (!view.some(c => c.c === region)) return { ok: false, why: '조합에 그 지역 출신(색)이 한 명 이상 있어야 합니다.' };
+    if (region === 7 && cur(st).abilities.indexOf(3) < 0 && !cards.some(c => c.n === 3))
+      return { ok: false, why: '경상도는 함정(3) 카드가 조합에 꼭 있어야 합니다.' };
+    return { ok: true, kind: kind, cards: cards, view: view };
+  }
+
+  /* ── 행동 ───────────────────────────────────────────────── */
+  function drawSlots(st) {
+    const p = cur(st);
+    const slots = [
+      { at: 'A_top', deck: 'A', card: st.A[0] },
+      { at: 'B_top', deck: 'B', card: st.B[0] },
+      { at: 'A_pub0', deck: 'A', card: st.pub.A[0] },
+      { at: 'A_pub1', deck: 'A', card: st.pub.A[1] },
+      { at: 'B_pub0', deck: 'B', card: st.pub.B[0] },
+      { at: 'B_pub1', deck: 'B', card: st.pub.B[1] }
+    ];
+    return slots.filter(s => s.card);
+  }
+
+  function actDraw(st, ats) {
+    if (st.phase !== 'action' || st.over) return { ok: false, why: '지금은 소집할 수 없습니다.' };
+    if (!ats || ats.length !== 2) return { ok: false, why: '두 장을 골라야 합니다.' };
+    const slots = drawSlots(st);
+    const picks = ats.map(a => slots.find(s => s.at === a)).filter(Boolean);
+    if (picks.length !== 2) return { ok: false, why: '고를 수 없는 자리입니다.' };
+    if (picks[0].deck === picks[1].deck) return { ok: false, why: '같은 더미에서는 두 장을 가져올 수 없습니다.' };
+    const p = cur(st);
+    const got = [];
+    for (const pick of picks) {
+      got.push(pick.card);
+      if (pick.at === 'A_top') st.A.shift();
+      else if (pick.at === 'B_top') st.B.shift();
+      else if (pick.at === 'A_pub0') st.pub.A[0] = null;
+      else if (pick.at === 'A_pub1') st.pub.A[1] = null;
+      else if (pick.at === 'B_pub0') st.pub.B[0] = null;
+      else if (pick.at === 'B_pub1') st.pub.B[1] = null;
+    }
+    p.hand.push.apply(p.hand, got);
+    refill(st);
+    pushLog(st, T('소집', p.name + '이(가) ' + got.map(cardLabel).join(', ') + '을(를) 소집했다.'));
+    return { ok: true, cards: got };
+  }
+
+  function refill(st) {
+    ['A', 'B'].forEach(k => {
+      const pub = st.pub[k];
+      for (let i = 0; i < pub.length; i++) {
+        if (pub[i]) continue;
+        if (st[k].length) pub[i] = st[k].shift();
+        else {
+          // 더미가 비면 버린 카드를 섞어 두 더미를 다시 만든다
+          if (st.discard.length) {
+            const all = shuffle(st.discard.slice(), rng(Date.now() % 100000 + st.discard.length));
+            st.discard.length = 0;
+            const halfN = Math.ceil(all.length / 2);
+            st[k].push.apply(st[k], all.slice(0, halfN));
+            st[k === 'A' ? 'B' : 'A'].push.apply(st[k === 'A' ? 'B' : 'A'], all.slice(halfN));
+          }
+          if (st[k].length) pub[i] = st[k].shift();
+        }
+      }
+      if (st[k].length === 0 && st.discard.length === 0) { /* 남은 카드 없음 */ }
+    });
+  }
+
+  function cardLabel(c) {
+    return REGIONS[c.c].name.slice(0, 1) + c.n;
+  }
+
+  function startHunt(st, ids, region, overrides) {
+    if (st.phase !== 'action' || st.over) return { ok: false, why: '지금은 사냥할 수 없습니다.' };
+    const v = validateSelection(st, ids, region, overrides);
+    if (!v.ok) return v;
+    const p = cur(st);
+    const cards = v.cards;
+    // 손에서 내려놓기
+    p.hand = p.hand.filter(c => ids.indexOf(c.id) < 0);
+    const tig = st.board[region];
+    const limit = region === 3 ? 99 : TIGER[tig].fails;
+    st.hunt = {
+      by: p.id, region: region, cards: cards.map(c => ({ id: c.id, c: c.c, n: c.n })),
+      view: v.view.map(c => ({ id: c.id, c: c.c, n: c.n })),
+      kind: v.kind, tiger: tig, successes: 0, failures: 0, injured: [],
+      limit: limit, rerolls: 0, plusUsed: false, used: {}, dice: [], sums: []
+    };
+    // 지역 특성: 황해도 마궁수
+    if (region === 2 && cards.some(c => c.n === 4) && p.courage < COURAGE_LIMIT) {
+      const gain = Math.min(2, COURAGE_LIMIT - p.courage);
+      p.courage += gain;
+      pushLog(st, T('황해도', '마궁수가 참여해 투지 ' + gain + '개를 얻었다.'));
+    }
+    // 경기도: 당파수마다 재굴림
+    if (region === 4) st.hunt.rerolls += cards.filter(c => c.n === 9).length;
+    if (p.abilities.indexOf(9) >= 0) st.hunt.rerolls += 1;
+    st.phase = 'hunt';
+    pushLog(st, T('사냥', p.name + '이(가) ' + REGIONS[region].name + '의 ' + TIGER[tig].name + '을(를) 노린다. [' + cards.map(cardLabel).join(' ') + ']'));
+    return { ok: true, hunt: st.hunt };
+  }
+
+  function diceBounds(st) {
+    const h = st.hunt;
+    const p = st.players[h.by];
+    let min = 1, max = 3;
+    if (h.region === 0) { min = 3; max = 3; }
+    if (h.region === 5) { min = 2; max = 2; }
+    if (p.abilities.indexOf(4) >= 0) max += 1;
+    return { min: min, max: max };
+  }
+
+  function rollDice(st, count) {
+    if (!st.hunt || st.phase !== 'hunt') return { ok: false, why: '사냥 중이 아닙니다.' };
+    const b = diceBounds(st);
+    count = Math.max(b.min, Math.min(b.max, count | 0 || b.min));
+    const rand = Math.random;
+    const dice = [];
+    for (let i = 0; i < count; i++) dice.push(1 + Math.floor(rand() * 6));
+    const p = st.players[st.hunt.by];
+    // 능력: 보궁수(5) → 한 눈금 5, 명포수(13) → 한 눈금 6, 궁수(12) → +1
+    const h = st.hunt;
+    h.dice = dice;
+    h.used = h.used || {};
+    let bonus = 0;
+    if (p.abilities.indexOf(12) >= 0 && !h.used.b12) { bonus += 1; h.used.b12 = true; }
+    const sum = dice.reduce((a, b2) => a + b2, 0) + bonus;
+    h.rawSum = dice.reduce((a, b2) => a + b2, 0);
+    h.sums.push(sum);
+    h.lastBonus = bonus;
+    // 포수(11): 누군가 11을 굴리면 투지 2
+    st.players.forEach(pl => {
+      if (pl.abilities.indexOf(11) >= 0 && h.rawSum === 11 && pl.courage < COURAGE_LIMIT) {
+        const g = Math.min(2, COURAGE_LIMIT - pl.courage);
+        pl.courage += g;
+        pushLog(st, T('포수', pl.name + '의 포수가 11을 보고 투지 ' + g + '개를 얻었다.'));
+      }
+    });
+    const targets = h.view.map(c => c.n);
+    const hit = targets.indexOf(sum) >= 0;
+    return { ok: true, dice: dice, bonus: bonus, sum: sum, hit: hit, targets: targets };
+  }
+
+  function resolveRoll(st, sum, hit) {
+    const h = st.hunt; if (!h) return { ok: false };
+    const p = st.players[h.by];
+    const res = { capture: false, final: false, injured: [], escape: false, hit: hit };
+    if (hit) {
+      h.successes++;
+      pushLog(st, T('성공', '합 ' + sum + ' — 호랑이를 맞혔다. (' + h.successes + '/' + 2 + ')'));
+      if (p.abilities.indexOf(10) >= 0 && p.courage < COURAGE_LIMIT) { p.courage++; }
+      if (h.successes >= 2) { res.capture = true; capture(st); return res; }
+      return res;
+    }
+    // 실패
+    let dmg = 1;
+    const hasShield = p.abilities.indexOf(8) >= 0 && !h.used.b8;
+    const hasPike = p.abilities.indexOf(7) >= 0 && !h.used.b7;
+    if (hasShield) { h.used.b8 = true; pushLog(st, T('팽배수', '부상을 한 번 막아냈다.')); res.injured = []; return res; }
+    if (hasPike) { h.used.b7 = true; pushLog(st, T('장창수', '실패를 한 번 없앴다.')); res.injured = []; return res; }
+    // 함경도: 포수·명포수 없으면 첫 실패에 도주
+    if (h.region === 1 && h.failures === 0 && !h.cards.some(c => c.n >= 11) && p.abilities.indexOf(3) < 0) {
+      res.escape = true;
+      pushLog(st, T('도주', '포수·명포수가 없어 호랑이가 숲으로 달아났다.'));
+      endHunt(st, false, true);
+      return res;
+    }
+    if (h.region === 6 && h.failures === 0 && !h.cards.some(c => c.n === 8) && p.abilities.indexOf(8) < 0) dmg = 2;
+    h.failures++;
+    const pool = h.cards.filter(c => h.injured.indexOf(c.id) < 0);
+    const pick = pool[0];
+    if (pick) {
+      h.injured.push(pick.id);
+      res.injured.push(pick.id);
+      pushLog(st, T('부상', cardLabel(pick) + ' 갑사가 부상을 입었다.'));
+    }
+    if (dmg === 2) {
+      const pick2 = h.cards.filter(c => h.injured.indexOf(c.id) < 0)[0];
+      if (pick2) { h.injured.push(pick2.id); res.injured.push(pick2.id); pushLog(st, T('부상', cardLabel(pick2) + ' 갑사도 쓰러졌다.')); }
+    }
+    if (h.failures >= h.limit) {
+      res.final = true;
+      endHunt(st, false, false);
+      return res;
+    }
+    // 강원도: 카드가 모두 부상하면 종료
+    if (h.injured.length >= h.cards.length) {
+      res.final = true;
+      endHunt(st, false, false);
+      return res;
+    }
+    return res;
+  }
+
+  function endHunt(st, captured, escaped) {
+    const h = st.hunt;
+    const p = st.players[h.by];
+    if (!h) return;
+    if (captured) {
+      // 이미 capture()에서 처리
+    } else {
+      // 부상당하지 않은 카드 회수, 나머지는 부상자 더미로
+      h.cards.forEach(c => {
+        if (h.injured.indexOf(c.id) >= 0) p.injuries.push(c);
+        else p.hand.push(c);
+      });
+      if (!escaped) {
+        const g = Math.min(2, COURAGE_LIMIT - p.courage);
+        p.courage += g;
+        pushLog(st, T('실패', '사냥에 실패해 투지 ' + g + '개를 얻었다.'));
+      }
+    }
+    st.hunt = null;
+    st.phase = 'action';
+    st.acted = true;
+  }
+
+  function capture(st) {
+    const h = st.hunt;
+    const p = st.players[h.by];
+    p.tigers.push(h.tiger);
+    p.injuries.push.apply(p.injuries, h.injured.map(id => h.cards.find(c => c.id === id)));
+    // 남은 카드는 버린 더미로
+    h.cards.forEach(c => { if (h.injured.indexOf(c.id) < 0) st.discard.push({ id: c.id, c: c.c, n: c.n }); });
+    pushLog(st, T('포획', '★ ' + p.name + '이(가) ' + REGIONS[h.region].name + '의 ' + TIGER[h.tiger].name + '을(를) 포획했다! (' + p.tigers.length + '마리)'));
+
+    // 새 호랑이: 빈 지역 중 시계방향(지역 번호 오름차순) 가장 가까운 곳
+    const empty = [0, 1, 2, 3, 4, 5, 6, 7].filter(id => st.board[id] == null);
+    if (empty.length) {
+      const from = h.region;
+      let next = empty.find(id => id > from);
+      if (next == null) next = empty[0];
+      let kind = null;
+      if (st.stock.yellow > 0) { kind = 'yellow'; st.stock.yellow--; }
+      else if (st.stock.white > 0) { kind = 'white'; st.stock.white--; }
+      if (kind) { st.board[next] = kind; pushLog(st, T('출몰', REGIONS[next].name + '에 ' + TIGER[kind].name + '이(가) 나타났다.')); }
+    }
+    // 종료 조건: 4마리
+    if (!st.solo && p.tigers.length >= 4 && st.endTrigger < 0) {
+      st.endTrigger = p.id;
+      st.finalRound = true;
+      st.finalTurnsLeft = st.players.length; // 포획자 포함 모두 마지막 한 번씩
+      pushLog(st, T('종료', p.name + '이(가) 네 마리를 포획했다. 모두 마지막 차례를 한 번씩 더 가진다.'));
+    }
+    st.hunt = null;
+    st.phase = 'action';
+    st.acted = true;
+  }
+
+  /* ── 자유 행동 ───────────────────────────────────────────── */
+  function actFree(st, kind, ids, num) {
+    if (st.phase !== 'action' || st.over) return { ok: false, why: '지금은 자유 행동을 할 수 없습니다.' };
+    const p = cur(st);
+    ids = ids || [];
+    if (kind === 'c2' || kind === 'c3') {
+      const need = kind === 'c2' ? 2 : 3;
+      if (ids.length !== need) return { ok: false, why: need + '장을 골라야 합니다.' };
+      const cs = ids.map(id => p.hand.find(c => c.id === id));
+      if (cs.some(c => !c)) return { ok: false, why: '손에 없는 카드입니다.' };
+      if (!cs.every(c => c.n === cs[0].n)) return { ok: false, why: '같은 숫자여야 합니다.' };
+      p.hand = p.hand.filter(c => ids.indexOf(c.id) < 0);
+      cs.forEach(c => st.discard.push(c));
+      const gain = kind === 'c2' ? 1 : 2;
+      const g = Math.min(gain, COURAGE_LIMIT - p.courage);
+      p.courage += g;
+      pushLog(st, T('자유', p.name + '이(가) 같은 숫자 ' + need + '장을 버리고 투지 ' + g + '개를 얻었다.'));
+      return { ok: true, courage: g };
+    }
+    if (kind === 'ability') {
+      if (ids.length !== 3) return { ok: false, why: '같은 숫자 3장을 버려야 합니다.' };
+      const cs = ids.map(id => p.hand.find(c => c.id === id));
+      if (cs.some(c => !c)) return { ok: false, why: '손에 없는 카드입니다.' };
+      if (!cs.every(c => c.n === cs[0].n)) return { ok: false, why: '같은 숫자여야 합니다.' };
+      const n = cs[0].n;
+      if (p.abilities.indexOf(n) >= 0) return { ok: false, why: '이미 가진 능력 카드입니다.' };
+      p.hand = p.hand.filter(c => ids.indexOf(c.id) < 0);
+      cs.forEach(c => st.discard.push(c));
+      p.abilities.push(n);
+      p.abilities.sort((a, b) => a - b);
+      pushLog(st, T('능력', p.name + '이(가) ' + n + '번 ' + ABILITIES[n].name + ' 능력카드를 얻었다.'));
+      return { ok: true, ability: n };
+    }
+    return { ok: false, why: '알 수 없는 행동입니다.' };
+  }
+
+  // 투지 사용: 색 변경은 조합 확정 전 UI에서 처리하고, 여기서는 토큰만 소모
+  function spendCourage(st, kind, payload) {
+    const p = cur(st);
+    if (p.courage <= 0) return { ok: false, why: '투지 토큰이 없습니다.' };
+    if (kind === 'color') {
+      p.courage--;
+      pushLog(st, T('투지', p.name + '이(가) 투지로 카드 색을 바꿨다.'));
+      return { ok: true };
+    }
+    if (kind === 'heal') {
+      if (!p.injuries.length) return { ok: false, why: '부상자 더미가 비어 있습니다.' };
+      const id = payload && payload.id;
+      const idx = p.injuries.findIndex(c => c.id === id);
+      const card = idx >= 0 ? p.injuries.splice(idx, 1)[0] : p.injuries.pop();
+      p.hand.push(card);
+      p.courage--;
+      pushLog(st, T('투지', p.name + '이(가) 부상자 ' + cardLabel(card) + '을(를) 손으로 불러들였다.'));
+      return { ok: true, card: card };
+    }
+    if (kind === 'plus') {
+      if (!st.hunt || st.hunt.by !== p.id) return { ok: false, why: '사냥 중에만 쓸 수 있습니다.' };
+      if (st.hunt.plusUsed) return { ok: false, why: '한 번의 굴림에는 한 번만 쓸 수 있습니다.' };
+      st.hunt.plusUsed = true;
+      p.courage--;
+      const last = st.hunt.sums.length - 1;
+      if (last >= 0) st.hunt.sums[last] += 2;
+      pushLog(st, T('투지', p.name + '이(가) 투지로 눈금 합에 2를 더했다.'));
+      return { ok: true };
+    }
+    return { ok: false, why: '알 수 없는 사용법입니다.' };
+  }
+
+  function reroll(st) {
+    const h = st.hunt;
+    if (!h) return { ok: false, why: '사냥 중이 아닙니다.' };
+    if (h.rerolls <= 0) return { ok: false, why: '재굴림이 남아 있지 않습니다.' };
+    h.rerolls--;
+    return { ok: true };
+  }
+
+  /* ── 턴 진행 ─────────────────────────────────────────────── */
+  // 손패에서 버릴 카드 고르기 (같은 색·연속 숫자 연결이 약한 것부터)
+  function pickDiscards(hand, n) {
+    const scored = hand.map((c, i) => {
+      const sameColor = hand.filter(x => x.c === c.c).length;
+      const near = hand.filter(x => Math.abs(x.n - c.n) === 1).length;
+      const near2 = hand.filter(x => Math.abs(x.n - c.n) === 2).length;
+      return { i: i, c: c, v: sameColor * 1.0 + near * 1.2 + near2 * 0.35 + (c.n >= 11 ? 0.1 : 0) };
+    });
+    scored.sort((a, b) => a.v - b.v || a.c.n - b.c.n);
+    return scored.slice(0, n).map(x => x.c.id);
+  }
+
+  function endTurn(st, discardIds) {
+    if (st.over) return { ok: false };
+    const p = cur(st);
+    // 손패 상한
+    if (p.hand.length > HAND_LIMIT) {
+      let ids = (discardIds || []).filter(id => p.hand.some(c => c.id === id));
+      if (ids.length < p.hand.length - HAND_LIMIT) {
+        const need = p.hand.length - HAND_LIMIT - ids.length;
+        const auto = pickDiscards(p.hand.filter(c => ids.indexOf(c.id) < 0), need);
+        ids = ids.concat(auto);
+      }
+      ids.slice(0, p.hand.length - HAND_LIMIT).forEach(id => {
+        const c = p.hand.find(x => x.id === id);
+        p.hand = p.hand.filter(x => x.id !== id);
+        st.discard.push(c);
+        pushLog(st, T('정리', p.name + '이(가) ' + cardLabel(c) + '을(를) 버렸다. (손패 8장)'));
+      });
+    }
+    st.acted = false;
+    st.phase = 'action';
+    st.turnCount++;
+    if (st.solo) {
+      st.soloTurnsLeft--;
+      if (st.soloTurnsLeft <= 0) { finish(st); return { ok: true, over: true }; }
+    }
+    if (st.finalRound) {
+      st.finalTurnsLeft--;
+      if (st.finalTurnsLeft <= 0) { finish(st); return { ok: true, over: true }; }
+    }
+    st.turn = (st.turn + 1) % st.players.length;
+    pushLog(st, T('차례', cur(st).name + '의 차례.'));
+    return { ok: true, over: false };
+  }
+
+  function score(st, idx) {
+    const p = st.players[idx];
+    let s = 0;
+    p.tigers.forEach(t => { s += TIGER[t].score; });
+    s -= p.injuries.length;
+    return s;
+  }
+
+  function finish(st) {
+    st.over = true;
+    st.phase = 'over';
+    let best = 0;
+    for (let i = 1; i < st.players.length; i++) {
+      const a = score(st, i), b = score(st, best);
+      if (a > b || (a === b && st.players[i].hand.length > st.players[best].hand.length)) best = i;
+    }
+    st.winner = best;
+    pushLog(st, T('종료', '사냥이 끝났다. ' + st.players[best].name + '의 승리.'));
+  }
+
+  function soloTitle(scoreV) {
+    let t = SOLO_TITLES[0];
+    for (const x of SOLO_TITLES) if (scoreV >= x.min) t = x;
+    return t;
+  }
+
+  /* ── 봇 ─────────────────────────────────────────────────── */
+  function sumProb(targets, count) {
+    // count 개 주사위 합이 targets 안에 들 확률 (분포 계산)
+    let dist = { 0: 1 };
+    for (let i = 0; i < count; i++) {
+      const nd = {};
+      for (const k in dist) for (let f = 1; f <= 6; f++) {
+        const s = Number(k) + f;
+        nd[s] = (nd[s] || 0) + dist[k] / 6;
+      }
+      dist = nd;
+    }
+    let p = 0;
+    targets.forEach(t => { if (dist[t]) p += dist[t]; });
+    return p;
+  }
+
+  function botBestDice(st, targets) {
+    const b = diceBounds(st);
+    let best = b.min, bp = -1;
+    for (let k = b.min; k <= b.max; k++) {
+      const p = sumProb(targets, k);
+      if (p > bp) { bp = p; best = k; }
+    }
+    return best;
+  }
+
+  function botPlan(st) {
+    const p = cur(st);
+    // 1) 사냥이 가능하면 확률이 가장 높은 조합을 고른다
+    const opts = huntOptions(st);
+    if (opts.length && p.hand.length >= 5) {
+      let best = null, bestScore = -1;
+      for (const o of opts) {
+        const cards = o.cards.map(id => p.hand.find(c => c.id === id));
+        const targets = cards.map(c => c.n);
+        const b = diceBoundsFor(st, o.region);
+        let pr = 0;
+        for (let k = b.min; k <= b.max; k++) pr = Math.max(pr, sumProb(targets, k));
+        const val = TIGER[st.board[o.region]].score * (pr * pr + pr * (1 - pr) * pr) + pr * 0.8;
+        // 간단 기대값: 두 번 성공 확률 근사 + 점수
+        const scoreV = TIGER[st.board[o.region]].score * (pr * pr) + (1 - pr) * (pr * 0.3);
+        if (scoreV > bestScore) { bestScore = scoreV; best = o; }
+      }
+      if (best && bestScore > 0.35) return { type: 'hunt', opt: best };
+    }
+    return { type: 'draw' };
+  }
+  function diceBoundsFor(st, region) {
+    let min = 1, max = 3;
+    if (region === 0) { min = 3; max = 3; }
+    if (region === 5) { min = 2; max = 2; }
+    return { min: min, max: max };
+  }
+
+  function botDraw(st) {
+    const slots = drawSlots(st);
+    if (slots.length < 2) return null;
+    // 색·숫자 연결성을 조금 보는 단순 휴리스틱: 같은 색/연속 숫자 가산
+    const p = cur(st);
+    function val(card) {
+      let v = Math.random() * 0.4;
+      v += p.hand.filter(c => c.c === card.c).length * 0.5;
+      v += p.hand.filter(c => Math.abs(c.n - card.n) === 1).length * 0.45;
+      v += (card.n >= 11 ? 0.15 : 0);
+      return v;
+    }
+    const A = slots.filter(s => s.deck === 'A').sort((a, b) => val(b.card) - val(a.card))[0];
+    const B = slots.filter(s => s.deck === 'B').sort((a, b) => val(b.card) - val(a.card))[0];
+    if (!A || !B) return null;
+    return [A.at, B.at];
+  }
+
+  const API = {
+    REGIONS: REGIONS, CLASSES: CLASSES, ABILITIES: ABILITIES, NUMBERS: NUMBERS,
+    TIGER: TIGER, TIGER_STOCK: TIGER_STOCK, SOLO_TURNS: SOLO_TURNS, HAND_LIMIT: HAND_LIMIT,
+    COURAGE_LIMIT: COURAGE_LIMIT, SOLO_TITLES: SOLO_TITLES,
+    newGame: newGame, cur: cur, clone: clone, cardLabel: cardLabel,
+    drawSlots: drawSlots, actDraw: actDraw, huntOptions: huntOptions, validateSelection: validateSelection,
+    startHunt: startHunt, diceBounds: diceBounds, rollDice: rollDice, resolveRoll: resolveRoll,
+    actFree: actFree, spendCourage: spendCourage, reroll: reroll, endTurn: endTurn,
+    score: score, soloTitle: soloTitle, finish: finish,
+    botPlan: botPlan, botBestDice: botBestDice, botDraw: botDraw, sumProb: sumProb,
+    isStraight: isStraight, isFlush: isFlush, comboKind: comboKind,
+    pushLog: pushLog
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  global.CHAKHO = API;
+})(typeof window !== 'undefined' ? window : global);
+
+</script>
+<script>
+/* 착호갑사 온라인 — 웹(Firebase RTDB) · 미니앱(공용 릴레이) 공용 전송 계층 */
+(function (global) {
+  'use strict';
+  const FB_URL = 'https://suzume-jong-default-rtdb.firebaseio.com';
+  const FB_PATH = 'chakho-rooms';
+  const isMini = (function () {
+    try { return window.parent && window.parent !== window; } catch (e) { return true; }
+  })();
+
+  function uid() {
+    let v = '', sameTab = false;
+    try { sameTab = String(window.name || '').indexOf('chakotab') >= 0; } catch (e) {}
+    try { v = sessionStorage.getItem('chakho-uid') || ''; } catch (e) {}
+    if (!v || !sameTab) {
+      v = 'c' + Math.random().toString(36).slice(2, 9);
+      try { sessionStorage.setItem('chakho-uid', v); } catch (e) {}
+    }
+    try { if (!sameTab) window.name = (window.name || '') + '|chakotab'; } catch (e) {}
+    return v;
+  }
+  function code4() {
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let s = '';
+    for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)];
+    return s;
+  }
+
+  let apiSeq = 0, directMode = false;
+  function apiDirect(method, path, body) {
+    const opt = { method: method, headers: { 'Content-Type': 'application/json' }, cache: 'no-store' };
+    if (method !== 'GET') opt.body = JSON.stringify(body || {});
+    return fetch(path, opt).then(r => r.text().then(t => {
+      let d = null; try { d = t ? JSON.parse(t) : null; } catch (e) { d = { raw: t }; }
+      return { ok: r.ok, status: r.status, data: d };
+    }));
+  }
+  function apiBridge(method, path, body) {
+    return new Promise((resolve, reject) => {
+      const reqId = 'chako' + (++apiSeq) + Math.random().toString(36).slice(2, 6);
+      let done = false;
+      const timer = setTimeout(() => { if (done) return; done = true; window.removeEventListener('message', onMsg); reject(new Error('bridge_timeout')); }, 3500);
+      function onMsg(e) {
+        const d = e.data;
+        if (!d || d.__miniApiRes !== true || d.reqId !== reqId || done) return;
+        done = true; clearTimeout(timer); window.removeEventListener('message', onMsg);
+        resolve({ ok: !!d.ok, status: d.status || 0, data: d.data });
+      }
+      window.addEventListener('message', onMsg);
+      try { window.parent.postMessage({ __miniApi: true, reqId: reqId, method: method, path: path, body: body || null }, '*'); }
+      catch (err) { done = true; clearTimeout(timer); window.removeEventListener('message', onMsg); reject(err); }
+    });
+  }
+  function api(method, path, body) {
+    if (!isMini || directMode) return apiDirect(method, path, body);
+    return apiBridge(method, path, body).catch(() => apiDirect(method, path, body).then(r => { directMode = true; return r; }));
+  }
+
+  const Net = {
+    kind: 'none', role: null, code: null, myId: uid(), players: [], active: false,
+    onState: null, onPlayers: null, onAction: null, onClosed: null, onSeat: null,
+    timer: null, since: 0, fb: null, ref: null, seat: null, hostAgo: 0,
+    sendChain: Promise.resolve(), dead: false,
+
+    async create(name, settings) {
+      this.leave(true);
+      this.myId = uid();
+      this.dead = false;
+      if (isMini) {
+        const r = await api('POST', 'api/relay/host', { game: 'chakho', clientId: this.myId, hostName: name, settings: settings || {} });
+        const d = (r && r.data) || {};
+        if (!r.ok || !d.code) throw new Error(d.error || 'host_failed');
+        this.kind = 'relay'; this.role = 'host'; this.code = d.code; this.active = true;
+        this.players = [{ id: this.myId, name: name, seat: 0, host: true }];
+        this.startRelayHostLoop();
+        return this.code;
+      }
+      await this.initFirebase();
+      const db = this.fb;
+      let code = code4();
+      for (let i = 0; i < 6; i++) {
+        const snap = await db.ref(FB_PATH + '/' + code + '/meta').once('value');
+        const m = snap.val();
+        if (!m || Date.now() - Number(m.beat || m.at || 0) > 7200000) break;
+        code = code4();
+      }
+      this.kind = 'fb'; this.role = 'host'; this.code = code; this.active = true;
+      this.ref = db.ref(FB_PATH + '/' + code);
+      await this.ref.set({
+        meta: { host: this.myId, at: Date.now(), beat: Date.now(), code: code },
+        players: [{ id: this.myId, name: name, seat: 0, host: true }],
+        state: '', acts: {}
+      });
+      try { this.ref.child('presence/' + this.myId).onDisconnect().remove(); } catch (e) {}
+      this.ref.child('presence/' + this.myId).set({ name: name, host: true, at: Date.now() });
+      this.watchFb(); this.beatFb();
+      this.players = [{ id: this.myId, name: name, seat: 0, host: true }];
+      return code;
+    },
+
+    async join(code, name) {
+      this.leave(true);
+      this.myId = uid();
+      this.dead = false;
+      code = String(code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code.length < 3) throw new Error('bad_code');
+      if (isMini) {
+        const r = await api('POST', 'api/relay/join', { game: 'chakho', code: code, clientId: this.myId, name: name });
+        const d = (r && r.data) || {};
+        if (!r.ok) throw new Error(d.error || 'join_failed');
+        this.kind = 'relay'; this.role = 'guest'; this.code = code; this.active = true;
+        this.since = 0; this.startRelayGuestLoop();
+        return code;
+      }
+      await this.initFirebase();
+      const db = this.fb;
+      this.code = code;
+      this.ref = db.ref(FB_PATH + '/' + code);
+      const snap = await this.ref.child('meta').once('value');
+      const m = snap.val();
+      if (!m) throw new Error('not_found');
+      if (Date.now() - Number(m.beat || m.at || 0) > 7200000) throw new Error('not_found');
+      this.kind = 'fb'; this.role = 'guest'; this.active = true;
+      try { this.ref.child('presence/' + this.myId).onDisconnect().remove(); } catch (e) {}
+      this.ref.child('presence/' + this.myId).set({ name: name, host: false, at: Date.now() });
+      this.ref.child('hello/' + this.myId).set({ name: name, at: Date.now() });
+      this.watchFb();
+      return code;
+    },
+
+    initFirebase() {
+      if (this.fb) return Promise.resolve(this.fb);
+      return new Promise((resolve, reject) => {
+        function boot() {
+          try {
+            if (!firebase.apps.length) firebase.initializeApp({ databaseURL: FB_URL });
+            resolve(firebase.database());
+          } catch (e) { reject(e); }
+        }
+        if (global.firebase) return boot();
+        const s = document.createElement('script');
+        s.src = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js';
+        s.onload = () => {
+          const s2 = document.createElement('script');
+          s2.src = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js';
+          s2.onload = boot;
+          s2.onerror = () => reject(new Error('fb_offline'));
+          document.head.appendChild(s2);
+        };
+        s.onerror = () => reject(new Error('fb_offline'));
+        document.head.appendChild(s);
+      }).then(db => { this.fb = db; return db; });
+    },
+
+    watchFb() {
+      const ref = this.ref;
+      ref.child('state').on('value', snap => {
+        const raw = snap.val();
+        if (!raw || !this.onState) return;
+        try { this.onState(typeof raw === 'string' ? JSON.parse(raw) : raw); } catch (e) {}
+      });
+      ref.child('players').on('value', snap => {
+        const list = snap.val();
+        if (!Array.isArray(list)) return;
+        this.players = list.filter(Boolean);
+        if (this.onPlayers) this.onPlayers(this.players);
+      });
+      ref.child('presence').on('value', snap => {
+        const p = snap.val() || {};
+        const host = this.players.find(x => x.host);
+        if (this.role === 'guest' && host) {
+          if (!p[host.id]) {
+            clearTimeout(this._hostLost);
+            this._hostLost = setTimeout(() => {
+              if (!this.active || this.role !== 'guest') return;
+              this.close('방장과의 연결이 끊어졌습니다.');
+            }, 45000);
+          } else clearTimeout(this._hostLost);
+        }
+      });
+      if (this.role === 'host') {
+        ref.child('acts').on('value', snap => {
+          const all = snap.val() || {};
+          Object.keys(all).sort().forEach(k => {
+            const a = all[k];
+            if (!a) return;
+            const pl = this.players.find(p => p.id === a.from);
+            if (pl && this.onAction) this.onAction(pl.seat, a.a, a.p || {});
+            ref.child('acts/' + k).remove().catch(() => {});
+          });
+        });
+        ref.child('hello').on('value', snap => {
+          const all = snap.val() || {};
+          Object.keys(all).forEach(id => {
+            const h = all[id];
+            if (!h || this.players.some(p => p.id === id)) return;
+            if (this.players.length >= 4) { ref.child('hello/' + id).remove(); return; }
+            const seat = Math.max(0, ...this.players.map(p => p.seat)) + 1;
+            this.players.push({ id: id, name: h.name || '갑사', seat: seat });
+            ref.child('players').set(this.players);
+            ref.child('hello/' + id).remove();
+            if (this.onPlayers) this.onPlayers(this.players);
+          });
+        });
+      }
+    },
+
+    beatFb() {
+      clearInterval(this._beat);
+      this._beat = setInterval(() => {
+        if (!this.active || this.role !== 'host' || !this.ref) return;
+        this.ref.child('meta/beat').set(Date.now()).catch(() => {});
+      }, 4000);
+    },
+    pushStateFb(obj) {
+      if (!this.ref || this.role !== 'host') return;
+      this.sendChain = this.sendChain.then(() => this.ref.child('state').set(JSON.stringify(obj))).catch(() => {});
+    },
+    sendState(obj) {
+      if (!this.active) return;
+      if (this.kind === 'fb') return this.pushStateFb(obj);
+      const body = JSON.stringify(obj);
+      this.sendChain = this.sendChain.then(() => api('POST', 'api/relay/push', {
+        code: this.code, role: 'host', clientId: this.myId, to: 'all', m: { s: body }
+      })).catch(() => {});
+    },
+    sendAction(a, p) {
+      if (!this.active || this.role !== 'guest') return;
+      if (this.kind === 'fb') {
+        const seq = Date.now() + '' + Math.floor(Math.random() * 1000);
+        this.ref.child('acts/' + this.myId + seq).set({ from: this.myId, seq: seq, a: a, p: p || {} }).catch(() => {});
+        return;
+      }
+      api('POST', 'api/relay/push', { code: this.code, role: 'guest', clientId: this.myId, m: { a: a, p: p || {} } }).catch(() => {});
+    },
+
+    startRelayHostLoop() {
+      const loop = async () => {
+        if (!this.active || this.kind !== 'relay' || this.role !== 'host') return;
+        const myCode = this.code;
+        try {
+          const r = await api('GET', 'api/relay/poll?code=' + encodeURIComponent(myCode) + '&role=host&clientId=' + encodeURIComponent(this.myId) + '&since=' + this.since);
+          if (r && r.status === 404) { this.close('방이 만료되었습니다.'); return; }
+          const d = (r && r.data) || {};
+          (d.msgs || []).forEach(m => {
+            if (m.id) this.since = Math.max(this.since, m.id);
+            const msg = m.m;
+            if (!msg) return;
+            if (msg.__left) { this.players = this.players.filter(p => p.id !== m.from); if (this.onPlayers) this.onPlayers(this.players); return; }
+            if (msg.a && this.onAction) {
+              const pl = this.players.find(p => p.id === m.from);
+              if (pl) this.onAction(pl.seat, msg.a, msg.p || {});
+            }
+          });
+          (d.joins || []).forEach(j => {
+            if (!j || !j.clientId) return;
+            if (this.players.some(p => p.id === j.clientId)) return;
+            if (this.players.length >= 4) return;
+            const seat = Math.max(0, ...this.players.map(p => p.seat)) + 1;
+            this.players.push({ id: j.clientId, name: j.name || '갑사', seat: seat });
+            if (this.onPlayers) this.onPlayers(this.players);
+            api('POST', 'api/relay/push', {
+              code: this.code, role: 'host', clientId: this.myId,
+              assigns: [{ clientId: j.clientId, seat: seat }], players: this.players
+            }).catch(() => {});
+          });
+          (d.gone || []).forEach(g => {
+            if (!g) return;
+            this.players = this.players.filter(p => p.id !== g.clientId);
+            if (this.onPlayers) this.onPlayers(this.players);
+          });
+        } catch (e) {}
+        if (this.active) this.timer = setTimeout(loop, 550);
+      };
+      loop();
+    },
+
+    startRelayGuestLoop() {
+      const loop = async () => {
+        if (!this.active || this.kind !== 'relay' || this.role !== 'guest') return;
+        try {
+          const r = await api('GET', 'api/relay/poll?code=' + encodeURIComponent(this.code) + '&role=guest&clientId=' + encodeURIComponent(this.myId) + '&since=' + this.since);
+          if (r && r.status === 404) { this.close('방이 닫혔습니다.'); return; }
+          if (r && r.status === 410) { this.close('방에서 나왔습니다.'); return; }
+          const d = (r && r.data) || {};
+          if (typeof d.seat === 'number') { this.seat = d.seat; if (this.onSeat) this.onSeat(d.seat); }
+          if (Array.isArray(d.players) && d.players.length) {
+            this.players = d.players.map(p => ({ id: p.clientId, name: p.name, seat: p.seat, host: p.isHost }));
+            if (this.onPlayers) this.onPlayers(this.players);
+          }
+          (d.msgs || []).forEach(m => {
+            if (m.id) this.since = Math.max(this.since, m.id);
+            const msg = m.m;
+            if (!msg || !msg.s) return;
+            try { if (this.onState) this.onState(JSON.parse(msg.s)); } catch (e) {}
+          });
+          const ago = Number(d.hostAgo || 0);
+          this.hostAgo = ago;
+          if (ago > 180) { this.close('방장과의 연결이 끊어졌습니다.'); return; }
+        } catch (e) {}
+        if (this.active) this.timer = setTimeout(loop, 550);
+      };
+      loop();
+    },
+
+    leave(silent) {
+      const was = this.active, code = this.code;
+      this.active = false; this.dead = true;
+      clearTimeout(this.timer); clearInterval(this._beat); clearTimeout(this._hostLost);
+      if (this.kind === 'fb' && this.ref) {
+        try {
+          ['state', 'players', 'presence', 'acts', 'hello'].forEach(k => this.ref.child(k).off());
+        } catch (e) {}
+      }
+      if (was && code) {
+        if (this.kind === 'relay') api('POST', 'api/relay/leave', { code: code, clientId: this.myId }).catch(() => {});
+        if (this.kind === 'fb' && this.ref) {
+          if (this.role === 'host') { try { this.ref.remove(); } catch (e) {} }
+          else { try { this.ref.child('presence/' + this.myId).remove(); } catch (e) {} }
+        }
+      }
+      this.ref = null; this.code = null; this.role = null; this.players = []; this.seat = null; this.kind = 'none';
+    },
+
+    close(msg) {
+      if (!this.active) return;
+      const cb = this.onClosed;
+      this.leave(true);
+      if (cb) cb(msg || '방이 닫혔습니다.');
+    }
+  };
+
+  global.ChakhoNet = Net;
+  global.CHAKHO_IS_MINI = isMini;
+})(typeof window !== 'undefined' ? window : global);
+
+</script>
+<script>
+/* 착호갑사 UI */
+(function () {
+  'use strict';
+  const K = window.CHAKHO;
+  const $ = s => document.querySelector(s);
+  const R = K.REGIONS;
+
+  const V = {
+    st: null, seat: 0, mode: 'solo', screen: 'intro',
+    sel: [], region: null, overrides: {}, aim: false,
+    muted: false, room: null, code: '', isGuest: false, busy: false,
+    botTimer: null, rollAnim: false, huntSheet: false, attention: 0
+  };
+  window.__CHAKHO_UI = V;
+
+  /* ── 소리 ─────────────────────────────────────────── */
+  const Snd = {
+    ctx: null, on: true,
+    ac() {
+      if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      return this.ctx;
+    },
+    env(node, t, a, d, g) {
+      const ctx = this.ctx;
+      node.gain.setValueAtTime(0.0001, t);
+      node.gain.exponentialRampToValueAtTime(g, t + a);
+      node.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+    },
+    tone(f, dur, type, gain, delay, slideTo) {
+      if (!this.on) return; const ctx = this.ac(); if (!ctx) return;
+      const t = ctx.currentTime + (delay || 0);
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      this.env(g, t, 0.01, dur, gain || 0.12);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.05);
+    },
+    noise(dur, freq, gain, delay, q) {
+      if (!this.on) return; const ctx = this.ac(); if (!ctx) return;
+      const t = ctx.currentTime + (delay || 0);
+      const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq || 1200; bp.Q.value = q || 1;
+      const g = ctx.createGain(); this.env(g, t, 0.005, dur, gain || 0.2);
+      src.connect(bp).connect(g).connect(ctx.destination); src.start(t);
+    },
+    drum() { this.tone(72, 0.32, 'sine', 0.32, 0, 44); this.noise(0.14, 180, 0.16, 0, 0.7); },
+    gong() { [196, 293, 415, 587].forEach((f, i) => this.tone(f, 1.6 - i * 0.2, 'sine', 0.06, i * 0.01, f * 0.97)); },
+    bow() { this.noise(0.28, 900, 0.18, 0, 0.8); this.tone(320, 0.18, 'triangle', 0.07, 0.03, 120); },
+    roar() {
+      if (!this.on) return; const ctx = this.ac(); if (!ctx) return;
+      const t = ctx.currentTime;
+      const o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.9);
+      lfo.frequency.value = 22; lg.gain.value = 26; lfo.connect(lg).connect(o.frequency);
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
+      this.env(g, t, 0.06, 1.0, 0.28);
+      o.connect(lp).connect(g).connect(ctx.destination); o.start(t); lfo.start(t); o.stop(t + 1.1); lfo.stop(t + 1.1);
+      this.noise(0.6, 420, 0.12, 0.05, 0.6);
+    },
+    dice() { for (let i = 0; i < 5; i++) this.noise(0.05, 2400 + Math.random() * 1200, 0.10, i * 0.07, 3); },
+    hit() { this.tone(880, 0.12, 'triangle', 0.14); this.tone(1320, 0.18, 'sine', 0.09, 0.05); },
+    miss() { this.tone(150, 0.3, 'square', 0.07, 0, 90); this.noise(0.2, 300, 0.10); },
+    capture() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.5, 'triangle', 0.10, i * 0.09)); this.gong(); },
+    injury() { this.tone(220, 0.35, 'sawtooth', 0.09, 0, 110); this.noise(0.3, 260, 0.16); },
+    flip() { this.noise(0.12, 1800, 0.10); },
+    tap() { this.tone(660, 0.05, 'sine', 0.05); }
+  };
+
+  const TIGER_SVG = c => '<svg viewBox="0 0 44 34"><g fill="' + c + '">' +
+    '<path d="M6 24c0-6 4-10 10-10h9c6 0 9 4 9 8v4H6z"/>' +
+    '<circle cx="32" cy="14" r="7"/><path d="M26 9l-2-5 5 3z"/><path d="M35 8l3-4 0 6z"/>' +
+    '<path d="M3 19c-4-3-3-10 2-11-2 4-1 8 2 9z"/><path d="M10 28h4v4h-4zM20 28h4v4h-4z"/></g>' +
+    '<g stroke="#2a1a0c" stroke-width="1.3" opacity=".75" fill="none"><path d="M13 16v7M18 15v8M23 16v7M28 17v6"/></g>' +
+    '<circle cx="34" cy="13" r="1.1" fill="#2a1a0c"/></svg>';
+
+  function classGlyph(n) {
+    const bow = [4, 5, 12, 13].indexOf(n) >= 0;
+    const spear = [7, 9, 10].indexOf(n) >= 0;
+    const shield = [8].indexOf(n) >= 0;
+    let g = '<circle cx="20" cy="14" r="4.2" fill="currentColor" opacity=".55"/>';
+    g += '<path d="M20 18c-5 0-8 4-8 9v10h16V27c0-5-3-9-8-9z" fill="currentColor" opacity=".45"/>';
+    if (bow) g += '<path d="M31 8c5 6 5 20 0 26" stroke="currentColor" stroke-width="1.6" fill="none" opacity=".6"/><path d="M29 21h12" stroke="currentColor" stroke-width="1.2" opacity=".5"/>';
+    if (spear) g += '<path d="M8 40L34 6" stroke="currentColor" stroke-width="1.8" opacity=".55"/><path d="M33 4l5 3-3 5z" fill="currentColor" opacity=".6"/>';
+    if (shield) g += '<path d="M6 18c6-3 9-3 9-3v12c0 5-4 8-9 10-5-2-9-5-9-10V15s3 0 9 3z" fill="currentColor" opacity=".4"/>';
+    if (n === 3) g += '<path d="M6 40h28l-4-8H10z" fill="currentColor" opacity=".35"/>';
+    if (n === 11 || n === 6) g += '<path d="M30 10h9v6h-9z" fill="currentColor" opacity=".4"/><path d="M30 13h-3" stroke="currentColor" stroke-width="1.4"/>';
+    return '<svg viewBox="0 0 40 44" style="color:#3a2a18">' + g + '</svg>';
+  }
+
+  /* ── 유틸 ─────────────────────────────────────────── */
+  function toast(msg, ms) {
+    const old = document.querySelector('.toast'); if (old) old.remove();
+    const t = document.createElement('div');
+    t.className = 'toast'; t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; }, ms || 1700);
+    setTimeout(() => t.remove(), (ms || 1700) + 320);
+  }
+  function flash(html, cls) {
+    const d = document.createElement('div');
+    d.className = cls; d.innerHTML = html;
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 1200);
+  }
+  function me() { return V.st.players[V.seat]; }
+  function isMyTurn() { return V.st && !V.st.over && V.st.turn === V.seat; }
+  function canAct() { return isMyTurn() && V.st.phase === 'action'; }
+
+  /* ── 로비 ─────────────────────────────────────────── */
+  function lobby() {
+    V.screen = 'intro';
+    $('#map').innerHTML = '';
+    $('#foes').innerHTML = '';
+    $('#hand').innerHTML = '';
+    $('#acts').style.visibility = 'hidden';
+    $('#metName').textContent = '조선 8도에 호환이 닥쳤다';
+    $('#metHint').textContent = '';
+    $('#hudTurn').innerHTML = '턴 <b>—</b>';
+    $('#hudScore').innerHTML = '점수 <b>0</b>';
+    $('#hudCour').innerHTML = '투지 <b>0</b>';
+    const ov = $('#overlays');
+    ov.innerHTML = '<div class="lobby">' +
+      '<div class="hero">' +
+      '<div class="tat">' + TIGER_SVG('#e8c96a') + '</div>' +
+      '<h1 class="title">捉虎甲士</h1>' +
+      '<p class="sub">CHAKHO · TIGER HUNTERS OF CHOSUN</p>' +
+      '<div class="modes">' +
+      '<button class="mbtn" data-m="solo"><div class="ic">🐯</div><div><b>1인 도전 · 24차례</b><span>2년의 사냥 — 점수로 칭호를 얻는다</span></div><div class="go">›</div></button>' +
+      '<button class="mbtn" data-m="ai"><div class="ic">🏹</div><div><b>AI 갑사 대전</b><span>2~4인, 봇과 겨루는 사냥</span></div><div class="go">›</div></button>' +
+      '<button class="mbtn" data-m="online"><div class="ic">📜</div><div><b>온라인 대전</b><span>친구와 방 코드로 2~4인</span></div><div class="go">›</div></button>' +
+      '</div>' +
+      '<div class="foot">정식 룰 기반 · 갑사 카드 96장 · 능력 카드 12종<br>조이헌터 게임즈 《착호갑사》 오마주</div>' +
+      '</div></div>';
+    ov.querySelectorAll('.mbtn').forEach(b => b.onclick = () => {
+      Snd.tap();
+      const m = b.dataset.m;
+      if (m === 'solo') startLocal('solo');
+      if (m === 'ai') aiSetup();
+      if (m === 'online') netSetup();
+    });
+  }
+
+  function aiSetup() {
+    const ov = $('#overlays');
+    ov.innerHTML = '<div class="ovl"><div class="card2">' +
+      '<h3>AI 갑사 대전</h3><p>함께 사냥할 갑사 수를 고르세요.</p>' +
+      '<div class="row" style="margin:10px 0">' +
+      '<button class="btn" data-n="2">2인</button><button class="btn" data-n="3">3인</button><button class="btn" data-n="4">4인</button>' +
+      '</div><button class="btn ghost" data-x="1" style="width:100%">돌아가기</button></div></div>';
+    ov.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { Snd.tap(); startLocal('ai', +b.dataset.n); });
+    ov.querySelector('[data-x]').onclick = lobby;
+  }
+
+  function netSetup() {
+    const ov = $('#overlays');
+    ov.innerHTML = '<div class="ovl"><div class="card2">' +
+      '<h3>온라인 대전</h3><p>방을 만들거나, 친구에게 받은 코드로 들어가세요.</p>' +
+      '<button class="btn pri" id="btnCreate" style="width:100%;margin:8px 0">방 만들기</button>' +
+      '<div class="row"><input class="codein" id="joinCode" placeholder="방 코드" maxlength="4" autocomplete="off">' +
+      '<button class="btn" id="btnJoin">참가</button></div>' +
+      '<button class="btn ghost" id="btnBack" style="width:100%;margin-top:8px">돌아가기</button>' +
+      '<p style="margin-top:8px;font-size:10px;color:var(--tx3)">같은 방 코드를 가진 기기끼리 실시간으로 차례가 이어집니다.</p>' +
+      '</div></div>';
+    const pre = new URLSearchParams(location.search).get('room');
+    if (pre) $('#joinCode').value = pre.toUpperCase();
+    $('#btnBack').onclick = lobby;
+    $('#btnCreate').onclick = async () => {
+      try {
+        Snd.tap();
+        const code = await Net.create('사냥꾼', {});
+        V.mode = 'online'; V.isGuest = false; V.code = code;
+        showRoom(code);
+      } catch (e) { toast('방을 만들지 못했습니다. (' + e.message + ')'); }
+    };
+    $('#btnJoin').onclick = async () => {
+      const c = ($('#joinCode').value || '').toUpperCase().trim();
+      if (c.length < 3) { toast('방 코드를 확인하세요.'); return; }
+      try {
+        await Net.join(c, '갑사');
+        V.mode = 'online'; V.isGuest = true; V.code = c;
+        Net.onState = st => { if (st) { V.st = st; V.seat = (typeof Net.seat === 'number' ? Net.seat : V.seat); render(); } };
+        Net.onSeat = () => { };
+        // 참가자는 입장 대기 화면
+        const ov2 = $('#overlays');
+        ov2.innerHTML = '<div class="ovl"><div class="card2" style="text-align:center"><h3>입장</h3><p>방장이 사냥을 시작하기를 기다리는 중…</p><p style="color:var(--gold2);letter-spacing:.2em;font-size:18px">' + c + '</p></div></div>';
+      } catch (e) { toast('참가하지 못했습니다. (' + e.message + ')'); }
+    };
+  }
+
+  function showRoom(code) {
+    const ov = $('#overlays');
+    ov.innerHTML = '<div class="lobby"><div class="hero">' +
+      '<div class="tat">' + TIGER_SVG('#e8c96a') + '</div>' +
+      '<h1 class="title" style="font-size:24px">사냥 준비</h1>' +
+      '<div class="room"><div class="code"><span>방 코드</span><b id="roomCode">' + code + '</b></div>' +
+      '<div class="seats" id="seats"></div>' +
+      '<div class="row"><button class="btn" id="btnShare">카톡 공유</button><button class="btn" id="btnCopy">복사</button></div>' +
+      '<button class="btn pri" id="btnStart" style="width:100%;margin-top:8px">사냥 시작</button>' +
+      '<button class="btn ghost" id="btnLeave" style="width:100%;margin-top:6px">나가기</button>' +
+      '</div></div></div>';
+    const drawSeats = list => {
+      const box = $('#seats'); if (!box) return;
+      box.innerHTML = (list || [{ name: '사냥꾼', host: true }]).map((p, i) =>
+        '<div class="seat"><i>' + (i + 1) + '</i>' + (p.name || '갑사') + (p.host ? ' 👑' : '') + '<em>' + (i === 0 ? '방장' : '참가') + '</em></div>').join('');
+    };
+    drawSeats(Net.players);
+    Net.onPlayers = list => { drawSeats(list); };
+    $('#btnCopy').onclick = () => {
+      const url = roomUrl(code);
+      copy(url).then(() => toast('초대 링크를 복사했습니다.')).catch(() => toast(url));
+    };
+    $('#btnShare').onclick = () => shareRoom(code);
+    $('#btnLeave').onclick = () => { Net.leave(true); V.mode = 'solo'; lobby(); };
+    $('#btnStart').onclick = () => {
+      const list = (Net.players && Net.players.length ? Net.players : [{ name: '사냥꾼' }]).slice(0, 4);
+      if (list.length < 2) { toast('한 명 더 기다립니다…'); }
+      Net.onPlayers = null;
+      startLocal('online', list.length, list.map(p => p.name || '갑사'));
+      Net.sendState(V.st);
+    };
+  }
+
+  function roomUrl(code) {
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set('room', code);
+      return u.toString();
+    } catch (e) { return 'https://sk1767ss-design.github.io/2vvs2/games/chakho/?room=' + code; }
+  }
+  async function shareRoom(code) {
+    const url = roomUrl(code);
+    const text = '착호갑사(捉虎甲士) 온라인 사냥 — 방 코드 ' + code;
+    if (navigator.share) {
+      try { await navigator.share({ title: '착호갑사 온라인 대전', text: text, url: url }); toast('초대를 보냈습니다.'); return; } catch (e) { }
+    }
+    try { await copy(url); toast('초대 링크를 복사했습니다.'); } catch (e) { toast(url); }
+  }
+  function copy(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+    return new Promise((res, rej) => {
+      const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); res(); } catch (e) { rej(e); }
+      ta.remove();
+    });
+  }
+
+  /* ── 시작 ─────────────────────────────────────────── */
+  function startLocal(mode, count, names) {
+    V.mode = mode;
+    V.seat = 0;
+    V.isGuest = false;
+    const solo = mode === 'solo';
+    const n = solo ? 1 : (count || 2);
+    const nm = names || [];
+    if (solo) nm[0] = '나';
+    else { if (!nm[0]) nm[0] = '나'; for (let i = 1; i < n; i++) if (!nm[i]) nm[i] = '갑사 ' + (i + 1); }
+    const bots = [];
+    for (let i = 0; i < n; i++) bots.push(solo ? false : (mode === 'ai' ? i > 0 : false));
+    V.st = K.newGame({ solo: solo, count: n, names: nm, bots: bots, mode: mode });
+    V.sel = []; V.region = null; V.aim = false; V.overrides = {};
+    $('#overlays').innerHTML = '';
+    $('#acts').style.visibility = 'visible';
+    render();
+    Snd.gong();
+    if (mode !== 'online') setTimeout(botStep, 600);
+    if (V.mode === 'online' && !V.isGuest) {
+      Net.onAction = (seat, a, p) => { applyRemote(seat, a, p); };
+      Net.onState = null;
+    }
+  }
+
+  /* ── 렌더 ─────────────────────────────────────────── */
+  function render() {
+    if (!V.st) return;
+    const st = V.st;
+    V.screen = 'game';
+    $('#overlays').innerHTML = '';
+    $('#acts').style.visibility = 'visible';
+    // 상단
+    const myTurn = isMyTurn();
+    if (st.solo) $('#hudTurn').innerHTML = '턴 <b>' + (K.SOLO_TURNS - st.soloTurnsLeft + 1) + '/' + K.SOLO_TURNS + '</b>';
+    else $('#hudTurn').innerHTML = '턴 <b>' + (st.turnCount + 1) + '</b>';
+    $('#hudScore').innerHTML = '점수 <b>' + K.score(st, V.seat) + '</b>';
+    $('#hudCour').innerHTML = '투지 <b>' + me().courage + '</b>';
+    $('#metName').textContent = st.over ? '사냥 종료' : (myTurn ? '내 차례' : K.cur(st).name + '의 차례');
+    let hint = '';
+    if (st.over) hint = '수고하셨습니다.';
+    else if (!myTurn) hint = '기다리는 중…';
+    else if (V.region != null) hint = '갑사 4장을 고르세요';
+    else hint = '지도에서 호랑이를 고르세요';
+    $('#metHint').textContent = hint;
+
+    renderMap();
+    renderFoes();
+    renderHand();
+    renderActs();
+    if (st.over) showResult();
+  }
+
+  function renderMap() {
+    const st = V.st;
+    const order = [0, 1, 2, 4, 3, 6, 5, 7];
+    const spanCls = { 0: 'span2', 1: 'span2', 2: '', 4: 'span2', 3: '', 6: '', 5: 'span2', 7: '' };
+    const myTurn = canAct();
+    $('#map').innerHTML = order.map(id => {
+      const r = R[id];
+      const tig = st.board[id];
+      const cls = ['reg', spanCls[id]];
+      if (tig) cls.push('has-tiger');
+      if (V.region === id) cls.push('target');
+      if (myTurn && tig && V.aim) cls.push('glow');
+      const mark = r.marks === '3dice' ? '🎲🎲🎲' : r.marks === '2dice' ? '🎲🎲' : r.marks === '∞' ? '∞' : r.marks;
+      return '<button class="' + cls.join(' ') + '" data-r="' + id + '" style="--rc:' + r.hex + '">' +
+        '<span class="mark">' + mark + '</span>' +
+        (tig ? '<span class="tiger ' + tig + '">' + TIGER_SVG(tig === 'yellow' ? '#f0a12c' : '#efeadf') + '<span class="tp">' + K.TIGER[tig].score + '</span></span>' : '') +
+        '<span class="rn">' + r.name + '</span><span class="re">' + r.en + '</span>' +
+        '<span class="rr">' + r.short + '</span></button>';
+    }).join('');
+    $('#map').querySelectorAll('.reg').forEach(b => {
+      b.onclick = () => onRegion(+b.dataset.r);
+    });
+  }
+
+  function renderFoes() {
+    const st = V.st;
+    if (st.players.length < 2) { $('#foes').innerHTML = ''; return; }
+    $('#foes').innerHTML = st.players.map((p, i) => {
+      if (i === V.seat) return '';
+      return '<div class="foe ' + (st.turn === i ? 'on' : '') + '">' +
+        '<div class="fn">' + (p.bot ? '🤖 ' : '') + p.name + '</div>' +
+        '<div class="fs"><span>🐯 <b>' + p.tigers.length + '</b></span><span>패 ' + p.hand.length + '</span><span>🔥' + p.courage + '</span><span style="color:#d08">−' + p.injuries.length + '</span></div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function renderHand() {
+    const st = V.st;
+    const p = me();
+    const hand = p.hand.slice();
+    const inHunt = st.hunt && st.hunt.by === V.seat;
+    const cards = inHunt ? st.hunt.cards : hand;
+    const sel = inHunt ? [] : V.sel;
+    $('#hand').innerHTML = cards.map(c => {
+      const r = R[c.c];
+      const on = sel.indexOf(c.id) >= 0;
+      const isInj = inHunt && st.hunt.injured.indexOf(c.id) >= 0;
+      return '<button class="card ' + (on ? 'sel ' : '') + (isInj ? 'dis' : '') + '" data-id="' + c.id + '" style="--cc:' + r.hex + '">' +
+        (isInj ? '<div class="band" style="background:#5a1410"><b>부상</b></div>' : '<div class="band"><b>' + c.n + '</b></div>') +
+        '<div class="art">' + classGlyph(c.n) + '</div>' +
+        '<div class="cn">' + K.CLASSES[c.n].ko + '</div></button>';
+    }).join('') || '<div style="color:var(--tx3);font-size:11px;padding-bottom:24px">손에 든 갑사가 없습니다</div>';
+    if (!inHunt) $('#hand').querySelectorAll('.card').forEach(b => b.onclick = () => toggleCard(b.dataset.id));
+  }
+
+  function selCombo() {
+    const st = V.st;
+    if (V.sel.length !== 4 || V.region == null) return null;
+    const v = K.validateSelection(st, V.sel, V.region, V.overrides);
+    return v;
+  }
+
+  function renderActs() {
+    const st = V.st;
+    const p = me();
+    const my = canAct();
+    const bDraw = $('#btnDraw'), bHunt = $('#btnHunt'), bFree = $('#btnFree'), bEnd = $('#btnEnd');
+    bDraw.disabled = !my; bFree.disabled = !my; bEnd.disabled = !my;
+    bHunt.disabled = !my && !(st.hunt && st.hunt.by === V.seat);
+    bDraw.innerHTML = '소집<sm>2장</sm>';
+    bHunt.innerHTML = '호랑이 사냥';
+    if (st.hunt && st.hunt.by === V.seat) {
+      bHunt.disabled = false;
+      bHunt.innerHTML = '사냥 중…';
+    } else if (V.region != null) {
+      const v = selCombo();
+      if (v && v.ok) { bHunt.innerHTML = '사냥 개시 ⚔'; bHunt.disabled = false; }
+      else { bHunt.innerHTML = '4장을 고르세요'; bHunt.disabled = true; }
+    } else if (V.aim) {
+      bHunt.innerHTML = '지역 선택 중…';
+      bHunt.disabled = true;
+    }
+    let tip = '';
+    if (st.over) tip = '사냥이 끝났습니다.';
+    else if (!my) tip = K.cur(st).name + '의 차례입니다.';
+    else if (st.hunt && st.hunt.by === V.seat) tip = '주사위를 굴려 사냥을 이어가세요.';
+    else if (V.sel.length) {
+      const v = V.region != null ? selCombo() : null;
+      tip = V.sel.length === 4 ? (v && v.ok ? '조합 성립 · ' + kindName(v.kind) + ' — 사냥 개시!' : (v ? v.why : '지역을 먼저 고르세요')) : V.sel.length + '장 선택';
+    } else if (V.region != null) tip = R[V.region].name + ' · ' + R[V.region].rule;
+    else tip = '카드를 눌러 고르고, 지도에서 호랑이를 노리세요.';
+    $('#tip').textContent = tip;
+  }
+  function kindName(k) { return k === 'flush' ? '플러시(같은 색)' : k === 'straight' ? '스트레이트(연속)' : '스트레이트 플러시'; }
+
+  /* ── 조작 ─────────────────────────────────────────── */
+  function toggleCard(id) {
+    if (!canAct() || V.st.hunt) return;
+    Snd.tap();
+    const i = V.sel.indexOf(id);
+    if (i >= 0) V.sel.splice(i, 1);
+    else {
+      if (V.sel.length >= 4) V.sel.shift();
+      V.sel.push(id);
+    }
+    render(); tryColorHelp();
+  }
+
+  function onRegion(id) {
+    const st = V.st;
+    if (!canAct()) return;
+    if (!st.board[id]) { toast('그 지역에는 호랑이가 없습니다.'); return; }
+    Snd.tap();
+    V.region = id; V.aim = false;
+    if (V.sel.length === 4) { }
+    render();
+  }
+
+  function tryColorHelp() {
+    // 투지로 색을 바꾸면 조합이 성립하는 경우 버튼을 띄운다
+    if (V.sel.length !== 4 || V.region == null || me().courage <= 0) return;
+    const st = V.st;
+    const v = K.validateSelection(st, V.sel, V.region, null);
+    if (v.ok) return;
+    for (const id of V.sel) {
+      const ov = {}; ov[id] = V.region;
+      const v2 = K.validateSelection(st, V.sel, V.region, ov);
+      if (v2.ok) {
+        const tip = $('#tip');
+        tip.innerHTML = '투지 1개로 색을 바꾸면 조합이 됩니다 · <b style="color:var(--gold2)">눌러서 사용</b>';
+        tip.onclick = () => {
+          if (me().courage <= 0) { toast('투지가 없습니다.'); return; }
+          const r = K.spendCourage(st, 'color');
+          if (r.ok) { V.overrides = ov; Snd.hit(); render(); }
+        };
+        return;
+      }
+    }
+  }
+
+  function openDraw() {
+    if (!canAct()) return;
+    Snd.tap();
+    const slots = K.drawSlots(V.st);
+    let pick = [];
+    const ov = $('#overlays');
+    const col = (deck) => slots.filter(s => s.deck === deck).map(s => s).sort((a, b) => (a.at.indexOf('top') >= 0 ? -1 : 1) - (b.at.indexOf('top') >= 0 ? -1 : 1));
+    function cardHtml(s, i) {
+      if (!s || !s.card) return '<div class="pcard dim"></div>';
+      const c = s.card, r = R[c.c];
+      const on = pick.indexOf(s.at) >= 0;
+      return '<button class="pcard ' + (on ? 'sel' : '') + '" data-at="' + s.at + '" style="--cc:' + r.hex + '">' +
+        '<div class="band"><b>' + c.n + '</b></div><div class="top">' + r.name + '</div>' +
+        '<div class="nm">' + K.CLASSES[c.n].ko + '</div></button>';
+    }
+    function html() {
+      const A = col('A'), B = col('B');
+      return '<div class="sheet" id="shDraw"><div class="panel">' +
+        '<h3>착호갑사 소집 <span style="font-size:9px;color:var(--tx3);letter-spacing:0">더미마다 한 장씩, 두 장</span><button class="x" id="xDraw">✕</button></h3>' +
+        '<div class="pick6">' +
+        '<div class="pickcol"><div class="lab">갑사 더미 甲</div>' + A.map(s => cardHtml(s)).join('') + '</div>' +
+        '<div class="pickcol"><div class="lab">공개된 갑사</div>' + A.slice(1).map(s => cardHtml(s)).join('') + B.slice(1).map(s => cardHtml(s)).join('') + '</div>' +
+        '<div class="pickcol"><div class="lab">갑사 더미 乙</div>' + B.map(s => cardHtml(s)).join('') + '</div>' +
+        '</div>' +
+        '<div class="tip" id="drawTip">두 장을 고르세요 (같은 더미에서 두 장은 불가)</div>' +
+        '<button class="btn pri" id="okDraw" style="width:100%;margin-top:8px" disabled>가져오기</button>' +
+        '</div></div>';
+    }
+    ov.innerHTML = html();
+    const bind = () => {
+      ov.querySelectorAll('.pcard[data-at]').forEach(b => b.onclick = () => {
+        const at = b.dataset.at;
+        const deck = at[0];
+        const i = pick.indexOf(at);
+        if (i >= 0) pick.splice(i, 1);
+        else {
+          pick = pick.filter(a => a[0] !== deck);
+          if (pick.length >= 2) pick = [];
+          pick.push(at);
+        }
+        Snd.tap();
+        ov.innerHTML = html(); bind();
+      });
+      const ok = $('#okDraw');
+      if (ok) {
+        ok.disabled = pick.length !== 2;
+        ok.onclick = () => {
+          const r = dispatch('draw', { ats: pick });
+          if (r && r.ok === false) { toast(r.why || '소집할 수 없습니다.'); return; }
+          $('#overlays').innerHTML = '';
+        };
+      }
+      const x = $('#xDraw'); if (x) x.onclick = () => { $('#overlays').innerHTML = ''; };
+    };
+    bind();
+  }
+
+  function openFree() {
+    if (!canAct()) return;
+    Snd.tap();
+    const p = me();
+    const sel = V.sel.map(id => p.hand.find(c => c.id === id)).filter(Boolean);
+    const same2 = sel.length === 2 && sel[0].n === sel[1].n;
+    const same3 = sel.length === 3 && sel.every(c => c.n === sel[0].n);
+    const has = n => p.abilities.indexOf(n) >= 0;
+    const ov = $('#overlays');
+    ov.innerHTML = '<div class="sheet"><div class="panel">' +
+      '<h3>자유 행동 <button class="x" id="xFree">✕</button></h3>' +
+      '<p style="font-size:11px;color:var(--tx2);margin:2px 0 8px">같은 숫자 카드를 버려 투지를 얻거나, 세 장을 버려 그 병과의 능력 카드를 얻습니다.</p>' +
+      '<button class="btn" id="f2" style="width:100%;margin-bottom:6px" ' + (same2 ? '' : 'disabled') + '>같은 숫자 2장 버리기 → 투지 1</button>' +
+      '<button class="btn" id="f3" style="width:100%;margin-bottom:6px" ' + (same3 ? '' : 'disabled') + '>같은 숫자 3장 버리기 → 투지 2</button>' +
+      '<button class="btn pri" id="fa" style="width:100%;margin-bottom:6px" ' + (same3 && !has(sel[0] && sel[0].n) ? '' : 'disabled') + '>같은 숫자 3장 버리기 → 능력 카드</button>' +
+      '<div style="border-top:1px solid var(--line);margin:8px 0"></div>' +
+      '<button class="btn ghost" id="fh" style="width:100%" ' + (p.injuries.length && p.courage > 0 ? '' : 'disabled') + '>투지 1 → 부상자 회수 (' + p.injuries.length + '장)</button>' +
+      '<p style="font-size:10px;color:var(--tx3);margin-top:8px">손에서 카드를 2장(또는 3장) 골라 두었다면 위 버튼이 켜집니다.</p>' +
+      '</div></div>';
+    $('#xFree').onclick = () => { $('#overlays').innerHTML = ''; };
+    const close = () => { $('#overlays').innerHTML = ''; V.sel = []; render(); };
+    $('#f2').onclick = () => { const r = dispatch('free', { kind: 'c2', ids: V.sel.slice() }); if (r && r.ok === false) toast(r.why); else { toast('투지 1개를 얻었습니다.'); Snd.hit(); close(); } };
+    $('#f3').onclick = () => { const r = dispatch('free', { kind: 'c3', ids: V.sel.slice() }); if (r && r.ok === false) toast(r.why); else { toast('투지 2개를 얻었습니다.'); Snd.hit(); close(); } };
+    $('#fa').onclick = () => { const r = dispatch('free', { kind: 'ability', ids: V.sel.slice() }); if (r && r.ok === false) toast(r.why); else { toast('능력 카드를 얻었습니다.'); Snd.capture(); close(); } };
+    $('#fh').onclick = () => { const r = dispatch('courage', { kind: 'heal' }); if (r && r.ok === false) toast(r.why); else { toast('부상자를 손으로 불러들였습니다.'); Snd.flip(); close(); } };
+  }
+
+  function beginHunt() {
+    const st = V.st;
+    const v = selCombo();
+    if (!v || !v.ok) { toast(v ? v.why : '조합을 완성하세요.'); return; }
+    const r = dispatch('hunt', { cards: V.sel.slice(), region: V.region, overrides: V.overrides });
+    if (r && r.ok === false) { toast(r.why || '사냥할 수 없습니다.'); return; }
+    V.sel = []; V.overrides = {}; V.region = null;
+    if (V.mode === 'online' && V.isGuest) { render(); return; }
+    openHuntSheet();
+  }
+
+  /* ── 사냥 시트 ─────────────────────────────────────── */
+  function openHuntSheet() {
+    const st = V.st;
+    const h = st.hunt;
+    if (!h || !st.players) return;
+    const mine = h.by === V.seat;
+    const b = K.diceBounds(st);
+    V.diceCount = Math.max(b.min, V.diceCount || b.min);
+    V.diceCount = Math.min(b.max, V.diceCount);
+    const ov = $('#overlays');
+    const targets = h.view.map(c => c.n).sort((a, b2) => a - b2);
+    const tk = (n, tot, cls) => {
+      let s = '';
+      for (let i = 0; i < tot; i++) s += '<span class="s ' + (i < n ? 'on' : '') + '"></span>';
+      return '<div class="tok"><div class="slots" style="' + (cls || '') + '">' + s + '</div><span>' + (tot === 2 ? '파치' : '사냥') + '</span></div>';
+    };
+    ov.innerHTML = '<div class="sheet"><div class="panel">' +
+      '<h3>' + R[h.region].name + ' · ' + K.TIGER[h.tiger].name +
+      '<span style="font-size:9px;color:var(--tx3)">' + K.TIGER[h.tiger].score + '점 · 실패 ' + (h.limit > 9 ? '∞' : h.limit) + '회</span>' +
+      '<button class="x" id="xHunt">✕</button></h3>' +
+      '<div class="dicebox" id="diceBox"></div>' +
+      '<div class="dsum" id="dsum">—<small>눈금의 합</small></div>' +
+      '<div class="tokens" id="tokRow"></div>' +
+      '<div class="chips" id="targets">' + targets.map(n => '<span class="chip" data-t="' + n + '">' + n + '</span>').join('') + '</div>' +
+      '<div class="chips" id="dicePick">' + (b.min === b.max ? '<span class="chip on">주사위 ' + b.min + '개 고정</span>' : [1, 2, 3, 4].filter(k => k >= b.min && k <= b.max).map(k => '<span class="chip ' + (k === V.diceCount ? 'on' : '') + '" data-k="' + k + '">주사위 ' + k + '개</span>').join('')) + '</div>' +
+      '<div class="row" style="margin-top:6px">' +
+      '<button class="btn pri" id="btnRoll" style="flex:2" ' + (mine ? '' : 'disabled') + '>' + (h.sums.length ? '다시 굴리기' : '주사위를 굴린다') + '</button>' +
+      '<button class="btn" id="btnPlus" style="flex:1" ' + (mine && me().courage > 0 && !h.plusUsed && h.sums.length ? '' : 'disabled') + '>투지 +2</button>' +
+      '<button class="btn" id="btnRe" style="flex:1" ' + (mine && h.rerolls > 0 ? '' : 'disabled') + '>재굴림 ' + h.rerolls + '</button>' +
+      '</div>' +
+      '<div class="tip" id="huntTip">' + (mine ? '눈금의 합이 내 카드 숫자와 같으면 타격!' : '다른 갑사가 사냥하는 중입니다…') + '</div>' +
+      '</div></div>';
+    V.huntSheet = true;
+    drawDice(h.dice || [], false);
+    renderHuntState();
+    $('#xHunt').onclick = () => { if (!st.hunt) $('#overlays').innerHTML = ''; else toast('사냥이 끝날 때까지는 닫을 수 없습니다.'); };
+    ov.querySelectorAll('[data-k]').forEach(c => c.onclick = () => { V.diceCount = +c.dataset.k; openHuntSheet(); });
+    $('#btnRoll').onclick = () => doRoll();
+    $('#btnPlus').onclick = () => {
+      const r = dispatch('courage', { kind: 'plus' });
+      if (r && r.ok === false) { toast(r.why); return; }
+      const hh = V.st.hunt;
+      const last = hh ? hh.sums[hh.sums.length - 1] : null;
+      if (last != null) {
+        $('#dsum').innerHTML = last + '<small>투지 +2 적용</small>';
+        const hitT = hh.view.map(c => c.n).indexOf(last) >= 0;
+        if (hitT) { Snd.hit(); toast('투지로 명중!'); }
+        renderHuntState();
+      }
+    };
+    $('#btnRe').onclick = () => {
+      const r = dispatch('reroll', {});
+      if (r && r.ok === false) { toast(r.why); return; }
+      if (V.mode === 'online' && V.isGuest) return;
+      doRoll(true);
+    };
+  }
+
+  function drawDice(dice, rolling) {
+    const box = $('#diceBox'); if (!box) return;
+    const pipsFor = v => {
+      const map = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+      const on = map[v] || [];
+      let h = '';
+      for (let i = 0; i < 9; i++) h += on.indexOf(i) >= 0 ? '<i></i>' : '<span></span>';
+      return '<div class="pips">' + h + '</div>';
+    };
+    box.innerHTML = (dice.length ? dice : [0, 0, 0].slice(0, Math.max(1, V.diceCount || 1))).map((v, i) =>
+      '<div class="die ' + (rolling ? 'rolling' : '') + '">' + (rolling || !v ? '' : pipsFor(v)) + '</div>').join('');
+  }
+
+  function renderHuntState() {
+    const st = V.st; const h = st.hunt; if (!h) return;
+    const tRow = $('#tokRow');
+    if (tRow) {
+      const slots = (n, tot, label) => {
+        let s = '';
+        for (let i = 0; i < tot; i++) s += '<span class="s ' + (i < n ? 'on' : '') + '"></span>';
+        return '<div class="tok"><div class="slots">' + s + '</div><span>' + label + '</span></div>';
+      };
+      tRow.innerHTML = slots(h.successes, 2, '타격') +
+        slots(Math.min(h.failures, h.limit > 9 ? 3 : h.limit), h.limit > 9 ? 3 : h.limit, h.limit > 9 ? '실패(∞)' : '실패') +
+        '<div class="tok"><div class="slots"><span class="s ' + (h.injured.length ? 'on' : '') + '"></span></div><span>부상 ' + h.injured.length + '</span></div>';
+    }
+    const tg = $('#targets');
+    if (tg) {
+      const sum = h.sums && h.sums.length ? h.sums[h.sums.length - 1] : null;
+      tg.querySelectorAll('.chip').forEach(c => {
+        c.classList.toggle('on', sum != null && +c.dataset.t === sum);
+      });
+    }
+  }
+
+  function doRoll(isReroll) {
+    const st = V.st;
+    if (!st.hunt) return;
+    if (V.rollAnim) return;
+    V.rollAnim = true;
+    const k = V.diceCount || K.diceBounds(st).min;
+    Snd.dice();
+    drawDice([], true);
+    const btn = $('#btnRoll'); if (btn) btn.disabled = true;
+    setTimeout(() => {
+      const r = dispatch('roll', { k: k });
+      V.rollAnim = false;
+      if (!r || r.ok === false) { toast(r && r.why || '굴리지 못했습니다.'); return; }
+      if (V.mode === 'online' && V.isGuest) return;
+      finishRoll(r);
+    }, 650);
+  }
+
+  function finishRoll(r) {
+    const st = V.st; const h = st.hunt; if (!h) { $('#overlays').innerHTML = ''; render(); return; }
+    drawDice(r.dice, false);
+    const sum = r.sum;
+    const ds = $('#dsum'); if (ds) ds.innerHTML = sum + '<small>눈금의 합' + (r.bonus ? ' (+' + r.bonus + ' 능력)' : '') + '</small>';
+    const hit = r.hit;
+    const box = $('#diceBox');
+    if (box) box.querySelectorAll('.die').forEach(d => d.classList.toggle('hit', hit));
+    if (hit) Snd.hit(); else Snd.miss();
+    const res = K.resolveRoll(st, sum, hit);
+    // 결과 연출
+    if (res.escape) { Snd.roar(); flash('', 'roar'); toast('호랑이가 달아났다!'); setTimeout(closeHunt, 700); return; }
+    if (res.capture) {
+      Snd.capture();
+      const p = st.players[h.by];
+      flash('<div class="stamp"><b>捕獲</b><small>' + K.TIGER[h.tiger].name + ' 포획 · ' + K.TIGER[h.tiger].score + '점</small></div>', '');
+      if (p.tigers.length >= 4 && !st.solo) toast('네 마리 포획! 모두 마지막 차례를 한 번씩 더 가집니다.');
+      setTimeout(closeHunt, 900);
+      return;
+    }
+    if (res.final) {
+      Snd.injury(); flash('', 'blood');
+      toast('사냥 실패 — 투지 2개를 얻었습니다.');
+      setTimeout(closeHunt, 800);
+      return;
+    }
+    if (res.injured && res.injured.length) {
+      Snd.flip(); Snd.injury(); flash('', 'blood');
+      const names = res.injured.map(id => { const c = h.cards.find(x => x.id === id); return c ? K.cardLabel(c) : ''; }).join(', ');
+      toast('부상! ' + names);
+    } else if (!hit) {
+      toast('빗나갔다.');
+    } else {
+      toast('명중! 타격 ' + h.successes + '/2');
+    }
+    renderHuntState();
+    renderHand();
+    renderMap();
+    const btn = $('#btnRoll'); if (btn) { btn.disabled = false; btn.textContent = '다시 굴리기'; }
+    const plus = $('#btnPlus'); if (plus) plus.disabled = true;
+  }
+
+  function closeHunt() {
+    const st = V.st;
+    $('#overlays').innerHTML = '';
+    V.huntSheet = false;
+    render();
+    if (st.over) showResult();
+  }
+
+  /* ── 결과 ─────────────────────────────────────────── */
+  function showResult() {
+    const st = V.st;
+    if ($('#resCard')) return;
+    const rows = st.players.map((p, i) =>
+      '<tr><td>' + (i === V.seat ? '나' : p.name) + ' · 🐯' + p.tigers.length + ' (노랑' + p.tigers.filter(t => t === 'yellow').length + ' 흰' + p.tigers.filter(t => t === 'white').length + ') · 부상 ' + p.injuries.length + '</td><td>' + K.score(st, i) + '</td></tr>').join('');
+    let head, sub;
+    if (st.solo) {
+      const sc = K.score(st, 0);
+      const title = K.soloTitle(sc);
+      head = title.name;
+      sub = '24차례를 마쳤습니다 — ' + sc + '점';
+      flash('<div class="stamp"><b>終</b><small>' + title.name + '</small></div>', '');
+    } else {
+      head = st.players[st.winner].name + '의 승리';
+      if (st.winner === V.seat) head = '승리';
+      sub = '최종 점수';
+      Snd.capture();
+    }
+    const ov = $('#overlays');
+    ov.innerHTML = '<div class="ovl"><div class="card2 res" id="resCard">' +
+      '<h3 style="font-size:11px;letter-spacing:.3em;color:var(--tx3)">사냥의 끝</h3>' +
+      '<div class="big">' + head + '</div>' +
+      '<div class="sc">' + sub + '</div>' +
+      '<table>' + rows + '</table>' +
+      (st.solo ? '<p style="font-size:11px;color:var(--tx2)">' + K.soloTitle(K.score(st, 0)).desc + '</p>' : '') +
+      '<div class="row" style="margin-top:10px"><button class="btn pri" id="btnAgain" style="flex:1">다시 사냥</button>' +
+      '<button class="btn ghost" id="btnLobby" style="flex:1">로비로</button></div>' +
+      '</div></div>';
+    $('#btnAgain').onclick = () => { ov.innerHTML = ''; if (V.mode === 'solo') startLocal('solo'); else startLocal(V.mode, st.players.length); };
+    $('#btnLobby').onclick = () => { if (V.mode === 'online') Net.leave(true); V.st = null; lobby(); };
+  }
+
+  /* ── 봇 ───────────────────────────────────────────── */
+  function botStep() {
+    const st = V.st;
+    if (!st || st.over || V.mode === 'online') return;
+    const p = K.cur(st);
+    if (!p.bot) return;
+    clearTimeout(V.botTimer);
+    V.botTimer = setTimeout(() => {
+      if (st.over || K.cur(st) !== p) return;
+      if (st.hunt) {
+        // 사냥 이어가기
+        const h = st.hunt;
+        const k = K.botBestDice(st, h.view.map(c => c.n));
+        const r = K.rollDice(st, k);
+        K.resolveRoll(st, r.sum, r.hit);
+        render();
+        if (st.hunt) { if (st.hunt.by === V.seat) openHuntSheet(); botStep(); return; }
+        endTurnNow();
+        return;
+      }
+      const plan = K.botPlan(st);
+      if (plan.type === 'hunt') {
+        const rr = K.startHunt(st, plan.opt.cards, plan.opt.region, null);
+        if (!rr.ok) { const d = K.botDraw(st); if (d) K.actDraw(st, d); endTurnNow(); return; }
+        render();
+        if (st.hunt && st.hunt.by === V.seat) openHuntSheet();
+        botStep();
+        return;
+      }
+      const d = K.botDraw(st);
+      if (d) K.actDraw(st, d);
+      endTurnNow();
+    }, 520);
+  }
+
+  function endTurnNow() {
+    const st = V.st;
+    K.endTurn(st);
+    if (st.over) { render(); showResult(); return; }
+    render();
+    if (V.mode !== 'online') setTimeout(botStep, 320);
+    else if (!V.isGuest) Net.sendState(st);
+  }
+
+  /* ── 온라인 ───────────────────────────────────────── */
+  function dispatch(action, payload) {
+    const st = V.st;
+    if (V.mode === 'online' && V.isGuest) {
+      Net.sendAction(action, payload);
+      return { ok: true, pending: true };
+    }
+    let r = { ok: true };
+    if (action === 'draw') r = K.actDraw(st, payload.ats);
+    else if (action === 'hunt') r = K.startHunt(st, payload.cards, payload.region, payload.overrides);
+    else if (action === 'roll') r = K.rollDice(st, payload.k);
+    else if (action === 'free') r = K.actFree(st, payload.kind, payload.ids);
+    else if (action === 'courage') r = K.spendCourage(st, payload.kind, payload);
+    else if (action === 'reroll') r = K.reroll(st);
+    else if (action === 'end') r = K.endTurn(st, payload && payload.discard);
+    if (V.mode === 'online' && !V.isGuest) Net.sendState(st);
+    if (action !== 'roll' && action !== 'courage' && action !== 'reroll') { /* render by caller */ }
+    return r;
+  }
+
+  function applyRemote(seat, a, p) {
+    const st = V.st;
+    if (!st) return;
+    if (seat !== st.turn) return;
+    let r;
+    if (a === 'draw') r = K.actDraw(st, p.ats);
+    else if (a === 'hunt') r = K.startHunt(st, p.cards, p.region, p.overrides);
+    else if (a === 'roll') {
+      r = K.rollDice(st, p.k);
+      if (r.ok && r.ok !== false) {
+        K.resolveRoll(st, r.sum, r.hit);
+        render();
+        if (st.hunt && st.hunt.by === V.seat) openHuntSheet();
+        Net.sendState(st);
+        return;
+      }
+    }
+    else if (a === 'free') r = K.actFree(st, p.kind, p.ids);
+    else if (a === 'courage') r = K.spendCourage(st, p.kind, p);
+    else if (a === 'reroll') r = K.reroll(st);
+    else if (a === 'end') r = K.endTurn(st, p.discard);
+    render();
+    if (st.hunt && st.hunt.by === V.seat) openHuntSheet();
+    Net.sendState(st);
+  }
+
+  /* ── 룰북 ─────────────────────────────────────────── */
+  function rulebook(tab) {
+    tab = tab || 'basic';
+    const ov = $('#overlays');
+    const tabs = [['basic', '기본 규칙'], ['region', '8도 지형'], ['ability', '능력 카드'], ['score', '점수·칭호']];
+    function body() {
+      if (tab === 'basic') return '' +
+        '<h4>한 줄 요약</h4>' +
+        '<p>호랑이가 있는 지역에 맞는 <span class="k">색</span>이 든 <span class="k">4장 조합</span>을 내고, 주사위 눈금의 합을 카드 숫자와 맞혀 <span class="k">두 번 타격</span>하면 포획입니다.</p>' +
+        '<h4>차례</h4><ol>' +
+        '<li><span class="k">착호갑사 소집</span> — 더미 위 1장 + 공개 2장씩, 총 6장 중 2장을 가져옵니다. 같은 더미에서 두 장은 불가. 빈자리는 즉시 보충.</li>' +
+        '<li>또는 <span class="k">호랑이 사냥</span> — 손에서 4장을 내고 주사위를 굴립니다.</li>' +
+        '<li>차례를 마칠 때 손패가 8장을 넘으면 8장이 될 때까지 버립니다. <span class="k">투지</span>는 최대 4개.</li></ol>' +
+        '<h4>사냥</h4><ul>' +
+        '<li>4장은 <span class="k">스트레이트(연속 숫자)</span> 또는 <span class="k">플러시(같은 색)</span>여야 합니다.</li>' +
+        '<li>조합에 든 색 중 <span class="k">하나의 지역</span>으로만 갈 수 있고, 그 지역에 호랑이가 있어야 합니다.</li>' +
+        '<li>주사위 1~3개를 골라 굴립니다(지역에 따라 고정). <span class="k">눈금의 합이 낸 카드 숫자 중 하나와 같으면 성공</span>.</li>' +
+        '<li>성공 2회면 포획. 실패 2회(노랑 호랑이)·3회(흰 호랑이)면 최종 실패 — 부상하지 않은 카드는 손으로 돌아오고 투지 2개를 얻습니다.</li>' +
+        '<li>실패할 때마다 낸 카드 한 장이 <span class="k">부상</span>으로 뒤집히고, 그 카드는 이후 사냥에 쓸 수 없습니다. 부상 카드 한 장당 최종 점수 −1점.</li>' +
+        '<li>포획하면 빈 지역 중 시계방향으로 가장 가까운 곳에 새 호랑이가 나타납니다(노랑 먼저).</li></ul>' +
+        '<h4>자유 행동 (차례 시작·종료 전, 원하는 만큼)</h4><ul>' +
+        '<li>같은 숫자 2장 버리기 → 투지 1개</li>' +
+        '<li>같은 숫자 3장 버리기 → 투지 2개 <span style="color:var(--tx3)">또는</span> 그 번호의 능력 카드</li></ul>' +
+        '<h4>투지 사용 (1개씩)</h4><ul>' +
+        '<li>조합을 만들 때 카드 1장의 색을 원하는 색으로 변경</li>' +
+        '<li>내 차례 중 부상자 더미에서 카드 1장을 손으로 회수</li>' +
+        '<li>주사위를 굴린 뒤 합에 +2 (굴림당 1회, 그 이상 불가)</li></ul>' +
+        '<div class="box warn">이 앱은 원작 규칙을 따르되, 룰북에만 실린 일부 수치(시작 손패·칭호 구간·능력 카드 8종)는 공개 자료로 확인할 수 없어 같은 범주에서 복원했습니다. 아래 능력 카드 탭에 표시해 두었습니다.</div>';
+      if (tab === 'region') {
+        let rows = R.map(r => '<tr><td class="n" style="color:' + r.hex + '">' + r.name + '</td><td>' + (r.marks === '3dice' ? '🎲🎲🎲' : r.marks === '2dice' ? '🎲🎲' : r.marks) + '</td><td>' + r.rule + '</td></tr>').join('');
+        return '<h4>전국 8도 — 카드 색과 지역</h4>' +
+          '<p>카드의 색은 갑사의 출신 지역입니다. 사냥은 조합에 든 색의 지역으로만 갈 수 있습니다.</p>' +
+          '<table class="rt"><tr><th>지역</th><th>표시</th><th>지형 특성</th></tr>' + rows + '</table>' +
+          '<div class="box"><b style="color:var(--gold3)">지형을 읽는 법</b><br>· 평안도·충청도는 주사위 개수가 고정됩니다.<br>· 함경도는 총수 계열(11·12·13)이 없으면 첫 실패에 호랑이가 달아납니다.<br>· 강원도는 실패 한도가 없어 카드가 다 상할 때까지 계속 싸웁니다.<br>· 전라도는 팽배수(8) 없이 실패하면 카드가 두 장 상합니다.</div>';
+      }
+      if (tab === 'ability') {
+        let rows = K.NUMBERS.map(n => {
+          const off = [3, 5, 8, 11].indexOf(n) >= 0;
+          return '<tr><td class="n">' + n + ' ' + K.CLASSES[n].ko + '</td><td>' + K.ABILITIES[n].text + (off ? ' <span style="color:var(--jade)">✔</span>' : ' <span style="color:var(--tx3)">·복원</span>') + '</td></tr>';
+        }).join('');
+        return '<h4>능력 카드 12종</h4>' +
+          '<p>같은 숫자 3장을 버리면 그 번호의 능력 카드를 얻고, 얻은 능력은 게임이 끝날 때까지 계속됩니다. <span style="color:var(--jade)">✔</span>는 공식 공개된 효과, <span style="color:var(--tx3)">·복원</span>은 공개 자료에 없어 같은 범주로 되살린 효과입니다.</p>' +
+          '<table class="rt"><tr><th style="width:78px">병과</th><th>효과</th></tr>' + rows + '</table>' +
+          '<h4>병과 이름</h4><p>2 척후수 · 3 함정 · 4 마궁수 · 5 보궁수 · 6 고수 · 7 장창수 · 8 팽배수 · 9 당파수 · 10 도수 · 11 포수 · 12 궁수 · 13 명포수</p>';
+      }
+      return '<h4>점수</h4><ul>' +
+        '<li>노랑 호랑이 <span class="k">4점</span> · 흰 호랑이 <span class="k">7점</span></li>' +
+        '<li>부상자 더미에 남은 카드 한 장당 <span class="k">−1점</span></li>' +
+        '<li>동점이면 손에 남은 카드가 많은 사람이 승리</li>' +
+        '<li>누군가 네 마리를 포획하면 모두 마지막 차례를 한 번씩 더 가진 뒤 종료</li></ul>' +
+        '<h4>1인 도전 — 24차례</h4><p>2년의 사냥을 24차례에 압축합니다. 차례가 끝날 때마다 점수를 쌓아 칭호를 받습니다.</p>' +
+        '<table class="rt"><tr><th>점수</th><th>칭호</th></tr>' +
+        K.SOLO_TITLES.map(t => '<tr><td class="n">' + t.min + '점 이상</td><td>' + t.name + ' — ' + t.desc + '</td></tr>').join('') + '</table>' +
+        '<div class="box warn">24차례·칭호 구간은 룰북에만 있어 공개 자료로 확인하지 못했습니다. 24차례는 원작 표기 그대로이고, 칭호 구간은 복원입니다.</div>';
+    }
+    ov.innerHTML = '<div class="rulewrap">' +
+      '<div class="rh"><h2>룰북</h2><button class="icon-btn" id="xRule" style="margin-left:auto">✕</button></div>' +
+      '<div class="rtabs">' + tabs.map(t => '<button class="rtab ' + (t[0] === tab ? 'on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
+      '<div class="rbody">' + body() + '</div></div>';
+    $('#xRule').onclick = () => { ov.innerHTML = ''; };
+    ov.querySelectorAll('.rtab').forEach(b => b.onclick = () => rulebook(b.dataset.tab));
+  }
+
+  /* ── 이벤트 ───────────────────────────────────────── */
+  $('#btnRules').onclick = () => { Snd.tap(); rulebook('basic'); };
+  $('#btnSound').onclick = () => {
+    Snd.on = !Snd.on; V.muted = !Snd.on;
+    $('#btnSound').textContent = Snd.on ? '♪' : '∅';
+    toast(Snd.on ? '소리를 켰습니다.' : '소리를 껐습니다.');
+    if (Snd.on) Snd.tap();
+  };
+  $('#btnDraw').onclick = () => { if (!canAct() || V.st.hunt) return; if (V.sel.length) { toast('고른 카드를 먼저 사냥에 쓰거나 해제하세요.'); return; } openDraw(); };
+  $('#btnHunt').onclick = () => {
+    const st = V.st; if (!st || st.over) return;
+    if (st.hunt && st.hunt.by === V.seat) { openHuntSheet(); return; }
+    if (!canAct()) return;
+    if (V.region != null && V.sel.length === 4) { beginHunt(); return; }
+    if (V.region == null) {
+      V.aim = true;
+      toast('사냥할 지역을 지도에서 고르세요.');
+      render();
+      return;
+    }
+    toast('갑사 4장을 고르세요.');
+  };
+  $('#btnFree').onclick = () => { if (!canAct() || V.st.hunt) return; openFree(); };
+  $('#btnEnd').onclick = () => {
+    if (!canAct()) return;
+    const p = me();
+    if (p.hand.length > K.HAND_LIMIT) {
+      // 자동 정리 안내
+      toast('손패 8장 초과분을 정리합니다.');
+    }
+    Snd.drum();
+    dispatch('end', {});
+    V.sel = []; V.region = null; V.aim = false;
+    if (V.mode === 'online' && V.isGuest) return;
+    const st = V.st;
+    if (st.over) { render(); showResult(); return; }
+    render();
+    if (V.mode !== 'online') setTimeout(botStep, 400);
+    else if (!V.isGuest) Net.sendState(st);
+  };
+
+  /* ?room= 자동 안내 */
+  window.addEventListener('load', () => {
+    lobby();
+    const q = new URLSearchParams(location.search).get('room');
+    if (q) { netSetup(); }
+  });
+})();
+
+</script>
+</body>
+</html>
