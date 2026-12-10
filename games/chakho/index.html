@@ -448,6 +448,16 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     return st;
   }
 
+  // 받침에 맞는 조사 (이/가, 을/를, 은/는)
+  function josa(word, kind) {
+    const str = String(word == null ? '' : word).trim();
+    const ch = str.charCodeAt(str.length - 1);
+    const batchim = (ch >= 0xAC00 && ch <= 0xD7A3) ? ((ch - 0xAC00) % 28 !== 0) : false;
+    if (kind === 'i') return batchim ? '이' : '가';
+    if (kind === 'eul') return batchim ? '을' : '를';
+    if (kind === 'eun') return batchim ? '은' : '는';
+    return '';
+  }
   function T(tag, text) { return { tag: tag, text: text }; }
   function pushLog(st, entry) {
     st.log.push(entry);
@@ -573,7 +583,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     }
     p.hand.push.apply(p.hand, got);
     refill(st);
-    pushLog(st, T('소집', p.name + '이(가) ' + got.map(cardLabel).join(', ') + '을(를) 소집했다.'));
+    pushLog(st, T('소집', p.name + josa(p.name,'i') + ' ' + got.map(cardLabel).join(', ') + josa(got[got.length-1] ? cardLabel(got[got.length-1]) : '', 'eul') + ' 소집했다.'));
     return { ok: true, cards: got };
   }
 
@@ -641,7 +651,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     if (region === 4) st.hunt.rerolls += cards.filter(c => c.n === 9).length;
     if (p.abilities.indexOf(9) >= 0) st.hunt.rerolls += 1;
     st.phase = 'hunt';
-    pushLog(st, T('사냥', p.name + '이(가) ' + REGIONS[region].name + '의 ' + TIGER[tig].name + '을(를) 노린다. [' + cards.map(cardLabel).join(' ') + ']'));
+    pushLog(st, T('사냥', p.name + josa(p.name,'i') + ' ' + REGIONS[region].name + '의 ' + TIGER[tig].name + josa(TIGER[tig].name,'eul') + ' 노린다. [' + cards.map(cardLabel).join(' ') + ']'));
     return { ok: true, hunt: st.hunt };
   }
 
@@ -800,7 +810,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     p.injuries.push.apply(p.injuries, h.injured.map(id => h.cards.find(c => c.id === id)));
     // 남은 카드는 버린 더미로
     h.cards.forEach(c => { if (h.injured.indexOf(c.id) < 0) st.discard.push({ id: c.id, c: c.c, n: c.n }); });
-    pushLog(st, T('포획', '★ ' + p.name + '이(가) ' + REGIONS[h.region].name + '의 ' + TIGER[h.tiger].name + '을(를) 포획했다! (' + p.tigers.length + '마리)'));
+    pushLog(st, T('포획', '★ ' + p.name + josa(p.name,'i') + ' ' + REGIONS[h.region].name + '의 ' + TIGER[h.tiger].name + josa(TIGER[h.tiger].name,'eul') + ' 포획했다! (' + p.tigers.length + '마리)'));
 
     // 새 호랑이: 빈 지역 중 시계방향(지역 번호 오름차순) 가장 가까운 곳
     const empty = [0, 1, 2, 3, 4, 5, 6, 7].filter(id => st.board[id] == null);
@@ -811,14 +821,14 @@ body.force-m .lobby .boxart{width:96px;height:140px}
       let kind = null;
       if (st.stock.yellow > 0) { kind = 'yellow'; st.stock.yellow--; }
       else if (st.stock.white > 0) { kind = 'white'; st.stock.white--; }
-      if (kind) { st.board[next] = kind; pushLog(st, T('출몰', REGIONS[next].name + '에 ' + TIGER[kind].name + '이(가) 나타났다.')); }
+      if (kind) { st.board[next] = kind; pushLog(st, T('출몰', REGIONS[next].name + '에 ' + TIGER[kind].name + josa(TIGER[kind].name,'i') + ' 나타났다.')); }
     }
     // 종료 조건: 4마리
     if (!st.solo && p.tigers.length >= 4 && st.endTrigger < 0) {
       st.endTrigger = p.id;
       st.finalRound = true;
       st.finalTurnsLeft = st.players.length; // 포획자 포함 모두 마지막 한 번씩
-      pushLog(st, T('종료', p.name + '이(가) 네 마리를 포획했다. 모두 마지막 차례를 한 번씩 더 가진다.'));
+      pushLog(st, T('종료', p.name + josa(p.name,'i') + ' 네 마리를 포획했다. 모두 마지막 차례를 한 번씩 더 가진다.'));
     }
     st.hunt = null;
     st.phase = 'action';
@@ -841,7 +851,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
       const gain = kind === 'c2' ? 1 : 2;
       const g = Math.min(gain, COURAGE_LIMIT - p.courage);
       p.courage += g;
-      pushLog(st, T('자유', p.name + '이(가) 같은 숫자 ' + need + '장을 버리고 투지 ' + g + '개를 얻었다.'));
+      pushLog(st, T('자유', p.name + josa(p.name,'i') + ' 같은 숫자 ' + need + '장을 버리고 투지 ' + g + '개를 얻었다.'));
       return { ok: true, courage: g };
     }
     if (kind === 'scout') {
@@ -853,7 +863,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
       st.discard.push(c);
       let nw = st.A.shift() || st.B.shift();
       if (nw) p.hand.push(nw);
-      pushLog(st, T('척후수', p.name + '이(가) ' + cardLabel(c) + '을(를) 버리고 새 갑사를 불렀다.'));
+      pushLog(st, T('척후수', p.name + josa(p.name,'i') + ' ' + cardLabel(c) + josa(cardLabel(c),'eul') + ' 버리고 새 갑사를 불렀다.'));
       return { ok: true, card: nw };
     }
     if (kind === 'ability') {
@@ -867,7 +877,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
       cs.forEach(c => st.discard.push(c));
       p.abilities.push(n);
       p.abilities.sort((a, b) => a - b);
-      pushLog(st, T('능력', p.name + '이(가) ' + n + '번 ' + ABILITIES[n].name + ' 능력카드를 얻었다.'));
+      pushLog(st, T('능력', p.name + josa(p.name,'i') + ' ' + n + '번 ' + ABILITIES[n].name + ' 능력카드를 얻었다.'));
       return { ok: true, ability: n };
     }
     return { ok: false, why: '알 수 없는 행동입니다.' };
@@ -879,7 +889,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     if (p.courage <= 0) return { ok: false, why: '투지 토큰이 없습니다.' };
     if (kind === 'color') {
       p.courage--;
-      pushLog(st, T('투지', p.name + '이(가) 투지로 카드 색을 바꿨다.'));
+      pushLog(st, T('투지', p.name + josa(p.name,'i') + ' 투지로 카드 색을 바꿨다.'));
       return { ok: true };
     }
     if (kind === 'heal') {
@@ -889,7 +899,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
       const card = idx >= 0 ? p.injuries.splice(idx, 1)[0] : p.injuries.pop();
       p.hand.push(card);
       p.courage--;
-      pushLog(st, T('투지', p.name + '이(가) 부상자 ' + cardLabel(card) + '을(를) 손으로 불러들였다.'));
+      pushLog(st, T('투지', p.name + josa(p.name,'i') + ' 부상자 ' + cardLabel(card) + josa(cardLabel(card),'eul') + ' 손으로 불러들였다.'));
       return { ok: true, card: card };
     }
     if (kind === 'plus') {
@@ -899,7 +909,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
       p.courage--;
       const last = st.hunt.sums.length - 1;
       if (last >= 0) st.hunt.sums[last] += 2;
-      pushLog(st, T('투지', p.name + '이(가) 투지로 눈금 합에 2를 더했다.'));
+      pushLog(st, T('투지', p.name + josa(p.name,'i') + ' 투지로 눈금 합에 2를 더했다.'));
       return { ok: true };
     }
     return { ok: false, why: '알 수 없는 사용법입니다.' };
@@ -941,7 +951,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
         const c = p.hand.find(x => x.id === id);
         p.hand = p.hand.filter(x => x.id !== id);
         st.discard.push(c);
-        pushLog(st, T('정리', p.name + '이(가) ' + cardLabel(c) + '을(를) 버렸다. (손패 8장)'));
+        pushLog(st, T('정리', p.name + josa(p.name,'i') + ' ' + cardLabel(c) + josa(cardLabel(c),'eul') + ' 버렸다. (손패 8장)'));
       });
     }
     st.acted = false;
@@ -1101,7 +1111,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     drawSlots: drawSlots, actDraw: actDraw, huntOptions: huntOptions, validateSelection: validateSelection,
     startHunt: startHunt, diceBounds: diceBounds, rollDice: rollDice, resolveRoll: resolveRoll,
     actFree: actFree, spendCourage: spendCourage, reroll: reroll, endTurn: endTurn,
-    score: score, soloTitle: soloTitle, finish: finish,
+    score: score, soloTitle: soloTitle, finish: finish, josa: josa,
     botPlan: botPlan, botBestDice: botBestDice, botDraw: botDraw, sumProb: sumProb, botPlayHunt: botPlayHunt,
     isStraight: isStraight, isFlush: isFlush, comboKind: comboKind,
     pushLog: pushLog
