@@ -2064,7 +2064,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     document.body.classList.add('in-game');
     $('#setup').classList.add('hidden');
     $('#game').classList.remove('hidden');
-    $('#btnMode').textContent = V.mode === 'solo' ? '솔로' : '온라인';
     UI.buildTrack(V.S);
     UI.scaleTrack();
     UI.renderAll();
@@ -3339,6 +3338,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 </script>
 <script>
+window.__heatErrors=[];
+window.addEventListener('error',function(e){ try{ window.__heatErrors.push(String(e.message)+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno); }catch(x){} });
+window.addEventListener('unhandledrejection',function(e){ try{ window.__heatErrors.push('promise: '+String(e.reason&&e.reason.message||e.reason)); }catch(x){} });
 (function(){
   UI.bindSetup();
   UI.bindGame();
