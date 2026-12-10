@@ -365,7 +365,7 @@
       min-height: 0;
       display: grid;
       grid-template-rows: auto 1fr auto;
-      grid-template-columns: minmax(72px, 23vw) 1fr minmax(72px, 23vw);
+      grid-template-columns: clamp(72px, 23vw, 340px) 1fr clamp(72px, 23vw, 340px);
       grid-template-areas:
         "top top top"
         "left center right"
