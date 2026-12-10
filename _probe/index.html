@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><title>probe</title></head><body>
+<pre id="out">running…</pre>
+<iframe id="f1" style="width:900px;height:650px"></iframe>
+<iframe id="f2" style="width:900px;height:650px"></iframe>
+<script>
+const HOOK = '<scr'+'ipt>window.__errs=[];window.__res=[];'
+ + 'window.addEventListener("error",function(e){window.__errs.push("error: "+(e.message||"")+" @"+(e.filename||"")+":"+e.lineno)},true);'
+ + 'window.addEventListener("unhandledrejection",function(e){window.__errs.push("rejection: "+String(e.reason&&e.reason.message||e.reason))});'
+ + 'window.addEventListener("load",function(){var r=performance.getEntriesByType("resource");window.__res=r.filter(function(x){return x.duration>0}).map(function(x){return x.name.split("/").pop()})});'
+ + '</scr'+'ipt>';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function run(id, url, act) {
+  const f = document.getElementById(id);
+  const html = await (await fetch(url)).text();
+  f.srcdoc = html.replace('<head>', '<head>' + HOOK);
+  await new Promise(r => { f.onload = r; setTimeout(r, 9000); });
+  const w = f.contentWindow, d = w.document;
+  const info = { url: url, errs: w.__errs, title: d.title, firebase: typeof w.firebase, sk: !!w.__sk };
+  if (act) { try { info.act = await act(w, d); } catch (e) { info.act = 'ACT ERROR ' + e.message; } }
+  await sleep(4000);
+  info.errsAfter = w.__errs;
+  return info;
+}
+(async () => {
+  const out = [];
+  out.push(await run('f1', 'https://sk1767ss-design.github.io/2vvs2/games/skullking/?v=0435e19', async (w, d) => {
+    d.getElementById('nameIn').value = '탐침';
+    d.getElementById('bHost').click();
+    await sleep(2500);
+    return { room: d.getElementById('roomCode').textContent, screen: d.getElementById('scr-room').className };
+  }));
+  out.push(await run('f2', 'https://sk1767ss-design.github.io/2vvs2/games/hilt/?v=0435e19', async (w, d) => {
+    d.getElementById('name').value = '탐침';
+    d.getElementById('make').click();
+    await sleep(2500);
+    return { code: d.getElementById('codeOut').textContent, status: d.getElementById('status').textContent };
+  }));
+  document.getElementById('out').textContent = 'PROBE_RESULT ' + JSON.stringify(out);
+  document.title = 'done';
+})();
+</script>
+</body></html>
