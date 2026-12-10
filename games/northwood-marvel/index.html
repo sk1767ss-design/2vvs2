@@ -50,7 +50,7 @@ h1,h2,h3,p{margin:0}
 
 /* ---------- 홈 ---------- */
 .home-hero{position:relative;height:270px;overflow:hidden;border-bottom:1px solid var(--line)}
-.home-hero img{width:100%;height:100%;object-fit:cover;object-position:58% 26%;transform:scale(1.34)}
+.home-hero img{width:100%;height:100%;object-fit:cover;object-position:50% 47%;transform:scale(1.18)}
 .hh-shade{position:absolute;inset:0;background:
   linear-gradient(180deg,rgba(8,10,15,.1) 0%,rgba(8,10,15,.35) 42%,rgba(8,10,15,.93) 86%,#080a0f 100%)}
 .hh-txt{position:absolute;left:0;right:0;bottom:16px;padding:0 20px}
@@ -1667,9 +1667,6 @@ function boot(){
   var sv=loadSave();
   if(sv&&sv.G&&sv.G.mode){ SEL.mode=sv.G.mode; SEL.diff=sv.G.diff; updateHomeUI(); }
 }
-/* TEMP_TEST_HOOK_START */
-window.__NWTEST={go:function(){ G.fiefs.forEach(function(f,i){ f.state=(i===2||i===5)?'lost':'friendly'; }); endGame(); }};
-/* TEMP_TEST_HOOK_END */
 var __booted=false;function bootOnce(){if(__booted)return;__booted=true;boot()}
 document.addEventListener('DOMContentLoaded',bootOnce);
 if(document.readyState!=='loading') bootOnce();
