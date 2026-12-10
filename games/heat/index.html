@@ -1289,6 +1289,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
     const from = car.pos;
     moveCar(S, car, car.pos + car.speed);
+    pushLog(S, car.name + ' ' + car.gear + '단 · 속도 ' + car.speed + ' → ' + Math.max(0, Math.round(car.pos)) + '칸' + (car.blocked ? ' (막힘)' : ''), 'move');
     if (car.finished) { endTurnCards(S, car); return; }
 
     // 아드레날린은 이동 직후 1칸(스피드에 포함되어 이미 반영)
@@ -1449,7 +1450,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       pushLog(S, car.name + ' 결승선 통과 — ' + car.rank + '위', 'finish');
     }
     car.speed = Math.round(speed);
-    pushLog(S, car.name + ' ' + (situation === 'A' ? '코너 돌파' : '코너 접근') + ' · ' + Math.round(car.pos - from) + '칸 전진', 'legend');
+    pushLog(S, car.name + ' ' + (situation === 'A' ? '코너 돌파' : '코너 접근') + ' · ' + Math.round(car.pos - from) + '칸 전진 (한계 ' + limit + '·◆' + diamond + ')', 'legend');
     ev(S, { t: 'legend', car: car.id, situation: situation, diamond: diamond });
     car.plan = null; car.planCards = null; car.adrenaline = false;
   }
