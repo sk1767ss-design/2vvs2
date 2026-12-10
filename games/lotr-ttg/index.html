@@ -1291,7 +1291,7 @@ function goalText(p){
   if(p.varGoal==='balin') return '연속 숫자의 산맥 카드 4장 이상 획득';
   const g=CHARS[p.char].goal, v=threatVal(p);
   switch(g.k){
-    case 'ringsGE': return `반지 카드 ${g.n==='frodo'?(G.players.length===4?2:4):g.n}장 이상 획득`;
+    case 'ringsGE': return `반지 카드 ${g.n==='frodo'?(G.mode==='solo'?4:(G.players.length===4?2:4)):g.n}장 이상 획득`;
     case 'tricksGE': return `트릭 ${g.n}개 이상 획득`;
     case 'tricksGEno1': return `트릭 ${g.n}개 이상 획득 (1의 반지는 금지)`;
     case 'fewest': return '가장 적은 트릭 획득 (동률 가능)';
@@ -1348,7 +1348,7 @@ function checkGoal(p){
     case 'ringsGE': {
       let n=ringN;
       if(G.players.some(x=>x.char==='samwise')){ G.players.filter(x=>x.char==='samwise').forEach(x=>{ if(x.seat!==p.seat) n+=wonCards(x.seat).filter(c=>suitOf(c)==='R').length; }); }
-      const need=g.n==='frodo'?(G.players.length===4?2:4):g.n;
+      const need=g.n==='frodo'?(G.mode==='solo'?4:(G.players.length===4?2:4)):g.n;
       return {ok:n>=need,prog:`반지 ${n}/${need}`};
     }
     case 'tricksGE': return {ok:cnt>=g.n,prog:`트릭 ${cnt}/${g.n}`};
