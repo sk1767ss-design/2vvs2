@@ -2036,10 +2036,13 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     if (!h || !st.players) return;
     const mine = h.by === V.seat;
     const b = K.diceBounds(st);
-    V.diceCount = Math.max(b.min, V.diceCount || b.min);
-    V.diceCount = Math.min(b.max, V.diceCount);
-    const ov = $('#overlays');
     const targets = h.view.filter(c => h.injured.indexOf(c.id) < 0).map(c => c.n).sort((a, b2) => a - b2);
+    if (!V.diceInit || V.diceInit !== h.by + ':' + h.cards.map(c => c.id).join('')) {
+      V.diceCount = K.botBestDice(st, targets);
+      V.diceInit = h.by + ':' + h.cards.map(c => c.id).join('');
+    }
+    V.diceCount = Math.max(b.min, Math.min(b.max, V.diceCount || b.min));
+    const ov = $('#overlays');
     const tk = (n, tot, cls) => {
       let s = '';
       for (let i = 0; i < tot; i++) s += '<span class="s ' + (i < n ? 'on' : '') + '"></span>';
@@ -2053,7 +2056,12 @@ body.force-m .lobby .boxart{width:96px;height:140px}
       '<div class="dsum" id="dsum">—<small>눈금의 합</small></div>' +
       '<div class="tokens" id="tokRow"></div>' +
       '<div class="chips" id="targets">' + targets.map(n => '<span class="chip" data-t="' + n + '">' + n + '</span>').join('') + '</div>' +
-      '<div class="chips" id="dicePick">' + (b.min === b.max ? '<span class="chip on">주사위 ' + b.min + '개 고정</span>' : [1, 2, 3, 4].filter(k => k >= b.min && k <= b.max).map(k => '<span class="chip ' + (k === V.diceCount ? 'on' : '') + '" data-k="' + k + '">주사위 ' + k + '개</span>').join('')) + '</div>' +
+      '<div class="chips" id="dicePick">' + (b.min === b.max ? '<span class="chip on">주사위 ' + b.min + '개 고정</span>' :
+        [1, 2, 3, 4].filter(k => k >= b.min && k <= b.max).map(k => {
+          const reach = (k * 6 >= Math.min.apply(null, targets)) && (k <= Math.max.apply(null, targets));
+          const pr = Math.round(K.sumProb(targets, k) * 100);
+          return '<button class="chip ' + (k === V.diceCount ? 'on' : '') + '" data-k="' + k + '" ' + (reach ? '' : 'disabled style="opacity:.35"') + '>주사위 ' + k + '개 <span style="opacity:.7">' + pr + '%</span></button>';
+        }).join('')) + '</div>' +
       '<div class="row" style="margin-top:6px">' +
       '<button class="btn pri" id="btnRoll" style="flex:2" ' + (mine ? '' : 'disabled') + '>' + (h.sums.length ? '다시 굴리기' : '주사위를 굴린다') + '</button>' +
       '<button class="btn" id="btnPlus" style="flex:1" ' + (mine && me().courage > 0 && !h.plusUsed && h.sums.length ? '' : 'disabled') + '>투지 +2</button>' +
