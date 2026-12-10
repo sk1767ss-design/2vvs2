@@ -122,7 +122,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .card .band b{font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.45);letter-spacing:-.02em}
 .card .art{position:absolute;top:16px;left:0;right:0;bottom:15px;display:grid;place-items:center;opacity:.9}
 .card .art svg{width:100%;height:100%}
-.card .cn{position:absolute;left:0;right:0;bottom:0;height:15px;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;color:#2b2117;background:rgba(255,255,255,.35);border-top:1px solid rgba(0,0,0,.18);letter-spacing:-.02em}
+.card .cn{position:absolute;left:0;right:0;bottom:0;height:15px;display:flex;align-items:center;justify-content:center;font-size:7.5px;font-weight:700;color:#2b2117;background:rgba(255,255,255,.35);border-top:1px solid rgba(0,0,0,.18);letter-spacing:-.02em}
 .card.sel{transform:translateY(-12px) scale(1.06);box-shadow:0 8px 16px rgba(0,0,0,.6),0 0 0 2px var(--gold3),0 0 18px rgba(232,201,106,.55);z-index:3}
 .card.dis{filter:grayscale(.6) brightness(.7)}
 .card .job{position:absolute;right:1px;top:17px;font-size:6.5px;opacity:.5}
@@ -245,6 +245,13 @@ body.force-m .handwrap{height:84px}
 body.force-m .reg .rn{font-size:13px}
 body.force-m .lobby .title{font-size:34px}
 body.force-m .lobby .boxart{width:96px;height:140px}
+@media (min-width:900px){
+  .lobby .hero{max-width:420px}
+  .lobby .title{font-size:46px}
+  .lobby .boxart{width:130px;height:190px}
+  .mbtn{padding:14px 16px}
+  .mbtn b{font-size:15px}
+}
 @media (min-width:520px){
   .card{width:58px;height:84px;margin-left:-12px}
   .handwrap{height:98px}
@@ -1582,6 +1589,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; }, ms || 1700);
     setTimeout(() => t.remove(), (ms || 1700) + 320);
   }
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
   function flash(html, cls) {
     const d = document.createElement('div');
     d.className = cls; d.innerHTML = html;
@@ -2238,9 +2246,9 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     if (hit) Snd.hit(); else Snd.miss();
     const res = K.resolveRoll(st, sum, hit);
     // 결과 연출
-    if (res.escape) { Snd.roar(); flash('', 'roar'); toast('호랑이가 달아났다!'); setTimeout(closeHunt, 700); return; }
+    if (res.escape) { Snd.roar(); buzz(60); flash('', 'roar'); toast('호랑이가 달아났다!'); setTimeout(closeHunt, 700); return; }
     if (res.capture) {
-      Snd.capture();
+      Snd.capture(); buzz([18, 40, 60]);
       const p = st.players[h.by];
       flash('<div class="stamp"><b>捕獲</b><small>' + K.TIGER[h.tiger].name + ' 포획 · ' + K.TIGER[h.tiger].score + '점</small></div>', '');
       if (p.tigers.length >= 4 && !st.solo) toast('네 마리 포획! 모두 마지막 차례를 한 번씩 더 가집니다.');
@@ -2248,7 +2256,7 @@ body.force-m .lobby .boxart{width:96px;height:140px}
       return;
     }
     if (res.final) {
-      Snd.injury(); flash('', 'blood');
+      Snd.injury(); buzz(40); flash('', 'blood');
       toast('사냥 실패 — 투지 2개를 얻었습니다.');
       setTimeout(closeHunt, 800);
       return;
