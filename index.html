@@ -2144,15 +2144,24 @@
 
       function copyText(text) {
         return new Promise((resolve) => {
+          let settled = false;
+          const done = (value) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(value);
+          };
+          // 클립보드 API가 응답하지 않는 화면(포커스 없음 등)이 있어서 시간을 정해 둔다.
+          const timer = setTimeout(() => done(legacyCopy(text)), 700);
           try {
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(text)
-                .then(() => resolve(true))
-                .catch(() => resolve(legacyCopy(text)));
+                .then(() => done(true))
+                .catch(() => done(legacyCopy(text)));
               return;
             }
           } catch (_) {}
-          resolve(legacyCopy(text));
+          done(legacyCopy(text));
         });
       }
       function legacyCopy(text) {
@@ -3249,7 +3258,7 @@
           return `🀄 참새작 온라인 초대\n방 코드: ${code}\n바로 참가: ${this.url()}`;
         },
 
-        showBox(text) {
+        showBox(text, doSelect) {
           const box = document.getElementById('inp-share-text');
           if (!box) return;
           box.value = text;
@@ -3263,34 +3272,42 @@
           };
           box.onclick = selectAll;
           box.onfocus = selectAll;
-          selectAll();
+          if (doSelect) selectAll();
         },
 
         async send() {
           if (!this.code) return;
           const text = this.text();
           const url = this.url();
+          // 탭 한 번에 공유 시트를 먼저 요청해 둔다 (사용자 제스처가 살아 있을 때).
+          let sharePromise = null;
           if (navigator.share) {
             try {
-              const sharePromise = url
+              sharePromise = url
                 ? navigator.share({ title: '🀄 참새작 온라인 초대', text: text, url: url })
                 : navigator.share({ title: '🀄 참새작 온라인 초대', text: text });
-              // 공유 시트가 열리지 않고 멈춰 있는 환경도 있어서 기다릴 시간을 정해 둔다.
-              const outcome = await Promise.race([
+            } catch (_) { sharePromise = null; }
+          }
+          // 공유 시트가 뜨지 않는 화면에서도 바로 쓸 수 있게 초대 문구를 먼저 보여 준다.
+          this.showBox(text, false);
+          let outcome = 'none';
+          if (sharePromise) {
+            try {
+              outcome = await Promise.race([
                 sharePromise.then(() => 'done').catch((err) => (
                   (err && err.name === 'AbortError') ? 'abort' : 'fail'
                 )),
                 new Promise((resolve) => setTimeout(() => resolve('timeout'), 1500))
               ]);
-              if (outcome === 'done') {
-                showToast('💬 초대장을 보냈습니다.');
-                return;
-              }
-              if (outcome === 'abort') return;
-            } catch (_) {}
+            } catch (_) { outcome = 'fail'; }
           }
+          if (outcome === 'done') {
+            showToast('💬 초대장을 보냈습니다.');
+            return;
+          }
+          if (outcome === 'abort') return;
           const ok = await copyText(text);
-          this.showBox(text);
+          if (!ok) this.showBox(text, true);
           showToast(ok
             ? '📋 초대 문구를 복사했어요 · 채팅방에 붙여넣기 하세요'
             : '👇 아래 문구를 길게 눌러 복사해 주세요');
