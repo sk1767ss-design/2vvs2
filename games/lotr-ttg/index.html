@@ -2237,7 +2237,7 @@ function renderStatus(){
   if(G.phase==='clear'){ s.textContent='챕터 클리어!'; return; }
   if(G.phase==='over'){ s.textContent='라운드 종료 — 목표를 확인하세요'; return; }
   const t=G.players.find(x=>x.seat===G.turn);
-  s.textContent=t?(G.turn===activeSeat()&&!G.ask?'잠시만요…':`${t.seat===0&&G.mode!=='solo'?'내':t.name}가 카드를 고르는 중…`):'';
+  s.textContent=t?(G.turn===activeSeat()&&!G.ask?'잠시만요…':`${t.seat===0&&G.mode!=='solo'?'내가':subj(t.name)} 카드를 고르는 중…`):'';
 }
 function activeSeat(){
   if(G.ask&&G.ask.seat!=null) return G.ask.seat;
