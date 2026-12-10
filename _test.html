@@ -10,7 +10,7 @@
   .cap { font-size: 12px; font-weight: 800; color: #9ae6b4; }
   .box { outline: 1px solid #444; }
   iframe { display: block; border: 0; background: #000; }
-  .tag { color: #fbbf24; }
+  .tag { color: #fbbf24; font-weight: 900; }
 </style>
 </head>
 <body>
@@ -24,20 +24,27 @@
     <iframe id="f2" class="box" src="index.html?frame=2" width="1280" height="800"></iframe>
   </div>
 </div>
+<div class="row">
+  <div class="cell">
+    <div class="cap">360×780 <span id="s3" class="tag"></span></div>
+    <iframe id="f3" class="box" src="index.html?frame=3" width="360" height="780"></iframe>
+  </div>
+  <div class="cell">
+    <div class="cap">430×932 <span id="s4" class="tag"></span></div>
+    <iframe id="f4" class="box" src="index.html?frame=4" width="430" height="932"></iframe>
+  </div>
+</div>
 <script>
+window.__hz = { freeze: false, target: 5 };
 (function () {
-  var TARGET = 13;   // 내 버림패가 이만큼 쌓이면 정지
-  var frames = [
-    { el: document.getElementById('f1'), status: document.getElementById('s1'), target: TARGET },
-    { el: document.getElementById('f2'), status: document.getElementById('s2'), target: TARGET }
-  ];
+  var frames = [1, 2, 3, 4].map(function (i) {
+    return { el: document.getElementById('f' + i), status: document.getElementById('s' + i) };
+  });
 
   function hidden(el) { return !el || el.classList.contains('hidden') || el.offsetParent === null; }
-
   function mouse(win, el, type) {
     el.dispatchEvent(new win.MouseEvent(type, { bubbles: true, cancelable: true, view: win }));
   }
-
   function discardDrag(win, el) {
     var r = el.getBoundingClientRect();
     var x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -53,6 +60,43 @@
     win.dispatchEvent(pe('pointerup', y - 120, 0));
   }
 
+  window.__hz.measure = function () {
+    var out = [];
+    frames.forEach(function (f) {
+      var doc = f.el.contentDocument;
+      if (!doc) { out.push(null); return; }
+      function m(sel) {
+        var els = Array.prototype.slice.call(doc.querySelectorAll(sel));
+        if (!els.length) return null;
+        var r = els[0].getBoundingClientRect();
+        return { n: els.length, w: Math.round(r.width), h: Math.round(r.height) };
+      }
+      var tbl = doc.querySelector('.table-body');
+      var over = [];
+      Array.prototype.forEach.call(doc.querySelectorAll('.table-body *'), function (el) {
+        var r = el.getBoundingClientRect();
+        var pr = el.parentElement ? el.parentElement.getBoundingClientRect() : null;
+        if (!pr) return;
+        if (r.right > pr.right + 1.5 || r.bottom > pr.bottom + 1.5) {
+          if (el.classList.contains('mj-tile') || el.classList.contains('opp-card') || el.classList.contains('opp-discards')) {
+            over.push((el.className || '').slice(0, 40) + ' ' + Math.round(r.right - pr.right) + 'x' + Math.round(r.bottom - pr.bottom));
+          }
+        }
+      });
+      out.push({
+        vp: [f.el.width, f.el.height],
+        bodyScroll: [tbl.scrollWidth, tbl.clientWidth, tbl.scrollHeight, tbl.clientHeight],
+        disc: m('.mj-tile.sz-discard'),
+        topDisc: m('#seat-top .mj-tile.sz-discard'),
+        leftDisc: m('#seat-left .mj-tile.sz-discard'),
+        rightDisc: m('#seat-right .mj-tile.sz-discard'),
+        myDisc: m('#my-discards-row .mj-tile.sz-discard'),
+        overflow: over.slice(0, 8)
+      });
+    });
+    return out;
+  };
+
   function tick(f) {
     var win = f.el.contentWindow, doc = win && win.document;
     if (!doc || !doc.querySelector('.table-body')) { f.status.textContent = '로딩…'; return; }
@@ -60,8 +104,9 @@
     var qa = function (s) { return Array.prototype.slice.call(doc.querySelectorAll(s)); };
 
     var startBtn = doc.getElementById('btn-start-solo');
-    if (startBtn && !hidden(startBtn) && hidden(doc.querySelector('.table-body'))) { mouse(win, startBtn, 'click'); f.status.textContent = '대국 시작'; return; }
-
+    if (startBtn && !hidden(startBtn) && hidden(doc.querySelector('.table-body'))) {
+      mouse(win, startBtn, 'click'); f.status.textContent = '대국 시작'; return;
+    }
     if (!hidden(doc.getElementById('modal-result'))) {
       var next = doc.getElementById('btn-next-round');
       if (next) { mouse(win, next, 'click'); f.status.textContent = '다음 국'; }
@@ -77,21 +122,16 @@
       if (rp) { mouse(win, rp, 'click'); f.status.textContent = '반사 패스'; }
       return;
     }
-
     var ura = qa('.wall-tile.ura-pick');
     if (ura.length) { mouse(win, ura[Math.floor(Math.random() * ura.length)], 'click'); f.status.textContent = '뒷도라'; return; }
-
     var wall = qa('.wall-tile.clickable');
     if (wall.length) { mouse(win, wall[Math.floor(Math.random() * wall.length)], 'click'); f.status.textContent = '패 뽑기'; return; }
 
     var mine = qa('#my-discards-row .mj-tile').length;
-    var top = qa('#seat-top .mj-tile').length;
-    var left = qa('#seat-left .mj-tile').length;
-    var right = qa('#seat-right .mj-tile').length;
-    f.status.textContent = '버림패 나' + mine + ' / 상' + top + ' 좌' + left + ' 우' + right;
+    f.status.textContent = '나' + mine + ' 상' + qa('#seat-top .mj-tile').length
+      + ' 좌' + qa('#seat-left .mj-tile').length + ' 우' + qa('#seat-right .mj-tile').length;
 
-    if (mine >= f.target) { f.status.textContent += ' ✔ 완료'; return; }
-
+    if (window.__hz.stopAt && mine >= window.__hz.stopAt) { f.status.textContent += ' ✔'; return; }
     var hand = qa('#my-hand-row .mj-tile');
     if (hand.length) {
       discardDrag(win, hand[Math.floor(Math.random() * hand.length)]);
@@ -100,9 +140,11 @@
   }
 
   function loop() {
-    frames.forEach(function (f) {
-      try { tick(f); } catch (e) { f.status.textContent = 'ERR ' + e.message; }
-    });
+    if (!window.__hz.freeze) {
+      frames.forEach(function (f) {
+        try { tick(f); } catch (e) { f.status.textContent = 'ERR ' + e.message; }
+      });
+    }
     setTimeout(loop, 650);
   }
   frames.forEach(function (f) { f.el.addEventListener('load', function () { setTimeout(loop, 800); }); });
