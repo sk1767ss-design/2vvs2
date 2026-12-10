@@ -238,6 +238,11 @@ input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);bord
 .res table{width:100%;margin:10px 0;font-size:11px;border-collapse:collapse}
 .res td{padding:4px 2px;border-bottom:1px solid var(--line);text-align:left}
 .res td:last-child{text-align:right;color:var(--gold3);font-weight:700}
+body.force-m .card{width:50px;height:74px;margin-left:-14px}
+body.force-m .handwrap{height:84px}
+body.force-m .reg .rn{font-size:11px}
+body.force-m .lobby .title{font-size:34px}
+body.force-m .lobby .boxart{width:96px;height:140px}
 @media (min-width:520px){
   .card{width:58px;height:84px;margin-left:-12px}
   .handwrap{height:98px}
@@ -1707,7 +1712,7 @@ input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);bord
     $('#acts').style.visibility = 'visible';
     // 상단
     const myTurn = isMyTurn();
-    if (st.solo) $('#hudTurn').innerHTML = '턴 <b>' + Math.min(K.SOLO_TURNS, K.SOLO_TURNS - st.soloTurnsLeft + (st.acted || st.hunt ? 0 : 0) + 1) + '/' + K.SOLO_TURNS + '</b>';
+    if (st.solo) $('#hudTurn').innerHTML = '턴 <b>' + Math.min(K.SOLO_TURNS, st.turnCount + 1) + '/' + K.SOLO_TURNS + '</b>';
     else $('#hudTurn').innerHTML = '턴 <b>' + (st.turnCount + 1) + '</b>';
     $('#hudScore').innerHTML = '점수 <b>' + K.score(st, V.seat) + '</b>';
     $('#hudCour').innerHTML = '투지 <b>' + me().courage + '</b>';
@@ -2383,6 +2388,7 @@ input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);bord
         app.style.margin = '0 auto';
         app.style.boxShadow = '0 0 0 1px #333, 0 20px 60px rgba(0,0,0,.8)';
         document.body.style.background = '#000';
+        document.body.classList.add('force-m');
         const wrap = document.createElement('div');
         wrap.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center';
         wrap.appendChild(app);
