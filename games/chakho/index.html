@@ -631,10 +631,42 @@ input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);bord
     const dice = [];
     for (let i = 0; i < count; i++) dice.push(1 + Math.floor(rand() * 6));
     const p = st.players[st.hunt.by];
-    // 능력: 보궁수(5) → 한 눈금 5, 명포수(13) → 한 눈금 6, 궁수(12) → +1
+    // 능력: 보궁수(5) → 한 눈금 5, 명포수(13) → 한 눈금 6, 고수(6) → 한 눈금 재굴림, 궁수(12) → +1
     const h = st.hunt;
-    h.dice = dice;
     h.used = h.used || {};
+    const targets0 = h.view.map(c => c.n);
+    const replaceable = (idx, val) => { const c = dice.slice(); c[idx] = val; return c; };
+    const sumOf = a => a.reduce((x, y) => x + y, 0);
+    function useFaceChange(abilityKey, value) {
+      if (p.abilities.indexOf(abilityKey) < 0 || h.used[abilityKey]) return false;
+      let bestIdx = -1;
+      for (let i = 0; i < dice.length; i++) {
+        if (dice[i] === value) continue;
+        const s2 = sumOf(replaceable(i, value));
+        if (targets0.indexOf(s2) >= 0) { bestIdx = i; break; }
+      }
+      if (bestIdx < 0) {
+        // 정확히 맞는 눈금이 없으면 가장 낮은 눈금을 바꾼다
+        let low = 0;
+        for (let i = 1; i < dice.length; i++) if (dice[i] < dice[low]) low = i;
+        if (dice[low] < value) bestIdx = low;
+      }
+      if (bestIdx >= 0) { dice[bestIdx] = value; h.used[abilityKey] = true; return true; }
+      return false;
+    }
+    if (!h.used._initial) {
+      h.used._initial = true;
+      useFaceChange(5, 5);
+      useFaceChange(13, 6);
+    }
+    // 고수(6): 한 눈금을 다시 굴린다 (사냥당 1회)
+    if (p.abilities.indexOf(6) >= 0 && !h.used.b6 && dice.length) {
+      let low = 0;
+      for (let i = 1; i < dice.length; i++) if (dice[i] < dice[low]) low = i;
+      const before = dice[low];
+      const again = 1 + Math.floor(rand() * 6);
+      if (again > before) { dice[low] = again; h.used.b6 = true; }
+    }
     let bonus = 0;
     if (p.abilities.indexOf(12) >= 0 && !h.used.b12) { bonus += 1; h.used.b12 = true; }
     const sum = dice.reduce((a, b2) => a + b2, 0) + bonus;
@@ -778,6 +810,18 @@ input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);bord
       p.courage += g;
       pushLog(st, T('자유', p.name + '이(가) 같은 숫자 ' + need + '장을 버리고 투지 ' + g + '개를 얻었다.'));
       return { ok: true, courage: g };
+    }
+    if (kind === 'scout') {
+      if (p.abilities.indexOf(2) < 0) return { ok: false, why: '척후수 능력이 없습니다.' };
+      if (ids.length !== 1) return { ok: false, why: '버릴 카드 1장을 고르세요.' };
+      const c = p.hand.find(x => x.id === ids[0]);
+      if (!c) return { ok: false, why: '손에 없는 카드입니다.' };
+      p.hand = p.hand.filter(x => x.id !== ids[0]);
+      st.discard.push(c);
+      let nw = st.A.shift() || st.B.shift();
+      if (nw) p.hand.push(nw);
+      pushLog(st, T('척후수', p.name + '이(가) ' + cardLabel(c) + '을(를) 버리고 새 갑사를 불렀다.'));
+      return { ok: true, card: nw };
     }
     if (kind === 'ability') {
       if (ids.length !== 3) return { ok: false, why: '같은 숫자 3장을 버려야 합니다.' };
@@ -1864,6 +1908,9 @@ input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);bord
       '<button class="btn pri" id="fa" style="width:100%;margin-bottom:6px" ' + (same3 && !has(sel[0] && sel[0].n) ? '' : 'disabled') + '>같은 숫자 3장 버리기 → 능력 카드</button>' +
       '<div style="border-top:1px solid var(--line);margin:8px 0"></div>' +
       '<button class="btn ghost" id="fh" style="width:100%" ' + (p.injuries.length && p.courage > 0 ? '' : 'disabled') + '>투지 1 → 부상자 회수 (' + p.injuries.length + '장)</button>' +
+      (has(2) ? '<button class="btn ghost" id="fs" style="width:100%;margin-top:6px" ' + (sel.length === 1 ? '' : 'disabled') + '>척후수 → 카드 1장 버리고 1장 뽑기</button>' : '') +
+      (p.abilities.length ? '<div class="box" style="margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:6px 8px"><b style="color:var(--gold3);font-size:10.5px">가진 능력</b>' +
+        p.abilities.map(n => '<div style="font-size:10px;color:var(--tx2);margin-top:2px">' + n + ' ' + K.ABILITIES[n].name + ' — ' + K.ABILITIES[n].text + '</div>').join('') + '</div>' : '') +
       '<p style="font-size:10px;color:var(--tx3);margin-top:8px">손에서 카드를 2장(또는 3장) 골라 두었다면 위 버튼이 켜집니다.</p>' +
       '</div></div>';
     $('#xFree').onclick = () => { $('#overlays').innerHTML = ''; };
@@ -1872,6 +1919,8 @@ input.codein{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);bord
     $('#f3').onclick = () => { const r = dispatch('free', { kind: 'c3', ids: V.sel.slice() }); if (r && r.ok === false) toast(r.why); else { toast('투지 2개를 얻었습니다.'); Snd.hit(); close(); } };
     $('#fa').onclick = () => { const r = dispatch('free', { kind: 'ability', ids: V.sel.slice() }); if (r && r.ok === false) toast(r.why); else { toast('능력 카드를 얻었습니다.'); Snd.capture(); close(); } };
     $('#fh').onclick = () => { const r = dispatch('courage', { kind: 'heal' }); if (r && r.ok === false) toast(r.why); else { toast('부상자를 손으로 불러들였습니다.'); Snd.flip(); close(); } };
+    const fs = $('#fs');
+    if (fs) fs.onclick = () => { const r = dispatch('free', { kind: 'scout', ids: V.sel.slice() }); if (r && r.ok === false) toast(r.why); else { toast('새 갑사를 불렀습니다.'); Snd.tap(); close(); } };
   }
 
   function beginHunt() {
