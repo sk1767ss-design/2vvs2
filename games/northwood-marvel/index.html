@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+<meta name="color-scheme" content="dark" />
+<meta name="supported-color-schemes" content="dark" />
+<meta name="theme-color" content="#080a0f" />
+<meta name="description" content="북쪽 숲을 위하여: 마블 얼라이언스 — 24명 히어로와 함께 8개 영지를 설득하는 솔로 트릭테이킹" />
+<title>북쪽 숲을 위하여 · 마블 얼라이언스</title>
+<script>window.__ERRS=[];window.addEventListener('error',function(e){window.__ERRS.push(String(e.message)+' @'+(e.filename||'').split('/').pop()+':'+e.lineno)});</script>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#080a0f; --bg2:#0d1119; --panel:#121a26; --panel2:#18222f; --panel3:#0f1620;
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+  --tx:#eaf1fa; --tx2:#93a5ba; --tx3:#65788e;
+  --gold:#ffc93c; --gold-hi:#ffe28a; --red:#e23636;
+  --ok:#36d98a; --bad:#ff5f6d;
+  --blue:#2b9df0; --purple:#a06bf5; --bolt:#ffd43b; --fist:#ff4b3e;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Noto Sans KR",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none}
+body{min-height:100vh;background:
+  radial-gradient(120% 55% at 50% -12%,rgba(226,54,54,.16),transparent 60%),
+  radial-gradient(90% 45% at 80% 120%,rgba(43,157,240,.12),transparent 60%),
+  linear-gradient(180deg,#0a0d14 0%,#080a0f 55%,#06080c 100%)}
+#app{max-width:540px;margin:0 auto;min-height:100vh;position:relative}
+.screen{display:none}
+.screen.on{display:block}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0}
+img{display:block;max-width:100%}
+h1,h2,h3,p{margin:0}
+.hidden{display:none!important}
+
+/* ---------- 공통 버튼 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--line2);background:var(--panel2);color:var(--tx);
+  border-radius:12px;padding:11px 14px;font-size:13.5px;font-weight:650;letter-spacing:-.01em}
+.btn:active{filter:brightness(1.18)}
+.btn.primary{background:linear-gradient(180deg,#e23636,#b32222);border-color:#ff6a6a55;color:#fff;
+  box-shadow:0 6px 18px rgba(226,54,54,.28),inset 0 1px 0 rgba(255,255,255,.16)}
+.btn.gold{background:linear-gradient(180deg,#ffc93c,#d99b16);border-color:#ffe28a88;color:#2a1c00;
+  box-shadow:0 6px 18px rgba(255,201,60,.22),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn.ghost{background:rgba(255,255,255,.04)}
+.btn.big{width:100%;padding:15px;font-size:15.5px;border-radius:14px}
+.btn:disabled{opacity:.4}
+
+/* ---------- 홈 ---------- */
+.home-hero{position:relative;height:270px;overflow:hidden;border-bottom:1px solid var(--line)}
+.home-hero img{width:100%;height:100%;object-fit:cover;object-position:center 22%;transform:scale(1.02)}
+.hh-shade{position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(8,10,15,.1) 0%,rgba(8,10,15,.35) 42%,rgba(8,10,15,.93) 86%,#080a0f 100%)}
+.hh-txt{position:absolute;left:0;right:0;bottom:16px;padding:0 20px}
+.kicker{font-size:9.5px;letter-spacing:.36em;color:#ffd47a;opacity:.9;margin-bottom:7px;font-weight:700}
+.hh-txt h1{font-size:26px;line-height:1.12;letter-spacing:-.02em;font-weight:800;
+  text-shadow:0 2px 18px rgba(0,0,0,.7)}
+.hh-txt h1 span{display:block;font-size:15px;letter-spacing:.16em;color:#ffd47a;margin-top:6px;font-weight:700}
+.hh-txt p{margin-top:9px;font-size:12px;color:#c3d0de;line-height:1.5}
+.home-body{padding:16px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.panel{background:linear-gradient(180deg,rgba(24,34,47,.9),rgba(15,22,32,.9));
+  border:1px solid var(--line);border-radius:16px;padding:14px}
+.lbl{font-size:10.5px;letter-spacing:.18em;color:var(--tx3);font-weight:700;margin:2px 2px 8px}
+.seg{display:flex;gap:6px;margin-bottom:14px}
+.seg button{flex:1;border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:11px;
+  padding:9px 4px;font-size:12.5px;font-weight:700;color:var(--tx2);line-height:1.2}
+.seg button small{display:block;font-size:9.5px;font-weight:600;color:var(--tx3);margin-top:3px;letter-spacing:0}
+.seg button.on{background:linear-gradient(180deg,rgba(226,54,54,.22),rgba(226,54,54,.08));
+  border-color:#e2363699;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,120,120,.2)}
+.seg button.on small{color:#ffc9c9}
+.home-note{margin-top:12px;font-size:11.5px;line-height:1.65;color:var(--tx3);text-align:center}
+.home-row{display:flex;gap:8px;margin-top:10px}
+.home-row .btn{flex:1}
+
+/* ---------- 게임 화면 ---------- */
+#s-game{height:100vh;height:100dvh;overflow:hidden}
+.gb{height:100vh;height:100dvh;display:flex;flex-direction:column;
+  padding:calc(6px + env(safe-area-inset-top,0px)) 8px calc(6px + env(safe-area-inset-bottom,0px));gap:5px}
+.topbar{display:flex;align-items:center;gap:5px;height:34px;flex:none}
+.tb{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:14px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);flex:none}
+.tb.on{background:rgba(255,201,60,.16);border-color:#ffc93c66}
+.tb-title{flex:1;min-width:0;text-align:center;font-size:12.5px;font-weight:750;letter-spacing:-.01em;
+  color:#e9f1fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-title i{font-style:normal;color:var(--tx3);font-weight:600;font-size:10.5px}
+
+/* 영지 트랙 */
+.track{display:flex;gap:3px;flex:none}
+.fchip{flex:1;min-width:0;border-radius:7px;padding:4px 1px 3px;text-align:center;position:relative;
+  background:rgba(255,255,255,.045);border:1px solid var(--line);color:var(--tx2)}
+.fchip b{display:block;font-size:12px;font-weight:800;line-height:1;color:#dfe9f4}
+.fchip .st{display:block;font-size:7px;line-height:1.25;margin-top:2px;letter-spacing:-.02em;color:#ffc93c}
+.fchip.lost{opacity:.42;background:rgba(255,95,109,.1);border-color:rgba(255,95,109,.35)}
+.fchip.lost b{color:#ff8f99}
+.fchip.friend{background:linear-gradient(180deg,rgba(54,217,138,.22),rgba(54,217,138,.06));border-color:#36d98a66}
+.fchip.friend b{color:#9df7c8}
+.fchip.cur{background:linear-gradient(180deg,rgba(226,54,54,.3),rgba(226,54,54,.1));border-color:#ff6a6a;box-shadow:0 0 0 1px #ff6a6a88,0 0 12px rgba(226,54,54,.35)}
+.fchip.cur b{color:#fff}
+.fchip .dot{position:absolute;top:-2px;right:-2px;width:6px;height:6px;border-radius:50%;background:#ff5f6d;
+  box-shadow:0 0 6px #ff5f6d}
+
+/* 지배자 바 */
+.rulerbar{display:flex;align-items:center;gap:7px;flex:none;background:var(--panel3);
+  border:1px solid var(--line);border-radius:11px;padding:5px 7px}
+.rb-art{width:30px;height:38px;border-radius:5px;object-fit:cover;object-position:center 25%;flex:none;
+  border:1px solid var(--line2)}
+.rb-mid{min-width:0;flex:1}
+.rb-name{font-size:12px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb-sub{font-size:9.5px;color:var(--tx2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb-sc{text-align:right;flex:none;padding-left:4px}
+.rb-sc b{font-size:16px;font-weight:850;color:#fff;line-height:1}
+.rb-sc span{font-size:9.5px;color:var(--tx3);display:block;margin-top:2px}
+.rb-sc.hit b{color:#7dffb8}
+
+/* 대결 테이블 */
+.table{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:14px;border:1px solid var(--line);
+  background:
+    radial-gradient(80% 70% at 50% 40%,rgba(255,201,60,.055),transparent 70%),
+    repeating-linear-gradient(115deg,rgba(255,255,255,.018) 0 2px,transparent 2px 9px),
+    linear-gradient(180deg,#0e141d,#0a0f16)}
+.slot{width:74px;height:102px;border-radius:8px;position:relative;flex:none}
+.slot .ph{width:100%;height:100%;border-radius:8px;border:1px dashed rgba(255,255,255,.14);
+  display:grid;place-items:center;font-size:9px;color:var(--tx3);text-align:center;line-height:1.4}
+.dcard{width:100%;height:100%;border-radius:8px;overflow:hidden;position:relative;
+  border:1px solid rgba(255,255,255,.18);box-shadow:0 5px 14px rgba(0,0,0,.5);background:#0f1620}
+.dcard img{width:100%;height:100%;object-fit:cover}
+.dcard.ghost{opacity:.5;filter:grayscale(.4)}
+.sh-sub b{color:#fff}
+.dcard .num{position:absolute;left:3px;top:3px;min-width:15px;height:15px;padding:0 3px;border-radius:4px;
+  display:grid;place-items:center;font-size:10.5px;font-weight:850;color:#0a0d13;background:#fff;line-height:1}
+.dcard .suit{position:absolute;right:2px;bottom:2px;font-size:10px;
+  background:rgba(0,0,0,.55);border-radius:4px;padding:0 3px;line-height:1.35}
+.side{display:flex;flex-direction:column;align-items:center;gap:5px}
+.side-lbl{font-size:8.5px;letter-spacing:.1em;color:var(--tx3);font-weight:700}
+.vs{font-size:9px;font-weight:800;color:#3d4c5f;letter-spacing:.06em;margin-top:14px}
+.verdict{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:11.5px;font-weight:800;
+  letter-spacing:-.01em;pointer-events:none}
+.verdict.win{color:#7dffb8;text-shadow:0 0 16px rgba(54,217,138,.5)}
+.verdict.lose{color:#ff9aa2}
+.tbl-top{position:absolute;top:6px;left:0;right:0;display:flex;justify-content:center;gap:10px;
+  font-size:9.5px;color:var(--tx3);font-weight:700}
+.tbl-top b{color:#dfe9f4;font-weight:800}
+.tbl-top .sc b{color:#ffd76a}
+
+/* 더미 */
+.piles{display:flex;gap:5px;flex:none}
+.pile{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:rgba(255,255,255,.04);
+  border:1px solid var(--line);border-radius:9px;padding:4px 6px;font-size:10px;color:var(--tx3);font-weight:700}
+.pile b{font-size:12.5px;color:#dfe9f4;font-weight:850}
+.pile.score{background:rgba(255,201,60,.09);border-color:#ffc93c44}
+.pile.score b{color:#ffd76a}
+.pile.pulse{animation:pl .5s ease}
+@keyframes pl{0%{transform:scale(1)}35%{transform:scale(1.13)}100%{transform:scale(1)}}
+
+/* 동료 */
+.allyrow{display:flex;gap:5px;flex:none}
+.ally{flex:1;min-width:0;position:relative;border-radius:9px;border:1px solid var(--line);
+  background:linear-gradient(180deg,#16202d,#101822);overflow:hidden;transition:transform .18s,filter .18s}
+.ally .aimg{width:100%;height:52px;object-fit:cover;object-position:center 22%}
+.ally .anm{font-size:8.6px;font-weight:750;text-align:center;padding:3px 1px 2px;line-height:1.15;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#dbe6f2}
+.ally .asuit{position:absolute;top:3px;left:3px;font-size:8px;background:rgba(0,0,0,.6);border-radius:3px;padding:0 2px}
+.ally .abtn{display:block;width:100%;font-size:8.4px;font-weight:800;letter-spacing:-.02em;padding:3px 0 4px;
+  background:rgba(255,201,60,.14);color:#ffd76a;border-top:1px solid rgba(255,201,60,.22)}
+.ally.sub{box-shadow:inset 0 0 0 1px #36d98a55}
+.ally.sub .abtn{background:rgba(54,217,138,.14);color:#8df3bd;border-top-color:rgba(54,217,138,.25)}
+.ally.exhausted{filter:grayscale(.85) brightness(.6);transform:rotate(-4deg) scale(.97)}
+.ally.exhausted .abtn{background:rgba(255,255,255,.05);color:var(--tx3)}
+.ally .x{position:absolute;top:-1px;right:-1px;font-size:9px;padding:1px 4px;background:#36d98a;color:#05210f;border-radius:0 0 0 5px;font-weight:900}
+.ally.pick{outline:2px solid #ffd76a}
+
+/* 손패 */
+.hand{flex:none;display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;padding:2px 1px 4px;
+  scrollbar-width:none;min-height:92px;align-items:flex-start}
+.hand::-webkit-scrollbar{display:none}
+.hcard{flex:none;width:56px;height:78px;border-radius:7px;position:relative;overflow:hidden;
+  border:1.5px solid rgba(255,255,255,.16);background:#0f1620;transition:transform .12s,border-color .12s,box-shadow .12s}
+.hcard img{width:100%;height:100%;object-fit:cover}
+.hcard .num{position:absolute;left:2px;top:2px;min-width:16px;height:16px;border-radius:4px;display:grid;place-items:center;
+  font-size:11px;font-weight:850;color:#080c12;background:#fff;line-height:1}
+.hcard .suit{position:absolute;right:2px;top:2px;font-size:9px;line-height:1.4;padding:0 2px;border-radius:4px;background:rgba(0,0,0,.5)}
+.hcard.play{box-shadow:0 0 0 2px #ffd76a,0 0 16px rgba(255,215,106,.45);transform:translateY(-4px)}
+.hcard.win{border-color:#36d98a;box-shadow:0 0 0 1.5px #36d98a,0 0 12px rgba(54,217,138,.4)}
+.hcard.dim{opacity:.34;filter:grayscale(.6)}
+.hcard:active{transform:scale(.96)}
+.hcard .tip{position:absolute;left:0;right:0;bottom:0;font-size:7.6px;font-weight:800;text-align:center;
+  padding:1px 0;background:rgba(0,0,0,.7);color:#9ff8c6;letter-spacing:-.02em}
+.hcard .tip.bad{color:#ff9aa2}
+
+/* 안내 & 액션 */
+.coach{flex:none;font-size:10.5px;line-height:1.45;color:#b9c9da;text-align:center;
+  min-height:28px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.coach b{color:#ffd76a}
+.actionbar{flex:none;display:flex;gap:6px}
+.actionbar .btn{flex:1;padding:11px;font-size:13.5px}
+
+/* ---------- 영지 선택 ---------- */
+.fief-wrap{padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(20px + env(safe-area-inset-bottom,0px))}
+.fief-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.fief-head h2{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.fief-head .sub{font-size:11px;color:var(--tx3);margin-top:3px}
+.fief-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fcard{position:relative;border-radius:9px;overflow:hidden;border:1.5px solid var(--line);background:#0f1620;
+  aspect-ratio:3/4;transition:transform .12s,border-color .12s}
+.fcard img{width:100%;height:100%;object-fit:cover}
+.fcard .fn{position:absolute;left:3px;bottom:2px;font-size:15px;font-weight:900;color:#ffd76a;
+  text-shadow:0 1px 6px #000,0 0 3px #000}
+.fcard .fs{position:absolute;right:3px;top:2px;font-size:8px;color:#ffd76a;text-shadow:0 1px 4px #000}
+.fcard .badge{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:900}
+.fcard.sel{border-color:#ff6a6a;box-shadow:0 0 0 2px #ff6a6a88,0 0 18px rgba(226,54,54,.4);transform:translateY(-3px)}
+.fcard.done{filter:grayscale(1) brightness(.5)}
+.fcard.done .badge{color:#7dffb8;text-shadow:0 0 12px #36d98a}
+.fcard.miss .badge{color:#ff8f99}
+.sub-box{margin-top:12px;border:1px solid var(--line);border-radius:13px;padding:11px;background:var(--panel3)}
+.sub-box h3{font-size:11px;letter-spacing:.14em;color:var(--tx3);font-weight:750;margin-bottom:8px}
+.sub-list{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.sub-list::-webkit-scrollbar{display:none}
+.subcard{flex:none;width:58px;text-align:center;border-radius:8px;border:1px solid var(--line);
+  background:rgba(255,255,255,.03);overflow:hidden;position:relative}
+.subcard img{width:100%;height:70px;object-fit:cover;object-position:center 22%}
+.subcard span{display:block;font-size:8px;padding:2px 1px 3px;color:#cbd8e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subcard.on{border-color:#36d98a;box-shadow:0 0 0 1px #36d98a}
+.subcard .on-mark{position:absolute;top:1px;right:2px;font-size:10px;color:#36d98a;font-weight:900}
+.sub-empty{font-size:11px;color:var(--tx3);line-height:1.5}
+.slotrow{display:flex;gap:5px;margin-top:9px}
+.slotrow .sl{flex:1;min-width:0;border-radius:8px;border:1px dashed var(--line2);padding:4px 2px;text-align:center;
+  font-size:8.6px;color:var(--tx3);line-height:1.25;min-height:34px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center}
+.slotrow .sl.filled{border-style:solid;border-color:#36d98a66;background:rgba(54,217,138,.1);color:#8df3bd;font-weight:700}
+
+/* ---------- 모달 ---------- */
+.ov{position:fixed;inset:0;z-index:80;background:rgba(4,6,10,.78);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;padding:14px;animation:fade .16s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{width:100%;max-width:420px;max-height:88dvh;overflow-y:auto;border-radius:18px;
+  background:linear-gradient(180deg,#18222f,#111823);border:1px solid var(--line2);
+  box-shadow:0 24px 60px rgba(0,0,0,.6);padding:16px}
+.sheet.wide{max-width:480px}
+.sh-title{font-size:15px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.sh-sub{font-size:11.5px;line-height:1.55;color:var(--tx2);margin-bottom:11px}
+.sh-cards{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+.sh-cards .hcard{width:52px;height:72px}
+.sh-cards .hcard.sel{box-shadow:0 0 0 2px #ffd76a,0 0 14px rgba(255,215,106,.4);transform:translateY(-3px)}
+.sh-live{text-align:center;font-size:12px;font-weight:750;color:#ffd76a;min-height:18px;margin-bottom:10px}
+.sh-btns{display:flex;gap:7px}
+.sh-btns .btn{flex:1;padding:12px}
+.sh-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.sh-opt{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  border-radius:11px;padding:9px 11px;font-size:12.5px;font-weight:650;text-align:left}
+.sh-opt img{width:30px;height:38px;object-fit:cover;border-radius:4px;flex:none}
+.sh-opt .k{font-size:9.5px;color:var(--tx3);font-weight:600;display:block;margin-top:2px}
+.sh-opt.sel{border-color:#ffd76a;background:rgba(255,201,60,.12)}
+.peek{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
+.peek .dcard{width:62px;height:86px}
+
+/* 능력 시트 */
+.ab-hero{display:flex;gap:11px;margin-bottom:12px}
+.ab-hero img{width:96px;height:126px;object-fit:cover;border-radius:9px;border:1px solid var(--line2);flex:none}
+.ab-hero .m{min-width:0;flex:1}
+.ab-hero .nm{font-size:15.5px;font-weight:800;letter-spacing:-.02em}
+.ab-hero .su{font-size:10.5px;color:var(--tx3);margin-top:3px;font-weight:700}
+.ab-hero .en{font-size:9.5px;color:var(--tx3);margin-top:7px;line-height:1.5;font-style:italic}
+.ab-ko{font-size:13px;line-height:1.6;background:rgba(255,201,60,.09);border:1px solid rgba(255,201,60,.24);
+  border-radius:11px;padding:11px;color:#ffe7ab;font-weight:650;margin-bottom:12px}
+
+/* ---------- 룰 가이드 ---------- */
+.rules{position:fixed;inset:0;z-index:90;background:#080a0f;display:flex;flex-direction:column;
+  animation:fade .18s ease}
+.rules-in{max-width:540px;margin:0 auto;width:100%;display:flex;flex-direction:column;height:100%}
+.rules-top{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 8px;flex:none}
+.rules-top h2{font-size:15px;font-weight:800;flex:1}
+.rules-tabs{display:flex;gap:5px;padding:0 12px 9px;flex:none;overflow-x:auto;scrollbar-width:none}
+.rules-tabs::-webkit-scrollbar{display:none}
+.rules-tabs button{flex:none;font-size:11.5px;font-weight:700;padding:7px 11px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--tx2)}
+.rules-tabs button.on{background:rgba(226,54,54,.2);border-color:#e2363699;color:#fff}
+.rules-body{flex:1;overflow-y:auto;padding:0 14px calc(24px + env(safe-area-inset-bottom,0px))}
+.rules-body h3{font-size:13.5px;font-weight:800;margin:16px 0 7px;color:#ffd76a;letter-spacing:-.01em}
+.rules-body h3:first-child{margin-top:4px}
+.rules-body p,.rules-body li{font-size:12.5px;line-height:1.72;color:#c5d3e2}
+.rules-body ul{padding-left:17px;margin:5px 0}
+.rules-body b{color:#fff;font-weight:750}
+.rules-body .kw{color:#7dffb8;font-weight:750}
+.rules-body .box{background:var(--panel3);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:9px 0}
+.rules-body .ex{display:flex;align-items:center;gap:7px;margin:8px 0}
+.rules-body .ex .dcard{width:46px;height:64px}
+.rules-body .ok{color:#7dffb8;font-weight:750;font-size:12px}
+.rules-body .no{color:#ff9aa2;font-weight:750;font-size:12px}
+.dex{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:6px}
+.dex .d{display:flex;gap:7px;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--panel3)}
+.dex .d img{width:44px;height:58px;object-fit:cover;border-radius:5px;flex:none}
+.dex .d .n{font-size:10.5px;font-weight:800;line-height:1.2}
+.dex .d .s{font-size:8.5px;font-weight:700;color:var(--tx3);margin-top:2px}
+.dex .d .t{font-size:9px;line-height:1.4;color:#b7c7d8;margin-top:3px}
+
+/* ---------- 결과/엔드 ---------- */
+.res{text-align:center}
+.stamp{font-size:52px;line-height:1;margin:6px 0 8px;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.4) rotate(-18deg);opacity:0}60%{transform:scale(1.15) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+.res h3{font-size:19px;font-weight:850;letter-spacing:-.02em;margin-bottom:6px}
+.res p{font-size:12.5px;line-height:1.65;color:var(--tx2)}
+.res .tally{display:flex;justify-content:center;gap:10px;margin:12px 0;font-size:12px;color:var(--tx2)}
+.res .tally b{font-size:16px;color:#fff}
+.medal{font-size:60px;line-height:1;margin:4px 0 6px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.stars-row{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:10px 0 4px}
+.stars-row .s{font-size:11px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel3);color:var(--tx3)}
+.stars-row .s.on{border-color:#ffc93c66;background:rgba(255,201,60,.12);color:#ffd76a;font-weight:800}
+
+/* 코믹 컷인 */
+.cutin{position:fixed;inset:0;z-index:120;display:grid;place-items:center;pointer-events:none;
+  background:radial-gradient(60% 40% at 50% 50%,rgba(226,54,54,.35),transparent 70%);animation:fade .12s ease}
+.cutin .burst{position:relative;background:#ffd43b;color:#101010;padding:16px 26px;border-radius:4px;
+  transform:rotate(-3deg);box-shadow:0 0 0 4px #e23636,0 0 60px rgba(255,212,59,.6);animation:cut .55s cubic-bezier(.2,1.7,.4,1)}
+.cutin .burst b{display:block;font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.cutin .burst span{display:block;font-size:9.5px;font-weight:800;letter-spacing:.28em;margin-top:5px;opacity:.75}
+@keyframes cut{0%{transform:rotate(-14deg) scale(.3);opacity:0}55%{transform:rotate(-3deg) scale(1.08);opacity:1}100%{transform:rotate(-3deg) scale(1);opacity:1}}
+
+/* 토스트 */
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  z-index:130;background:rgba(20,28,40,.96);border:1px solid var(--line2);border-radius:999px;
+  padding:9px 16px;font-size:12px;font-weight:750;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.5);
+  animation:tin .2s ease;max-width:88vw;text-align:center}
+@keyframes tin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.flash-card{animation:sl .32s cubic-bezier(.2,1.4,.4,1)}
+@keyframes sl{0%{transform:translateY(-26px) scale(1.14) rotate(-5deg);opacity:0}100%{transform:none;opacity:1}}
+.rise{position:fixed;z-index:125;font-size:20px;font-weight:900;color:#7dffb8;pointer-events:none;
+  animation:rise 1s ease forwards;text-shadow:0 0 14px rgba(54,217,138,.6)}
+@keyframes rise{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-54px)}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:118;overflow:hidden}
+.confetti i{position:absolute;width:7px;height:11px;border-radius:2px;animation:cf 2.4s linear forwards}
+@keyframes cf{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(102vh) rotate(720deg);opacity:.15}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= 홈 ================= -->
+  <section id="s-home" class="screen on">
+    <div class="home-hero">
+      <img src="assets/heroes/captainmarvel.jpg" alt="캡틴 마블" />
+      <div class="hh-shade"></div>
+      <div class="hh-txt">
+        <div class="kicker">SOLO TRICK-TAKING</div>
+        <h1>북쪽 숲을 위하여<span>마블 얼라이언스</span></h1>
+        <p>8개 영지의 지배자와 대화(트릭)를 나눠 아군으로 만드세요. 정확한 점수로만 마음을 얻을 수 있습니다.</p>
+      </div>
+    </div>
+    <div class="home-body">
+      <div class="panel">
+        <div class="lbl">모드</div>
+        <div class="seg" id="modeSeg">
+          <button data-mode="intro" class="on">입문<small>동료 4명 고정</small></button>
+          <button data-mode="full">전체 영웅<small>24명 전원</small></button>
+        </div>
+        <div class="lbl">난이도</div>
+        <div class="seg" id="diffSeg">
+          <button data-diff="16" class="on">표준<small>16★ 브론즈</small></button>
+          <button data-diff="18">숙련<small>18★ 실버</small></button>
+          <button data-diff="20">이상주의자<small>20★ 골드</small></button>
+        </div>
+        <button class="btn primary big" id="btnStart">모험 시작</button>
+        <button class="btn ghost big" id="btnContinue" style="margin-top:8px;display:none">이어서 하기</button>
+      </div>
+      <div class="home-row">
+        <button class="btn" id="btnRulesHome">📖 룰 가이드</button>
+        <button class="btn" id="btnDexHome">🦸 히어로 도감</button>
+      </div>
+      <p class="home-note">혼자 하는 게임입니다 · 진행은 자동 저장됩니다</p>
+    </div>
+  </section>
+
+  <!-- ================= 영지 선택 ================= -->
+  <section id="s-fief" class="screen">
+    <div class="fief-wrap">
+      <div class="fief-head">
+        <div style="flex:1">
+          <h2 id="fiefTitle">어느 영지를 방문할까요?</h2>
+          <div class="sub" id="fiefSub">영지 번호가 곧 목표 점수입니다</div>
+        </div>
+        <button class="tb" id="btnRulesF">📖</button>
+        <button class="tb" id="btnHomeF">◀</button>
+      </div>
+      <div class="fief-grid" id="fiefGrid"></div>
+      <div class="sub-box">
+        <h3>아군 지배자 교체 (선택)</h3>
+        <div class="sub-list" id="subList"></div>
+        <div class="slotrow" id="slotRow"></div>
+      </div>
+      <button class="btn primary big" id="btnVisit" style="margin-top:12px" disabled>이 영지 방문</button>
+      <p class="home-note" id="fiefNote"></p>
+    </div>
+  </section>
+
+  <!-- ================= 게임 ================= -->
+  <section id="s-game" class="screen">
+    <div class="gb">
+      <div class="topbar">
+        <button class="tb" id="btnMenu">◀</button>
+        <div class="tb-title" id="tbTitle">북쪽 숲을 위하여</div>
+        <button class="tb" id="btnHint" title="힌트">💡</button>
+        <button class="tb" id="btnSound" title="소리">🔊</button>
+        <button class="tb" id="btnRules">📖</button>
+      </div>
+      <div class="track" id="track"></div>
+      <div class="rulerbar" id="rulerbar"></div>
+      <div class="table" id="table">
+        <div class="tbl-top" id="tblTop"></div>
+        <div class="side">
+          <div class="side-lbl">지배자의 말</div>
+          <div class="slot" id="stmtSlot"></div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="side">
+          <div class="side-lbl">나의 응답</div>
+          <div class="slot" id="respSlot"></div>
+        </div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+      <div class="piles">
+        <div class="pile" id="pileDeck">덱 <b>32</b></div>
+        <div class="pile" id="pileDisc">버림 <b>0</b></div>
+        <div class="pile score" id="pileScore">점수 <b>0</b>/<span id="pTarget">0</span></div>
+      </div>
+      <div class="allyrow" id="allyrow"></div>
+      <div class="hand" id="hand"></div>
+      <div class="coach" id="coach"></div>
+      <div class="actionbar" id="actionbar"></div>
+    </div>
+  </section>
+
+  <!-- ================= 룰 가이드 ================= -->
+  <div class="rules hidden" id="rules">
+    <div class="rules-in">
+      <div class="rules-top">
+        <h2>📖 룰 가이드</h2>
+        <button class="tb" id="btnRulesClose">✕</button>
+      </div>
+      <div class="rules-tabs" id="rulesTabs">
+        <button data-tab="0" class="on">30초 요약</button>
+        <button data-tab="1">대화 이기는 법</button>
+        <button data-tab="2">동료 &amp; 교체</button>
+        <button data-tab="3">히어로 도감</button>
+      </div>
+      <div class="rules-body" id="rulesBody"></div>
+    </div>
+  </div>
+
+  <div id="modalHost"></div>
+</div>
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   기본 유틸
+   ========================================================= */
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function rnd(n){return Math.floor(Math.random()*n)}
+
+var SUITS={
+  shield:{ko:'방패',icon:'🛡️',c:'#2b9df0'},
+  mask:{ko:'가면',icon:'🎭',c:'#a06bf5'},
+  bolt:{ko:'번개',icon:'⚡',c:'#ffd43b'},
+  fist:{ko:'주먹',icon:'✊',c:'#ff4b3e'}
+};
+var ORDER=['shield','mask','bolt','fist'];
+var STAR=[4,3,2,1,1,2,3,4];
+
+/* =========================================================
+   히어로 24명 (카드에서 직접 판독)
+   role: intro 모드에서 ally(시작 동료) / ruler(지배자 후보) / elite(입문 제외)
+   ========================================================= */
+var HEROES=[
+  /* ---- 방패 (파랑) ---- */
+  {id:'captainmarvel',name:'캡틴 마블',en:'CAPTAIN MARVEL',suit:'shield',role:'ally',ab:'captainmarvel',
+   ko:'손이 8장보다 적으면 8장이 될 때까지 카드를 뽑습니다.',
+   enT:'If you are holding fewer than eight cards, draw cards until you have eight cards.'},
+  {id:'storm',name:'스톰',en:'STORM',suit:'shield',role:'ruler',ab:'storm',
+   ko:'손에서 가장 값이 높은 카드(여럿이면 모두)를 점수 더미로 보냅니다.',
+   enT:'Put the highest-valued card or cards in your hand into the score pile.'},
+  {id:'wolverine',name:'울버린',en:'WOLVERINE',suit:'shield',role:'ruler',ab:'wolverine',
+   ko:'손에서 가장 낮은 카드 하나를 버리고, 그 값만큼 카드를 뽑습니다.',
+   enT:'Discard your lowest card (choose if more than one). Draw a number of cards equal to its value.'},
+  {id:'bw',name:'블랙 위도우',en:'BLACK WIDOW',suit:'shield',role:'elite',ab:'bw',
+   ko:'덱·버림 더미·점수 더미의 맨 위 카드를 한 장씩 손으로 가져옵니다.',
+   enT:'Draw the top card of the deck, discard pile, and score pile.'},
+  {id:'colossus',name:'콜로서스',en:'COLOSSUS',suit:'shield',role:'elite',ab:'colossus',
+   ko:'상대 문양 카드가 나오거나 내가 멈출 때까지 덱에서 한 장씩 뽑습니다.',
+   enT:"Draw cards one at a time until you draw a card of the opponent's suit or you decide to stop."},
+  {id:'surfer',name:'실버 서퍼',en:'SILVER SURFER',suit:'shield',role:'elite',ab:'surfer',
+   ko:'손에서 카드를 골라, 덱에서 같은 값의 카드를 모두 찾아 뽑고 덱을 섞습니다.',
+   enT:'Choose a card in hand. Search the deck for all cards of that value, draw them, then shuffle the deck.'},
+
+  /* ---- 가면 (보라) ---- */
+  {id:'spiderman',name:'스파이더맨',en:'SPIDER-MAN',suit:'mask',role:'ally',ab:'spiderman',
+   ko:"상대(지배자)의 문양과 같은 카드를 손에서 모두 버립니다.",
+   enT:"Discard all cards that match the current opponent's suit."},
+  {id:'daredevil',name:'데어데블',en:'DAREDEVIL',suit:'mask',role:'ruler',ab:'daredevil',
+   ko:'값이 1·2·3인 카드를 손에서 모두 버립니다.',
+   enT:'Discard all cards with value 1, 2, or 3.'},
+  {id:'jeangrey',name:'진 그레이',en:'JEAN GREY',suit:'mask',role:'ruler',ab:'jeangrey',
+   ko:'점수 더미 맨 위 카드를 덱 맨 위로 뒤집어 놓습니다.',
+   enT:'Place the top card of the score pile face down on the top of the deck.'},
+  {id:'blade',name:'블레이드',en:'BLADE',suit:'mask',role:'elite',ab:'blade',
+   ko:'손에 든 장수와 같은 값의 카드를 하나 버립니다.',
+   enT:'Discard a card with value equal to the number of cards in your hand.'},
+  {id:'scarletwitch',name:'스칼렛 위치',en:'SCARLET WITCH',suit:'mask',role:'elite',ab:'scarletwitch',
+   ko:'값 1~8마다 손에 한 장씩만 남기고 나머지 중복 카드를 버립니다.',
+   enT:'For each value from 1-8, keep a card in your hand with that value. Discard all duplicates.'},
+  {id:'captainamerica',name:'캡틴 아메리카',en:'CAPTAIN AMERICA',suit:'mask',role:'elite',ab:'captainamerica',
+   ko:'값의 합이 정확히 9가 되는 카드 두 장을 버립니다.',
+   enT:'Discard two cards whose values sum exactly nine.'},
+
+  /* ---- 번개 (노랑) ---- */
+  {id:'beast',name:'비스트',en:'BEAST',suit:'bolt',role:'ally',ab:'beast',
+   ko:'카드 두 장을 뽑고 두 장을 버립니다.',
+   enT:'Draw two cards then discard two cards.'},
+  {id:'cyclops',name:'사이클롭스',en:'CYCLOPS',suit:'bolt',role:'ruler',ab:'cyclops',
+   ko:'문양 하나를 외칩니다. 두 장 뽑고, 손에서 그 문양 카드를 모두 버립니다.',
+   enT:'Name any suit. Draw two cards, then discard all cards of that suit in your hand.'},
+  {id:'doctorstrange',name:'닥터 스트레인지',en:'DOCTOR STRANGE',suit:'bolt',role:'ruler',ab:'doctorstrange',
+   ko:'다음 응답이 짝수면 응답 후 한 장 뽑고, 홀수면 대신 한 장 버립니다.',
+   enT:"If your next play is even, draw a card after playing. If it's odd instead discard a card."},
+  {id:'moonknight',name:'문 나이트',en:'MOON KNIGHT',suit:'bolt',role:'elite',ab:'moonknight',
+   ko:'덱 위 3장을 보고 그대로 되돌려 놓습니다.',
+   enT:'Look at the top three cards of the deck then return them in the same order.'},
+  {id:'blackpanther',name:'블랙 팬서',en:'BLACK PANTHER',suit:'bolt',role:'elite',ab:'blackpanther',
+   ko:'카드 한 장 버리고 한 장 뽑습니다. 다른 소진된 동료 수만큼 되풀이합니다.',
+   enT:'Discard a card then draw a card. Repeat this for each other exhausted ally.'},
+  {id:'thor',name:'토르',en:'THOR',suit:'bolt',role:'elite',ab:'thor',
+   ko:'두 장 뽑고, 그 두 장 값의 합과 똑같은 합이 되게 손에서 원하는 만큼 버립니다.',
+   enT:'Draw two cards, then discard any number of cards that sum up exactly to those two cards total value.'},
+
+  /* ---- 주먹 (빨강) ---- */
+  {id:'gambit',name:'갬빗',en:'GAMBIT',suit:'fist',role:'ally',ab:'gambit',
+   ko:'지배자를 2칸 이내의 아직 방문하지 않은 지배자와 맞바꿉니다.',
+   enT:'Exchange the current opponent with an unchallenged opponent up to 2 spots away.'},
+  {id:'hulk',name:'헐크',en:'HULK',suit:'fist',role:'ruler',ab:'hulk',
+   ko:'지배자를 위나 아래 칸의 아직 방문하지 않은 지배자와 맞바꿉니다.',
+   enT:'Switch your opponent to either the next higher or lower unchallenged opponent.'},
+  {id:'vision',name:'비전',en:'VISION',suit:'fist',role:'ruler',ab:'vision',
+   ko:'덱 맨 위 카드를 보고 손의 카드 한 장과 맞바꿉니다.',
+   enT:'Look at the top card of the deck. Exchange it with a card in your hand.'},
+  {id:'ironman',name:'아이언맨',en:'IRON MAN',suit:'fist',role:'elite',ab:'ironman',
+   ko:'지금 마주한 지배자의 능력을 그대로 사용합니다.',
+   enT:"Use the current opponent's ability."},
+  {id:'deadpool',name:'데드풀',en:'DEADPOOL',suit:'fist',role:'elite',ab:'deadpool',
+   ko:'같은 값이면 손의 카드를 버림 더미 맨 위와 맞바꿀 수 있습니다. 점수 더미도 그렇게 합니다.',
+   enT:'You may exchange a card in hand with the top card of the discard pile if it has the same value. Do the same for the score pile.'},
+  {id:'professorx',name:'프로페서 X',en:'PROFESSOR X',suit:'fist',role:'elite',ab:'professorx',
+   ko:'한 장 뽑고, 소진된 다른 동료 하나를 다시 세웁니다.',
+   enT:'Draw a card. Un-exhaust another exhausted ally.'}
+];
+var HIDX={}; HEROES.forEach(function(h){HIDX[h.id]=h});
+function heroById(id){return HIDX[id]||null}
+
+/* =========================================================
+   상태
+   ========================================================= */
+var G=null, busy=false, muted=false, SAVEKEY='nw_marvel_v2';
+
+function newGame(mode,diff){
+  var fiefs=[],i;
+  for(i=0;i<8;i++) fiefs.push({n:i,stars:STAR[i],ruler:null,state:'unvisited'});
+  var allies=[],rulers=[];
+  if(mode==='full'){
+    var pool=shuffle(HEROES.map(function(h){return h.id}));
+    var allySuit={},rc={};
+    for(i=0;i<pool.length;i++){
+      var h=heroById(pool[i]),s=h.suit;
+      if(!allySuit[s]){allySuit[s]=1;allies.push(h.id)}
+      else if((rc[s]||0)<2){rc[s]=(rc[s]||0)+1;rulers.push(h.id)}
+      if(allies.length===4&&rulers.length===8) break;
+    }
+    allies.sort(function(a,b){return ORDER.indexOf(heroById(a).suit)-ORDER.indexOf(heroById(b).suit)});
+  }else{
+    ORDER.forEach(function(s){
+      var a=HEROES.filter(function(h){return h.role==='ally'&&h.suit===s})[0];
+      if(a) allies.push(a.id);
+    });
+    rulers=shuffle(HEROES.filter(function(h){return h.role==='ruler'}).map(function(h){return h.id}));
+  }
+  rulers.forEach(function(id,k){ if(k<8) fiefs[k].ruler=id; });
+  G={
+    v:2,mode:mode,diff:diff,fiefs:fiefs,
+    allies:allies.map(function(id){return {base:id,sub:null,subFief:null,exhausted:false}}),
+    visiting:null,sel:null,
+    deck:[],hand:[],discard:[],score:[],
+    statement:null,response:null,last:{stmt:null,resp:null,win:null},
+    phase:'fief',usedAbility:false,pending:null,dialogues:0,played:0,
+    hint:true
+  };
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function starsOf(n){return STAR[n]}
+function makeDeck(){var d=[];ORDER.forEach(function(s){for(var v=1;v<=8;v++)d.push({s:s,v:v})});return d}
+function trumpSuit(){ if(G.visiting==null) return null; var f=G.fiefs[G.visiting]; return f&&f.ruler?heroById(f.ruler).suit:null; }
+function rulerHero(){ if(G.visiting==null) return null; var f=G.fiefs[G.visiting]; return f&&f.ruler?heroById(f.ruler):null; }
+function cardName(c){return c? (c.v+' '+SUITS[c.s].icon) : '-'}
+function allAllies(){ if(G.visiting!=null) return G.allies; return G.allies; }
+
+/* 점수 판정 */
+function wouldScore(c){
+  var st=G.statement; if(!st) return false;
+  var tr=trumpSuit();
+  if(c.s===st.s) return c.v>st.v;
+  return st.s!==tr && c.s===tr;
+}
+function isLegal(c){
+  var st=G.statement; if(!st) return true;
+  var same=G.hand.filter(function(x){return x.s===st.s});
+  if(same.length) return c.s===st.s;
+  return true;
+}
+
+/* =========================================================
+   저장 / 불러오기
+   ========================================================= */
+function save(){ try{ localStorage.setItem(SAVEKEY,JSON.stringify({G:G,ts:Date.now()})) }catch(e){} }
+function loadSave(){ try{ var r=localStorage.getItem(SAVEKEY); if(!r) return null; var o=JSON.parse(r); return (o&&o.G&&o.G.v===2)?o:null }catch(e){return null} }
+function clearSave(){ try{ localStorage.removeItem(SAVEKEY) }catch(e){} }
+
+/* =========================================================
+   사운드
+   ========================================================= */
+var AC=null;
+function tone(freq,dur,type,vol,delay){
+  if(muted) return;
+  try{
+    if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)();
+    var t0=AC.currentTime+(delay||0);
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||'sine'; o.frequency.setValueAtTime(freq,t0);
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(vol||0.08,t0+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+(dur||0.12));
+    o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0+(dur||0.12)+0.02);
+  }catch(e){}
+}
+function sfx(n){
+  if(muted) return;
+  if(n==='tap') tone(320,0.06,'triangle',0.05);
+  else if(n==='flip'){tone(190,0.09,'square',0.05);tone(240,0.07,'triangle',0.045,0.05)}
+  else if(n==='score'){tone(523,0.1,'triangle',0.07);tone(784,0.14,'triangle',0.07,0.08)}
+  else if(n==='fail'){tone(220,0.12,'sawtooth',0.045);tone(165,0.16,'sine',0.05,0.08)}
+  else if(n==='ability'){tone(330,0.07,'square',0.05);tone(660,0.1,'square',0.05,0.06);tone(990,0.1,'triangle',0.04,0.12)}
+  else if(n==='win'){[523,659,784,1047].forEach(function(f,i){tone(f,0.16,'triangle',0.075,i*0.1)})}
+  else if(n==='lose'){[392,311,247].forEach(function(f,i){tone(f,0.2,'sine',0.06,i*0.12)})}
+  else if(n==='star'){[784,988,1175,1568].forEach(function(f,i){tone(f,0.2,'triangle',0.07,i*0.09)})}
+}
+
+/* =========================================================
+   토스트 / 컷인 / 효과
+   ========================================================= */
+var toastT=null;
+function toast(msg,ms){
+  var old=document.querySelector('.toast'); if(old) old.remove();
+  var d=document.createElement('div'); d.className='toast'; d.textContent=msg;
+  document.body.appendChild(d);
+  clearTimeout(toastT); toastT=setTimeout(function(){ if(d.parentNode) d.remove() }, ms||1900);
+}
+function cutin(hero){
+  var d=document.createElement('div'); d.className='cutin';
+  d.innerHTML='<div class="burst"><b>'+hero.name+'</b><span>ABILITY!</span></div>';
+  document.body.appendChild(d);
+  setTimeout(function(){d.remove()},560);
+}
+function pulse(sel){ var el=$(sel); if(!el) return; el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
+function popText(txt,color){
+  var d=document.createElement('div'); d.className='rise'; d.textContent=txt;
+  d.style.left='50%'; d.style.top='46%'; d.style.transform='translateX(-50%)';
+  if(color) d.style.color=color;
+  document.body.appendChild(d); setTimeout(function(){d.remove()},1000);
+}
+function confetti(){
+  var box=document.createElement('div'); box.className='confetti';
+  var cols=['#ffc93c','#e23636','#2b9df0','#36d98a','#a06bf5','#fff'];
+  for(var i=0;i<46;i++){
+    var p=document.createElement('i');
+    p.style.left=(Math.random()*100)+'%';
+    p.style.background=cols[rnd(cols.length)];
+    p.style.animationDelay=(Math.random()*0.7)+'s';
+    p.style.animationDuration=(1.8+Math.random()*1.4)+'s';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box); setTimeout(function(){box.remove()},3600);
+}
+
+/* =========================================================
+   모달 기반 UI
+   ========================================================= */
+function host(){return $('#modalHost')}
+function openSheet(html,cls){
+  var ov=document.createElement('div'); ov.className='ov';
+  ov.innerHTML='<div class="sheet '+(cls||'')+'">'+html+'</div>';
+  host().appendChild(ov);
+  return ov;
+}
+function closeSheet(ov){ if(ov&&ov.parentNode) ov.parentNode.removeChild(ov) }
+
+/* 카드 한 장 렌더 */
+function cardHTML(c,extra){
+  return '<div class="dcard '+(extra||'')+'"><img src="assets/dialogue/'+c.s+'-'+c.v+'.jpg" alt=""><span class="num" style="color:#080c12">'+c.v+'</span><span class="suit">'+SUITS[c.s].icon+'</span></div>';
+}
+function handCardHTML(c,extra){
+  return '<button class="hcard '+(extra||'')+'" data-k="'+c.s+c.v+'"><img src="assets/dialogue/'+c.s+'-'+c.v+'.jpg" alt="">'+
+    '<span class="num">'+c.v+'</span><span class="suit">'+SUITS[c.s].icon+'</span></button>';
+}
+
+/* 손패에서 카드 고르기 */
+function pickHand(o){
+  var pool=o.cards||G.hand.slice();
+  if(!pool.length) return Promise.resolve(null);
+  var max=o.max||1, min=(o.min!=null?o.min:1);
+  var sel=[];
+  return new Promise(function(resolve){
+    var ov=openSheet(
+      '<div class="sh-title">'+o.title+'</div>'+
+      '<div class="sh-sub">'+(o.sub||'')+'</div>'+
+      '<div class="sh-cards" id="phCards"></div>'+
+      '<div class="sh-live" id="phLive"></div>'+
+      '<div class="sh-btns">'+
+        (o.skip!==false?'<button class="btn ghost" data-act="skip">'+(o.skipLabel||'건너뛰기')+'</button>':'')+
+        '<button class="btn primary" data-act="ok" disabled>'+(o.okLabel||'확정')+'</button>'+
+      '</div>');
+    var cardsEl=ov.querySelector('#phCards'), liveEl=ov.querySelector('#phLive'), okBtn=ov.querySelector('[data-act=ok]');
+    function paint(){
+      cardsEl.innerHTML=pool.map(function(c){
+        var on=sel.indexOf(c)>=0;
+        return '<button class="hcard '+(on?'sel':'')+'" data-i="'+pool.indexOf(c)+'"><img src="assets/dialogue/'+c.s+'-'+c.v+'.jpg" alt=""><span class="num">'+c.v+'</span><span class="suit">'+SUITS[c.s].icon+'</span></button>';
+      }).join('');
+      var valid=(sel.length>=min&&sel.length<=max)&&(!o.valid||o.valid(sel));
+      okBtn.disabled=!valid;
+      liveEl.innerHTML=o.live?o.live(sel):(sel.length?('선택 '+sel.length+'장'+(o.max===1?'':'')):'');
+    }
+    cardsEl.addEventListener('click',function(e){
+      var b=e.target.closest('[data-i]'); if(!b) return;
+      var c=pool[+b.getAttribute('data-i')];
+      var at=sel.indexOf(c);
+      if(at>=0) sel.splice(at,1);
+      else{ if(sel.length>=max){ if(max===1) sel=[]; else return; } sel.push(c); }
+      sfx('tap'); paint();
+      if(max===1&&sel.length===1&&!o.valid){ setTimeout(function(){ if(!okBtn.disabled) okBtn.click() },90); }
+    });
+    okBtn.addEventListener('click',function(){ closeSheet(ov); resolve(sel.slice()) });
+    var skip=ov.querySelector('[data-act=skip]');
+    if(skip) skip.addEventListener('click',function(){ closeSheet(ov); resolve(null) });
+    paint();
+  });
+}
+
+/* 선택지 고르기 */
+function chooseOne(o){
+  return new Promise(function(resolve){
+    var ov=openSheet(
+      '<div class="sh-title">'+o.title+'</div>'+
+      '<div class="sh-sub">'+(o.sub||'')+'</div>'+
+      '<div class="sh-list">'+
+        o.options.map(function(op,i){
+          return '<button class="sh-opt" data-i="'+i+'">'+(op.img?'<img src="'+op.img+'" alt="">':'')+
+            '<span style="flex:1;min-width:0">'+op.label+(op.k?'<span class="k">'+op.k+'</span>':'')+'</span>'+
+            (op.right||'')+'</button>';
+        }).join('')+
+      '</div>'+
+      (o.skip?'<div class="sh-btns"><button class="btn ghost" data-act="skip">'+(o.skipLabel||'취소')+'</button></div>':''));
+    ov.addEventListener('click',function(e){
+      var b=e.target.closest('[data-i]');
+      if(b){ closeSheet(ov); resolve(o.options[+b.getAttribute('data-i')].v); return; }
+      if(e.target.closest('[data-act=skip]')){ closeSheet(ov); resolve(null); }
+    });
+  });
+}
+
+/* 정보 보기 */
+function showInfo(o){
+  return new Promise(function(resolve){
+    var ov=openSheet(
+      '<div class="sh-title">'+o.title+'</div>'+
+      '<div class="sh-sub">'+(o.sub||'')+'</div>'+
+      (o.html||'')+
+      '<div class="sh-btns"><button class="btn primary" data-act="ok">'+(o.ok||'확인')+'</button></div>');
+    ov.querySelector('[data-act=ok]').addEventListener('click',function(){ closeSheet(ov); resolve(true) });
+  });
+}
+
+/* =========================================================
+   능력 구현
+   ========================================================= */
+var ABIL={};
+
+ABIL.captainmarvel=async function(){
+  var got=0;
+  while(G.hand.length<8&&G.deck.length){G.hand.push(G.deck.pop());got++}
+  toast(got?('카드 '+got+'장을 뽑아 8장을 채웠습니다'):'이미 8장입니다');
+};
+ABIL.storm=async function(){
+  if(!G.hand.length){toast('손패가 없습니다');return}
+  var mx=Math.max.apply(null,G.hand.map(function(c){return c.v}));
+  var take=G.hand.filter(function(c){return c.v===mx});
+  G.hand=G.hand.filter(function(c){return c.v!==mx});
+  take.forEach(function(c){G.score.push(c)});
+  sfx('score'); pulse('#pileScore');
+  toast('가장 높은 값 '+mx+' 카드 '+take.length+'장을 점수 더미로!');
+};
+ABIL.wolverine=async function(){
+  if(!G.hand.length){toast('손패가 없습니다');return}
+  var mn=Math.min.apply(null,G.hand.map(function(c){return c.v}));
+  var cands=G.hand.filter(function(c){return c.v===mn});
+  var pick;
+  if(cands.length===1) pick=cands;
+  else pick=await pickHand({title:'울버린',sub:'가장 낮은 값('+mn+') 카드 중 하나를 버립니다',cards:cands,max:1,skip:false});
+  if(!pick||!pick.length) return;
+  var c=pick[0];
+  G.hand.splice(G.hand.indexOf(c),1); G.discard.push(c);
+  render(); await wait(180);
+  var got=0;
+  for(var i=0;i<c.v&&G.deck.length;i++){G.hand.push(G.deck.pop());got++}
+  toast('값 '+c.v+' — 카드 '+got+'장을 뽑았습니다');
+};
+ABIL.surfer=async function(){
+  if(!G.hand.length){toast('손패가 없습니다');return}
+  var pick=await pickHand({title:'실버 서퍼',sub:'이 카드와 같은 값의 카드를 덱에서 모두 찾아옵니다',max:1,skip:false});
+  if(!pick||!pick.length) return;
+  var v=pick[0].v,got=[];
+  G.deck=G.deck.filter(function(c){ if(c.v===v){got.push(c);return false} return true });
+  shuffle(G.deck);
+  got.forEach(function(c){G.hand.push(c)});
+  toast(got.length?('값 '+v+' 카드 '+got.length+'장을 찾았습니다'):('값 '+v+' 카드가 덱에 없습니다'));
+};
+ABIL.colossus=async function(){
+  var tr=trumpSuit();
+  while(G.deck.length){
+    var c=G.deck.pop(); G.hand.push(c); sfx('flip'); render(); await wait(240);
+    if(c.s===tr){ toast('상대 문양('+SUITS[tr].ko+')이 나와 멈춥니다'); break; }
+    if(!G.deck.length){ toast('덱이 비었습니다'); break; }
+    var more=await chooseOne({title:'콜로서스',sub:'방금 뽑은 카드: '+cardName(c)+' — 한 장 더 뽑을까요?',
+      options:[{v:1,label:'한 장 더 뽑기'},{v:0,label:'멈추기'}],skip:true,skipLabel:'멈추기'});
+    if(!more) break;
+  }
+};
+ABIL.bw=async function(){
+  var got=[];
+  if(G.deck.length) got.push(G.deck.pop());
+  if(G.discard.length) got.push(G.discard.pop());
+  if(G.score.length) got.push(G.score.pop());
+  if(!got.length){toast('가져올 카드가 없습니다');return}
+  got.forEach(function(c){G.hand.push(c)});
+  toast('덱·버림·점수 더미에서 '+got.length+'장을 가져왔습니다'+(got.length>2?' (점수 1장 감소)':''));
+};
+ABIL.spiderman=async function(){
+  var tr=trumpSuit();
+  var out=G.hand.filter(function(c){return c.s===tr});
+  if(!out.length){toast('상대 문양 카드가 손에 없습니다');return}
+  G.hand=G.hand.filter(function(c){return c.s!==tr});
+  out.forEach(function(c){G.discard.push(c)});
+  toast('상대 문양('+SUITS[tr].ko+') '+out.length+'장을 버렸습니다');
+};
+ABIL.daredevil=async function(){
+  var out=G.hand.filter(function(c){return c.v<=3});
+  if(!out.length){toast('1·2·3 카드가 없습니다');return}
+  G.hand=G.hand.filter(function(c){return c.v>3});
+  out.forEach(function(c){G.discard.push(c)});
+  toast('낮은 카드 '+out.length+'장을 버렸습니다');
+};
+ABIL.blade=async function(){
+  var n=G.hand.length;
+  var cands=G.hand.filter(function(c){return c.v===n});
+  if(!cands.length){toast('손에 '+n+' 값 카드가 없습니다');return}
+  var pick=cands.length===1?cands:await pickHand({title:'블레이드',sub:'손에 든 장수('+n+')와 같은 값 카드를 버립니다',cards:cands,max:1,skip:false});
+  if(!pick||!pick.length) return;
+  var c=pick[0];
+  G.hand.splice(G.hand.indexOf(c),1); G.discard.push(c);
+  toast(cardName(c)+' 한 장을 버렸습니다');
+};
+ABIL.scarletwitch=async function(){
+  var groups={},dup=[];
+  G.hand.forEach(function(c){ (groups[c.v]=groups[c.v]||[]).push(c) });
+  Object.keys(groups).forEach(function(v){ if(groups[v].length>1) dup.push(+v) });
+  if(!dup.length){toast('중복된 값이 없습니다');return}
+  var keep={};
+  await new Promise(function(resolve){
+    var ov=openSheet('<div class="sh-title">스칼렛 위치</div>'+
+      '<div class="sh-sub">값마다 남길 카드를 하나씩 고르세요. 나머지는 버려집니다.</div>'+
+      '<div id="swBody"></div>'+
+      '<div class="sh-btns"><button class="btn primary" data-act="ok">중복 버리기</button></div>');
+    function paint(){
+      ov.querySelector('#swBody').innerHTML=dup.map(function(v){
+        return '<div style="margin-bottom:9px"><div class="sh-sub" style="margin-bottom:5px">값 '+v+'</div>'+
+          '<div class="sh-cards" style="justify-content:flex-start">'+groups[v].map(function(c,i){
+            var on=keep[v]===i;
+            return '<button class="hcard '+(on?'sel':'')+'" data-v="'+v+'" data-i="'+i+'"><img src="assets/dialogue/'+c.s+'-'+c.v+'.jpg" alt=""><span class="num">'+c.v+'</span><span class="suit">'+SUITS[c.s].icon+'</span></button>';
+          }).join('')+'</div></div>';
+      }).join('');
+    }
+    ov.addEventListener('click',function(e){
+      var b=e.target.closest('[data-v]');
+      if(b){ keep[+b.getAttribute('data-v')]=+b.getAttribute('data-i'); sfx('tap'); paint(); return; }
+      if(e.target.closest('[data-act=ok]')){ closeSheet(ov); resolve(true) }
+    });
+    dup.forEach(function(v){keep[v]=0});
+    paint();
+  });
+  var removed=0;
+  G.hand=G.hand.filter(function(c){
+    if(groups[c.v]&&groups[c.v].length>1){
+      var idx=groups[c.v].indexOf(c);
+      if(idx!==keep[c.v]){ G.discard.push(c); removed++; return false; }
+    }
+    return true;
+  });
+  toast('중복 카드 '+removed+'장을 버렸습니다');
+};
+ABIL.captainamerica=async function(){
+  var ok=false,i,j;
+  for(i=0;i<G.hand.length&&!ok;i++) for(j=i+1;j<G.hand.length;j++) if(G.hand[i].v+G.hand[j].v===9){ok=true;break}
+  if(!ok){toast('합이 9가 되는 두 장이 없습니다');return}
+  var pick=await pickHand({title:'캡틴 아메리카',sub:'값의 합이 정확히 9가 되는 카드 두 장을 고르세요',max:2,min:2,
+    valid:function(s){return s.length===2&&s[0].v+s[1].v===9},
+    live:function(s){return s.length? ('합 '+s.reduce(function(a,c){return a+c.v},0)) : ''},
+    skip:false});
+  if(!pick||pick.length!==2) return;
+  pick.forEach(function(c){ G.hand.splice(G.hand.indexOf(c),1); G.discard.push(c) });
+  toast('합 9 — 두 장을 버렸습니다');
+};
+ABIL.jeangrey=async function(){
+  if(!G.score.length){toast('점수 더미가 비어 있습니다');return}
+  var c=G.score.pop(); G.deck.push(c);
+  pulse('#pileScore');
+  toast('점수 더미 맨 위 '+cardName(c)+'를 덱 위로 되돌렸습니다 (점수 -1)');
+};
+ABIL.beast=async function(){
+  var got=0;
+  for(var i=0;i<2&&G.deck.length;i++){G.hand.push(G.deck.pop());got++}
+  render(); await wait(160);
+  if(!G.hand.length) return;
+  var n=Math.min(2,G.hand.length);
+  var pick=await pickHand({title:'비스트',sub:'버릴 카드 '+n+'장을 고르세요',max:n,min:n,
+    live:function(s){return '버릴 카드 '+s.length+'/'+n},skip:false});
+  if(!pick) return;
+  pick.forEach(function(c){ G.hand.splice(G.hand.indexOf(c),1); G.discard.push(c) });
+  toast('두 장 뽑고 '+pick.length+'장을 버렸습니다');
+};
+ABIL.moonknight=async function(){
+  if(!G.deck.length){toast('덱이 비어 있습니다');return}
+  var n=Math.min(3,G.deck.length);
+  var top=G.deck.slice(-n).reverse();
+  await showInfo({title:'문 나이트',sub:'덱 맨 위 '+n+'장을 봅니다. 순서는 그대로 유지됩니다.',
+    html:'<div class="peek">'+top.map(function(c){return cardHTML(c)}).join('')+'</div>',
+    ok:'확인'});
+};
+ABIL.cyclops=async function(){
+  var suit=await chooseOne({title:'사이클롭스',sub:'버릴 문양을 하나 고르세요',
+    options:ORDER.map(function(s){return {v:s,label:SUITS[s].icon+' '+SUITS[s].ko+' 카드를 모두 버린다'}}),
+    skip:true,skipLabel:'취소'});
+  if(!suit) return;
+  var got=0;
+  for(var i=0;i<2&&G.deck.length;i++){G.hand.push(G.deck.pop());got++}
+  render(); await wait(160);
+  var out=G.hand.filter(function(c){return c.s===suit});
+  G.hand=G.hand.filter(function(c){return c.s!==suit});
+  out.forEach(function(c){G.discard.push(c)});
+  toast('두 장 뽑고 '+SUITS[suit].ko+' 카드 '+out.length+'장을 버렸습니다');
+};
+ABIL.blackpanther=async function(ctx){
+  var slot=ctx&&ctx.slot!=null?ctx.slot:-1;
+  var others=0;
+  G.allies.forEach(function(a,i){ if(i!==slot&&a.exhausted) others++ });
+  var cycles=1+others;
+  var done=0;
+  for(var k=0;k<cycles;k++){
+    if(!G.hand.length){break}
+    var pick=await pickHand({title:'블랙 팬서 ('+(k+1)+'/'+cycles+')',
+      sub:'버릴 카드를 고르면 한 장 뽑습니다'+(others?(' — 다른 소진 동료 '+others+'명'):''),max:1,skip:false});
+    if(!pick||!pick.length) break;
+    G.hand.splice(G.hand.indexOf(pick[0]),1); G.discard.push(pick[0]);
+    if(G.deck.length) G.hand.push(G.deck.pop());
+    done++; render(); await wait(120);
+  }
+  toast(done?('버리고 뽑기를 '+done+'회 했습니다'):'아무 일도 일어나지 않았습니다');
+};
+ABIL.thor=async function(){
+  var drawn=[];
+  for(var i=0;i<2&&G.deck.length;i++){ var c=G.deck.pop(); drawn.push(c); G.hand.push(c) }
+  if(!drawn.length){toast('덱이 비어 있습니다');return}
+  var S=drawn.reduce(function(a,c){return a+c.v},0);
+  render(); await wait(160);
+  var pick=await pickHand({title:'토르',sub:'뽑은 두 장의 합은 '+S+'. 손에서 합이 똑같이 '+S+'가 되게 버리세요 (0장이면 건너뛰기)',
+    max:G.hand.length,min:0,
+    valid:function(s){var t=s.reduce(function(a,c){return a+c.v},0);return s.length===0||t===S},
+    live:function(s){var t=s.reduce(function(a,c){return a+c.v},0);return '합 '+t+' / 목표 '+S},
+    okLabel:'확인',skipLabel:'아무것도 버리지 않기'});
+  if(!pick||!pick.length) return;
+  pick.forEach(function(c){ G.hand.splice(G.hand.indexOf(c),1); G.discard.push(c) });
+  toast(pick.length+'장을 버렸습니다 (합 '+S+')');
+};
+ABIL.doctorstrange=async function(){
+  G.pending='strange';
+  toast('다음 응답이 짝수면 뽑기, 홀수면 버리기');
+};
+ABIL.hulk=async function(){
+  var n=G.visiting,f=G.fiefs[n];
+  var targets=[n-1,n+1].filter(function(k){return k>=0&&k<8&&G.fiefs[k].state==='unvisited'&&G.fiefs[k].ruler});
+  if(!targets.length){toast('맞바꿀 이웃 지배자가 없습니다');return}
+  var t;
+  if(targets.length===1) t=targets[0];
+  else t=await chooseOne({title:'헐크',sub:'어느 쪽 지배자와 맞바꿀까요? (지배자가 바뀌면 이 영지의 문양도 바뀝니다)',
+    options:targets.map(function(k){return {v:k,label:k+'번 영지 — '+heroById(G.fiefs[k].ruler).name,img:'assets/heroes/'+G.fiefs[k].ruler+'.jpg'}}),skip:true,skipLabel:'취소'});
+  if(t==null) return;
+  var a=f.ruler; f.ruler=G.fiefs[t].ruler; G.fiefs[t].ruler=a;
+  toast('지배자를 맞바꿨습니다 — 이 영지의 문양: '+SUITS[heroById(f.ruler).suit].icon+' '+SUITS[heroById(f.ruler).suit].ko);
+};
+ABIL.vision=async function(){
+  if(!G.deck.length){toast('덱이 비어 있습니다');return}
+  var top=G.deck[G.deck.length-1];
+  await showInfo({title:'비전',sub:'덱 맨 위 카드를 확인합니다.',html:'<div class="peek">'+cardHTML(top)+'</div>',ok:'손패와 바꾸기'});
+  if(!G.hand.length){toast('손패가 없어 바꾸지 못합니다');return}
+  var pick=await pickHand({title:'비전',sub:'덱 맨 위 '+cardName(top)+' 와 바꿀 손패를 고르세요',max:1,skip:false});
+  if(!pick||!pick.length) return;
+  var c=pick[0];
+  G.hand.splice(G.hand.indexOf(c),1); G.hand.push(top);
+  G.deck[G.deck.length-1]=c;
+  toast(cardName(c)+'를 덱 위로, '+cardName(top)+'을 손으로');
+};
+ABIL.ironman=async function(ctx){
+  var h=rulerHero();
+  if(!h||h.ab==='ironman'){toast('복사할 지배자 능력이 없습니다');return}
+  toast('아이언맨 → '+h.name+'의 능력!');
+  await wait(260);
+  await ABIL[h.ab](ctx);
+};
+ABIL.deadpool=async function(){
+  var did=false;
+  if(G.discard.length&&G.hand.length){
+    var dv=G.discard[G.discard.length-1];
+    var cands=G.hand.filter(function(c){return c.v===dv.v});
+    if(cands.length){
+      var pick=await pickHand({title:'데드풀 · 버림 더미',sub:'버림 더미 맨 위 '+cardName(dv)+' 와 같은 값의 손패를 바꿀까요?',
+        cards:cands,max:1,skip:true,skipLabel:'그만두기'});
+      if(pick&&pick.length){
+        var c=pick[0];
+        G.hand.splice(G.hand.indexOf(c),1);
+        G.discard.pop(); G.discard.push(c); G.hand.push(dv);
+        did=true;
+      }
+    }
+  }
+  if(G.score.length&&G.hand.length){
+    var sv=G.score[G.score.length-1];
+    var cands2=G.hand.filter(function(c){return c.v===sv.v});
+    if(cands2.length){
+      var pick2=await pickHand({title:'데드풀 · 점수 더미',sub:'점수 더미 맨 위 '+cardName(sv)+' 와 같은 값의 손패를 바꿀까요? (점수는 그대로 1장)',
+        cards:cands2,max:1,skip:true,skipLabel:'그만두기'});
+      if(pick2&&pick2.length){
+        var c2=pick2[0];
+        G.hand.splice(G.hand.indexOf(c2),1);
+        G.score.pop(); G.score.push(c2); G.hand.push(sv);
+        did=true;
+      }
+    }
+  }
+  toast(did?'카드를 맞바꿨습니다':'바꿀 수 있는 카드가 없습니다');
+};
+ABIL.professorx=async function(ctx){
+  if(G.deck.length) G.hand.push(G.deck.pop());
+  render(); await wait(140);
+  var slot=ctx&&ctx.slot!=null?ctx.slot:-1;
+  var others=[];
+  G.allies.forEach(function(a,i){ if(i!==slot&&a.exhausted) others.push({a:a,i:i}) });
+  if(!others.length){ toast('다시 세울 동료가 없습니다'); return; }
+  var t=await chooseOne({title:'프로페서 X',sub:'소진된 동료 하나를 다시 세웁니다',
+    options:others.map(function(o){var h=heroById(o.a.sub||o.a.base);return {v:o.i,label:h.name+' 다시 세우기',img:'assets/heroes/'+h.id+'.jpg'}}),skip:true,skipLabel:'그만두기'});
+  if(t==null) return;
+  G.allies[t].exhausted=false;
+  toast(heroById(G.allies[t].sub||G.allies[t].base).name+'을(를) 다시 세웠습니다');
+};
+ABIL.gambit=async function(){
+  var n=G.visiting,f=G.fiefs[n];
+  var targets=[n-2,n-1,n+1,n+2].filter(function(k){return k>=0&&k<8&&G.fiefs[k].state==='unvisited'&&G.fiefs[k].ruler});
+  if(!targets.length){toast('맞바꿀 지배자가 없습니다');return}
+  var t=await chooseOne({title:'갬빗',sub:'2칸 이내의 미방문 지배자와 맞바꿉니다 (이 영지의 문양도 바뀝니다)',
+    options:targets.map(function(k){return {v:k,label:k+'번 영지 — '+heroById(G.fiefs[k].ruler).name,img:'assets/heroes/'+G.fiefs[k].ruler+'.jpg'}}),skip:true,skipLabel:'취소'});
+  if(t==null) return;
+  var a=f.ruler; f.ruler=G.fiefs[t].ruler; G.fiefs[t].ruler=a;
+  toast('지배자를 맞바꿨습니다 — 이 영지의 문양: '+SUITS[heroById(f.ruler).suit].icon+' '+SUITS[heroById(f.ruler).suit].ko);
+};
+
+/* 닥터 스트레인지 후속 */
+async function strangeFollow(card){
+  if(card.v%2===0){
+    if(G.deck.length){ G.hand.push(G.deck.pop()); toast('짝수 응답 — 한 장 뽑았습니다'); }
+    else toast('짝수 응답 — 덱이 비어 뽑지 못합니다');
+  }else{
+    if(!G.hand.length){ toast('홀수 응답 — 버릴 카드가 없습니다'); return; }
+    var pick=await pickHand({title:'닥터 스트레인지',sub:'홀수 응답 — 손에서 한 장을 버립니다',max:1,skip:true,skipLabel:'그만두기'});
+    if(pick&&pick.length){ G.hand.splice(G.hand.indexOf(pick[0]),1); G.discard.push(pick[0]); toast('한 장을 버렸습니다'); }
+  }
+}
+/* =========================================================
+   렌더링
+   ========================================================= */
+function showScreen(id){
+  $$('.screen').forEach(function(s){s.classList.remove('on')});
+  var el=$('#'+id); if(el) el.classList.add('on');
+  window.scrollTo(0,0);
+}
+function render(){
+  if(!G) return;
+  renderTrack(); renderRuler(); renderTable(); renderPiles(); renderAllies(); renderHand(); renderCoach(); renderAction();
+}
+function renderTrack(){
+  var t=$('#track'); if(!t) return; t.innerHTML='';
+  G.fiefs.forEach(function(f){
+    var d=document.createElement('div');
+    d.className='fchip'+(f.state==='friendly'?' friend':'')+(f.state==='lost'?' lost':'')+(G.visiting===f.n?' cur':'');
+    var rh=f.ruler?heroById(f.ruler):null;
+    d.innerHTML='<b>'+f.n+'</b><span class="st">'+'★'.repeat(f.stars)+'</span>';
+    if(rh){ d.style.borderBottom='2px solid '+SUITS[rh.suit].c; }
+    if(f.state==='friendly'){ d.title='아군 · '+f.stars+'★'; }
+    else if(f.state==='lost'){ d.title='실패'; }
+    t.appendChild(d);
+  });
+}
+function renderRuler(){
+  var bar=$('#rulerbar'), h=rulerHero();
+  if(!bar) return;
+  var f=G.visiting!=null?G.fiefs[G.visiting]:null;
+  if(!h||!f){ bar.innerHTML='<div class="rb-mid"><div class="rb-name">영지를 고르세요</div></div>'; return; }
+  var s=SUITS[h.suit], score=G.score.length;
+  bar.innerHTML=
+    '<img class="rb-art" src="assets/heroes/'+h.id+'.jpg" alt="">'+
+    '<div class="rb-mid"><div class="rb-name">'+h.name+' <span style="font-size:9.5px;color:'+s.c+'">'+s.icon+' '+s.ko+'</span></div>'+
+    '<div class="rb-sub">이 영지의 문양 '+s.icon+' '+s.ko+' — 목표 <b style="color:#fff">'+f.n+'</b>점</div></div>'+
+    '<div class="rb-sc'+(score===f.n?' hit':'')+'"><b>'+score+'</b><span>/ '+f.n+'점</span></div>';
+}
+function renderTable(){
+  var stEl=$('#stmtSlot'), rpEl=$('#respSlot'), top=$('#tblTop'), v=$('#verdict');
+  if(!stEl) return;
+  var st=G.statement||(G.last?G.last.stmt:null);
+  var rp=G.response||null;
+  stEl.innerHTML = st? cardHTML(st,(G.statement?'':'ghost')) : '<div class="ph">지배자의 말<br>아직 없음</div>';
+  rpEl.innerHTML = rp? cardHTML(rp) : '<div class="ph">내 응답<br>—</div>';
+  if(rp&&G.statement){ /* resolving */ }
+  var tr=trumpSuit();
+  top.innerHTML='<span>대화 '+(G.dialogues||1)+'</span>'+
+    (G.statement?'<span>응답 차례 · 영지 문양 <b>'+SUITS[tr].icon+'</b></span>':
+      '<span>다음 대화 준비</span>');
+  if(G.last&&G.last.win===true&&!G.statement){ v.className='verdict win'; v.innerHTML='✔ 이겼습니다 — 점수 더미로'; }
+  else if(G.last&&G.last.win===false&&!G.statement){ v.className='verdict lose'; v.innerHTML='✕ 졌습니다 — 버림 더미로'; }
+  else if(G.last&&G.last.win===true&&G.statement){ v.className='verdict win'; v.innerHTML='✔ 이겼습니다 — 점수 더미로'; }
+  else { v.className='verdict'; v.innerHTML=''; }
+}
+function renderPiles(){
+  var d=$('#pileDeck'), ds=$('#pileDisc'), sc=$('#pileScore'), tg=$('#pTarget');
+  if(!d) return;
+  d.innerHTML='덱 <b>'+G.deck.length+'</b>';
+  ds.innerHTML='버림 <b>'+G.discard.length+'</b>';
+  var n=G.visiting!=null?G.visiting:0;
+  sc.innerHTML='점수 <b>'+G.score.length+'</b>/'+n;
+}
+function renderAllies(){
+  var row=$('#allyrow'); if(!row) return; row.innerHTML='';
+  G.allies.forEach(function(a,i){
+    var h=heroById(a.sub||a.base);
+    var el=document.createElement('div');
+    el.className='ally'+(a.exhausted?' exhausted':'')+(a.sub?' sub':'');
+    if(G.phase==='ability'&&!a.exhausted&&!G.usedAbility) el.classList.add('pick');
+    el.innerHTML='<img class="aimg" src="assets/heroes/'+h.id+'.jpg" alt="">'+
+      '<div class="asuit">'+SUITS[h.suit].icon+'</div>'+
+      (a.sub?'<div class="x">교체</div>':'')+
+      '<div class="anm">'+h.name+'</div>'+
+      '<button class="abtn">'+(a.exhausted?'소진됨':'능력')+'</button>';
+    el.querySelector('.abtn').onclick=function(){ openAbility(i) };
+    el.onclick=function(e){ if(e.target.classList.contains('abtn')) return; openAbility(i) };
+    row.appendChild(el);
+  });
+}
+function renderHand(){
+  var el=$('#hand'); if(!el) return; el.innerHTML='';
+  G.hand.forEach(function(c){
+    var cls='', tip='';
+    if(G.phase==='respond'){
+      var legal=isLegal(c), win=legal&&wouldScore(c);
+      if(!legal) cls='dim';
+      else if(G.hint&&win){ cls='win'; tip='<span class="tip">이깁니다</span>'; }
+      else if(G.hint) tip='<span class="tip bad">낮음</span>';
+    }
+    var b=document.createElement('button');
+    b.className='hcard '+cls;
+    b.innerHTML='<img src="assets/dialogue/'+c.s+'-'+c.v+'.jpg" alt="">'+
+      '<span class="num">'+c.v+'</span><span class="suit">'+SUITS[c.s].icon+'</span>'+tip;
+    b.onclick=function(){ playCard(c) };
+    el.appendChild(b);
+  });
+}
+function renderCoach(){
+  var el=$('#coach'), tr=trumpSuit(); if(!el) return;
+  var msg='';
+  if(G.phase==='ability'){
+    msg = G.usedAbility
+      ? '능력을 사용했습니다. <b>진술 공개</b>를 누르면 지배자가 말을 꺼냅니다.'
+      : '① 원하면 동료 능력을 <b>하나</b> 쓴 뒤 <b>진술 공개</b>를 누르세요.';
+  }else if(G.phase==='statement'){
+    msg='지배자가 입을 엽니다…';
+  }else if(G.phase==='respond'){
+    var st=G.statement, same=st?G.hand.filter(function(c){return c.s===st.s}).length:0;
+    if(!st){ msg=''; }
+    else if(same){
+      msg='③ 같은 문양('+SUITS[st.s].icon+' '+SUITS[st.s].ko+')으로만 낼 수 있습니다. '+
+          (st.s===tr?'숫자가 '+st.v+'보다 커야 이깁니다.':SUITS[tr].ko+' '+SUITS[tr].icon+'로 내면 숫자와 상관없이 이깁니다.');
+    }else{
+      msg='③ 같은 문양이 없어 아무 카드나 낼 수 있습니다. '+
+          (st.s===tr?'이 대화는 이길 수 없으니 점수를 아끼세요.':SUITS[tr].ko+' '+SUITS[tr].icon+' 카드면 이깁니다.');
+    }
+  }else if(G.phase==='resolve'){
+    msg='판정 중…';
+  }else if(G.phase==='ended'){
+    msg='방문이 끝났습니다.';
+  }
+  el.innerHTML=msg;
+}
+function renderAction(){
+  var bar=$('#actionbar'); if(!bar) return; bar.innerHTML='';
+  if(G.phase==='ability'){
+    var b=document.createElement('button');
+    b.className='btn primary'; b.innerHTML='진술 공개 ▶';
+    b.onclick=beginDialogue;
+    bar.appendChild(b);
+  }else if(G.phase==='respond'){
+    var bb=document.createElement('button');
+    bb.className='btn ghost'; bb.innerHTML='💡 힌트 '+(G.hint?'켜짐':'꺼짐');
+    bb.onclick=toggleHint; bar.appendChild(bb);
+    var br=document.createElement('button');
+    br.className='btn ghost'; br.innerHTML='📖 룰';
+    br.onclick=function(){openRules(1)}; bar.appendChild(br);
+  }
+}
+
+/* =========================================================
+   대화 흐름
+   ========================================================= */
+function toggleHint(){ G.hint=!G.hint; $('#btnHint').classList.toggle('on',G.hint); renderHand(); save(); }
+
+function openAbility(i){
+  if(G.phase!=='ability'){ toast('지금은 능력을 쓸 수 없습니다'); return; }
+  var a=G.allies[i], h=heroById(a.sub||a.base);
+  if(a.exhausted){ toast('이미 소진된 동료입니다'); return; }
+  if(G.usedAbility){ toast('대화마다 동료 능력은 하나만 쓸 수 있습니다'); return; }
+  var ov=openSheet(
+    '<div class="sh-title">'+h.name+'</div>'+
+    '<div class="sh-sub">이번 대화에서 능력을 사용할까요? (방문마다 다시 쓸 수 있습니다)</div>'+
+    '<div class="ab-hero"><img src="assets/heroes/'+h.id+'.jpg" alt="">'+
+      '<div class="m"><div class="nm">'+h.name+'</div>'+
+      '<div class="su">'+SUITS[h.suit].icon+' '+SUITS[h.suit].ko+(a.sub?' · 교체 중':'')+'</div>'+
+      '<div class="en">'+h.enT+'</div></div></div>'+
+    '<div class="ab-ko">'+h.ko+'</div>'+
+    '<div class="sh-btns"><button class="btn ghost" data-a="no">닫기</button><button class="btn primary" data-a="yes">능력 사용</button></div>');
+  ov.addEventListener('click',function(e){
+    var b=e.target.closest('[data-a]'); if(!b) return;
+    closeSheet(ov);
+    if(b.getAttribute('data-a')==='yes') runAbility(i,h);
+  });
+}
+async function runAbility(i,h){
+  if(busy) return;
+  busy=true;
+  var a=G.allies[i];
+  a.exhausted=true; G.usedAbility=true;
+  sfx('ability'); cutin(h); render();
+  await wait(520);
+  try{ await ABIL[h.ab]({slot:i}); }
+  catch(err){ console.error(err); toast('능력 처리 중 오류가 발생했습니다'); }
+  busy=false; render(); save();
+  if(checkEnd()) return;
+}
+function beginDialogue(){
+  if(G.phase!=='ability'||busy) return;
+  if(!G.deck.length){ endVisit(); return; }
+  busy=true; G.phase='statement'; render();
+  sfx('flip');
+  setTimeout(function(){
+    var c=G.deck.pop();
+    G.statement=c; G.discard.push(c);
+    G.dialogues++;
+    G.last={stmt:c,resp:null,win:null};
+    G.phase='respond'; busy=false;
+    render();
+    var s=$('#stmtSlot'); if(s){ s.classList.remove('flash-card'); void s.offsetWidth; s.classList.add('flash-card'); }
+  },300);
+}
+async function playCard(c){
+  if(G.phase!=='respond'||busy) return;
+  if(G.hand.indexOf(c)<0) return;
+  if(!isLegal(c)){ toast('같은 문양('+SUITS[G.statement.s].ko+')으로 내야 합니다'); return; }
+  busy=true;
+  G.hand.splice(G.hand.indexOf(c),1);
+  G.response=c;
+  var win=wouldScore(c);
+  G.last={stmt:G.statement,resp:c,win:win};
+  G.phase='resolve';
+  if(win){ G.score.push(c); sfx('score'); } else { G.discard.push(c); sfx('fail'); }
+  render();
+  await wait(620);
+  G.statement=null; G.response=null;
+  pulse('#pileScore');
+  if(win) popText('+1');
+  if(G.pending==='strange'){
+    G.pending=null; render();
+    await strangeFollow(c);
+  }
+  busy=false;
+  render(); save();
+  if(checkEnd()) return;
+  G.phase='ability'; G.usedAbility=false;
+  render();
+}
+function checkEnd(){
+  if(G.phase==='ended'||G.phase==='over') return true;
+  if(G.deck.length===0||G.hand.length===0){ endVisit(); return true; }
+  return false;
+}
+
+/* =========================================================
+   방문 종료 / 게임 종료
+   ========================================================= */
+async function endVisit(){
+  if(G.phase==='ended'||G.phase==='over') return;
+  busy=true;
+  G.phase='ended'; render();
+  var n=G.visiting, f=G.fiefs[n], ok=(G.score.length===n);
+  await wait(420);
+  if(ok){ sfx('star'); } else { sfx('lose'); }
+  var html='<div class="res">'+
+    '<div class="stamp">'+(ok?'⭐':'💔')+'</div>'+
+    '<h3>'+(ok?'지배자가 아군이 되었습니다':'대화는 여기서 끝났습니다')+'</h3>'+
+    '<p>'+(ok
+      ? (n+'번 영지 · 목표 '+n+'점을 정확히 채웠습니다. 별 '+f.stars+'개 획득.')
+      : ('목표는 '+n+'점이었지만 점수 더미는 '+G.score.length+'장이었습니다. 이 영지는 실패로 남습니다.'))+'</p>'+
+    '<div class="tally"><div>점수 더미 <b>'+G.score.length+'</b></div><div>목표 <b>'+n+'</b></div></div>'+
+    (G.allies.some(function(a){return a.sub!=null})?'<p style="color:#ffb27a;font-size:11.5px">교체해 온 아군 지배자는 게임에서 제거됩니다.</p>':'')+
+    '</div>';
+  await new Promise(function(resolve){
+    var ov=openSheet(html+'<div class="sh-btns"><button class="btn primary" data-a="next">계속</button></div>');
+    ov.querySelector('[data-a=next]').onclick=function(){ closeSheet(ov); resolve(true) };
+  });
+  if(ok){ f.state='friendly'; }
+  else { f.state='lost'; f.ruler=null; }
+  G.allies.forEach(function(a){
+    if(a.subFief!=null&&G.fiefs[a.subFief]){
+      G.fiefs[a.subFief].ruler=null;
+      G.fiefs[a.subFief].consumed=true;
+    }
+    a.sub=null; a.subFief=null; a.exhausted=false;
+  });
+  G.visiting=null; G.sel=null;
+  G.deck=[];G.hand=[];G.discard=[];G.score=[];
+  G.statement=null;G.response=null;G.last={stmt:null,resp:null,win:null};
+  G.usedAbility=false;G.pending=null;G.dialogues=0;
+  busy=false;
+  save();
+  if(G.fiefs.every(function(x){return x.state!=='unvisited'})) endGame();
+  else goFief();
+}
+function endGame(){
+  G.phase='over'; save();
+  var total=G.fiefs.reduce(function(a,f){return a+(f.state==='friendly'?f.stars:0)},0);
+  var won=total>=G.diff;
+  var medal=total>=20?'🥇':total>=18?'🥈':total>=16?'🥉':'😢';
+  var title=won?(medal+' 승리! '+total+'★'):('아쉽습니다 — '+total+'★');
+  if(won) confetti();
+  sfx(won?'win':'lose');
+  var starsHtml=G.fiefs.map(function(f){
+    return '<span class="s'+(f.state==='friendly'?' on':'')+'">'+f.n+'번 '+'★'.repeat(f.stars)+'</span>';
+  }).join('');
+  var text=won
+    ? ('난이도 '+G.diff+'★ 기준을 넘었습니다. 아군이 된 영지 '+G.fiefs.filter(function(f){return f.state==='friendly'}).length+'곳.')
+    : ('난이도 '+G.diff+'★ 기준에 '+ (G.diff-total) +'★ 부족합니다. 아군 '+G.fiefs.filter(function(f){return f.state==='friendly'}).length+'곳.');
+  var ov=openSheet('<div class="res">'+
+    '<div class="medal">'+medal+'</div>'+
+    '<h3>'+title+'</h3>'+
+    '<p>'+text+'</p>'+
+    '<div class="stars-row">'+starsHtml+'</div>'+
+    '</div>'+
+    '<div class="sh-btns"><button class="btn ghost" data-a="home">홈으로</button><button class="btn primary" data-a="again">다시 하기</button></div>');
+  ov.addEventListener('click',function(e){
+    var b=e.target.closest('[data-a]'); if(!b) return;
+    closeSheet(ov);
+    if(b.getAttribute('data-a')==='home'){ clearSave(); G=null; showScreen('s-home'); updateHomeUI(); }
+    else { newGame(G.mode,G.diff); startFromSetup(); }
+  });
+}
+function goHome(){
+  G=null; showScreen('s-home');
+  updateHomeUI();
+}
+
+/* =========================================================
+   영지 선택 화면
+   ========================================================= */
+function goFief(){
+  G.phase='fief'; G.sel=null;
+  showScreen('s-fief'); renderFiefScreen(); save();
+}
+function renderFiefScreen(){
+  var grid=$('#fiefGrid'); if(!grid) return;
+  grid.innerHTML='';
+  G.fiefs.forEach(function(f){
+    var el=document.createElement('button');
+    el.className='fcard';
+    if(f.state==='friendly') el.classList.add('done');
+    if(f.state==='lost') el.classList.add('done','miss');
+    if(G.sel===f.n) el.classList.add('sel');
+    var h=f.ruler?heroById(f.ruler):null;
+    el.innerHTML='<img src="assets/fiefs/'+f.n+'.jpg" alt="">'+
+      '<div class="fs">'+'★'.repeat(f.stars)+'</div>'+
+      '<div class="fn">'+f.n+'</div>'+
+      (f.state==='friendly'?'<div class="badge">⭐</div>':f.state==='lost'?'<div class="badge">✕</div>':'')+
+      (h?'<div style="position:absolute;right:2px;bottom:2px;font-size:11px;background:rgba(0,0,0,.62);border-radius:4px;padding:0 3px;color:'+SUITS[h.suit].c+'">'+SUITS[h.suit].icon+'</div>':'');
+    if(f.state==='unvisited') el.onclick=function(){ G.sel=f.n; sfx('tap'); renderFiefScreen(); save(); };
+    grid.appendChild(el);
+  });
+  renderSubs();
+  var total=G.fiefs.reduce(function(a,f){return a+(f.state==='friendly'?f.stars:0)},0);
+  $('#fiefSub').textContent='지금 '+total+'★ · 목표 '+G.diff+'★ · '+(G.mode==='intro'?'입문 모드':'전체 영웅 모드');
+  var bv=$('#btnVisit');
+  bv.disabled=(G.sel==null||G.fiefs[G.sel].state!=='unvisited');
+  bv.textContent=G.sel!=null? (G.sel+'번 영지 방문 — 목표 '+G.sel+'점') : '영지를 고르세요';
+  $('#fiefTitle').textContent=G.sel!=null? (G.sel+'번 영지로 갑니다') : '어느 영지를 방문할까요?';
+  var left=[0,1,2,3,4,5,6,7].filter(function(i){return G.fiefs[i].state==='unvisited'}).length;
+  $('#fiefNote').textContent='남은 영지 '+left+'곳 · 아군이 된 지배자는 다음 방문부터 동료 자리를 대신할 수 있습니다';
+}
+function renderSubs(){
+  var list=$('#subList'); if(!list) return;
+  list.innerHTML='';
+  var avail=G.fiefs.filter(function(f){return f.state==='friendly'&&f.ruler});
+  if(!avail.length){
+    list.innerHTML='<div class="sub-empty">아직 아군이 된 지배자가 없습니다.<br>영지를 하나 정복하면 그 지배자가 동료 자리를 대신할 수 있습니다.</div>';
+  }else{
+    avail.forEach(function(f){
+      var h=heroById(f.ruler);
+      var used=G.allies.some(function(a){return a.subFief===f.n});
+      var d=document.createElement('button');
+      d.className='subcard'+(used?' on':'');
+      d.innerHTML='<img src="assets/heroes/'+h.id+'.jpg" alt=""><span>'+h.name+'</span>'+(used?'<div class="on-mark">✔</div>':'');
+      d.onclick=function(){ toggleSub(f.n) };
+      list.appendChild(d);
+    });
+  }
+  var row=$('#slotRow'); row.innerHTML='';
+  G.allies.forEach(function(a,i){
+    var h=heroById(a.sub||a.base);
+    var d=document.createElement('div');
+    d.className='sl'+(a.sub?' filled':'');
+    d.innerHTML='<b style="font-size:9px">'+(a.sub?'교체':'기본')+'</b>'+h.name;
+    row.appendChild(d);
+  });
+}
+function toggleSub(fi){
+  var idx=-1;
+  G.allies.forEach(function(a,i){ if(a.subFief===fi) idx=i });
+  if(idx>=0){ G.allies[idx].sub=null; G.allies[idx].subFief=null; sfx('tap'); renderFiefScreen(); save(); return; }
+  var free=-1;
+  G.allies.forEach(function(a,i){ if(free<0&&a.sub==null) free=i });
+  if(free<0){ toast('동료 자리 4개가 모두 찼습니다. 하나를 빼고 넣으세요'); return; }
+  G.allies[free].sub=G.fiefs[fi].ruler;
+  G.allies[free].subFief=fi;
+  sfx('tap'); renderFiefScreen(); save();
+}
+function startVisit(n){
+  G.visiting=n;
+  G.deck=shuffle(makeDeck());
+  G.hand=[];
+  for(var i=0;i<8&&G.deck.length;i++) G.hand.push(G.deck.pop());
+  G.discard=[];G.score=[];
+  G.statement=null;G.response=null;G.last={stmt:null,resp:null,win:null};
+  G.phase='ability';G.usedAbility=false;G.pending=null;G.dialogues=0;
+  G.allies.forEach(function(a){a.exhausted=false});
+  showScreen('s-game');
+  render(); save();
+}
+
+/* =========================================================
+   룰 가이드
+   ========================================================= */
+var RULES_TAB=0;
+function openRules(tab){
+  RULES_TAB=tab==null?RULES_TAB:tab;
+  $('#rules').classList.remove('hidden');
+  renderRules();
+}
+function closeRules(){ $('#rules').classList.add('hidden'); }
+function renderRules(){
+  $$('#rulesTabs button').forEach(function(b){
+    b.classList.toggle('on',+b.getAttribute('data-tab')===RULES_TAB);
+  });
+  var h='';
+  if(RULES_TAB===0) h=rulesSummary();
+  else if(RULES_TAB===1) h=rulesDialogue();
+  else if(RULES_TAB===2) h=rulesAllies();
+  else h=rulesDex();
+  $('#rulesBody').innerHTML=h;
+  $('#rulesBody').scrollTop=0;
+}
+function rulesSummary(){
+  return ''+
+  '<h3>무엇을 하는 게임인가요?</h3>'+
+  '<p>8개 영지를 차례로 찾아가 지배자와 <b>대화(트릭)</b>를 나누고, 마음을 얻어 <b>아군</b>으로 만드는 혼자 하는 카드 게임입니다. 아군이 된 영지의 <b>별(★)</b>을 모두 합쳐 난이도 기준(16·18·20★)을 넘으면 승리합니다.</p>'+
+  '<h3>한 번의 방문 — 다섯 단계</h3>'+
+  '<ul>'+
+  '<li><b>① 영지 선택</b> — 아직 안 간 영지 하나를 고릅니다. <span class="kw">영지 번호가 곧 목표 점수</span>입니다.</li>'+
+  '<li><b>② 동료 교체(선택)</b> — 아군이 된 지배자를 동료 자리에 임시로 넣습니다.</li>'+
+  '<li><b>③ 대화</b> — 동료 능력(대화마다 1개) → 지배자의 말 공개 → 같은 문양으로 응답 → 이기면 점수.</li>'+
+  '<li><b>④ 판정</b> — 손패나 덱이 비면 방문 종료. <span class="kw">점수 더미 장수 = 영지 번호</span>면 성공!</li>'+
+  '<li><b>⑤ 반복</b> — 8개 영지를 모두 마치면 별을 합산합니다.</li>'+
+  '</ul>'+
+  '<h3>꼭 기억할 세 가지</h3>'+
+  '<ul>'+
+  '<li>점수는 <b>정확히</b> 목표만큼. 한 장이라도 넘치면 그 영지는 실패입니다.</li>'+
+  '<li>방문마다 덱 32장을 새로 섞고 <b>손패 8장</b>으로 시작합니다.</li>'+
+  '<li>방문이 끝나면 소진된 동료는 모두 되살아납니다.</li>'+
+  '</ul>'+
+  '<div class="box"><p><b>별 분포</b> — 0번 ★4 · 1번 ★3 · 2번 ★2 · 3번 ★1 · 4번 ★1 · 5번 ★2 · 6번 ★3 · 7번 ★4<br>'+
+  '가운데 영지(3·4번)는 목표가 낮아 쉽고, 양 끝(0·7번)은 어렵지만 별이 4개입니다.</p></div>';
+}
+function rulesDialogue(){
+  function pair(a,b,txt,ok){
+    return '<div class="ex">'+cardHTML(a)+'<span style="color:#65788e;font-size:10px">vs</span>'+cardHTML(b)+
+      '<span class="'+(ok?'ok':'no')+'" style="flex:1;min-width:0">'+txt+'</span></div>';
+  }
+  return ''+
+  '<h3>대화(트릭)의 기본</h3>'+
+  '<p>지배자가 덱 맨 위 카드를 <b>말</b>로 냅니다. 나는 손패에서 한 장으로 <b>응답</b>합니다.</p>'+
+  '<ul><li>지배자의 말과 <b>같은 문양</b>이 손에 있으면 반드시 그 문양으로 내야 합니다.</li>'+
+  '<li>같은 문양이 없을 때만 아무 카드나 낼 수 있습니다.</li></ul>'+
+  '<h3>이기는 두 가지 방법</h3>'+
+  '<p><b>1. 같은 문양에서 더 높은 숫자.</b></p>'+
+  pair({s:'mask',v:7},{s:'mask',v:8},'이김 — 8 &gt; 7',true)+
+  pair({s:'mask',v:7},{s:'mask',v:3},'짐 — 같은 문양인데 낮음',false)+
+  '<p style="margin-top:10px"><b>2. 영지의 문양으로 응답.</b> 지배자의 말이 <b>영지 문양이 아닐 때</b>, 내 응답이 영지 문양이면 숫자와 상관없이 이깁니다.</p>'+
+  pair({s:'mask',v:7},{s:'fist',v:1},'이김 — 주먹은 이 영지의 문양',true)+
+  pair({s:'mask',v:7},{s:'bolt',v:8},'짐 — 문양도 다르고 주먹도 아님',false)+
+  '<p style="color:#93a5ba;font-size:11px;margin-top:8px">※ 위 예시는 모두 <b>지배자의 말 = 가면 7</b>, <b>이 영지의 문양 = ✊ 주먹</b> 기준입니다.</p>'+
+  '<h3>점수 더미</h3>'+
+  '<p>이긴 응답 카드는 <b>점수 더미</b>, 진 응답 카드는 <b>버림 더미</b>로 갑니다. 방문이 끝났을 때 점수 더미 장수가 영지 번호와 <b>정확히</b> 같아야 그 지배자가 아군이 됩니다.</p>'+
+  '<div class="box"><p><b>초보자 팁</b> — 목표가 작은 영지에서는 일부러 지는 것도 전략입니다. 점수 더미는 목표를 넘으면 안 되니까요.</p></div>';
+}
+function rulesAllies(){
+  return ''+
+  '<h3>동료 능력</h3>'+
+  '<ul><li>능력은 <b>대화마다 최대 1개</b>만 쓸 수 있고, 쓰면 그 동료는 <b>소진</b>(90도 회전)됩니다.</li>'+
+  '<li>소진된 동료는 그 방문이 끝날 때까지 다시 쓸 수 없고, 새 방문이 시작되면 모두 되살아납니다.</li>'+
+  '<li>원판 규칙 그대로, 능력은 <b>할 수 있는 방법이 하나라도 있으면 반드시 끝까지</b> 처리해야 합니다.</li>'+
+  '<li>능력을 쓰고 나서 손패나 덱이 비면 그 자리에서 방문이 끝납니다.</li></ul>'+
+  '<h3>아군 지배자로 교체하기</h3>'+
+  '<ul><li>아군이 된 영지의 지배자는 <b>다음 방문부터</b> 동료 자리 하나를 대신할 수 있습니다.</li>'+
+  '<li>어느 지배자든 어느 동료든 바꿔 넣을 수 있습니다.</li>'+
+  '<li>교체해 온 지배자 카드는 그 방문이 끝나면 <b>게임에서 제거</b>됩니다. 영지의 별은 그대로 남습니다. (한 번 쓰면 사라지는 카드)</li>'+
+  '<li>그래서 어려운 영지(0·7번)에는 교체를 아끼고, 정말 필요할 때 쓰는 편이 좋습니다.</li></ul>'+
+  '<h3>전략 메모</h3>'+
+  '<ul><li>손패 8장 + 덱 24장으로 목표 점수를 정확히 맞춰야 합니다. 이길 대화 수를 미리 세어 두세요.</li>'+
+  '<li>능력으로 <b>덱을 조작</b>(문 나이트·실버 서퍼·비전)하면 다음 말을 예측할 수 있습니다.</li>'+
+  '<li>주먹 문양 영지에서 갬빗·헐크를 쓰면 지배자를 바꿔 <b>영지 문양 자체를 바꿀</b> 수 있습니다.</li>'+
+  '<li>점수 더미 맨 위를 덱으로 되돌리는 진 그레이, 점수 더미에서 카드를 빼는 블랙 위도우는 <b>점수를 깎는</b> 능력입니다.</li></ul>';
+}
+function rulesDex(){
+  var h='<h3>히어로 24명 — 능력 도감</h3><p style="font-size:11.5px;color:#93a5ba">입문 모드에서는 ★표시(엘리트) 카드를 쓰지 않습니다. 전체 영웅 모드에서는 24명이 모두 등장합니다.</p>';
+  ORDER.forEach(function(s){
+    h+='<h3>'+SUITS[s].icon+' '+SUITS[s].ko+'</h3><div class="dex">';
+    HEROES.filter(function(x){return x.suit===s}).forEach(function(x){
+      h+='<div class="d"><img src="assets/heroes/'+x.id+'.jpg" alt="">'+
+        '<div style="min-width:0"><div class="n">'+x.name+(x.role==='elite'?' ★':'')+'</div>'+
+        '<div class="s">'+SUITS[x.suit].ko+(x.role==='ally'?' · 시작 동료':x.role==='ruler'?' · 입문 지배자':' · 엘리트')+'</div>'+
+        '<div class="t">'+x.ko+'</div></div></div>';
+    });
+    h+='</div>';
+  });
+  return h;
+}
+
+/* =========================================================
+   홈
+   ========================================================= */
+var SEL={mode:'intro',diff:16};
+function updateHomeUI(){
+  $$('#modeSeg button').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-mode')===SEL.mode) });
+  $$('#diffSeg button').forEach(function(b){ b.classList.toggle('on',+b.getAttribute('data-diff')===SEL.diff) });
+  var sv=loadSave();
+  $('#btnContinue').style.display=sv?'inline-flex':'none';
+}
+function startFromSetup(){
+  SEL.mode=G.mode; SEL.diff=G.diff;
+  showScreen('s-fief'); renderFiefScreen(); save();
+}
+
+/* =========================================================
+   부트
+   ========================================================= */
+function bind(){
+  $$('#modeSeg button').forEach(function(b){
+    b.onclick=function(){ SEL.mode=b.getAttribute('data-mode'); updateHomeUI(); sfx('tap'); };
+  });
+  $$('#diffSeg button').forEach(function(b){
+    b.onclick=function(){ SEL.diff=+b.getAttribute('data-diff'); updateHomeUI(); sfx('tap'); };
+  });
+  $('#btnStart').onclick=function(){
+    newGame(SEL.mode,SEL.diff);
+    startFromSetup(); sfx('tap');
+  };
+  $('#btnContinue').onclick=function(){
+    var sv=loadSave(); if(!sv){ toast('저장된 게임이 없습니다'); return; }
+    G=sv.G;
+    if(G.phase==='fief'||G.phase==='over'){ if(G.phase==='over'){ newGame(G.mode,G.diff); startFromSetup(); return; } showScreen('s-fief'); renderFiefScreen(); }
+    else { showScreen('s-game'); render(); }
+    $('#btnHint').classList.toggle('on',G.hint!==false);
+    sfx('tap');
+  };
+  $('#btnRulesHome').onclick=function(){ openRules(0) };
+  $('#btnDexHome').onclick=function(){ openRules(3) };
+  $('#btnRules').onclick=function(){ openRules(0) };
+  $('#btnRulesF').onclick=function(){ openRules(0) };
+  $('#btnRulesClose').onclick=closeRules;
+  $$('#rulesTabs button').forEach(function(b){
+    b.onclick=function(){ RULES_TAB=+b.getAttribute('data-tab'); renderRules(); sfx('tap'); };
+  });
+  $('#btnVisit').onclick=function(){
+    if(G.sel==null) return;
+    startVisit(G.sel);
+  };
+  $('#btnHomeF').onclick=function(){ goHome() };
+  $('#btnMenu').onclick=async function(){
+    var yes=await askYesNo('게임을 나갈까요?','진행 상황은 저장됩니다. 홈에서 "이어서 하기"로 돌아올 수 있습니다.','나가기','계속하기');
+    if(yes){ save(); goHome(); }
+  };
+  $('#btnHint').onclick=toggleHint;
+  $('#btnSound').onclick=function(){
+    muted=!muted;
+    $('#btnSound').textContent=muted?'🔇':'🔊';
+    try{ localStorage.setItem('nw_marvel_mute',muted?'1':'0') }catch(e){}
+    if(!muted) sfx('tap');
+  };
+}
+function askYesNo(title,sub,yes,no){
+  return new Promise(function(resolve){
+    var ov=openSheet('<div class="sh-title">'+title+'</div><div class="sh-sub">'+(sub||'')+'</div>'+
+      '<div class="sh-btns"><button class="btn ghost" data-a="no">'+(no||'취소')+'</button><button class="btn primary" data-a="yes">'+(yes||'확인')+'</button></div>');
+    ov.addEventListener('click',function(e){
+      var b=e.target.closest('[data-a]'); if(!b) return;
+      closeSheet(ov); resolve(b.getAttribute('data-a')==='yes');
+    });
+  });
+}
+function boot(){
+  try{ muted=(localStorage.getItem('nw_marvel_mute')==='1') }catch(e){}
+  $('#btnSound').textContent=muted?'🔇':'🔊';
+  bind();
+  updateHomeUI();
+  var sv=loadSave();
+  if(sv&&sv.G&&sv.G.mode){ SEL.mode=sv.G.mode; SEL.diff=sv.G.diff; updateHomeUI(); }
+}
+var __booted=false;function bootOnce(){if(__booted)return;__booted=true;boot()}
+document.addEventListener('DOMContentLoaded',bootOnce);
+if(document.readyState!=='loading') bootOnce();
+})();
+</script>
+</body>
+</html>
