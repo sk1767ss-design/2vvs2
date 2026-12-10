@@ -1151,7 +1151,11 @@ function hostApply(seat,action,p){
       g.setWish(p.rank==null?null:Number(p.rank));
     } else if(action==='dragon'){
       if(!g.pending||g.pending.type!=='dragon'||g.pending.seat!==seat) return false;
-      let t=Number(p.target); const k=(4-seat)%4; if(k) t=(t+k)%4;
+      // 참가자 화면은 자기 자리가 0이 되도록 좌석이 돌아가 있다. 받은 target은 그 화면 기준 좌석이므로
+      // 화면 좌석 → 실제 좌석(s_view + seat)으로 되돌린 뒤 검증한다. 방장(0)은 그대로다.
+      let t=Number(p.target);
+      if(!Number.isInteger(t)) return false;
+      t=((t+seat)%4+4)%4;
       if(t!==(seat+1)%4&&t!==(seat+3)%4) return false;
       g.giveDragon(seat,t,g.pending.cards,g.pending.atEnd);
     } else return false;
@@ -1249,6 +1253,14 @@ function toast(text,ms){
 }
 function rotSeat(s,k){ return (s==null||s<0)?s:(s+k)%4; }
 function rotArr(a,k){ const o=new Array(4); for(let s=0;s<4;s++) o[(s+k)%4]=a[s]; return o; }
+// 이벤트가 가리키는 좌석(말풍선·배너 위치)도 참가자 화면 기준으로 돌린다
+function rotateEvents(evs,viewSeat){
+  const k=(4-viewSeat)%4; if(!k) return evs;
+  return (evs||[]).map(e=>{ const d=(e&&e.d)?Object.assign({},e.d):{};
+    if(d.seat!=null) d.seat=rotSeat(d.seat,k);
+    if(d.to!=null) d.to=rotSeat(d.to,k);
+    return {t:e.t,d:d}; });
+}
 
 // 방장 → 참가자: 내 자리가 0이 되도록 좌석을 돌리고, 남의 손패는 감춘다
 function serializeFor(viewSeat){
@@ -1513,12 +1525,11 @@ const Online={
   broadcast(evs){
     if(!this.active||!this.isHost||!this.ref||!g) return;
     const seq=++this.seq;
-    let evJson='[]';
-    try{ evJson=JSON.stringify(evs||[]); }catch(e){ evJson='[]'; }
     for(const p of this.players){
       if(p.seat==null||p.seat===0) continue;
-      let st=null;
-      try{ st=serializeFor(p.seat); }catch(e){ console.warn(e); continue; }
+      let st=null, evJson='[]';
+      try{ st=serializeFor(p.seat); evJson=JSON.stringify(rotateEvents(evs||[],p.seat)); }
+      catch(e){ console.warn(e); continue; }
       this.ref.child('cast/'+p.clientId).set({seq:seq,json:JSON.stringify(st),ev:evJson,at:Date.now()}).catch(()=>{});
     }
   },
