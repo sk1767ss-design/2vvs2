@@ -309,6 +309,8 @@ button:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
     <div id="lbRoom" hidden>
       <div class="lb-codebox"><span>방 코드</span><b id="lbRoomCode">-----</b><button class="lb-mini" id="lbCopy" type="button">복사</button></div>
       <button class="lb-btn gold" id="lbShare" type="button" style="margin:2px 0 8px">💬 카톡·앱으로 초대장 보내기</button>
+      <input id="tichuShareText" class="hidden" readonly style="width:100%;margin:0 0 8px;padding:8px 10px;border-radius:8px;border:1px dashed #b08a4a;background:#241412;color:#f0dcc0;font:inherit;font-size:12px" value="" />
+      <p class="lb-note hidden" id="tichuMiniNote" style="color:#a7f3d0">피클 앱 안에서 함께 하려면 상단 ⋯ → 공유로 상대방을 먼저 초대해 주세요.</p>
       <ul class="lb-players" id="lbPlayers"></ul>
       <div class="lb-actions"><button class="lb-btn gold" id="lbStart" type="button">대국 시작</button><button class="lb-btn ghost" id="lbLeave" type="button">나가기</button></div>
       <p class="lb-note" id="lbRoomNote"></p>
@@ -1380,7 +1382,7 @@ function applyRemoteInner(st,evs){
   uiFollow();
 }
 
-const Online={
+const OnlineFB={
   active:false,isHost:false,mySeat:0,code:null,db:null,ref:null,
   clientId:'c'+Math.random().toString(36).slice(2,10),
   name:'',players:[],seq:0,lastSeq:0,listeners:[],presRef:null,joinedAt:0,
@@ -1595,25 +1597,7 @@ const Online={
     if(!this.active) return;
     applyRemote(st,evs);
   },
-  startMatch(){
-    if(!this.isHost||!this.active) return;
-    const names=[],ais=[];
-    let ai=0;
-    for(let s=0;s<4;s++){
-      const p=this.players.find(x=>x.seat===s);
-      if(p){ names.push(p.name); ais.push(false); }
-      else { names.push(AI_NAMES[ai%3]); ais.push(true); ai++; }
-    }
-    SEAT_P=buildProfiles(names,ais);
-    let b=0; const biases=[0.3,0,-0.3];
-    for(let s=0;s<4;s++) if(ais[s]) SEAT_P[s].bias=biases[b++%3];
-    const humans=this.players.filter(p=>p.seat!=null).map(p=>p.seat).sort((a,b2)=>a-b2);
-    M={mode:'normal',target:1000,stage:0,handNo:0,teamScore:[0,0],indiv:[0,0,0,0],seats:[0,1,2,3],
-       pair:{1:{hands:0,pts:0},2:{hands:0,pts:0},3:{hands:0,pts:0}},humanSeats:humans};
-    closeLobby();
-    closeModal();
-    newHand();
-  },
+  startMatch(){ startMatchOnline(this); },
   leave(silent){
     if(this.beatTimer){ clearInterval(this.beatTimer); this.beatTimer=null; }
     if(this.hostLost){ clearTimeout(this.hostLost); this.hostLost=null; }
@@ -1629,39 +1613,284 @@ const Online={
     this.players=[]; this.seq=0; this.lastSeq=0; this.mySeat=0;
     if(!silent){ openLobby(); resetLobbyPanels(); }
   },
-  showRoom(){
-    const m=$('lbMain'), r=$('lbRoom');
-    if(m) m.hidden=true;
-    if(r) r.hidden=false;
-    this.renderRoom();
-  },
-  renderRoom(){
-    const box=$('lbRoom'); if(!box||box.hidden) return;
-    const codeEl=$('lbRoomCode'); if(codeEl) codeEl.textContent=this.code||'-----';
-    const ul=$('lbPlayers'); if(!ul) return;
-    const rows=[];
-    let aiN=0;
-    for(let s=0;s<4;s++){
-      const p=this.players.find(x=>x.seat===s);
-      const label=p?p.name:((AI_NAMES[aiN++%3])+' AI');
-      const tags=[];
-      if(p&&p.clientId===this.clientId) tags.push('나');
-      if(s===0) tags.push('방장');
-      if(!p) tags.push('AI');
-      rows.push(`<li class="${p?'on':''}"><span class="lb-seat">${s+1}</span><b>${label}</b>${tags.map(t=>`<i>${t}</i>`).join('')}</li>`);
+  showRoom(){ showOnlineRoom(this); },
+  renderRoom(){ renderOnlineRoom(this); }
+};
+
+// ── 로비 방 화면은 Firebase 판·미니앱 판이 똑같이 쓴다 ────────────────────
+function showOnlineRoom(o){
+  const m=$('lbMain'), r=$('lbRoom');
+  if(m) m.hidden=true;
+  if(r) r.hidden=false;
+  o.renderRoom();
+}
+function renderOnlineRoom(o){
+  const box=$('lbRoom'); if(!box||box.hidden) return;
+  const codeEl=$('lbRoomCode'); if(codeEl) codeEl.textContent=o.code||'-----';
+  const ul=$('lbPlayers'); if(!ul) return;
+  const rows=[];
+  let aiN=0;
+  for(let s=0;s<4;s++){
+    const p=o.players.find(x=>x.seat===s);
+    const label=p?p.name:((AI_NAMES[aiN++%3])+' AI');
+    const tags=[];
+    if(p&&p.clientId===o.clientId) tags.push('나');
+    if(s===0) tags.push('방장');
+    if(!p) tags.push('AI');
+    rows.push(`<li class="${p?'on':''}"><span class="lb-seat">${s+1}</span><b>${label}</b>${tags.map(t=>`<i>${t}</i>`).join('')}</li>`);
+  }
+  ul.innerHTML=rows.join('');
+  const me=o.players.find(p=>p.clientId===o.clientId);
+  const startBtn=$('lbStart');
+  if(startBtn) startBtn.hidden=!o.isHost;
+  const note=$('lbRoomNote');
+  if(note){
+    if(o.isHost) note.textContent=tichuMiniEnv()
+      ? '방 코드를 친구에게 보내면 피클 앱에서 바로 들어옵니다. 빈자리는 AI가 채웁니다.'
+      : '빈자리는 AI가 채웁니다. 코드를 친구에게 알려 주세요.';
+    else if(me&&me.seat!=null) note.textContent='좌석 '+(me.seat+1)+' 배정 완료 · 방장이 시작하면 자동으로 열립니다.';
+    else note.textContent='입장 중…';
+  }
+}
+function startMatchOnline(o){
+  if(!o.isHost||!o.active) return;
+  const names=[],ais=[];
+  let ai=0;
+  for(let s=0;s<4;s++){
+    const p=o.players.find(x=>x.seat===s);
+    if(p){ names.push(p.name); ais.push(false); }
+    else { names.push(AI_NAMES[ai%3]); ais.push(true); ai++; }
+  }
+  SEAT_P=buildProfiles(names,ais);
+  let b=0; const biases=[0.3,0,-0.3];
+  for(let s=0;s<4;s++) if(ais[s]) SEAT_P[s].bias=biases[b++%3];
+  const humans=o.players.filter(p=>p.seat!=null).map(p=>p.seat).sort((a,b2)=>a-b2);
+  M={mode:'normal',target:1000,stage:0,handNo:0,teamScore:[0,0],indiv:[0,0,0,0],seats:[0,1,2,3],
+     pair:{1:{hands:0,pts:0},2:{hands:0,pts:0},3:{hands:0,pts:0}},humanSeats:humans};
+  closeLobby();
+  closeModal();
+  newHand();
+}
+
+// ── 미니앱(피클 앱) 릴레이 판 ──────────────────────────────────────────────
+// 피클 앱 안에서는 게임이 srcdoc(about:srcdoc) iframe 에서 돌아 외부망이 막힌다.
+// 부모 런처의 API 브릿지로 미니앱 백엔드의 릴레이 방에 붙어 450ms 폴링으로
+// 방장↔참가자 메시지를 주고받는다. 일반 웹 주소에서는 기존 Firebase 그대로.
+function tichuMiniEnv(){
+  try{ return window.parent!==window && String(window.location.protocol)==='about:'; }catch(e){ return false; }
+}
+// 기기·탭마다 따로 있는 sessionStorage 에 식별자를 둔다 (같은 계정 두 기기가 다른 참가자로 잡힌다).
+function tichuClientId(){
+  let c=null;
+  try{ c=sessionStorage.getItem('tichu_cid'); }catch(e){}
+  if(!c){ c='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); try{ sessionStorage.setItem('tichu_cid',c); }catch(e){} }
+  return c;
+}
+let tichuApiSeq=0, tichuApiDirectMode=false;
+function tichuApiDirect(method,path,body){
+  const opt={method:method,headers:{'Content-Type':'application/json'},cache:'no-store'};
+  if(method!=='GET') opt.body=JSON.stringify(body||{});
+  return fetch(path,opt).then(res=>res.text().then(text=>{
+    let data=null; try{ data=text?JSON.parse(text):null; }catch(e){ data={raw:text}; }
+    return {ok:res.ok,status:res.status,data:data};
+  }));
+}
+function tichuApiBridge(method,path,body){
+  return new Promise((resolve,reject)=>{
+    const reqId='t'+(++tichuApiSeq)+Math.random().toString(36).slice(2,6);
+    let done=false;
+    const timer=setTimeout(()=>{ if(done) return; done=true; window.removeEventListener('message',onMsg); reject(new Error('bridge_timeout')); },2500);
+    function onMsg(ev){
+      const d=ev.data;
+      if(!d||d.__miniApiRes!==true||d.reqId!==reqId||done) return;
+      done=true; clearTimeout(timer); window.removeEventListener('message',onMsg);
+      resolve({ok:!!d.ok,status:d.status||0,data:d.data});
     }
-    ul.innerHTML=rows.join('');
-    const me=this.players.find(p=>p.clientId===this.clientId);
-    const startBtn=$('lbStart');
-    if(startBtn) startBtn.hidden=!this.isHost;
-    const note=$('lbRoomNote');
-    if(note){
-      if(this.isHost) note.textContent='빈자리는 AI가 채웁니다. 코드를 친구에게 알려 주세요.';
-      else if(me&&me.seat!=null) note.textContent='좌석 '+(me.seat+1)+' 배정 완료 · 방장이 시작하면 자동으로 열립니다.';
-      else note.textContent='입장 중…';
+    window.addEventListener('message',onMsg);
+    try{ window.parent.postMessage({__miniApi:true,reqId:reqId,method:method,path:path,body:body||null},'*'); }
+    catch(err){ done=true; clearTimeout(timer); window.removeEventListener('message',onMsg); reject(err); }
+  });
+}
+function tichuApi(method,path,body){
+  if(tichuApiDirectMode) return tichuApiDirect(method,path,body);
+  return tichuApiBridge(method,path,body).catch(()=>tichuApiDirect(method,path,body).then(res=>{ tichuApiDirectMode=true; return res; }));
+}
+
+function tichuStopPoll(o){ if(o.timer){ clearInterval(o.timer); o.timer=null; } }
+function tichuStartPoll(o){ tichuStopPoll(o); o.timer=setInterval(()=>tichuPollOnce(o),450); setTimeout(()=>tichuPollOnce(o),60); }
+function tichuPush(o,patch){
+  if(!o.active||!o.isHost||!o.code) return;
+  tichuApi('POST','api/relay/push',Object.assign({code:o.code,role:'host',clientId:o.clientId},patch)).catch(()=>{});
+}
+function tichuRoomClosed(o){
+  const host=o.isHost;
+  o.dead=true; tichuStopPoll(o);
+  o.active=false; o.isHost=false; o.code=null; o.players=[];
+  toast(host?'방이 만료되어 닫혔습니다.':'방장이 방을 닫았거나 방이 만료됐습니다.');
+  openLobby(); resetLobbyPanels();
+}
+function tichuPollOnce(o){
+  if(o.busy||o.dead||!o.code||!o.active) return;
+  o.busy=true;
+  const room=o.code, isHost=o.isHost;
+  (async()=>{
+    try{
+      const res=await tichuApi('GET','api/relay/poll?code='+encodeURIComponent(room)
+        +'&role='+(isHost?'host':'guest')+'&clientId='+encodeURIComponent(o.clientId)+'&since='+o.since);
+      if(room!==o.code||o.dead) return;
+      if(!res||res.status===404){ tichuRoomClosed(o); return; }
+      if(res.status===410){
+        o.dead=true; tichuStopPoll(o); o.active=false; o.isHost=false; o.code=null;
+        toast('방에서 나갔습니다.'); openLobby(); resetLobbyPanels(); return;
+      }
+      if(!res.ok) return;
+      const d=res.data||{};
+      (d.msgs||[]).forEach(item=>{
+        if(!item) return;
+        if(item.id) o.since=Math.max(o.since,item.id);
+        const m=item.m; if(!m) return;
+        if(isHost){
+          if(m.__left){ tichuGone(o,item.from); return; }
+          if(m.a) tichuHostAction(o,item.from,m.a,m.p);
+        }else{
+          tichuOnCast(o,m);
+        }
+      });
+      if(isHost){
+        (d.joins||[]).forEach(j=>tichuOnJoin(o,j));
+        (d.gone||[]).forEach(x=>{ if(x&&x.clientId) tichuGone(o,x.clientId); });
+      }else{
+        if(d.rejected){ toast('방이 가득 찼습니다.'); o.leave(); return; }
+        if(typeof d.seat==='number'&&d.seat!==o.mySeat){ o.mySeat=d.seat; o.renderRoom(); toast('좌석 '+(d.seat+1)+' 배정 완료'); }
+        if(Array.isArray(d.players)&&d.players.length) tichuSetPlayers(o,d.players);
+        const ago=Number(d.hostAgo||0);
+        if(ago>45){
+          if(!o.hostLost){ o.hostLost=true; toast('방장의 연결이 끊어졌습니다.'); }
+          if(ago>90) o.leave();
+        }else if(o.hostLost){ o.hostLost=false; toast('방장과 다시 연결되었습니다.'); }
+      }
+    }catch(e){}finally{ o.busy=false; }
+  })();
+}
+function tichuOnJoin(o,j){
+  const cid=j&&j.clientId;
+  if(!cid||!o.isHost||!o.active) return;
+  const ex=o.players.find(p=>p.clientId===cid);
+  if(ex&&ex.seat!=null){ tichuPush(o,{assigns:[{clientId:cid,seat:ex.seat}]}); return; }
+  const free=[1,2,3].find(s=>!o.players.some(p=>p.seat===s));
+  if(free==null){ tichuPush(o,{rejects:[{clientId:cid,reason:'full'}]}); toast('자리가 없어 입장을 거절했습니다'); return; }
+  const p={seat:free,name:(j.name||('플레이어'+(free+1))).slice(0,12),clientId:cid};
+  o.players=o.players.filter(x=>x.clientId!==cid).concat([p])
+    .sort((a,b)=>(a.seat==null?9:a.seat)-(b.seat==null?9:b.seat));
+  o.renderRoom();
+  tichuPush(o,{assigns:[{clientId:cid,seat:free}],players:o.players});
+  toast(p.name+' 님이 입장했습니다 (좌석 '+(free+1)+')');
+}
+function tichuGone(o,cid){
+  if(!cid||!o.isHost) return;
+  const gone=o.players.find(p=>p.clientId===cid);
+  if(!gone) return;
+  o.players=o.players.filter(p=>p.clientId!==cid);
+  o.renderRoom();
+  tichuPush(o,{players:o.players});
+  toast(gone.name+' 님이 나갔습니다');
+}
+function tichuHostAction(o,from,action,payload){
+  if(!o.isHost||!o.active) return;
+  const p=o.players.find(x=>x.clientId===from&&x.seat!=null);
+  if(!p) return;
+  if(hostApply(p.seat,action,payload||{})) afterStateChange();
+}
+function tichuOnCast(o,m){
+  if(!m||!m.json) return;
+  if(m.seq&&m.seq<=o.lastSeq) return;
+  o.lastSeq=m.seq||o.lastSeq;
+  let st=null,evs=[];
+  try{ st=JSON.parse(m.json); }catch(e){ return; }
+  try{ evs=m.ev?JSON.parse(m.ev):[]; }catch(e){ evs=[]; }
+  if(!st||!o.active) return;
+  applyRemote(st,evs);
+}
+function tichuSetPlayers(o,list){
+  if(!list||!list.length) return;
+  const arr=list.map(p=>Object.assign({},p));
+  const mine=o.players.find(p=>p.clientId===o.clientId);
+  if(mine&&mine.seat==null&&!arr.some(p=>p.clientId===o.clientId)) arr.push(mine);
+  o.players=arr.filter(p=>p&&p.clientId).sort((a,b)=>(a.seat==null?9:a.seat)-(b.seat==null?9:b.seat));
+  o.renderRoom();
+}
+
+const OnlineMini={
+  active:false,isHost:false,mySeat:0,code:null,players:[],seq:0,lastSeq:0,
+  clientId:tichuClientId(),name:'',since:0,busy:false,timer:null,dead:false,hostLost:false,joinedAt:0,
+  async createRoom(){
+    if(this.active) this.leave(true);
+    this.dead=false; this.since=0; this.hostLost=false; this.busy=false;
+    toast('방을 만드는 중…');
+    let res=null;
+    try{ res=await tichuApi('POST','api/relay/host',{game:'tichu',clientId:this.clientId,hostName:this.name||'방장'}); }
+    catch(e){ res=null; }
+    const d=(res&&res.data)||{};
+    if(!res||!res.ok||!d.code){ toast('방을 만들지 못했습니다. 연결을 확인해 주세요.'); return; }
+    this.active=true; this.isHost=true; this.mySeat=0; this.code=d.code; this.seq=0; this.lastSeq=0;
+    this.players=[{seat:0,name:this.name||'방장',clientId:this.clientId}];
+    this.showRoom();
+    toast('방을 만들었습니다 · 코드 '+this.code);
+    tichuPush(this,{players:this.players});
+    tichuStartPoll(this);
+  },
+  async joinRoom(raw){
+    const code=(raw||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(code.length<4){ toast('방 코드를 입력해 주세요.'); return; }
+    if(this.active) this.leave(true);
+    this.dead=false; this.since=0; this.hostLost=false; this.busy=false;
+    let res=null;
+    try{ res=await tichuApi('POST','api/relay/join',{game:'tichu',code:code,clientId:this.clientId,name:this.name||'참가자'}); }
+    catch(e){ res=null; }
+    const d=(res&&res.data)||{};
+    if(!res||res.status===404||d.error==='not_found'){ toast('방을 찾을 수 없습니다. 코드('+code+')를 확인해 주세요.'); return; }
+    if(res.status===409||d.error==='full'){ toast('방이 가득 찼습니다.'); return; }
+    if(!res.ok){ toast('방 참가에 실패했습니다. 잠시 후 다시 시도해 주세요.'); return; }
+    this.active=true; this.isHost=false; this.code=code; this.mySeat=0; this.joinedAt=Date.now();
+    this.players=(d.players||[]).map(p=>({seat:p.seat,name:p.name,clientId:p.clientId}));
+    if(!this.players.some(p=>p.clientId===this.clientId)) this.players.push({seat:null,name:this.name||'참가자',clientId:this.clientId});
+    this.players.sort((a,b)=>(a.seat==null?9:a.seat)-(b.seat==null?9:b.seat));
+    this.showRoom();
+    toast('방('+code+')에 참가했습니다');
+    tichuStartPoll(this);
+  },
+  leave(silent){
+    const wasActive=this.active, code=this.code;
+    tichuStopPoll(this);
+    if(wasActive&&code) tichuApi('POST','api/relay/leave',{code:code,clientId:this.clientId}).catch(()=>{});
+    this.active=false; this.isHost=false; this.code=null; this.players=[];
+    this.seq=0; this.lastSeq=0; this.mySeat=0; this.since=0; this.hostLost=false; this.dead=true; this.busy=false;
+    if(!silent){ openLobby(); resetLobbyPanels(); }
+  },
+  showRoom(){ showOnlineRoom(this); },
+  renderRoom(){ renderOnlineRoom(this); },
+  startMatch(){ startMatchOnline(this); },
+  send(action,payload){
+    if(!this.active||this.isHost||!this.code) return;
+    tichuApi('POST','api/relay/push',{code:this.code,role:'guest',clientId:this.clientId,m:{a:action,p:payload||{}}})
+      .catch(()=>toast('서버로 보내지 못했습니다.'));
+  },
+  broadcast(evs){
+    if(!this.active||!this.isHost||!this.code||!g) return;
+    const seq=++this.seq;
+    for(const p of this.players){
+      if(p.seat==null||p.seat===0||!p.clientId) continue;
+      let st=null, evJson='[]';
+      try{ st=serializeFor(p.seat); evJson=JSON.stringify(rotateEvents(evs||[],p.seat)); }
+      catch(e){ console.warn(e); continue; }
+      tichuApi('POST','api/relay/push',{code:this.code,role:'host',clientId:this.clientId,to:p.clientId,
+        m:{seq:seq,json:JSON.stringify(st),ev:evJson}}).catch(()=>{});
     }
   }
 };
+
+// 미니앱에서는 폴링 릴레이, 일반 웹에서는 Firebase
+const Online = tichuMiniEnv() ? OnlineMini : OnlineFB;
 
 function resetLobbyPanels(){
   const m=$('lbMain'), r=$('lbRoom');
@@ -1690,24 +1919,47 @@ function bootLobby(){
       toast('코드를 길게 눌러 복사하세요');
     }
   };
+  function tichuInviteText(){
+    const c=Online.code||'';
+    if(tichuMiniEnv()) return '🀄 티츄 초대 · 방 코드 '+c+'\n'
+      + "피클 앱에서 'AI 보드게임' → 티츄 AI 대전을 열고 '방 코드'에 이 코드를 넣어 주세요.";
+    return '티츄 한 판? 방 코드 '+c+'\nhttps://sk1767ss-design.github.io/2vvs2/games/tichu-ai/?room='+encodeURIComponent(c);
+  }
+  function tichuShowShareBox(text,select){
+    const box=$('tichuShareText'); if(!box) return;
+    box.value=String(text||'').replace(/\s*\n+\s*/g,' · ');
+    box.classList.remove('hidden');
+    const pick=()=>{ try{ box.focus(); box.select(); box.setSelectionRange(0,box.value.length); }catch(e){} };
+    box.onclick=pick; box.onfocus=pick;
+    if(select) pick();
+  }
   $('lbShare').onclick=async()=>{
     const c=Online.code||'';
     if(!c){ toast('방 코드가 아직 없습니다.'); return; }
-    const url='https://sk1767ss-design.github.io/2vvs2/games/tichu-ai/?room='+encodeURIComponent(c);
-    const text='티츄 한 판? 방 코드 '+c;
+    const text=tichuInviteText();
+    const url=tichuMiniEnv()?'':('https://sk1767ss-design.github.io/2vvs2/games/tichu-ai/?room='+encodeURIComponent(c));
+    let sharePromise=null;
     if(navigator.share){
-      try{
-        const res=await Promise.race([navigator.share({title:'티츄 초대',text:text,url:url}).then(()=>'done').catch(e=>(e&&e.name==='AbortError')?'abort':'fail'),new Promise(r=>setTimeout(()=>r('timeout'),1200))]);
-        if(res==='done'){ toast('초대장을 보냈습니다.'); return; }
-        if(res==='abort') return;
-      }catch(e){}
+      try{ sharePromise=url?navigator.share({title:'티츄 초대',text:text,url:url}):navigator.share({title:'티츄 초대',text:text}); }
+      catch(e){ sharePromise=null; }
     }
-    const payload=text+'\n'+url;
-    try{ await navigator.clipboard.writeText(payload); toast('초대 링크를 복사했습니다. 카톡에 붙여넣으세요.'); }
+    // 공유 시트가 뜨지 않는 화면에서도 바로 쓸 수 있게 초대 문구를 먼저 보여 준다.
+    tichuShowShareBox(text,false);
+    let res='none';
+    if(sharePromise){
+      try{ res=await Promise.race([sharePromise.then(()=>'done').catch(e=>(e&&e.name==='AbortError')?'abort':'fail'),new Promise(r=>setTimeout(()=>r('timeout'),1500))]); }
+      catch(e){ res='fail'; }
+    }
+    if(res==='done'){ toast('초대장을 보냈습니다.'); return; }
+    if(res==='abort') return;
+    let ok=false;
+    try{ await navigator.clipboard.writeText(text); ok=true; }
     catch(e){
-      try{ const t=document.createElement('textarea'); t.value=payload; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast('초대 링크를 복사했습니다. 카톡에 붙여넣으세요.'); }
-      catch(_){ toast('초대 링크: '+url); }
+      try{ const t=document.createElement('textarea'); t.value=text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); ok=true; }
+      catch(_){ ok=false; }
     }
+    if(!ok) tichuShowShareBox(text,true);
+    toast(ok?'초대 문구를 복사했습니다 · 카톡에 붙여넣으세요':'아래 문구를 길게 눌러 복사해 주세요',4200);
   };
   $('lbLeave').onclick=()=>Online.leave();
   $('lbStart').onclick=()=>Online.startMatch();
@@ -1716,9 +1968,13 @@ function bootLobby(){
     if(q){ const f=$('lbCode'); if(f) f.value=q.trim().toUpperCase(); toast('초대 링크로 접속했습니다 · \'참가\'를 눌러 주세요.'); }
   }catch(e){}
   const note=$('lbNote');
-  if(note) note.textContent=(typeof firebase==='undefined')
-    ? '지금 화면은 앱 안 미리보기라 온라인 연결이 되지 않습니다. 브라우저에서 https://sk1767ss-design.github.io/2vvs2/games/tichu-ai/ 를 열면 온라인 대전이 됩니다.'
-    : '온라인은 같은 방 코드를 넣은 친구와 함께, 빈자리는 AI가 채웁니다.';
+  if(note) note.textContent=tichuMiniEnv()
+    ? '피클 앱 안에서도 온라인 대전이 됩니다. 같은 방 코드를 넣은 친구와 함께, 빈자리는 AI가 채웁니다.'
+    : (typeof firebase==='undefined')
+      ? '지금 화면은 앱 안 미리보기라 온라인 연결이 되지 않습니다. 브라우저에서 https://sk1767ss-design.github.io/2vvs2/games/tichu-ai/ 를 열면 온라인 대전이 됩니다.'
+      : '온라인은 같은 방 코드를 넣은 친구와 함께, 빈자리는 AI가 채웁니다.';
+  const miniNote=$('tichuMiniNote');
+  if(miniNote) miniNote.classList.toggle('hidden', !tichuMiniEnv());
 }
 window.__T={get g(){return g;},get M(){return M;},get ui(){return ui;},Online:Online,render:()=>render(),showResult:()=>showResult(),uiFollow:()=>uiFollow(),showPending:()=>showPending(),closeModal:()=>closeModal(),hostApply:hostApply,afterStateChange:afterStateChange,applyRemote:applyRemote,serializeFor:serializeFor,restoreState:restoreState,toast:toast};
 

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>미니앱 릴레이 시뮬레이터</title>
+<style>
+  body { margin:0; background:#111; color:#eee; font-family:system-ui,sans-serif; }
+  iframe { position:absolute; top:0; width:430px; height:640px; border:1px solid #555; background:#000; }
+  #a { left:0; } #b { left:434px; }
+  #bar { position:fixed; left:0; right:0; bottom:0; background:#1c1c1c; border-top:1px solid #444; padding:8px; z-index:50; }
+  #bar button { font-size:12px; padding:6px 9px; margin:0 5px 5px 0; }
+  #log { white-space:pre-wrap; font-size:11px; max-height:100px; overflow:auto; color:#9fe8c4; }
+  #err { color:#ff9a9a; }
+</style>
+</head>
+<body>
+<iframe id="a"></iframe>
+<iframe id="b"></iframe>
+<div id="bar">
+  <button id="btnHost" type="button">① A 방 만들기</button>
+  <button id="btnJoin" type="button">② B 참가</button>
+  <button id="btnStart" type="button">③ A 대국 시작</button>
+  <button id="btnAct" type="button">④ B 첫 수</button>
+  <button id="btnAct2" type="button">⑤ B 다음 수</button>
+  <button id="btnHostAct" type="button">⑥ A 결정</button>
+  <button id="btnDump" type="button">⑦ 상태</button>
+  <div id="log">준비 중…</div>
+  <div id="err"></div>
+</div>
+<script>
+(function () {
+  var GAME = new URLSearchParams(location.search).get('g') || 'skullking';
+  var A = document.getElementById('a'), B = document.getElementById('b');
+  var logEl = document.getElementById('log'), errEl = document.getElementById('err');
+  var errors = [], warns = [];
+  function log(m) { logEl.textContent = typeof m === 'string' ? m : JSON.stringify(m, null, 1); }
+  function err(m) { errors.push(m); errEl.textContent = errors.slice(-4).join('\n'); }
+
+  // ── 미니앱 백엔드(app.py)의 릴레이 프로토콜을 그대로 흉내내는 가짜 서버 ──
+  var rooms = Object.create(null);
+  function mkCode() { var a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', s = ''; for (var i = 0; i < 6; i++) s += a[(Math.random() * a.length) | 0]; return s; }
+  function tokOf(user, client) { return 'T' + user + '_' + client; }
+  function seatOfClient(r, client) { for (var k in r.seats) if (r.seats[k].client === client) return r.seats[k]; return null; }
+  function pushMsg(r, dir, frm, to, m) {
+    r.seq += 1;
+    r.msgs.push({ id: r.seq, dir: dir, frm: frm || '', to: to || '', body: JSON.stringify(m) });
+    return r.seq;
+  }
+  function reply(src, id, res) {
+    try { src.postMessage({ __miniApiRes: true, reqId: id, ok: res.status >= 200 && res.status < 300, status: res.status, data: res.data }, '*'); } catch (e) {}
+  }
+  function api(method, path, body, user) {
+    var u = new URL(path, location.origin), p = u.pathname, q = u.searchParams;
+    var now = Date.now() / 1000;
+    body = body || {};
+    if (p.indexOf('/api/relay/host') >= 0) {
+      var code = String(body.code || '').toUpperCase();
+      if (!code || rooms[code]) code = mkCode();
+      var r = { code: code, game: body.game, hostTok: tokOf(user, body.clientId), hostName: body.hostName || '방장', seats: Object.create(null), msgs: [], seq: 0, hostSeen: now };
+      rooms[code] = r;
+      return { status: 200, data: { ok: true, code: code, token: r.hostTok, seat: 0, game: body.game, settings: {} } };
+    }
+    if (p.indexOf('/api/relay/join') >= 0) {
+      var c2 = String(body.code || '').toUpperCase(), r2 = rooms[c2];
+      if (!r2 || (body.game && r2.game !== body.game)) return { status: 404, data: { ok: false, error: 'not_found' } };
+      var tk = tokOf(user, body.clientId);
+      if (r2.hostTok === tk) return { status: 200, data: { ok: true, code: c2, token: tk, seat: 0, host: true } };
+      var ex = r2.seats[tk];
+      if (ex) return { status: 200, data: { ok: true, code: c2, token: tk, seat: ex.seat, rejected: ex.rejected } };
+      var limit = r2.game === 'tichu' ? 3 : 7;
+      if (Object.keys(r2.seats).length >= limit) return { status: 409, data: { ok: false, error: 'full' } };
+      r2.seats[tk] = { tok: tk, client: body.clientId, name: body.name || '플레이어', seat: null, rejected: '', at: now, seen: now };
+      return { status: 200, data: { ok: true, code: c2, token: tk, seat: null, waiting: true } };
+    }
+    if (p.indexOf('/api/relay/poll') >= 0) {
+      var c3 = q.get('code'), r3 = rooms[c3];
+      if (!r3) return { status: 404, data: { ok: false, error: 'closed' } };
+      var tk3 = tokOf(user, q.get('clientId')), since = Number(q.get('since') || 0);
+      if (q.get('role') === 'host') {
+        if (r3.hostTok !== tk3) return { status: 403, data: { ok: false, error: 'not_host' } };
+        r3.hostSeen = now;
+        var msgs = r3.msgs.filter(function (m) { return m.dir === 'tohost' && m.id > since; }).slice(0, 80)
+          .map(function (m) { return { id: m.id, from: m.frm, m: JSON.parse(m.body) }; });
+        var joins = Object.keys(r3.seats).map(function (k) { return r3.seats[k]; })
+          .filter(function (s) { return s.seat == null && !s.rejected; })
+          .map(function (s) { return { clientId: s.client, name: s.name, at: s.at }; });
+        var players = [{ clientId: '', name: r3.hostName, seat: 0, isHost: true }].concat(
+          Object.keys(r3.seats).map(function (k) { var s = r3.seats[k]; return { clientId: s.client, name: s.name, seat: s.seat, isHost: false }; }));
+        return { status: 200, data: { ok: true, code: c3, role: 'host', now: now, msgs: msgs, joins: joins, gone: [], players: players, lobbyRev: 0 } };
+      }
+      var s3 = r3.seats[tk3];
+      if (!s3) return { status: 410, data: { ok: false, error: 'removed' } };
+      s3.seen = now;
+      var gm = r3.msgs.filter(function (m) { return m.dir === 'toguest' && m.to === tk3 && m.id > since; }).slice(0, 80)
+        .map(function (m) { return { id: m.id, m: JSON.parse(m.body) }; });
+      var pl = Object.keys(r3.seats).map(function (k) { var s = r3.seats[k]; return { clientId: s.client, name: s.name, seat: s.seat, isHost: false }; });
+      return { status: 200, data: { ok: true, code: c3, role: 'guest', now: now, msgs: gm, seat: s3.seat, rejected: s3.rejected, players: pl, hostAgo: Math.max(0, now - r3.hostSeen) } };
+    }
+    if (p.indexOf('/api/relay/push') >= 0) {
+      var c4 = String(body.code || '').toUpperCase(), r4 = rooms[c4];
+      if (!r4) return { status: 404, data: { ok: false, error: 'closed' } };
+      var tk4 = tokOf(user, body.clientId);
+      if (body.role === 'host') {
+        if (r4.hostTok !== tk4) return { status: 403, data: { ok: false, error: 'not_host' } };
+        (body.assigns || []).forEach(function (a) {
+          var s = seatOfClient(r4, a.clientId);
+          if (s && typeof a.seat === 'number') { s.seat = a.seat; s.rejected = ''; s.seen = Date.now() / 1000; }
+        });
+        (body.rejects || []).forEach(function (x) {
+          var s = seatOfClient(r4, x.clientId);
+          if (s) { s.seat = null; s.rejected = x.reason || 'full'; }
+        });
+        (body.kicks || []).forEach(function (c) {
+          var s = seatOfClient(r4, c);
+          if (s) { delete r4.seats[s.tok]; }
+        });
+        var sent = 0;
+        if (body.m !== undefined && body.m !== null) {
+          if (body.to === 'all') {
+            Object.keys(r4.seats).forEach(function (k) { if (!r4.seats[k].rejected) { pushMsg(r4, 'toguest', '', k, body.m); sent += 1; } });
+          } else if (body.to) {
+            var st = seatOfClient(r4, body.to);
+            if (st) { pushMsg(r4, 'toguest', '', st.tok, body.m); sent = 1; }
+          }
+        }
+        r4.hostSeen = now;
+        return { status: 200, data: { ok: true, sent: sent } };
+      }
+      var sg = r4.seats[tk4];
+      if (!sg) return { status: 410, data: { ok: false, error: 'removed' } };
+      if (body.m !== undefined && body.m !== null) pushMsg(r4, 'tohost', body.clientId, '', body.m);
+      sg.seen = now;
+      return { status: 200, data: { ok: true } };
+    }
+    if (p.indexOf('/api/relay/leave') >= 0) {
+      var c5 = String(body.code || '').toUpperCase(), r5 = rooms[c5];
+      if (!r5) return { status: 200, data: { ok: true, closed: true } };
+      var tk5 = tokOf(user, body.clientId);
+      if (r5.hostTok === tk5) { delete rooms[c5]; return { status: 200, data: { ok: true, closed: true } }; }
+      delete r5.seats[tk5];
+      pushMsg(r5, 'tohost', body.clientId, '', { __left: true });
+      return { status: 200, data: { ok: true, closed: false } };
+    }
+    return { status: 404, data: { ok: false, error: 'no_route' } };
+  }
+
+  // ── 런처와 같은 브릿지 (iframe → 부모가 api/... 를 대신 호출) ──
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || d.__miniApi !== true || !d.reqId) return;
+    var user = e.source === A.contentWindow ? 'ua' : e.source === B.contentWindow ? 'ub' : null;
+    if (!user) return;
+    reply(e.source, d.reqId, api(String(d.method || 'GET').toUpperCase(), String(d.path || ''), d.body, user));
+  });
+
+  // ── 두 기기 흉내: iframe 마다 다른 sessionStorage ──
+  function withClientId(html, cid, key) {
+    var inject = '<script>(function(){var v="' + cid + '";'
+      + 'var o={getItem:function(k){return k==="' + key + '"||k==="sk_cid"||k==="tichu_cid"?v:null;},'
+      + 'setItem:function(k,val){},removeItem:function(){}};'
+      + 'try{Object.defineProperty(window,"sessionStorage",{configurable:true,get:function(){return o;}});}catch(e){}'
+      + '})();<\/script>';
+    return html.replace('<head>', '<head>' + inject);
+  }
+  function hook(w, tag) {
+    try {
+      var ce = w.console.error, cw = w.console.warn;
+      w.console.error = function () { err(tag + ' console.error: ' + Array.prototype.map.call(arguments, String).join(' ')); return ce.apply(w.console, arguments); };
+      w.console.warn = function () { warns.push(tag + ': ' + Array.prototype.map.call(arguments, String).join(' ')); return cw.apply(w.console, arguments); };
+      w.addEventListener('error', function (ev) { err(tag + ' error: ' + (ev.message || ev.type)); });
+      w.addEventListener('unhandledrejection', function (ev) { err(tag + ' rejection: ' + ((ev.reason && ev.reason.message) || ev.reason)); });
+    } catch (e) { err('hook fail ' + tag + ': ' + e); }
+  }
+
+  fetch('../games/' + GAME + '/index.html', { cache: 'no-store' })
+    .then(function (r) { return r.text(); })
+    .then(function (html) {
+      A.srcdoc = withClientId(html, 'simHostAAA1', GAME === 'tichu-ai' ? 'tichu_cid' : 'sk_cid');
+      B.srcdoc = withClientId(html, 'simGuestBBB2', GAME === 'tichu-ai' ? 'tichu_cid' : 'sk_cid');
+      log('두 iframe 에 ' + GAME + ' 을 넣었습니다. ① 을 눌러 주세요.');
+    })
+    .catch(function (e) { log('게임 파일을 못 불러왔습니다: ' + e); });
+
+  A.addEventListener('load', function () { hook(A.contentWindow, 'A'); });
+  B.addEventListener('load', function () { hook(B.contentWindow, 'B'); });
+
+  function dA() { return A.contentWindow.document; }
+  function dB() { return B.contentWindow.document; }
+  function click(win, sel) {
+    var el = win.document.querySelector(sel);
+    if (!el) return false;
+    el.click();
+    return true;
+  }
+  function roomCodeOf(w) {
+    try {
+      if (GAME === 'tichu-ai') return (w.__T && w.__T.Online && w.__T.Online.code) || '';
+      return (w.__sk && w.__sk.App && w.__sk.App.roomCode) || '';
+    } catch (e) { return ''; }
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function waitFor(fn, ms) {
+    var t = Date.now();
+    while (Date.now() - t < ms) { var v = fn(); if (v) return v; await sleep(120); }
+    return null;
+  }
+
+  document.getElementById('btnHost').onclick = function () {
+    var ok = click(A.contentWindow, GAME === 'tichu-ai' ? '#lbCreate' : '#bHost');
+    log(ok ? 'A: 방 만들기 눌렀습니다.' : 'A: 방 만들기 버튼을 못 찾았습니다.');
+  };
+  document.getElementById('btnJoin').onclick = async function () {
+    var code = roomCodeOf(A.contentWindow);
+    if (!code) { log('A 의 방 코드가 아직 없습니다.'); return; }
+    var w = B.contentWindow;
+    var inp = w.document.querySelector(GAME === 'tichu-ai' ? '#lbCode' : '#codeIn');
+    if (inp) { inp.value = code; inp.dispatchEvent(new w.Event('input', { bubbles: true })); }
+    var ok = click(w, GAME === 'tichu-ai' ? '#lbJoin' : '#bJoin');
+    log('B: 코드 ' + code + ' 로 참가 ' + (ok ? '눌렀습니다.' : '버튼 없음'));
+  };
+  document.getElementById('btnStart').onclick = function () {
+    var ok = click(A.contentWindow, GAME === 'tichu-ai' ? '#lbStart' : '#bStart');
+    log(ok ? 'A: 대국 시작 눌렀습니다.' : 'A: 시작 버튼을 못 찾았습니다.');
+  };
+  document.getElementById('btnAct').onclick = async function () {
+    var body = B.contentWindow.document.body;
+    if (GAME === 'tichu-ai') {
+      var v = await waitFor(function () { return B.contentWindow.document.querySelector('#bGT, #bGTno'); }, 6000);
+      if (!v) { log('B: 그랜드 티츄 화면이 아직 없습니다.'); return; }
+      var g = await waitFor(function () { var x = B.contentWindow.document.querySelector('#bGT'); return x && x.offsetParent ? x : null; }, 3000);
+      if (g) { g.click(); log('B: 그랜드 티츄를 불렀습니다.'); } else { click(B.contentWindow, '#bGTno'); log('B: 그랜드 티츄를 부르지 않았습니다.'); }
+      return;
+    }
+    var coin = await waitFor(function () {
+      var c = B.contentWindow.document.querySelector('#bidCoins .coin');
+      return c && B.contentWindow.document.querySelector('#bidPanel').className.indexOf('hidden') < 0 ? c : null;
+    }, 8000);
+    if (!coin) { log('B: 비딩 화면이 아직 없습니다.'); return; }
+    var coins = B.contentWindow.document.querySelectorAll('#bidCoins .coin');
+    coins[Math.min(1, coins.length - 1)].click();
+    B.contentWindow.document.querySelector('#bBid').click();
+    log('B: 비딩 확정 (' + Math.min(1, coins.length - 1) + ')');
+  };
+  document.getElementById('btnHostAct').onclick = async function () {
+    if (GAME === 'tichu-ai') {
+      var v = await waitFor(function () { var x = A.contentWindow.document.querySelector('#bGTno'); return x && x.offsetParent ? x : null; }, 6000);
+      if (!v) { log('A: 그랜드 티츄 화면이 아직 없습니다.'); return; }
+      v.click(); log('A: 그랜드 티츄를 부르지 않았습니다.');
+      return;
+    }
+    var coin = await waitFor(function () {
+      var c = A.contentWindow.document.querySelector('#bidCoins .coin');
+      return c && A.contentWindow.document.querySelector('#bidPanel').className.indexOf('hidden') < 0 ? c : null;
+    }, 8000);
+    if (!coin) { log('A: 비딩 화면이 아직 없습니다.'); return; }
+    var coins = A.contentWindow.document.querySelectorAll('#bidCoins .coin');
+    coins[Math.min(2, coins.length - 1)].click();
+    A.contentWindow.document.querySelector('#bBid').click();
+    log('A: 비딩 확정 (' + Math.min(2, coins.length - 1) + ')');
+  };
+  document.getElementById('btnAct2').onclick = async function () {
+    if (GAME === 'tichu-ai') {
+      var v = await waitFor(function () { var x = B.contentWindow.document.querySelector('#bExHint'); return x && x.offsetParent ? x : null; }, 8000);
+      if (!v) { log('B: 교환 화면이 아직 없습니다.'); return; }
+      v.click();
+      await sleep(250);
+      var ex = B.contentWindow.document.querySelector('#bEx');
+      if (ex && !ex.disabled) { ex.click(); log('B: 카드를 교환했습니다.'); } else { log('B: 교환 버튼이 아직 잠겨 있습니다.'); }
+      return;
+    }
+    // 스컬킹: 내 차례면 낼 수 있는 카드 한 장을 고르고 낸다
+    var w = B.contentWindow, d = w.document;
+    var hc = d.querySelector('#hand .hc.legal') || d.querySelector('#hand .hc');
+    if (hc) hc.click();
+    var play = await waitFor(function () { return d.querySelector('#actBar button[data-a]'); }, 3000);
+    if (play) { play.click(); log('B: 카드를 냈습니다.'); } else { log('B: 낼 수 있는 차례가 아닙니다.'); }
+  };
+  document.getElementById('btnDump').onclick = function () {
+    try {
+      if (GAME === 'tichu-ai') {
+        var t = B.contentWindow.__T;
+        log({ game: GAME, code: roomCodeOf(A.contentWindow), active: t.Online.active, isHost: t.Online.isHost,
+          mySeat: t.Online.mySeat, players: t.Online.players, phase: t.g && t.g.phase, turn: t.g && t.g.turn,
+          calls: t.g && t.g.calls, hands: t.g && t.g.hands.map(function (h) { return h.length; }),
+          hostPhase: A.contentWindow.__T.g && A.contentWindow.__T.g.phase,
+          errors: errors, warns: warns.slice(-6) });
+        return;
+      }
+      var a = A.contentWindow.__sk.App, b = B.contentWindow.__sk.App;
+      log({ game: GAME, code: roomCodeOf(A.contentWindow), aMode: a.mode, bMode: b.mode,
+        aGid: a.gid, bGid: b.gid, bBids: b.v && b.v.bids, bHand: b.v && b.v.hand ? b.v.hand.length : null,
+        aPhase: a.v && a.v.phase, bPhase: b.v && b.v.phase, bPlayers: b.v && b.v.players.map(function (p) { return p.name; }),
+        errors: errors, warns: warns.slice(-6) });
+    } catch (e) { log('상태 읽기 실패: ' + e); }
+  };
+})();
+</script>
+</body>
+</html>
