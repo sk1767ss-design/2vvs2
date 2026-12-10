@@ -158,6 +158,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #track .corner-disc.chic circle{stroke-dasharray:3 2}
 #track .finish-lbl{font-size:11px;fill:#f4ead6;font-weight:700;letter-spacing:.06em}
 #track .zone-ic{font-size:11px}
+#track .cname{font-family:Pretendard,sans-serif;font-weight:700;font-size:8.5px;letter-spacing:-.02em}
+#track .car-num{font-size:9px}
 #carLayer .car{transition:transform .34s cubic-bezier(.22,.9,.28,1)}
 #carLayer .car .car-body{transition:filter .2s}
 #carLayer .car.me .car-body{filter:drop-shadow(0 0 6px rgba(244,234,214,.9))}
@@ -2111,7 +2113,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <g id="featureLayer"></g>
       <g id="cornerLayer"></g>
       <g id="gridLayer"></g>
-      <g id="carLayer"></g>`;
+      <g id="carLayer"></g>
+      <g id="nameLayer"></g>`;
     const mp = svg.querySelector('#mainPath');
     GEO.len = mp.getTotalLength();
     GEO.mainPath = mp;
@@ -2229,8 +2232,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     // 시작/결승선
     const st = UI.posPoint(0, 0);
     html += `<g transform="translate(${st.x.toFixed(1)},${st.y.toFixed(1)}) rotate(${st.a.toFixed(1)})">
-      <rect x="-3" y="-17" width="6" height="34" fill="url(#check)" stroke="#0d1013" stroke-width="1"/></g>
-      <text x="${st.x}" y="${st.y - 24}" class="finish-lbl" text-anchor="middle">출발 · 결승</text>`;
+      <rect x="-3.5" y="-18" width="7" height="36" fill="url(#check)" stroke="#0d1013" stroke-width=".8"/>
+      <rect x="-4.5" y="-18" width="9" height="36" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1"/></g>`;
+    const st2 = UI.posPoint(0, 26);
+    html += `<text x="${st2.x.toFixed(1)}" y="${(st2.y + 3).toFixed(1)}" class="finish-lbl" text-anchor="middle">출발 · 결승</text>`;
     T.corners.forEach((c, i) => {
       const q = UI.posPoint(c.at, 0);
       const lim = H.cornerLimit(S, i);
@@ -2238,6 +2243,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       html += `<g transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)}) rotate(${q.a.toFixed(1)})">
         <line x1="0" y1="-19" x2="0" y2="19" stroke="${chic ? '#4ea8ff' : '#f2d17a'}" stroke-width="2.5" stroke-dasharray="4 3"/>
       </g>
+      <path d="${UI.arcSegment(c.at - 2.2, c.at + 0.4, 8)}" fill="none" stroke="#f4ead6" stroke-width="3" stroke-dasharray="4 4" opacity=".85"/>
       <g class="corner-disc ${chic ? 'chic' : ''}" transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)})">
         <circle r="13" fill="#f4ead6" stroke="${chic ? '#4ea8ff' : '#1a1a1a'}" stroke-width="2.5"/>
         <text y="4.5" text-anchor="middle" class="corner-num">${lim}</text>
@@ -2311,6 +2317,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       node.classList.toggle('fin', !!car.finished);
       node.classList.toggle('exhaust', S.phase === 'resolve' && S.order && S.order[0] === car.id);
     });
+    // 차량 이름표 (8대 이하)
+    const nl = $('#nameLayer');
+    if (nl) {
+      let html = '';
+      if (S.cars.length <= 8) {
+        cars.forEach(car => {
+          const pos = positions[car.id] != null ? positions[car.id] : car.pos;
+          const q = UI.posPoint(pos, car.spot === 1 ? 8 : -8);
+          const mine = car.id === V.seatId;
+          html += `<g transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)})">
+            <rect x="-19" y="-30" width="38" height="11" rx="3" fill="#070b0e" opacity="${mine ? '.92' : '.72'}" stroke="${mine ? '#e3b341' : 'none'}" stroke-width=".8"/>
+            <text y="-21.5" text-anchor="middle" class="cname" fill="${mine ? '#ffe7ae' : '#cfd6da'}">${car.name.replace(' 전설', '')}</text>
+          </g>`;
+        });
+      }
+      nl.innerHTML = html;
+    }
     // 이름표
     const tags = $('#carTags');
     if (tags) {
@@ -2328,7 +2351,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   UI.renderHud = function () {
     const S = V.S, me = UI.myCar();
     if (!S || !me) return;
-    $('#hudRound').textContent = 'R' + (S.round || 1);
+    $('#hudRound').textContent = 'R' + (S.phase === 'resolve' ? S.round : (S.round + 1));
     const lapNow = Math.min(S.track.laps, Math.floor(Math.max(0, me.pos) / S.track.spaces) + 1);
     $('#hudLap').textContent = lapNow + '/' + S.track.laps + '랩';
     $('#hudGear').textContent = me.gear + '단';
@@ -2344,6 +2367,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     $('#speedNum').classList.toggle('danger', spd > 16);
     $('#heatCount').textContent = me.engine.length;
     $('#handCount').textContent = me.hand.length;
+    document.querySelectorAll('#gearStrip button').forEach(b => b.classList.toggle('on', Number(b.dataset.gear) === sel.gear));
     const btn = $('#btnGo');
     const maxC = sel.gear + sel.cards.filter(id => (me.hand.find(c => c.id === id) || {}).extra).length;
     btn.disabled = sel.cards.length !== sel.gear || V.animating || V.submitted;
