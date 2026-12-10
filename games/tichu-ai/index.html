@@ -1696,8 +1696,11 @@ function bootLobby(){
     const url='https://sk1767ss-design.github.io/2vvs2/games/tichu-ai/?room='+encodeURIComponent(c);
     const text='티츄 한 판? 방 코드 '+c;
     if(navigator.share){
-      try{ await navigator.share({title:'티츄 초대',text:text,url:url}); toast('초대장을 보냈습니다.'); return; }
-      catch(e){ if(e&&e.name==='AbortError') return; }
+      try{
+        const res=await Promise.race([navigator.share({title:'티츄 초대',text:text,url:url}).then(()=>'done').catch(e=>(e&&e.name==='AbortError')?'abort':'fail'),new Promise(r=>setTimeout(()=>r('timeout'),1200))]);
+        if(res==='done'){ toast('초대장을 보냈습니다.'); return; }
+        if(res==='abort') return;
+      }catch(e){}
     }
     const payload=text+'\n'+url;
     try{ await navigator.clipboard.writeText(payload); toast('초대 링크를 복사했습니다. 카톡에 붙여넣으세요.'); }

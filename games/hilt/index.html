@@ -781,8 +781,11 @@ async function shareInvite(){
   const url="https://sk1767ss-design.github.io/2vvs2/games/hilt/?room="+encodeURIComponent(code);
   const text="HILT 한 판? 방 코드 "+code;
   if(navigator.share){
-    try{await navigator.share({title:"HILT 초대",text:text,url:url});toast("초대장을 보냈습니다.");return}
-    catch(e){if(e&&e.name==="AbortError")return}
+    try{
+      const res=await Promise.race([navigator.share({title:"HILT 초대",text:text,url:url}).then(()=>"done").catch(e=>(e&&e.name==="AbortError")?"abort":"fail"),new Promise(r=>setTimeout(()=>r("timeout"),1200))]);
+      if(res==="done"){toast("초대장을 보냈습니다.");return}
+      if(res==="abort")return;
+    }catch(e){}
   }
   const payload=text+"\n"+url;
   try{await navigator.clipboard.writeText(payload);toast("초대 링크를 복사했습니다. 카톡에 붙여넣으세요.")}

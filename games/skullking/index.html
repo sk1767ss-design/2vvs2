@@ -2621,8 +2621,14 @@ const Voice = (function () {
     const code = App.roomCode; if (!code) { toast('방 코드가 아직 없습니다.'); return; }
     const text = `요호호! 스컬킹 방 코드 ${code}`;
     if (navigator.share) {
-      try { await navigator.share({ title: '스컬킹 초대', text, url: inviteLink() }); toast('💬 초대장을 보냈습니다.'); return; }
-      catch (e) { if (e && e.name === 'AbortError') return; }
+      try {
+        const res = await Promise.race([
+          navigator.share({ title: '스컬킹 초대', text, url: inviteLink() }).then(() => 'done').catch(e => (e && e.name === 'AbortError') ? 'abort' : 'fail'),
+          new Promise(r => setTimeout(() => r('timeout'), 1200))
+        ]);
+        if (res === 'done') { toast('💬 초대장을 보냈습니다.'); return; }
+        if (res === 'abort') return;
+      } catch (e) {}
     }
     const payload = text + '\n' + inviteLink();
     try { await navigator.clipboard.writeText(payload); toast('🔗 초대 링크를 복사했습니다. 카톡에 붙여넣으세요.'); }
