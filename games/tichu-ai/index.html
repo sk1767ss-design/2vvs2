@@ -850,6 +850,9 @@ if(typeof module!=='undefined') module.exports={Game,DECK,C,genPlays,analyze,eva
 </script>
 <script>
 (function(){
+window.__ERRS=window.__ERRS||[];
+window.addEventListener('error',e=>{ try{ window.__ERRS.push(String(e.message)+' @'+e.lineno+':'+e.colno); }catch(_){} });
+window.addEventListener('unhandledrejection',e=>{ try{ window.__ERRS.push('rej: '+String(e.reason&&e.reason.stack||e.reason)); }catch(_){} });
 const $=id=>document.getElementById(id);
 const SUIT=['jade','sword','pagoda','star'];
 const SVG={
@@ -1340,6 +1343,10 @@ function restoreState(st){
   return o;
 }
 function applyRemote(st,evs){
+  try{ return applyRemoteInner(st,evs); }
+  catch(err){ try{ window.__ERRS.push('applyRemote: '+String(err&&err.stack||err)); }catch(_){ } console.warn('[applyRemote]',err); }
+}
+function applyRemoteInner(st,evs){
   const prevPlays=g?g.trick.plays.slice():[];
   const prevPhase=g?g.phase:null;
   g=restoreState(st);
@@ -1625,7 +1632,7 @@ function bootLobby(){
     ? '지금 화면은 앱 안 미리보기라 온라인 연결이 되지 않습니다. 브라우저에서 https://sk1767ss-design.github.io/2vvs2/games/tichu-ai/ 를 열면 온라인 대전이 됩니다.'
     : '온라인은 같은 방 코드를 넣은 친구와 함께, 빈자리는 AI가 채웁니다.';
 }
-window.__T={get g(){return g;},get M(){return M;},get ui(){return ui;},Online:Online,hostApply:hostApply,afterStateChange:afterStateChange,applyRemote:applyRemote,serializeFor:serializeFor,restoreState:restoreState,toast:toast};
+window.__T={get g(){return g;},get M(){return M;},get ui(){return ui;},Online:Online,render:()=>render(),showResult:()=>showResult(),uiFollow:()=>uiFollow(),showPending:()=>showPending(),closeModal:()=>closeModal(),hostApply:hostApply,afterStateChange:afterStateChange,applyRemote:applyRemote,serializeFor:serializeFor,restoreState:restoreState,toast:toast};
 
 // ---------- rendering ----------
 function cwFor(w,n,max){ return Math.max(40,Math.min(max||84,Math.floor(w/7.2))); }
