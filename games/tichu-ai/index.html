@@ -1260,7 +1260,7 @@ function serializeFor(viewSeat){
     hands:hands,
     calls:g.calls.slice(), grandDecided:g.grandDecided.slice(),
     outOrder:g.outOrder.slice(),
-    won:g.won.map(a=>a.map(c=>c.id)),
+    won:g.won.map(a=>a.map(c=>typeof c==='number'?c:c.id)),
     played:[...g.played],
     trick:{combo:g.trick.combo, lastSeat:g.trick.lastSeat,
       plays:g.trick.plays.map(p=>({seat:p.seat,combo:p.combo})),
@@ -1576,9 +1576,10 @@ const Online={
     const codeEl=$('lbRoomCode'); if(codeEl) codeEl.textContent=this.code||'-----';
     const ul=$('lbPlayers'); if(!ul) return;
     const rows=[];
+    let aiN=0;
     for(let s=0;s<4;s++){
       const p=this.players.find(x=>x.seat===s);
-      const label=p?p.name:(AI_NAMES[s%3]+' AI');
+      const label=p?p.name:((AI_NAMES[aiN++%3])+' AI');
       const tags=[];
       if(p&&p.clientId===this.clientId) tags.push('나');
       if(s===0) tags.push('방장');
