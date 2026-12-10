@@ -1,0 +1,1406 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>티츄 AI 대전</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* Layout: one-screen lacquer table — header score strip, felt table with 3 AI seats, my seat + hand docked at bottom */
+:root{
+  --lacquer:#230b0c; --lacquer-2:#3e1214; --lacquer-3:#5a1a1c;
+  --felt:#11503f; --felt-2:#0a3529; --gold:#d9b45b; --gold-2:#f1d68e;
+  --ivory:#f8f1de; --ink:#1d1a16; --muted:#bfa98a; --cinnabar:#d23a40;
+  --jade:#16855a; --sword:#1d1d22; --pagoda:#1f5aa8; --star:#cc2a36;
+  --f-display:"Noto Serif KR","Nanum Myeongjo",Georgia,serif;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-han:"Ma Shan Zheng","Noto Serif KR",serif;
+  --f-rank:"Noto Serif KR",Georgia,serif;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--lacquer);color:var(--ivory);font-family:var(--f-body);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
+.app{height:100%;display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:6px;gap:6px;max-width:1100px;margin:0 auto;box-sizing:border-box}
+/* header */
+.bar{display:flex;align-items:center;gap:8px;min-height:40px}
+.logo{font-family:var(--f-display);font-weight:900;letter-spacing:.12em;color:var(--gold);font-size:17px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.logo .han{font-family:var(--f-han);font-weight:400;letter-spacing:0;font-size:20px;color:var(--cinnabar);background:var(--gold);border-radius:4px;padding:0 4px;line-height:1.2}
+.score{flex:1;display:flex;justify-content:center;align-items:center;gap:6px;font-variant-numeric:tabular-nums;min-width:0}
+.team{display:flex;flex-direction:column;align-items:center;line-height:1.05;min-width:0}
+.team .tn{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.team .tv{font-family:var(--f-display);font-weight:900;font-size:20px}
+.team.us .tv{color:var(--gold-2)}
+.vs{font-size:11px;color:var(--muted)}
+.target{font-size:10px;color:var(--muted);text-align:center}
+.iconbtn{background:var(--lacquer-2);border:1px solid #6a2a2a;border-radius:8px;padding:6px 9px;font-size:12.5px;white-space:nowrap}
+.iconbtn:hover{background:var(--lacquer-3)}
+.indiv{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:11.5px}
+.indiv span{background:var(--lacquer-2);border:1px solid #5a2222;border-radius:99px;padding:2px 8px;font-variant-numeric:tabular-nums}
+.indiv span b{color:var(--gold-2);font-weight:600}
+.stagebar{font-size:11px;color:var(--muted);text-align:center}
+/* table */
+.table{flex:1;min-height:0;position:relative;display:grid;grid-template-columns:minmax(66px,auto) minmax(0,1fr) minmax(66px,auto);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top top" "left center right";
+  background:radial-gradient(120% 90% at 50% 40%,#17604c 0%,var(--felt) 45%,var(--felt-2) 100%);border-radius:18px;border:3px solid #6b4a1e;box-shadow:inset 0 0 0 2px #2b1a08,inset 0 0 40px rgba(0,0,0,.45),0 6px 20px rgba(0,0,0,.5);padding:6px}
+.table::after{content:"TICHU";position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);font-family:var(--f-display);font-weight:900;letter-spacing:.4em;font-size:clamp(26px,7vw,64px);color:rgba(255,255,255,.035);pointer-events:none}
+.seat{position:relative;display:flex;align-items:center;gap:6px;padding:4px;border-radius:12px;transition:background .2s}
+.seat.top{grid-area:top;justify-content:center}
+.seat.left{grid-area:left;flex-direction:column;justify-content:center}
+.seat.right{grid-area:right;flex-direction:column;justify-content:center}
+.seat.turn .medal{box-shadow:0 0 0 3px var(--gold-2),0 0 18px 4px rgba(241,214,142,.55)}
+.seat.out{opacity:.62}
+.medal{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-han);font-size:27px;background:radial-gradient(circle at 35% 30%,#7a2427,#3b0f10);color:var(--gold-2);border:2px solid var(--gold);flex:none;transition:box-shadow .2s}
+.medal{text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.medal.m-me{background:radial-gradient(circle at 35% 28%,#fff1b8,#f0c14a 45%,#a8701a);color:#4a2304;border-color:#fff2c4;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.medal.m-blue{background:radial-gradient(circle at 35% 28%,#9fe2ff,#2f9fe0 45%,#0b3f7a);color:#f2fbff;border-color:#9fe0ff;text-shadow:0 1px 2px rgba(0,30,70,.7)}
+.medal.m-white{background:radial-gradient(circle at 35% 28%,#ffffff,#e6e9ef 50%,#9aa1ad);color:#1d2230;border-color:#ffffff;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.medal.m-red{background:radial-gradient(circle at 35% 28%,#ffc2a0,#ff5a36 45%,#a3101a);color:#fff3d0;border-color:#ffb08a;text-shadow:0 1px 2px rgba(90,0,0,.7)}
+.seat{background:radial-gradient(closest-side,color-mix(in srgb,var(--pc,transparent) 16%,transparent),transparent)}
+.sinfo{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.seat.top .sinfo{align-items:flex-start}
+.sname{font-weight:600;font-size:13px;white-space:nowrap}
+.sname small{font-weight:400;color:var(--muted);font-size:10.5px;margin-left:3px}
+.chips{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center}
+.chip{font-size:10.5px;padding:1px 6px;border-radius:99px;background:rgba(0,0,0,.35);white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip.cnt{display:flex;align-items:center;gap:3px}
+.chip.cnt i{width:8px;height:11px;border-radius:2px;background:var(--cinnabar);border:1px solid var(--gold);display:inline-block}
+.chip.t{background:var(--cinnabar);color:#fff;font-weight:600}
+.chip.gt{background:var(--gold);color:#3b0f10;font-weight:700}
+.chip.place{background:var(--ivory);color:var(--ink);font-weight:700}
+.chip.low{background:#b8352f;color:#fff;font-weight:700;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.backs{display:flex}
+.backs .card{margin-left:-14px}.backs .card:first-child{margin-left:0}
+.seat.left .backs,.seat.right .backs{display:none}
+.bubble{position:absolute;z-index:5;background:var(--ivory);color:var(--ink);font-weight:700;font-size:12.5px;padding:3px 9px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4);animation:pop .25s ease-out;pointer-events:none}
+.bubble.call{background:var(--cinnabar);color:#fff}
+.bubble.gold{background:var(--gold);color:#3b0f10}
+.seat.top .bubble{left:50%;bottom:-8px;transform:translate(-50%,100%)}
+.seat.left .bubble{left:58%;top:calc(50% - 46px)}
+.seat.right .bubble{right:58%;top:calc(50% - 46px)}
+.me .bubble{left:50%;top:-30px;transform:translateX(-50%)}
+@keyframes pop{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+/* center */
+.center{grid-area:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:0;position:relative}
+.trick{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:100%}
+.tmeta{font-size:12.5px;color:var(--ivory);background:rgba(0,0,0,.35);padding:3px 10px;border-radius:99px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.tmeta b{color:var(--gold-2)}
+.tcards{display:flex;justify-content:center;max-width:100%}
+.tcards .card{margin-left:calc(var(--cw)*-0.42)}
+.tcards .card:first-child{margin-left:0}
+.tcards.in .card{animation:fly .35s ease-out both}
+@keyframes fly{from{transform:translate(var(--fx,0),var(--fy,0)) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.tprev{display:flex;flex-direction:column;gap:3px;align-items:center;opacity:.55}
+.tprev .row{display:flex;align-items:center;gap:5px;font-size:10.5px}
+.tprev .row b{font-weight:600}
+.tprev .mini{display:flex}
+.tprev .mini .card{margin-left:calc(var(--cw)*-0.45)}
+.tprev .mini .card:first-child{margin-left:0}
+.wish{position:absolute;top:4px;right:4px;background:var(--gold);color:#3b0f10;font-weight:700;font-size:12px;border-radius:8px;padding:3px 8px;display:flex;gap:4px;align-items:center}
+.wish .han{font-family:var(--f-han);font-size:15px;font-weight:400}
+.tpts{position:absolute;top:4px;left:4px;font-size:11px;background:rgba(0,0,0,.35);border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums}
+.flash{opacity:.5;filter:saturate(.6)}
+.hintline{font-size:13px;color:var(--ivory);opacity:.85;text-align:center;padding:0 6px;text-wrap:balance}
+.panel{background:rgba(20,8,8,.72);border:1px solid #7b5a24;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.panel h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:16px;color:var(--gold-2);text-align:center}
+.panel p{margin:0;font-size:12.5px;color:var(--muted);text-align:center;text-wrap:balance}
+.slots{display:flex;gap:10px;justify-content:center}
+.slot{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;padding:0}
+.slot .hole{width:var(--cw);height:calc(var(--cw)*1.45);border-radius:calc(var(--cw)*.09);border:2px dashed rgba(241,214,142,.55);display:grid;place-items:center;font-size:11px;color:var(--muted)}
+.slot.ready .hole{border-color:var(--gold-2);background:rgba(241,214,142,.12)}
+.slot span{font-size:11px;color:var(--ivory)}
+.slot span b{color:var(--gold-2)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+/* me */
+.me{position:relative;display:flex;flex-direction:column;gap:6px}
+.merow{display:flex;align-items:center;gap:8px;min-height:30px}
+.merow .medal{width:30px;height:30px;font-size:18px}
+.merow.turn .medal{box-shadow:0 0 0 3px var(--gold-2),0 0 14px 3px rgba(241,214,142,.55)}
+.status{flex:1;font-size:12.5px;color:var(--ivory);min-width:0;line-height:1.25}
+.status.err{color:#ffb3a8}
+.status b{color:var(--gold-2)}
+.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:none;border-radius:10px;padding:9px 14px;font-weight:600;font-size:13.5px;background:var(--lacquer-3);color:var(--ivory);border:1px solid #7a2d2d;min-height:38px}
+.btn:hover:not(:disabled){filter:brightness(1.15)}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn.gold{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#3b0f10;border-color:#a98330}
+.btn.red{background:linear-gradient(180deg,#e2474d,#a8232a);color:#fff;border-color:#e98b8f}
+.btn.ghost{background:transparent;border-color:#7b5a24;color:var(--gold-2)}
+.btn.bomb{background:linear-gradient(180deg,#3b3b44,#16161b);color:#ffd36b;border-color:#ffd36b;animation:pulse 1.4s infinite}
+.hand{position:relative;display:flex;justify-content:center;align-items:flex-end;padding-top:18px;min-height:calc(var(--cw)*1.45 + 20px)}
+.hand .card{cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.hand .card.sel{transform:translateY(-16px);box-shadow:0 0 0 2px var(--gold-2),0 8px 14px rgba(0,0,0,.5)}
+.hand .card.new::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px var(--gold-2);pointer-events:none}
+.hand .card.dim{filter:brightness(.6)}
+/* cards */
+.card{--w:var(--cw,56px);width:var(--w);height:calc(var(--w)*1.45);border-radius:calc(var(--w)*.09);background:linear-gradient(170deg,#fffaf0,var(--ivory) 60%,#efe4c8);position:relative;flex:none;border:1px solid #cbb98f;box-shadow:0 1px 0 rgba(0,0,0,.25),0 3px 8px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none;overflow:hidden;color:var(--sc,var(--ink))}
+.card::before{content:"";position:absolute;inset:calc(var(--w)*.05);border:1px solid currentColor;opacity:.16;border-radius:calc(var(--w)*.06);pointer-events:none}
+.card.s-jade{--sc:var(--jade)}.card.s-sword{--sc:var(--sword)}.card.s-pagoda{--sc:var(--pagoda)}.card.s-star{--sc:var(--star)}
+.cn{position:absolute;left:calc(var(--w)*.06);top:calc(var(--w)*.06);display:flex;flex-direction:column;align-items:center;line-height:1;z-index:1}
+.cn b{font:700 calc(var(--w)*.29)/1 var(--f-rank);letter-spacing:-.06em}
+.cn svg{width:calc(var(--w)*.21);height:calc(var(--w)*.21);margin-top:calc(var(--w)*.03)}
+.cn.br{left:auto;top:auto;right:calc(var(--w)*.06);bottom:calc(var(--w)*.06);transform:rotate(180deg)}
+.pip{position:absolute;inset:0;display:grid;place-items:center}
+.pip svg{width:46%;height:auto;opacity:.92}
+.card .pt{position:absolute;right:calc(var(--w)*.07);top:calc(var(--w)*.07);width:calc(var(--w)*.1);height:calc(var(--w)*.1);border-radius:50%;background:var(--gold);box-shadow:0 0 0 1px #8a6a20}
+.card .art{position:absolute;left:8%;right:8%;top:19%;bottom:23%;display:grid;place-items:center}
+.card .spn{display:flex;flex-direction:column;align-items:center;line-height:1.1;gap:1px}
+.card .spn b{font-size:calc(var(--w)*.14);font-weight:700}
+.card .spn i{font-style:normal;font-weight:600;font-size:calc(var(--w)*.115);background:rgba(255,255,255,.55);border-radius:99px;padding:0 calc(var(--w)*.06);white-space:nowrap;color:var(--ink)}
+.sphelp{display:flex;flex-direction:column;gap:3px;font-size:11.5px;line-height:1.4;color:#e4d6ba;background:rgba(0,0,0,.25);border:1px solid rgba(217,180,91,.25);border-radius:10px;padding:6px 10px}
+.sphelp div{display:flex;gap:7px;align-items:baseline}
+.sphelp div>b{font-family:var(--f-han);font-weight:400;font-size:15px;color:var(--gold-2);flex:none;width:16px;text-align:center}
+.sphelp em{font-style:normal;font-weight:600;color:var(--gold-2);margin-right:2px}
+.sphelp span b{color:#fff;font-weight:600}
+.card .art svg{width:100%;height:100%;overflow:visible}
+.card[class*="sp-"] .cn{z-index:2}
+.card[class*="sp-"] .cn b{font-family:var(--f-han);font-weight:400;font-size:calc(var(--w)*.3);letter-spacing:0}
+.card .spn{position:absolute;bottom:calc(var(--w)*.06);left:0;right:0;text-align:center;font-size:calc(var(--w)*.15);font-weight:700;font-family:var(--f-body)}
+.sp-dragon{background:linear-gradient(160deg,#fbefc6,#e7bf5e 70%,#c99634)!important;--sc:#9c1218}
+.sp-phoenix{background:linear-gradient(160deg,#fff4e2,#fbd9a8 75%,#f2b871)!important;--sc:#a42a16}
+.sp-dog{background:linear-gradient(160deg,#eef3f1,#c9dcd6 80%)!important;--sc:#4e321b}
+.sp-mahjong{background:linear-gradient(160deg,#edf5ea,#b7d8b1 80%)!important;--sc:#155c3a}
+.card.back{background:repeating-linear-gradient(45deg,transparent 0 5px,rgba(217,180,91,.22) 5px 6px),repeating-linear-gradient(-45deg,transparent 0 5px,rgba(217,180,91,.22) 5px 6px),linear-gradient(160deg,#9e2328,#5d1114)!important;border-color:var(--gold)}
+.card.back::before{opacity:.6;border-color:var(--gold);color:var(--gold)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,3,3,.72);display:grid;place-items:center;z-index:50;padding:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sheet{background:linear-gradient(180deg,#3a1113,#240b0c);border:1px solid #8a6a2a;border-radius:16px;padding:18px;max-width:520px;width:100%;max-height:calc(100% - 20px);overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:12px}
+.sheet h2{margin:0;font-family:var(--f-display);font-weight:900;color:var(--gold-2);font-size:21px;text-wrap:balance}
+.sheet h4{margin:4px 0 0;font-family:var(--f-display);color:var(--gold);font-size:14px}
+.sheet p,.sheet li{font-size:13px;line-height:1.6;color:#eadfc8}
+.sheet ul{margin:0;padding-left:18px}
+.sheet table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.sheet th,.sheet td{padding:6px 4px;border-bottom:1px solid rgba(217,180,91,.18);text-align:right}
+.sheet th:first-child,.sheet td:first-child{text-align:left}
+.sheet th{color:var(--muted);font-weight:500;font-size:11.5px}
+.sheet td.big{font-family:var(--f-display);font-weight:900;font-size:16px;color:var(--gold-2)}
+.opt{display:flex;flex-direction:column;gap:6px}
+.opt label{font-size:12px;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid #7b5a24;background:transparent;color:var(--ivory);border-radius:9px;padding:8px 12px;font-size:13px}
+.seg button.on{background:var(--gold);color:#3b0f10;border-color:var(--gold);font-weight:700}
+.modecard{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modecard button{text-align:left;border:1px solid #7b5a24;background:rgba(0,0,0,.25);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px;color:var(--ivory)}
+.modecard button b{font-family:var(--f-display);font-size:14.5px;color:var(--gold-2)}
+.modecard button span{font-size:11.5px;color:var(--muted);line-height:1.45}
+.modecard button.on{border-color:var(--gold-2);background:rgba(217,180,91,.16);box-shadow:inset 0 0 0 1px var(--gold-2)}
+.roster{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.roster div{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;background:rgba(0,0,0,.25);border-radius:12px;padding:8px 4px}
+.roster .medal{width:38px;height:38px;font-size:22px}
+.roster b{font-size:13px}.roster span{font-size:11px;color:var(--muted);line-height:1.35}
+.ranks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ranks button{border:1px solid #7b5a24;background:var(--ivory);color:var(--ink);border-radius:9px;padding:9px 0;font-family:var(--f-rank);font-weight:700;font-size:17px}
+.ranks button.rec{box-shadow:0 0 0 3px var(--gold)}
+.cardrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cardrow figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.logbox{font-size:12.5px;line-height:1.55;display:flex;flex-direction:column-reverse;gap:1px}
+.logbox div{padding:2px 0;border-bottom:1px dashed rgba(217,180,91,.12)}
+.logbox .call{color:#ff9b93;font-weight:600}.logbox .bomb{color:#ffd36b;font-weight:600}.logbox .out{color:var(--gold-2)}
+.logbox .sys{color:var(--muted)}.logbox .pass{opacity:.6}.logbox .trick{color:#9fe0c2}
+.note{font-size:11.5px;color:var(--muted)}
+
+/* tichu calls */
+.mwrap{position:relative;flex:none;display:grid;place-items:center}
+.mwrap .medal{outline:3px solid var(--cinnabar);outline-offset:2px}
+.mwrap.call-gt .medal{outline:3px double var(--gold-2);outline-width:5px;outline-offset:2px}
+.mwrap.live .medal{animation:callglow 1.8s ease-in-out infinite}
+@keyframes callglow{50%{outline-color:rgba(255,255,255,.85)}}
+.mwrap.fail .medal{outline-color:#6b6b6b;filter:saturate(.5)}
+.seal{position:absolute;right:-7px;top:-6px;min-width:20px;height:18px;padding:0 4px;border-radius:5px;display:grid;place-items:center;font:800 10.5px/1 var(--f-body);letter-spacing:.02em;background:var(--cinnabar);color:#fff;border:1.5px solid #fff3d6;box-shadow:0 2px 4px rgba(0,0,0,.45);transform:rotate(8deg);z-index:2}
+.call-gt .seal{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#3b0f10;border-color:#fff}
+.mwrap.fail .seal{background:#5c5c5c;color:#ddd;text-decoration:line-through}
+.mwrap.ok .seal{background:#1f8a5b;color:#fff}
+.merow .seal{right:-8px;top:-7px;transform:rotate(8deg) scale(.85)}
+.chip.call{font-weight:700;letter-spacing:.01em}
+.chip.call.t{background:var(--cinnabar);color:#fff}
+.chip.call.gt{background:var(--gold);color:#3b0f10}
+.chip.call.ok{background:#1f8a5b;color:#fff}
+.chip.call.fail{background:#4a4a4a;color:#cfcfcf;text-decoration:line-through}
+.banner{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.85);opacity:0;pointer-events:none;z-index:6;display:flex;align-items:center;gap:8px;padding:7px 16px 7px 8px;border-radius:99px;font-family:var(--f-display);font-weight:900;font-size:17px;white-space:nowrap;background:rgba(150,20,28,.88);color:#fff;border:2px solid #ffd2c2;box-shadow:0 6px 20px rgba(0,0,0,.45);transition:opacity .25s,transform .25s}
+.banner.gt{background:rgba(120,84,14,.92);border-color:var(--gold-2)}
+.banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.banner .bm{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-han);font-weight:400;font-size:18px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.5)}
+@media (max-width:520px){
+  .table{grid-template-columns:minmax(58px,auto) minmax(0,1fr) minmax(58px,auto);padding:4px;border-radius:14px}
+  .medal{width:36px;height:36px;font-size:21px}
+  .seat.left .sname,.seat.right .sname{font-size:12px}
+  .btn{padding:8px 11px;font-size:13px}
+  .logo .word{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="app" id="app">
+  <header class="bar">
+    <div class="logo"><span class="han">天</span><span class="word">TICHU</span></div>
+    <div class="score" id="score"></div>
+    <button class="iconbtn" id="btnLog" type="button">기록</button>
+    <button class="iconbtn" id="btnMenu" type="button">메뉴</button>
+  </header>
+  <div id="sub"></div>
+  <main class="table" id="table">
+    <div class="seat top" id="seat2"></div>
+    <div class="seat left" id="seat3"></div>
+    <div class="center" id="center"></div>
+    <div class="seat right" id="seat1"></div>
+    <div class="banner" id="banner" aria-live="polite"></div>
+  </main>
+  <section class="me" id="me">
+    <div class="merow" id="merow"></div>
+    <div class="hand" id="hand"></div>
+    <div class="sphelp" id="sphelp" hidden></div>
+  </section>
+</div>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
+
+<script>
+// ===================== TICHU ENGINE =====================
+const RN = {1:'1',2:'2',3:'3',4:'4',5:'5',6:'6',7:'7',8:'8',9:'9',10:'10',11:'J',12:'Q',13:'K',14:'A'};
+const DECK = [];
+(function(){ let id=0; for(let s=0;s<4;s++) for(let r=2;r<=14;r++) DECK.push({id:id++,s,r,sp:null});
+  DECK.push({id:52,s:-1,r:1,sp:'mahjong'}); DECK.push({id:53,s:-1,r:0,sp:'dog'});
+  DECK.push({id:54,s:-1,r:14.5,sp:'phoenix'}); DECK.push({id:55,s:-1,r:15,sp:'dragon'}); })();
+const C = id => DECK[id];
+const MJ=52, DOG=53, PHX=54, DRG=55;
+function cardPts(c){ if(c.sp==='dragon')return 25; if(c.sp==='phoenix')return -25; if(c.r===5)return 5; if(c.r===10||c.r===13)return 10; return 0; }
+function sumPts(cards){ return cards.reduce((a,c)=>a+cardPts(typeof c==='number'?C(c):c),0); }
+function sortCards(h){ return h.slice().sort((a,b)=>a.r-b.r||a.s-b.s); }
+const isBomb = c => c && (c.type==='bomb4'||c.type==='bombsf');
+const TYPE_KO = {single:'싱글',pair:'페어',triple:'트리플',full:'풀하우스',straight:'스트레이트',pairs:'연속 페어',bomb4:'포카드 폭탄',bombsf:'스트레이트 플러시 폭탄',dog:'개'};
+function cardName(c){ if(c.sp==='mahjong')return '마작(1)'; if(c.sp==='dog')return '개'; if(c.sp==='phoenix')return '봉황'; if(c.sp==='dragon')return '용'; return RN[c.r]; }
+
+function natural(items){
+  const n=items.length; const rs=items.map(i=>i.r).sort((a,b)=>a-b);
+  const hasMJ=items.some(i=>i.mj);
+  const distinct=new Set(rs).size===n;
+  if(n>=5 && distinct && rs[n-1]-rs[0]===n-1){
+    const suits=new Set(items.map(i=>i.s));
+    const sf=!hasMJ && suits.size===1 && items[0].s>=0;
+    return {type:sf?'bombsf':'straight',rank:rs[n-1],len:n};
+  }
+  if(n===1) return {type:'single',rank:rs[0],len:1};
+  if(hasMJ) return null;
+  const cnt={}; rs.forEach(r=>cnt[r]=(cnt[r]||0)+1);
+  const keys=Object.keys(cnt).map(Number).sort((a,b)=>a-b);
+  if(n===2&&keys.length===1) return {type:'pair',rank:rs[0],len:2};
+  if(n===3&&keys.length===1) return {type:'triple',rank:rs[0],len:3};
+  if(n===4&&keys.length===1) return {type:'bomb4',rank:rs[0],len:4};
+  if(n===5&&keys.length===2){ const [a,b]=keys;
+    if(cnt[a]===3&&cnt[b]===2) return {type:'full',rank:a,len:5};
+    if(cnt[b]===3&&cnt[a]===2) return {type:'full',rank:b,len:5}; }
+  if(n>=4&&n%2===0&&keys.every(k=>cnt[k]===2)&&keys[keys.length-1]-keys[0]===keys.length-1)
+    return {type:'pairs',rank:keys[keys.length-1],len:n};
+  return null;
+}
+function bombVal(c){ return c.type==='bombsf'?1000+c.len*20+c.rank:c.rank; }
+function beats(c,prev){
+  if(!prev) return true;
+  if(c.type==='dog'||prev.type==='dog') return false;
+  if(isBomb(c)) return !isBomb(prev)||bombVal(c)>bombVal(prev);
+  if(isBomb(prev)) return false;
+  return c.type===prev.type&&c.len===prev.len&&c.rank>prev.rank;
+}
+// all interpretations of a card set (optionally only those beating prev)
+function analyze(cards,prev){
+  const n=cards.length; if(!n) return [];
+  if(n===1){ const c=cards[0];
+    if(c.sp==='dog') return prev?[]:[{type:'dog',rank:0,len:1,cards:[c.id]}];
+    if(c.sp==='phoenix'){ let rank=1.5;
+      if(prev){ if(prev.type!=='single'||prev.rank>=15) return []; rank=prev.rank+0.5; }
+      return [{type:'single',rank,len:1,cards:[c.id],phx:true}]; }
+    const k={type:'single',rank:c.r,len:1,cards:[c.id]};
+    return (!prev||beats(k,prev))?[k]:[];
+  }
+  if(cards.some(c=>c.sp==='dog'||c.sp==='dragon')) return [];
+  const phx=cards.find(c=>c.sp==='phoenix'); const others=cards.filter(c=>c.sp!=='phoenix');
+  const ids=cards.map(c=>c.id); const res=[];
+  const base=others.map(c=>({r:c.r,s:c.s,mj:c.sp==='mahjong'}));
+  if(!phx){ const k=natural(base); if(k) res.push({...k,cards:ids}); }
+  else { const seen=new Set();
+    for(let v=2;v<=14;v++){ const k=natural(base.concat([{r:v,s:-2,mj:false}]));
+      if(!k||isBomb(k)) continue; const key=k.type+k.rank+'_'+k.len; if(seen.has(key)) continue; seen.add(key);
+      res.push({...k,cards:ids,phx:true}); } }
+  res.sort((a,b)=>b.rank-a.rank);
+  return prev?res.filter(c=>beats(c,prev)):res;
+}
+// generate all plays from hand
+function genPlays(hand,prev){
+  const out=[]; const keys=new Set();
+  const add=cards=>{ for(const c of analyze(cards,prev)){ const k=c.type+'|'+c.rank+'|'+c.cards.slice().sort((a,b)=>a-b).join(',');
+    if(!keys.has(k)){keys.add(k);out.push(c);} } };
+  const by={}; for(let r=1;r<=14;r++) by[r]=[];
+  let dog=null,phx=null,dr=null;
+  for(const c of hand){ if(c.sp==='dog')dog=c; else if(c.sp==='phoenix')phx=c; else if(c.sp==='dragon')dr=c; else by[c.r].push(c); }
+  // SF protection: put SF cards last
+  const sfIds=new Set(); for(let s=0;s<4;s++){ let run=[]; for(let r=2;r<=15;r++){ const c=r<=14?by[r].find(x=>x.s===s):null;
+      if(c) run.push(c); else { if(run.length>=5) run.forEach(x=>sfIds.add(x.id)); run=[]; } } }
+  for(let r=2;r<=14;r++) by[r].sort((a,b)=>(sfIds.has(a.id)?1:0)-(sfIds.has(b.id)?1:0));
+  const T=prev?prev.type:null;
+  const want=t=>!prev||t===T;
+  // singles
+  if(want('single')){ for(let r=1;r<=14;r++) if(by[r].length) add([by[r][0]]); if(phx) add([phx]); if(dr) add([dr]); }
+  if(dog&&!prev) add([dog]);
+  if(want('pair')) for(let r=2;r<=14;r++){ if(by[r].length>=2) add(by[r].slice(0,2)); if(phx&&by[r].length>=1) add([by[r][0],phx]); }
+  if(want('triple')) for(let r=2;r<=14;r++){ if(by[r].length>=3) add(by[r].slice(0,3)); if(phx&&by[r].length>=2) add([...by[r].slice(0,2),phx]); }
+  if(want('full')) for(let t=2;t<=14;t++){ const tsets=[]; if(by[t].length>=3) tsets.push({c:by[t].slice(0,3),p:false}); if(phx&&by[t].length===2) tsets.push({c:[...by[t],phx],p:true});
+    for(const ts of tsets) for(let p=2;p<=14;p++){ if(p===t) continue;
+      if(by[p].length>=2) add(ts.c.concat(by[p].slice(0,2)));
+      else if(!ts.p&&phx&&by[p].length===1) add(ts.c.concat([by[p][0],phx])); } }
+  if(want('straight')||!prev){ for(let s=1;s<=10;s++){ let miss=[]; for(let e=s;e<=14;e++){ if(!by[e].length){ if(e===1) break; miss.push(e);} if(miss.length>(phx?1:0)) break;
+      if(e-s+1>=5){ const cs=[]; for(let r=s;r<=e;r++) if(by[r].length) cs.push(by[r][0]); if(miss.length) cs.push(phx); add(cs); } } } }
+  if(want('pairs')) for(let s=2;s<=13;s++){ let usedP=false; const cs=[]; for(let e=s;e<=14;e++){ const k=by[e].length; if(k>=2) cs.push(...by[e].slice(0,2)); else if(k===1&&phx&&!usedP){usedP=true;cs.push(by[e][0],phx);} else break;
+      if(e-s+1>=2) add(cs.slice()); } }
+  // bombs
+  for(let r=2;r<=14;r++) if(by[r].length===4) add(by[r].slice());
+  for(let s=0;s<4;s++){ for(let a=2;a<=10;a++){ const cs=[]; for(let e=a;e<=14;e++){ const c=by[e].find(x=>x.s===s); if(!c) break; cs.push(c); if(cs.length>=5) add(cs.slice()); } } }
+  return out;
+}
+
+// ---------- hand evaluation (for AI) ----------
+function mkCtx(knownIds){ // unseen = all cards not in knownIds
+  const u=new Array(16).fill(0); let dr=0,ph=0;
+  for(const c of DECK){ if(knownIds.has(c.id)) continue; if(c.sp==='dragon')dr=1; else if(c.sp==='phoenix')ph=1; else if(!c.sp) u[c.r]++; }
+  return {u,dr,ph};
+}
+function strength(t,rank,len,ctx){
+  const u=ctx.u;
+  if(t==='bomb4'||t==='bombsf') return 1;
+  if(t==='single'){
+    if(rank>=15) return 1;
+    let hi; if(rank>=14.5) hi=ctx.dr; else { hi=ctx.dr+ctx.ph; for(let r=Math.floor(rank)+1;r<=14;r++) hi+=u[r]; }
+    if(hi===0) return 1;
+    const base=Math.max(0,(rank-2)/12)*0.62;
+    if(hi===1) return Math.max(base,0.8); if(hi===2) return Math.max(base,0.7); if(hi<=4) return Math.max(base,0.6);
+    return base;
+  }
+  if(t==='pair'||t==='triple'){ const need=t==='pair'?2:3; let hi=0;
+    for(let r=rank+1;r<=14;r++) if(u[r]>=need||(u[r]>=need-1&&ctx.ph)) hi++;
+    if(hi===0) return 0.97;
+    const base=t==='pair'?(rank-2)/12*0.72:0.3+(rank-2)/12*0.55;
+    if(hi===1) return Math.max(base,0.78); if(hi===2) return Math.max(base,0.66); return base; }
+  if(t==='full') return Math.min(0.95,0.42+(rank-2)/12*0.5);
+  if(t==='straight') return Math.min(0.95,0.3+(rank-5)/9*0.35+(len-5)*0.1);
+  if(t==='pairs') return Math.min(0.95,0.38+(len/2-2)*0.15+(rank-3)/11*0.35);
+  if(t==='dog') return 0;
+  return 0.3;
+}
+const COST_BOMB=-1.4, COST_SF=-1.6, COST_DOG=0.45;
+function costOf(t,rank,len,ctx){ if(t==='bomb4')return COST_BOMB; if(t==='bombsf')return COST_SF; if(t==='dog')return COST_DOG;
+  const s=strength(t,rank,len,ctx); return 1-2*s*s; }
+function comboStrength(c,ctx){ if(c.type==='single'&&c.cards[0]===PHX) return strength('single',Math.max(c.rank,1),1,ctx); return strength(c.type,c.rank,c.len,ctx); }
+
+function groupCounts(cnt,ph,ctx){
+  const combos=[]; let score=0;
+  const push=(o)=>{combos.push(o); score+=costOf(o.type,o.rank,o.len,ctx);};
+  if(cnt[1]) push({type:'single',rank:1,len:1,rs:[1]});
+  if(ph==='single') push({type:'single',rank:14.5,len:1,rs:[],phx:true});
+  const pa=typeof ph==='number'?ph:null;
+  const triples=[],pairs=[],singles=[];
+  for(let r=2;r<=14;r++){ const k=cnt[r]; if(k===3)triples.push(r); else if(k===2)pairs.push(r); else if(k===1)singles.push(r); else if(k>=4){triples.push(r);singles.push(r);} }
+  const used=new Set(); let i=0;
+  while(i<pairs.length){ let j=i; while(j+1<pairs.length&&pairs[j+1]===pairs[j]+1) j++;
+    if(j>i){ const run=pairs.slice(i,j+1); const sc=costOf('pairs',run[run.length-1],run.length*2,ctx);
+      const sep=run.reduce((a,r)=>a+costOf('pair',r,2,ctx),0);
+      if(sc<sep){ const rs=[]; run.forEach(r=>{rs.push(r,r);used.add(r);}); push({type:'pairs',rank:run[run.length-1],len:run.length*2,rs,phx:run.includes(pa)}); } }
+    i=j+1; }
+  const pr=pairs.filter(r=>!used.has(r));
+  for(const t of triples){ if(pr.length){ const p=pr[0];
+      if(costOf('full',t,5,ctx)<costOf('triple',t,3,ctx)+costOf('pair',p,2,ctx)){ pr.shift(); push({type:'full',rank:t,len:5,rs:[t,t,t,p,p],phx:t===pa||p===pa}); continue; } }
+    push({type:'triple',rank:t,len:3,rs:[t,t,t],phx:t===pa}); }
+  for(const p of pr) push({type:'pair',rank:p,len:2,rs:[p,p],phx:p===pa});
+  for(const s of singles) push({type:'single',rank:s,len:1,rs:[s]});
+  return {score,combos};
+}
+function groupRest(cnt,phx,ctx){
+  if(!phx) return groupCounts(cnt,null,ctx);
+  let best=groupCounts(cnt,'single',ctx);
+  for(let r=2;r<=14;r++) if(cnt[r]===1||cnt[r]===2){ const c=cnt.slice(); c[r]++; const g=groupCounts(c,r,ctx); if(g.score<best.score) best=g; }
+  return best;
+}
+function rec(cnt,phx,s,ctx,memo){
+  if(s>10) return groupRest(cnt,phx,ctx);
+  const key=cnt.join('')+(phx?'p':'')+s;
+  const m=memo.get(key); if(m) return m;
+  let best=rec(cnt,phx,s+1,ctx,memo);
+  if(!(s===1&&!cnt[1])){
+    let miss=0;
+    for(let e=s;e<=14;e++){ if(!cnt[e]) miss++; if(miss>(phx?1:0)) break;
+      if(e-s+1>=5){ const nc=cnt.slice(); const rs=[]; for(let r=s;r<=e;r++) if(nc[r]>0){nc[r]--;rs.push(r);}
+        const useP=miss===1; const sub=rec(nc,phx&&!useP,s,ctx,memo);
+        const sc=costOf('straight',e,e-s+1,ctx)+sub.score;
+        if(sc<best.score-1e-9) best={score:sc,combos:[{type:'straight',rank:e,len:e-s+1,rs,phx:useP}].concat(sub.combos)}; } }
+  }
+  memo.set(key,best); return best;
+}
+function evalHand(hand,ctx){
+  const combos=[]; let score=0; let phx=false; const cnt=new Array(15).fill(0);
+  for(const c of hand){
+    if(c.sp==='dog'){ combos.push({type:'dog',rank:0,len:1,rs:[],sp:'dog'}); score+=COST_DOG; }
+    else if(c.sp==='dragon'){ combos.push({type:'single',rank:15,len:1,rs:[],sp:'dragon'}); score+=costOf('single',15,1,ctx); }
+    else if(c.sp==='phoenix') phx=true;
+    else if(c.sp==='mahjong') cnt[1]=1;
+    else cnt[c.r]++;
+  }
+  for(let r=2;r<=14;r++) if(cnt[r]===4){ cnt[r]=0; combos.push({type:'bomb4',rank:r,len:4,rs:[r,r,r,r]}); score+=COST_BOMB; }
+  // straight flush
+  let bestSF=null;
+  for(let s=0;s<4;s++){ let run=[]; for(let r=2;r<=15;r++){ const c=r<=14&&cnt[r]>0?hand.find(x=>!x.sp&&x.r===r&&x.s===s):null;
+      if(c) run.push(c); else { if(run.length>=5&&(!bestSF||run.length>bestSF.length)) bestSF=run.slice(); run=[]; } } }
+  if(bestSF){ bestSF.forEach(c=>cnt[c.r]--); combos.push({type:'bombsf',rank:bestSF[bestSF.length-1].r,len:bestSF.length,rs:bestSF.map(c=>c.r),ids:bestSF.map(c=>c.id)}); score+=COST_SF; }
+  const r=rec(cnt,phx,1,ctx,new Map());
+  return {score:score+r.score,combos:combos.concat(r.combos)};
+}
+function materialize(cb,hand,ev){
+  if(cb.ids) return analyze(cb.ids.map(C),null).find(x=>x.type==='bombsf')||null;
+  if(cb.sp==='dog') return {type:'dog',rank:0,len:1,cards:[DOG]};
+  if(cb.sp==='dragon') return {type:'single',rank:15,len:1,cards:[DRG]};
+  const avoid=new Set(); if(ev) ev.combos.forEach(x=>{ if(x.ids) x.ids.forEach(i=>avoid.add(i)); });
+  const pool=hand.filter(c=>!avoid.has(c.id)); const taken=new Set(); const cards=[]; let usedP=false;
+  for(const r of cb.rs){ const c=pool.find(x=>!taken.has(x.id)&&!x.sp&&x.r===r)||(r===1?pool.find(x=>x.sp==='mahjong'&&!taken.has(x.id)):null);
+    if(c){taken.add(c.id);cards.push(c);} else if(cb.phx&&!usedP){ usedP=true; cards.push(C(PHX)); } else return null; }
+  if(cb.phx&&!usedP) cards.push(C(PHX));
+  const res=analyze(cards,null); if(!res.length) return null;
+  return res.find(x=>x.type===cb.type)||res[0];
+}
+
+// ===================== GAME =====================
+class Game {
+  constructor(opts){
+    this.humanSeats=new Set(opts.humanSeats||[]);
+    this.names=opts.names||['A','B','C','D'];
+    this.rng=opts.rng||Math.random;
+    this.logs=[]; this.onEvent=opts.onEvent||(()=>{});
+    this.aiParams=opts.aiParams||[{},{},{},{}];
+  }
+  isHuman(s){ return this.humanSeats.has(s); }
+  log(msg,kind){ this.logs.push({msg,kind:kind||''}); if(this.logs.length>400) this.logs.shift(); }
+  ev(type,data){ this.onEvent(type,data); }
+  startHand(){
+    const ids=[...Array(56).keys()];
+    for(let i=ids.length-1;i>0;i--){ const j=Math.floor(this.rng()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
+    this.hands=[0,1,2,3].map(i=>sortCards(ids.slice(i*14,i*14+8).map(C)));
+    this.rest=[0,1,2,3].map(i=>ids.slice(i*14+8,i*14+14).map(C));
+    this.calls=[null,null,null,null]; this.grandDecided=[false,false,false,false];
+    this.phase='grand'; this.outOrder=[]; this.won=[[],[],[],[]]; this.played=new Set();
+    this.trick={combo:null,lastSeat:-1,plays:[],passed:new Set()};
+    this.wish=null; this.wishShown=null; this.exch=[null,null,null,null]; this.firstPlayed=[false,false,false,false];
+    this.pending=null; this.turn=-1; this.result=null; this.received=[null,null,null,null]; this.passLog=[null,null,null,null];
+    this.lastAction=[null,null,null,null];
+    this.log('— 새 판 시작 —','sys');
+    for(let s=0;s<4;s++) if(!this.isHuman(s)) this.aiGrand(s);
+  }
+  decideGrand(s,yes){ this.grandDecided[s]=true; if(yes){ this.calls[s]='grand'; } }
+  allGrandDecided(){ return this.grandDecided.every(x=>x); }
+  revealGrand(){ for(let s=0;s<4;s++) if(this.calls[s]==='grand'){ this.log(`${this.names[s]}: 그랜드 티츄!`,'call'); this.ev('call',{seat:s,kind:'grand'}); } }
+  dealRest(){ for(let s=0;s<4;s++) this.hands[s]=sortCards(this.hands[s].concat(this.rest[s])); this.phase='exchange';
+    for(let s=0;s<4;s++) if(!this.isHuman(s)) this.exch[s]=aiExchange(this,s); }
+  setExchange(s,o){ this.exch[s]=o; }
+  doExchange(){
+    const give=[[],[],[],[]]; // give[target] list {from,card}
+    for(let s=0;s<4;s++){ const o=this.exch[s]; this.passLog[s]=o;
+      give[(s+3)%4].push({from:s,card:o.left}); give[(s+2)%4].push({from:s,card:o.partner}); give[(s+1)%4].push({from:s,card:o.right});
+      const out=new Set([o.left,o.partner,o.right]); this.hands[s]=this.hands[s].filter(c=>!out.has(c.id)); }
+    for(let s=0;s<4;s++){ this.received[s]=give[s]; this.hands[s]=sortCards(this.hands[s].concat(give[s].map(g=>C(g.card)))); }
+    this.phase='play';
+    for(let s=0;s<4;s++) if(!this.isHuman(s)) this.aiTichu(s);
+    this.turn=this.hands.findIndex(h=>h.some(c=>c.id===MJ));
+    this.log(`${this.names[this.turn]}이(가) 마작(1)을 가지고 있어 먼저 시작합니다.`,'sys');
+  }
+  canCallTichu(s){ return (this.phase==='exchange'||this.phase==='play')&&!this.calls[s]&&!this.firstPlayed[s]&&this.outOrder.length===0&&this.hands[s].length===14; }
+  callTichu(s){ if(!this.canCallTichu(s)) return false; this.calls[s]='tichu'; this.log(`${this.names[s]}: 티츄!`,'call'); this.ev('call',{seat:s,kind:'tichu'}); return true; }
+  isOut(s){ return this.outOrder.includes(s); }
+  nextActive(s){ for(let k=1;k<=4;k++){ const j=(s+k)%4; if(!this.isOut(j)) return j; } return -1; }
+  activeSeats(){ return [0,1,2,3].filter(s=>!this.isOut(s)); }
+  trickPoints(){ return this.trick.plays.reduce((a,p)=>a+sumPts(p.combo.cards),0); }
+  legal(s){
+    const plays=genPlays(this.hands[s],this.trick.combo);
+    if(this.wish!=null){ const w=this.wish; const ww=plays.filter(p=>p.cards.some(id=>!C(id).sp&&C(id).r===w)); if(ww.length) return {plays:ww,forced:true}; }
+    return {plays,forced:false};
+  }
+  // validate human selection
+  checkSelection(s,ids){
+    const cards=ids.map(C); const prev=this.trick.combo;
+    const opts=analyze(cards,prev);
+    if(!opts.length) return {ok:false,msg:cards.length?(prev?'현재 테이블 조합을 이길 수 없는 카드입니다':'올바른 조합이 아닙니다'):''};
+    const combo=opts[0];
+    if(this.wish!=null){ const {forced}=this.legal(s); if(forced&&!combo.cards.some(id=>!C(id).sp&&C(id).r===this.wish)) return {ok:false,msg:`소원 카드 ${RN[this.wish]}을(를) 포함해서 내야 합니다`}; }
+    return {ok:true,combo};
+  }
+  comboText(c){ const cs=c.cards.map(C); const sorted=sortCards(cs);
+    return sorted.map(cardName).join(' ')+` (${TYPE_KO[c.type]})`; }
+  play(s,combo){
+    const ids=new Set(combo.cards);
+    this.hands[s]=this.hands[s].filter(c=>!ids.has(c.id));
+    combo.cards.forEach(id=>this.played.add(id));
+    this.firstPlayed[s]=true;
+    this.trick.plays.push({seat:s,combo}); this.trick.combo=combo; this.trick.lastSeat=s; this.trick.passed=new Set();
+    this.lastAction=this.lastAction.map((a,i)=>i===s?{type:'play'}:a);
+    this.log(`${this.names[s]}: ${this.comboText(combo)}`,isBomb(combo)?'bomb':'play');
+    this.ev('play',{seat:s,combo});
+    if(this.wish!=null&&combo.cards.some(id=>!C(id).sp&&C(id).r===this.wish)){ this.log(`소원 ${RN[this.wish]} 성취!`,'sys'); this.wish=null; }
+    if(this.hands[s].length===0){ this.outOrder.push(s); this.log(`${this.names[s]} ${this.outOrder.length}등으로 나감!`,'out'); this.ev('out',{seat:s,place:this.outOrder.length}); }
+    if(combo.type==='dog'){
+      this.won[s].push(DOG); this.resetTrick();
+      if(this.checkHandEnd()) return;
+      let p=(s+2)%4; if(this.isOut(p)) p=this.nextActive(p);
+      this.turn=p; this.log(`개: 리드가 ${this.names[p]}에게 넘어갑니다.`,'sys'); return;
+    }
+    if(this.checkHandEnd()) return;
+    if(combo.cards.includes(MJ)){
+      if(this.isHuman(s)){ this.pending={type:'wish',seat:s}; return; }
+      this.setWish(aiWish(this,s));
+      return;
+    }
+    this.turn=this.nextActive(s);
+  }
+  setWish(r){ const s=this.trick.lastSeat; this.pending=null; this.wish=r; this.wishShown=r;
+    if(r!=null){ this.log(`${this.names[s]}의 소원: ${RN[r]}`,'call'); this.ev('wish',{seat:s,rank:r}); }
+    this.turn=this.nextActive(s); }
+  pass(s){
+    this.trick.passed.add(s); this.lastAction[s]={type:'pass'}; this.log(`${this.names[s]}: 패스`,'pass'); this.ev('pass',{seat:s});
+    const last=this.trick.lastSeat;
+    const need=this.activeSeats().filter(x=>x!==last);
+    if(need.every(x=>this.trick.passed.has(x))){ this.trickWon(last); return; }
+    this.turn=this.nextActive(s);
+  }
+  resetTrick(){ this.trick={combo:null,lastSeat:-1,plays:[],passed:new Set()}; this.lastAction=[null,null,null,null]; }
+  trickWon(w,atEnd){
+    const cards=this.trick.plays.flatMap(p=>p.combo.cards);
+    const top=this.trick.combo;
+    if(top&&top.type==='single'&&top.cards[0]===DRG){
+      if(this.isHuman(w)){ this.pending={type:'dragon',seat:w,cards,atEnd:!!atEnd}; return; }
+      this.giveDragon(w,aiDragonTarget(this,w),cards,atEnd); return;
+    }
+    this.won[w].push(...cards);
+    this.log(`${this.names[w]} 트릭 획득 (${sumPts(cards)}점)`,'trick'); this.ev('trick',{seat:w,to:w,pts:sumPts(cards)});
+    this.afterTrick(w,atEnd);
+  }
+  giveDragon(w,target,cards,atEnd){
+    this.pending=null; this.won[target].push(...cards);
+    this.log(`${this.names[w]}이(가) 용 트릭(${sumPts(cards)}점)을 ${this.names[target]}에게 줍니다`,'trick'); this.ev('trick',{seat:w,to:target,pts:sumPts(cards)});
+    this.afterTrick(w,atEnd);
+  }
+  afterTrick(w,atEnd){ this.resetTrick(); if(atEnd){ this.finishHand(); return; } this.turn=this.isOut(w)?this.nextActive(w):w; }
+  checkHandEnd(){
+    const o=this.outOrder;
+    const dbl=o.length>=2&&o[0]%2===o[1]%2;
+    if(dbl||o.length>=3){
+      this.turn=-1;
+      if(this.trick.plays.length&&!dbl){ this.trickWon(this.trick.lastSeat,true); }
+      else this.finishHand();
+      return true;
+    }
+    return false;
+  }
+  finishHand(){
+    const o=this.outOrder.slice(); const res={card:[0,0],tichu:[0,0],dbl:null,total:[0,0],order:o.slice(),lastHand:[],calls:this.calls.slice(),detail:[]};
+    if(o.length>=2&&o[0]%2===o[1]%2){ res.dbl=o[0]%2; res.card[o[0]%2]=200; for(let s=0;s<4;s++) if(!o.includes(s)) o.push(s); }
+    else{
+      const last=[0,1,2,3].find(s=>!o.includes(s)); o.push(last); res.lastSeat=last;
+      res.lastHand=this.hands[last].map(c=>c.id);
+      const handPts=sumPts(this.hands[last]); res.card[(last+1)%2]+=handPts;
+      const trickPts=sumPts(this.won[last]); res.card[o[0]%2]+=trickPts;
+      res.detail.push({last,handPts,trickPts,first:o[0]});
+      for(let s=0;s<4;s++) if(s!==last) res.card[s%2]+=sumPts(this.won[s]);
+    }
+    res.order=o;
+    for(let s=0;s<4;s++) if(this.calls[s]){ const v=this.calls[s]==='grand'?200:100; const ok=o[0]===s; res.tichu[s%2]+=ok?v:-v;
+      this.log(`${this.names[s]} ${this.calls[s]==='grand'?'그랜드 티츄':'티츄'} ${ok?'성공':'실패'} (${ok?'+':'-'}${v})`,'call'); }
+    res.total=[res.card[0]+res.tichu[0],res.card[1]+res.tichu[1]];
+    this.result=res; this.phase='handEnd'; this.turn=-1;
+    this.log(`판 종료: 우리팀 ${res.total[0]} / 상대팀 ${res.total[1]}`,'sys');
+  }
+  ctxFor(s){ const known=new Set(this.played); this.hands[s].forEach(c=>known.add(c.id)); return mkCtx(known); }
+  // human bomb possible?
+  bombOptions(s){ if(this.phase!=='play'||this.isOut(s)||!this.trick.combo) return []; return genPlays(this.hands[s],this.trick.combo).filter(isBomb); }
+  // out-of-turn bomb
+  interruptBomb(s,combo){ this.play(s,combo); }
+}
+
+// ===================== AI =====================
+function teamOf(s){ return s%2; }
+function aiGrand(g,s){
+  const h=g.hands[s]; let sc=0; const cnt={};
+  for(const c of h){ if(c.sp==='dragon')sc+=3; else if(c.sp==='phoenix')sc+=2.7; else if(c.sp==='dog')sc-=0.3; else if(!c.sp){ cnt[c.r]=(cnt[c.r]||0)+1; if(c.r===14)sc+=1.6; else if(c.r===13)sc+=0.55; } }
+  for(const r in cnt) if(cnt[r]===4) sc+=4; else if(cnt[r]===3&&r>=10) sc+=0.5;
+  const bias=(g.aiParams[s].bias||0);
+  const yes=sc>=7.2-bias;
+  g.decideGrand(s,yes);
+}
+Game.prototype.aiGrand=function(s){ aiGrand(this,s); };
+const CARD_VAL=c=>c.sp==='dragon'?12:c.sp==='phoenix'?10:c.sp==='dog'?1.5:c.sp==='mahjong'?0.3:(c.r-2)/12*7;
+function aiExchange(g,s){
+  const hand=g.hands[s]; const known=new Set(hand.map(c=>c.id)); const ctx=mkCtx(known);
+  const ev0=evalHand(hand,ctx).score;
+  const dmg={}; for(const c of hand){ dmg[c.id]=evalHand(hand.filter(x=>x!==c),ctx).score-ev0; }
+  const partner=(s+2)%4; const pCall=g.calls[partner]; const myCall=g.calls[s];
+  let pc;
+  const byScore=(f)=>hand.slice().sort((a,b)=>f(a)-f(b))[0];
+  if(pCall==='grand'&&!myCall) pc=byScore(c=>-(CARD_VAL(c)*1.0-dmg[c.id]*0.4));
+  else if(myCall) pc=byScore(c=>dmg[c.id]*1.0+(c.sp==='dragon'||c.sp==='phoenix'?5:0)+CARD_VAL(c)*0.05);
+  else { const weak=ev0>2.6; const k=weak?0.35:1.1; pc=byScore(c=>-(CARD_VAL(c)-dmg[c.id]*k*3)); }
+  const rest=hand.filter(c=>c!==pc);
+  const oppScore=c=>{ let v=CARD_VAL(c)*1.0+dmg[c.id]*2.2; if(c.sp==='dragon'||c.sp==='phoenix') v+=50; if(c.sp==='dog') v+= (myCall?-1.5:1.2); return v; };
+  const sorted=rest.slice().sort((a,b)=>oppScore(a)-oppScore(b));
+  let a=sorted[0], b=sorted[1];
+  // avoid giving the same rank to both opponents when possible
+  if(a&&b&&!a.sp&&!b.sp&&a.r===b.r&&sorted[2]&&oppScore(sorted[2])-oppScore(b)<1.5) b=sorted[2];
+  // lower card to right (next player)
+  const [lo,hi]=CARD_VAL(a)<=CARD_VAL(b)?[a,b]:[b,a];
+  return {left:hi.id,partner:pc.id,right:lo.id};
+}
+let TICHU_T=0.9;
+function aiTichu(g,s){
+  if(g.calls[s]) return; const partner=(s+2)%4; if(g.calls[partner]) return;
+  const ctx=g.ctxFor(s); const sc=evalHand(g.hands[s],ctx).score;
+  let t=TICHU_T+(g.aiParams[s].bias||0)*0.3;
+  if(g.calls[(s+1)%4]==='grand'||g.calls[(s+3)%4]==='grand') t-=0.35;
+  if(sc<=t) g.callTichu(s);
+}
+Game.prototype.aiTichu=function(s){ aiTichu(this,s); };
+function aiWish(g,s){
+  const hand=g.hands[s]; const have=new Set(hand.filter(c=>!c.sp).map(c=>c.r));
+  const ctx=g.ctxFor(s); const partner=(s+2)%4;
+  const pl=g.passLog[s]; const cand=[];
+  if(pl){ for(const id of [pl.right,pl.left]){ const c=C(id); if(!c.sp&&!have.has(c.r)&&!g.played.has(id)) cand.push(c.r); } }
+  if(cand.length) return Math.max(...cand);
+  const ptActive=g.calls[partner]&&!g.isOut(partner);
+  if(ptActive) return null;
+  for(let r=14;r>=10;r--) if(!have.has(r)&&ctx.u[r]>=2) return r;
+  return null;
+}
+function aiDragonTarget(g,s){
+  const o1=(s+1)%4,o2=(s+3)%4;
+  const sc=o=>{ if(g.isOut(o)) return -100+(g.outOrder.indexOf(o)===0?0:5); let v=g.hands[o].length*2; if(g.calls[o]) v-=1; return v; };
+  return sc(o1)>=sc(o2)?o1:o2;
+}
+function aiAct(g,s){
+  const {plays,forced}=g.legal(s);
+  const prev=g.trick.combo;
+  if(!prev) return {type:'play',combo:aiLead(g,s,plays,forced)};
+  if(!plays.length) return {type:'pass'};
+  const c=aiFollow(g,s,plays,forced);
+  return c?{type:'play',combo:c}:{type:'pass'};
+}
+function partnerTichuActive(g,s){ const p=(s+2)%4; return !!g.calls[p]&&!g.isOut(p)&&g.outOrder.length===0; }
+function aiLead(g,s,plays,forced){
+  const hand=g.hands[s]; const ctx=g.ctxFor(s); const partner=(s+2)%4;
+  const ptT=partnerTichuActive(g,s);
+  const evalRem=p=>{ const ids=new Set(p.cards); const rem=hand.filter(c=>!ids.has(c.id)); return rem.length?evalHand(rem,ctx).score:-50; };
+  if(forced){ let best=null,bv=Infinity; for(const p of plays){ if(isBomb(p)&&plays.some(q=>!isBomb(q))) continue; let v=evalRem(p)-0.05*p.cards.length; if(v<-40&&ptT) v=50; if(v<bv){bv=v;best=p;} } return best||plays[0]; }
+  const whole=analyze(hand,null);
+  if(whole.length&&!ptT) return whole[0];
+  const opps=[(s+1)%4,(s+3)%4].filter(o=>!g.isOut(o));
+  const oppMin=opps.length?Math.min(...opps.map(o=>g.hands[o].length)):99;
+  const ev=evalHand(hand,ctx);
+  const dogP=plays.find(p=>p.type==='dog');
+  const pActive=!g.isOut(partner);
+  if(dogP){
+    if(pActive&&ptT) return dogP;
+    if(hand.length===1) return dogP;
+    if(pActive&&g.outOrder.length&&teamOf(g.outOrder[0])!==teamOf(s)&&g.hands[partner].length<hand.length-1) return dogP;
+    if(pActive&&ev.score>3.2&&g.hands[partner].length<=hand.length&&!g.calls[s]) return dogP;
+  }
+  const cs=ev.combos.filter(c=>c.type!=='dog').map(c=>({c,s:(c.type==='bomb4'||c.type==='bombsf')?1:strength(c.type,c.rank,c.len,ctx)}));
+  if(!cs.length) return dogP||plays[0];
+  const bombs=cs.filter(x=>x.c.type==='bomb4'||x.c.type==='bombsf');
+  const nonB=cs.filter(x=>!bombs.includes(x));
+  const strong=nonB.filter(x=>x.s>=0.85), weak=nonB.filter(x=>x.s<0.85);
+  const dogExtra=dogP?1:0;
+  let pick=null;
+  if(weak.length+dogExtra<=1&&(strong.length||bombs.length)){
+    const order=strong.slice().sort((a,b)=>{ const ad=a.c.sp==='dragon'?1:0, bd=b.c.sp==='dragon'?1:0; return ad-bd||b.s-a.s||b.c.len-a.c.len; });
+    pick=order[0]||bombs[0];
+    if(dogP&&!weak.length&&pActive&&!ptT){ /* keep control, dog at end */ }
+  } else if(weak.length){
+    let best=null,bp=Infinity;
+    for(const x of weak){ let pr=x.s-0.12*(x.c.len-1);
+      if(x.c.type==='single'&&oppMin===1) pr+=3-x.s;
+      if((x.c.type==='single'||x.c.type==='pair')&&oppMin===2) pr+=0.8;
+      if(x.c.type==='pair'&&oppMin===1) pr-=0.2;
+      if(x.c.rank===1&&x.c.type==='single') pr-=0.4;
+      if(ptT&&x.c.type==='single') pr-=0.3;
+      pr+=(g.rng?g.rng():Math.random())*0.04;
+      if(pr<bp){bp=pr;best=x;} }
+    pick=best;
+  } else if(dogP) return dogP;
+  else pick=bombs[0];
+  let combo=pick?materialize(pick.c,hand,ev):null;
+  if(!combo||!plays.some(p=>sameCards(p,combo))){
+    // fallback: lowest-cost play
+    let best=null,bv=Infinity; for(const p of plays){ if(isBomb(p)) continue; const v=evalRem(p); if(v<bv){bv=v;best=p;} } combo=best||plays[0];
+  }
+  if(ptT&&combo.cards.length===hand.length&&plays.length>1){ const alt=plays.find(p=>p.cards.length<hand.length&&!isBomb(p)); if(alt) combo=alt; }
+  return combo;
+}
+function sameCards(a,b){ if(a.cards.length!==b.cards.length) return false; const s=new Set(a.cards); return b.cards.every(i=>s.has(i)); }
+function aiFollow(g,s,plays,forced){
+  const hand=g.hands[s]; const ctx=g.ctxFor(s);
+  const w=g.trick.lastSeat; const partner=(s+2)%4; const partnerWinning=w===partner;
+  const ptT=partnerTichuActive(g,s);
+  const myT=g.calls[s]&&g.outOrder.length===0;
+  const base=evalHand(hand,ctx).score;
+  const pts=g.trickPoints();
+  let danger=0;
+  if(!partnerWinning){
+    const wl=g.hands[w].length;
+    if(wl>0){ if(wl<=2) danger+=2.2; else if(wl<=4) danger+=0.7; else if(wl<=6) danger+=0.2; }
+    if(g.calls[w]&&g.outOrder.length===0) danger+=0.7;
+    if(g.outOrder.length&&teamOf(g.outOrder[0])===teamOf(s)) danger+=0.6; // chasing 1-2
+    if(g.outOrder.length&&teamOf(g.outOrder[0])!==teamOf(s)){ const o2=(w+2)%4; if(!g.isOut(w)&&g.hands[w].length<=3) danger+=0.8; }
+    if(ptT) danger+=0.3;
+    if(myT) danger+=0.4;
+    // nearly finished opponents (other one)
+    const other=(w+2)%4; if(!g.isOut(other)&&g.hands[other].length<=1) danger+=0.5;
+  }
+  const passVal=base+(partnerWinning?-0.3:0.15+pts/35+danger);
+  let best=null,bv=Infinity;
+  for(const p of plays){
+    const ids=new Set(p.cards); const rem=hand.filter(c=>!ids.has(c.id));
+    let v;
+    if(!rem.length){ v=ptT?60:-60; }
+    else{
+      if(partnerWinning&&!forced) continue;
+      const after=evalHand(rem,ctx).score;
+      const st=comboStrength(p,ctx);
+      let win=0.9+pts/35+(partnerWinning?-0.8:danger);
+      if(p.type==='single'&&p.cards[0]===DRG) win=0.9-(pts+25)/35+danger;
+      v=after-st*win;
+      if(isBomb(p)) v+=1.0+0.6*hand.length/14;
+      else if(st>=0.8) v+=0.2*hand.length/14;
+    }
+    if(v<bv){bv=v;best=p;}
+  }
+  if(!best) return forced?plays[0]:null;
+  if(forced) return best;
+  if(partnerWinning) return bv<-40?best:null;
+  return bv<passVal?best:null;
+}
+function aiHint(g,s){ // for human hint
+  const prev=g.trick.combo; const {plays,forced}=g.legal(s);
+  if(!prev) return aiLead(g,s,plays,forced);
+  if(!plays.length) return null; return aiFollow(g,s,plays,forced);
+}
+function aiWantsInterrupt(){ return null; }
+if(typeof module!=='undefined') module.exports={Game,DECK,C,genPlays,analyze,evalHand,mkCtx,aiAct,aiHint,sumPts,isBomb,RN,setT:t=>{TICHU_T=t;},aiExchange,aiWish,aiDragonTarget,sortCards};
+
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const SUIT=['jade','sword','pagoda','star'];
+const SVG={
+ jade:'<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19a9.5 9.5 0 1 0 0-19zm0 6a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z"/><path d="M12 4.6a7.4 7.4 0 0 1 6.9 4.8l-1.4.5A5.9 5.9 0 0 0 12 6.1z" fill="#fff" opacity=".35"/></svg>',
+ sword:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l2 3.2V15h-4V4.2z"/><rect x="6.5" y="14.6" width="11" height="2.1" rx="1"/><rect x="11" y="16.6" width="2" height="4.4"/><circle cx="12" cy="22" r="1.5"/></svg>',
+ pagoda:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .8l1 2.2 3.8 2.3H7.2L11 3z"/><path d="M9.6 5.3h4.8v2.4H9.6z"/><path d="M5 10.2 12 7.6l7 2.6z"/><path d="M8.4 10.2h7.2v3H8.4z"/><path d="M3.4 15.6 12 12.9l8.6 2.7z"/><path d="M7.2 15.6h9.6v6H7.2z"/><path d="M2.5 21.6h19v1.6h-19z"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l3 6.4 7 .9-5.1 4.8 1.3 6.9L12 17.4l-6.2 3.4 1.3-6.9L2 9.1l7-.9z"/></svg>'
+};
+const SPECIAL={mahjong:['1','雀','마작'],dog:['犬','犬','개'],phoenix:['鳳','鳳','봉황'],dragon:['龍','龍','용']};
+const ART={
+ mahjong:`<svg viewBox="0 0 100 100"><circle cx="54" cy="50" r="40" fill="#fff" opacity=".35"/>
+  <path d="M6 80 Q50 70 96 84" stroke="#5b3b1f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M72 80 q8 -15 24 -17 q-10 11 -24 17z" fill="#2f7a4a"/><path d="M20 77 q-4 12 -15 17 q4 -13 15 -17z" fill="#3d8a57"/><path d="M84 82 q4 8 12 10 q-6 -8 -12 -10z" fill="#3d8a57"/>
+  <path d="M66 56 L92 44 L90 53 L69 64z" fill="#5a3518"/>
+  <ellipse cx="50" cy="58" rx="22" ry="17" fill="#8a5a2e"/>
+  <path d="M29 58 Q35 77 57 75 Q44 70 41 57z" fill="#f1e0bd"/>
+  <path d="M44 50 Q63 43 76 56 Q65 67 48 63 Q41 58 44 50z" fill="#5a3518"/>
+  <path d="M52 54 l15 2 M50 58.5 l17 1.5" stroke="#e8cfa0" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M46 74 l-2 7 l-3 1 M54 74 l0 7 l3 1" stroke="#3a2412" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <circle cx="32" cy="42" r="13" fill="#7a3f1c"/>
+  <path d="M20 43 Q23 55 36 55 Q45 53 45 45 Q34 50 20 43z" fill="#f4ead6"/>
+  <path d="M21 46 Q23 57 31 58 Q27 52 27 47z" fill="#1d1a16"/><circle cx="35" cy="49" r="2.6" fill="#1d1a16"/>
+  <circle cx="27.5" cy="39" r="2.4" fill="#1d1a16"/><circle cx="28.3" cy="38.3" r=".8" fill="#fff"/>
+  <path d="M20 39.5 L11 43 L20 46z" fill="#2a1d12"/></svg>`,
+ dog:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fff" opacity=".35"/>
+  <ellipse cx="54" cy="92" rx="32" ry="4" fill="#000" opacity=".13"/>
+  <path d="M70 66 Q93 60 85 40 Q82 52 67 57z" fill="#b5651d"/><path d="M80 47 q4 2 4 -5" stroke="#f5e6c8" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="62" cy="74" rx="17" ry="16" fill="#c27a35"/>
+  <path d="M35 44 Q33 70 39 89 L61 89 Q71 70 62 50 Q52 40 35 44z" fill="#c9843d"/>
+  <path d="M35 50 Q33 70 42 85 Q47 66 47 52z" fill="#f5e6c8"/>
+  <ellipse cx="69" cy="89" rx="9" ry="3.5" fill="#b06a2a"/>
+  <rect x="38" y="64" width="7" height="25" rx="3.5" fill="#c9843d"/><rect x="47" y="64" width="7" height="25" rx="3.5" fill="#b5732f"/>
+  <ellipse cx="41.5" cy="89" rx="5" ry="3" fill="#f5e6c8"/><ellipse cx="50.5" cy="89" rx="5" ry="3" fill="#ead6b0"/>
+  <path d="M31 23 L33 9 L41 21z" fill="#a85d1b"/>
+  <circle cx="40" cy="34" r="14" fill="#c9843d"/>
+  <path d="M42 22 L51 7 L55 27z" fill="#b5651d"/><path d="M46 21 L50.5 12 L52.5 24z" fill="#f2c9a0"/>
+  <path d="M29 33 Q19 35 19 42 Q23 49 34 47 Q41 45 39 38z" fill="#f5e6c8"/>
+  <ellipse cx="20.5" cy="39" rx="3.2" ry="2.4" fill="#1d1a16"/>
+  <path d="M32 30.5 q3.5 -2.5 7 0" stroke="#1d1a16" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+  <path d="M23 44 q4 3.5 9 0" stroke="#5b3a1e" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <path d="M33 47 Q45 55 57 46" stroke="#c8323a" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+  <circle cx="44" cy="54" r="3.4" fill="#e2b449" stroke="#8a6a20" stroke-width=".8"/></svg>`,
+ phoenix:`<svg viewBox="0 0 100 100"><circle cx="58" cy="40" r="34" fill="#fff" opacity=".3"/>
+  <path d="M46 58 C28 60 14 70 6 79" stroke="#e8a83a" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M48 61 C30 71 20 86 9 92" stroke="#c8323a" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M51 63 C42 78 37 90 31 97" stroke="#e0782a" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <circle cx="6" cy="79" r="4" fill="#e8a83a"/><circle cx="6" cy="79" r="1.8" fill="#1f5aa8"/>
+  <circle cx="9" cy="92" r="4.6" fill="#c8323a"/><circle cx="9" cy="92" r="2.1" fill="#1f5aa8"/>
+  <circle cx="31" cy="97" r="3.8" fill="#e0782a"/><circle cx="31" cy="97" r="1.7" fill="#1f5aa8"/>
+  <path d="M55 50 C59 30 71 16 92 10 C86 20 88 26 82 30 C86 32 84 38 78 40 C80 44 74 48 67 52z" fill="#e0782a"/>
+  <path d="M62 44 L84 20 M64 47 L82 32" stroke="#f6c867" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M51 52 C45 34 47 18 59 5 C59 15 63 19 61 25 C67 25 67 31 63 35 C69 37 65 45 59 50z" fill="#c8323a"/>
+  <path d="M55 46 L56 18 M58 47 L63 30" stroke="#f6c867" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M44 62 C40 52 48 44 58 46 C66 48 70 56 64 62 C58 68 48 68 44 62z" fill="#b5361b"/>
+  <path d="M60 48 C64 40 66 34 72 30 C76 28 80 30 80 34 C78 36 74 38 72 42 C70 48 66 52 62 54z" fill="#c8323a"/>
+  <circle cx="76" cy="31" r="5" fill="#c8323a"/>
+  <path d="M80 29 L89 32 L80 35z" fill="#e2b449"/>
+  <circle cx="77.2" cy="30" r="1.4" fill="#1d1a16"/>
+  <path d="M74 27 q-3 -8 3 -13 M76.5 26 q2 -7 9 -8" stroke="#e2b449" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <circle cx="77" cy="14" r="1.8" fill="#e2b449"/><circle cx="85.5" cy="18" r="1.8" fill="#e2b449"/></svg>`,
+ dragon:`<svg viewBox="0 0 100 100"><circle cx="70" cy="22" r="10" fill="#e0782a" opacity=".55"/>
+  <path d="M70 10 q6 4 4 10 q6 -2 6 4 q-4 6 -10 8 q-8 -2 -10 -8 q0 -6 6 -4 q-2 -6 4 -10z" fill="#e0782a"/>
+  <circle cx="70" cy="22" r="6.5" fill="#f6e3a4"/><circle cx="68" cy="20" r="2" fill="#fff" opacity=".8"/>
+  <path d="M86 92 q10 -7 13 2 q-6 0 -4 6 q-6 -4 -9 -8z" fill="#e2b449"/>
+  <path d="M88 93 C62 97 50 82 62 67 C74 52 70 38 52 40 C38 42 34 52 26 50" stroke="#b8191f" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <path d="M88 93 C62 97 50 82 62 67 C74 52 70 38 52 40 C38 42 34 52 26 50" stroke="#8f1016" stroke-width="7" stroke-dasharray="2.2 3.2" fill="none"/>
+  <path d="M86 88 C64 91 55 80 65 68 C76 54 72 35 52 35 C40 36 36 45 30 45" stroke="#e2b449" stroke-width="2.4" stroke-dasharray="2.5 3" fill="none"/>
+  <path d="M66 62 L77 56" stroke="#b8191f" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M77 56 l5 -4 M77 56 l6 0 M77 56 l3 -6" stroke="#e2b449" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M60 88 L52 96" stroke="#b8191f" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M52 96 l-5 -1 M52 96 l-4 3 M52 96 l0 3" stroke="#e2b449" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M30 45 q9 -9 9 2 q8 -4 3 6 q6 1 0 6 q-6 -2 -9 -6z" fill="#e2b449"/>
+  <path d="M30 44 C22 39 12 41 8 47 C6 51 9 54 15 55 L11 60 C18 62 26 60 30 56 C34 52 34 47 30 44z" fill="#c8232a"/>
+  <path d="M9 55 L4 58 L12 60z" fill="#8f1016"/><path d="M12 55.5 l2 2 l2 -2" stroke="#fff" stroke-width="1" fill="none"/>
+  <ellipse cx="20" cy="46" rx="2.8" ry="2.1" fill="#f6e3a4"/><circle cx="20.4" cy="46" r="1.1" fill="#1d1a16"/>
+  <path d="M26 42 C28 34 34 30 41 30" stroke="#e2b449" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path d="M23 42 C23 35 27 31 32 29" stroke="#e2b449" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M9 49 C2 43 4 35 11 33" stroke="#e2b449" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+  <path d="M12 59 C6 67 10 73 17 73" stroke="#e2b449" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>`
+};
+const SPKEY={mahjong:'선공 · 소원',dog:'차례 넘김',phoenix:'조커 · −25',dragon:'최강 · +25'};
+const SPHELP={
+  mahjong:'숫자 1. 이 카드를 가진 사람이 먼저 시작. 낼 때 숫자 하나를 <b>소원</b>으로 빌면, 그 숫자를 가진 사람은 낼 수 있을 때 꼭 내야 해요.',
+  dog:'내 차례에 <b>리드할 때만</b> 혼자 낼 수 있어요. 차례가 바로 파트너에게 넘어가요. 0점.',
+  phoenix:'아무 숫자 대신 쓰는 <b>조커</b>(폭탄엔 못 씀). 혼자 내면 직전 카드보다 ½ 높아요(용은 못 이김). −25점.',
+  dragon:'<b>가장 센 싱글</b>. 폭탄에만 져요. 용으로 이긴 트릭은 상대 한 명에게 줘야 해요. +25점.'
+};
+// ---------- sound (synthesized, no files) ----------
+// card sounds = filtered noise (paper snap + felt thud); UI = temple wood block; music = guzheng (Karplus-Strong pluck)
+const SND={ctx:null,master:null,noise:null,ks:new Map()};
+function ac(){
+  if(ui&&ui.settings&&ui.settings.sound==='off') return null;
+  try{
+    if(!SND.ctx){ const A=window.AudioContext||window.webkitAudioContext; if(!A) return null; SND.ctx=new A();
+      const comp=SND.ctx.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4; comp.connect(SND.ctx.destination);
+      SND.master=SND.ctx.createGain(); SND.master.gain.value=0.9; SND.master.connect(comp);
+      const len=SND.ctx.sampleRate*2; const b=SND.ctx.createBuffer(1,len,SND.ctx.sampleRate); const d=b.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1; SND.noise=b; }
+    if(SND.ctx.state==='suspended') SND.ctx.resume();
+  }catch(e){ return null; }
+  return SND.ctx;
+}
+function env(g,t,a,peak,dec){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0002),t+a); g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec); }
+function nz(t,{f=2500,q=0.9,type='bandpass',peak=0.5,a=0.003,dec=0.08,f2=null}={}){
+  const c=SND.ctx; const s=c.createBufferSource(); s.buffer=SND.noise; const fl=c.createBiquadFilter(); fl.type=type; fl.frequency.setValueAtTime(f,t); if(f2) fl.frequency.exponentialRampToValueAtTime(f2,t+a+dec); fl.Q.value=q;
+  const g=c.createGain(); env(g,t,a,peak,dec); s.connect(fl); fl.connect(g); g.connect(SND.master); s.start(t,Math.random()*1.5); s.stop(t+a+dec+0.05);
+}
+// a resonant "struck" body: noise impulse through a high-Q bandpass (wood block, drum)
+function strike(t,f,{q=28,peak=1.2,dec=0.004,ring=0.12}={}){
+  const c=SND.ctx; const s=c.createBufferSource(); s.buffer=SND.noise; const fl=c.createBiquadFilter(); fl.type='bandpass'; fl.frequency.value=f; fl.Q.value=q;
+  const g=c.createGain(); env(g,t,0.001,peak,dec); s.connect(g); g.connect(fl); fl.connect(SND.master); s.start(t,Math.random()*1.5); s.stop(t+ring+0.05);
+}
+function tone(t,{f=440,f2=null,type='sine',peak=0.3,a=0.002,dec=0.2}={}){
+  const c=SND.ctx; const o=c.createOscillator(); o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+a+dec);
+  const g=c.createGain(); env(g,t,a,peak,dec); o.connect(g); g.connect(SND.master); o.start(t); o.stop(t+a+dec+0.05);
+}
+function woodblock(t,f,v){ v=v==null?1:v; tone(t,{f,f2:f*0.94,peak:0.42*v,a:0.0015,dec:0.07}); tone(t,{f:f*2.42,peak:0.09*v,a:0.001,dec:0.025}); nz(t,{type:'highpass',f:2500,q:0.5,peak:0.07*v,a:0.0008,dec:0.006}); }
+function ksBuf(freq){
+  const k=Math.round(freq); if(SND.ks.has(k)) return SND.ks.get(k);
+  const c=SND.ctx, sr=c.sampleRate, n=Math.floor(sr*1.8), b=c.createBuffer(1,n,sr), d=b.getChannelData(0);
+  const p=Math.max(2,Math.round(sr/freq)); const ring=new Float32Array(p); let prev=0;
+  for(let i=0;i<p;i++){ const r=Math.random()*2-1; prev=prev*0.45+r*0.55; ring[i]=prev; }
+  let idx=0; const damp=0.4985+Math.min(0.0012,120/freq*0.0006);
+  for(let i=0;i<n;i++){ const nx=(idx+1)%p; const v=ring[idx]; d[i]=v; ring[idx]=damp*(v+ring[nx]); idx=nx; }
+  SND.ks.set(k,b); return b;
+}
+function pluck(t,freq,v){ const c=SND.ctx; const s=c.createBufferSource(); s.buffer=ksBuf(freq); const fl=c.createBiquadFilter(); fl.type='lowpass'; fl.frequency.value=4200;
+  const g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.55*(v==null?1:v),t+0.004); g.gain.exponentialRampToValueAtTime(0.0001,t+1.7);
+  s.connect(fl); fl.connect(g); g.connect(SND.master); s.start(t); s.stop(t+1.8); }
+function card(t,v){ // one card: slide on felt + paper snap + soft thud
+  nz(t,{f:4200,f2:2200,q:0.7,peak:0.11*v,a:0.016,dec:0.045});
+  nz(t+0.018,{type:'highpass',f:1400,q:0.6,peak:0.52*v,a:0.0015,dec:0.028});
+  nz(t+0.018,{type:'lowpass',f:850,q:0.6,peak:0.45*v,a:0.002,dec:0.045});
+}
+function gong(t,base,v){ // soft gong: inharmonic partials with slow bloom
+  const c=SND.ctx;
+  [[1,0.5,3.2],[1.48,0.22,2.4],[2.02,0.16,2.0],[2.44,0.1,1.6],[3.01,0.06,1.2],[4.12,0.035,0.9]].forEach(([m,a,dec],i)=>{
+    const o=c.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(base*m*1.01,t); o.frequency.exponentialRampToValueAtTime(base*m,t+0.4);
+    const g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(a*v,t+0.02+i*0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dec);
+    o.connect(g); g.connect(SND.master); o.start(t); o.stop(t+dec+0.05); });
+  nz(t,{type:'lowpass',f:1200,q:0.5,peak:0.18*v,a:0.002,dec:0.06});
+}
+const PENTA=[587,659,740,880,988,1175,1319,1480,1760];
+function sfx(kind,n){
+  const c=ac(); if(!c||!SND.noise) return; const t=c.currentTime+0.01;
+  if(kind==='select'){ woodblock(t,1750,1.1); return; }
+  if(kind==='ui'){ woodblock(t,1150,2.0); return; }
+  if(kind==='play'||kind==='bomb'||kind==='dragon'||kind==='phoenix'||kind==='dog'||kind==='mahjong'){
+    const k=Math.min(n||1,8);
+    for(let i=0;i<k;i++) card(t+i*0.03+Math.random()*0.006,0.7+(i===k-1?0.35:0));
+    const e=t+(k-1)*0.03+0.03;
+    nz(e,{type:'lowpass',f:420,q:0.5,peak:0.22,a:0.003,dec:0.06});
+    if(kind==='bomb'){ // firecrackers
+      for(let i=0;i<26;i++){ const tt=e+0.05+Math.pow(Math.random(),0.8)*0.85; const v=0.35+Math.random()*0.5;
+        nz(tt,{type:'highpass',f:900,q:0.4,peak:v,a:0.0008,dec:0.012}); nz(tt,{type:'lowpass',f:380,q:0.5,peak:v*0.6,a:0.001,dec:0.03}); }
+      nz(e+0.04,{type:'lowpass',f:220,q:0.5,peak:0.9,a:0.003,dec:0.35}); }
+    if(kind==='dragon'){ tone(e+0.06,{f:82,f2:52,peak:0.45,a:0.003,dec:0.38}); nz(e+0.06,{type:'lowpass',f:180,q:0.5,peak:0.5,a:0.003,dec:0.3}); pluck(e+0.12,294,0.7); }
+    if(kind==='phoenix'){ [1760,1480,1319,1175].forEach((f,i)=>pluck(e+0.05+i*0.055,f,0.5)); }
+    if(kind==='mahjong'){ pluck(e+0.05,1175,0.5); }
+    return; }
+  if(kind==='pass'){ woodblock(t,820,0.9); woodblock(t+0.13,820,0.75); return; }
+  if(kind==='tichu'){ gong(t,180,0.9); return; }
+  if(kind==='grand'){ gong(t,120,1.2); gong(t+0.02,240,0.3); return; }
+  if(kind==='trick'){ // cards gathered + two guzheng notes
+    nz(t,{f:2600,f2:1400,q:0.6,peak:0.12,a:0.05,dec:0.16}); for(let i=0;i<3;i++) card(t+0.06+i*0.025,0.35);
+    pluck(t+0.16,587,0.45); pluck(t+0.24,880,0.4); return; }
+  if(kind==='wish'){ pluck(t,880,0.6); pluck(t+0.12,740,0.55); return; }
+  if(kind==='out'){ [0,1,2,3,4,5].forEach(i=>pluck(t+i*0.07,PENTA[i+1],0.5)); return; }
+  if(kind==='deal'){ for(let i=0;i<(n||6);i++) card(t+i*0.05+Math.random()*0.01,0.45); return; }
+}
+document.addEventListener('pointerdown',()=>ac(),{passive:true});
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button'); if(!b||b.disabled) return; if(['bPlay','bPass','bHint','bBomb'].includes(b.id)) return; if(b.closest('.hand')) return; sfx('ui'); },true);
+function cardHTML(c,cls){ cls=cls||'';
+  if(c.sp){ const m=SPECIAL[c.sp]; return `<div class="card sp-${c.sp} ${cls}" data-id="${c.id}"><div class="cn"><b>${m[0]}</b></div><div class="art">${ART[c.sp]}</div><div class="spn"><b>${m[2]}</b><i>${SPKEY[c.sp]}</i></div></div>`; }
+  const su=SUIT[c.s]; const pt=(c.r===5||c.r===10||c.r===13)?'<i class="pt"></i>':'';
+  return `<div class="card s-${su} ${cls}" data-id="${c.id}"><div class="cn"><b>${RN[c.r]}</b>${SVG[su]}</div><div class="pip">${SVG[su]}</div><div class="cn br"><b>${RN[c.r]}</b>${SVG[su]}</div>${pt}</div>`;
+}
+const backHTML=()=>'<div class="card back"></div>';
+const PLAYERS=[
+  {name:'나',sym:'我',desc:'',cls:'m-me',col:'#ffd76a'},
+  {name:'청룡',sym:'青',desc:'과감한 콜러. 패가 좋으면 망설이지 않고 티츄를 외침',bias:0.3,cls:'m-blue',col:'#7fd0ff'},
+  {name:'백호',sym:'白',desc:'균형형. 계산대로 콜하고 계산대로 막음',bias:0,cls:'m-white',col:'#f2f4f8'},
+  {name:'주작',sym:'朱',desc:'신중한 수비형. 확실할 때만 콜, 폭탄은 결정적일 때',bias:-0.3,cls:'m-red',col:'#ff8f6b'}
+];
+const medal=(pid,tag)=>`<${tag||'div'} class="medal ${PLAYERS[pid].cls}">${PLAYERS[pid].sym}</${tag||'div'}>`;
+const nameC=pid=>`<b style="color:${PLAYERS[pid].col}">${PLAYERS[pid].name}</b>`;
+const seatName=s=>nameC(seatPid(s));
+const SPEED={slow:1300,normal:850,fast:450};
+let M=null, g=null;
+const ui={sel:new Set(),slots:{left:null,partner:null,right:null},timer:null,bubbles:[null,null,null,null],flash:null,bombMode:false,msg:'',msgErr:false,lastPlayKey:'',newIds:new Set(),resultShown:false,settings:{mode:'normal',target:1000,hps:2,speed:'normal',sound:'on'}};
+try{ const s=JSON.parse(localStorage.getItem('tichu-settings')||'null'); if(s) Object.assign(ui.settings,s); }catch(e){}
+function saveSettings(){ try{ localStorage.setItem('tichu-settings',JSON.stringify(ui.settings)); }catch(e){} }
+
+// ---------- match ----------
+function seatPid(seat){ return M.seats[seat]; }
+function pname(seat){ return PLAYERS[seatPid(seat)].name; }
+function startMatch(){
+  const st=ui.settings;
+  M={mode:st.mode,target:st.target,stage:0,handNo:0,teamScore:[0,0],indiv:[0,0,0,0],seats:[0,2,1,3],pair:{1:{hands:0,pts:0},2:{hands:0,pts:0},3:{hands:0,pts:0}}};
+  setupStage(); newHand();
+}
+function setupStage(){
+  if(M.mode==='rotation'){ const partner=M.stage+1; const others=[1,2,3].filter(p=>p!==partner); M.seats=[0,others[0],partner,others[1]]; }
+  else M.seats=[0,2,1,3];
+  M.teamScore=[0,0];
+}
+function newHand(){
+  clearTimeout(ui.timer);
+  ui.sel.clear(); ui.slots={left:null,partner:null,right:null}; ui.flash=null; ui.bombMode=false; ui.msg=''; ui.newIds=new Set(); ui.resultShown=false; ui.bubbles=[null,null,null,null];
+  g=new Game({humanSeats:[0],names:[0,1,2,3].map(pname),aiParams:[0,1,2,3].map(s=>({bias:PLAYERS[seatPid(s)].bias||0})),onEvent:onEv});
+  g.startHand(); closeModal(); render(); sfx('deal',8);
+}
+function onEv(type,d){
+  if(type==='call'){ bubble(d.seat,d.kind==='grand'?'그랜드 티츄!':'티츄!','call',2600); showBanner(d.seat,d.kind); setTimeout(()=>{ if(g){ renderSeats(); renderMe(); } },0); sfx(d.kind==='grand'?'grand':'tichu'); }
+  else if(type==='play'){ const cb=d.combo; const one=cb.cards.length===1?cb.cards[0]:-1;
+    sfx(isBomb(cb)?'bomb':one===55?'dragon':one===54?'phoenix':one===53?'dog':cb.cards.includes(52)?'mahjong':'play',cb.cards.length); }
+  else if(type==='pass'){ bubble(d.seat,'패스','',1100); sfx('pass'); }
+  else if(type==='wish'){ bubble(d.seat,'소원: '+RN[d.rank],'gold',2200); sfx('wish'); }
+  else if(type==='out'){ bubble(d.seat,d.place+'등!','gold',2000); setTimeout(()=>sfx('out'),250); }
+  else if(type==='trick'){ setTimeout(()=>sfx('trick'),180); if(d.to!==d.seat) bubble(d.seat,`용 → ${g.names[d.to]}`,'gold',1800); else if(d.pts) bubble(d.seat,`+${d.pts}점`,'gold',1300); }
+}
+function bubble(seat,text,kind,ms){ ui.bubbles[seat]={text,kind,until:Date.now()+ms}; setTimeout(()=>{ if(ui.bubbles[seat]&&ui.bubbles[seat].until<=Date.now()){ ui.bubbles[seat]=null; renderSeats(); renderMe(); } },ms+30); }
+
+// ---------- actions ----------
+function apply(seat,fn){
+  const before=g.trick.plays.slice();
+  fn();
+  if(before.length&&!g.trick.plays.length){
+    const top=before[before.length-1];
+    ui.flash={plays:before,winner:top.seat,pts:sumPts(before.flatMap(p=>p.combo.cards))};
+  } else if(g.trick.plays.length) ui.flash=null;
+  if(seat!==0) ui.sel.clear();
+  afterAction();
+}
+function afterAction(){
+  render();
+  if(g.phase==='handEnd'){ clearTimeout(ui.timer); ui.timer=setTimeout(showResult,1300); return; }
+  if(g.pending){ if(g.pending.seat===0) showPending(); return; }
+  schedule();
+}
+function schedule(){
+  clearTimeout(ui.timer);
+  if(!g||g.phase!=='play'||g.pending||ui.bombMode) return;
+  if(g.turn===0) return;
+  const d=SPEED[ui.settings.speed]+(ui.flash&&!g.trick.plays.length?450:0);
+  ui.timer=setTimeout(aiStep,d);
+}
+function aiStep(){
+  if(!g||g.phase!=='play'||g.pending||ui.bombMode||g.turn===0) return;
+  const s=g.turn; const a=aiAct(g,s);
+  apply(s,()=>{ if(a.type==='pass') g.pass(s); else g.play(s,a.combo); });
+}
+function humanPlay(){
+  if(ui.bombMode) return humanBomb();
+  if(g.turn!==0||g.pending) return;
+  const chk=g.checkSelection(0,[...ui.sel]); if(!chk.ok){ setMsg(chk.msg||'카드를 선택하세요',true); return; }
+  if(chk.combo.type==='dog'&&g.trick.combo){ setMsg('개는 리드할 때만 낼 수 있습니다',true); return; }
+  ui.sel.clear(); ui.newIds=new Set(); ui.msg='';
+  apply(0,()=>g.play(0,chk.combo));
+}
+function humanPass(){ if(g.turn!==0||!g.trick.combo) return; if(g.legal(0).forced){ setMsg(`소원 ${RN[g.wish]}을(를) 낼 수 있으므로 패스할 수 없습니다`,true); return; } ui.sel.clear(); ui.msg=''; apply(0,()=>g.pass(0)); }
+function humanHint(){
+  if(g.phase==='exchange'){ const o=aiExchange(g,0); ui.slots={left:o.left,partner:o.partner,right:o.right}; ui.sel.clear(); render(); return; }
+  if(g.turn!==0) return;
+  const c=aiHint(g,0);
+  if(!c){ ui.sel.clear(); setMsg('추천: 이번엔 <b>패스</b>가 좋아 보입니다'); render(); return; }
+  ui.sel=new Set(c.cards); setMsg(`추천: <b>${g.comboText(c)}</b>`); render();
+}
+function humanTichu(){ if(g.callTichu(0)){ render(); } }
+function startBomb(){
+  clearTimeout(ui.timer); ui.bombMode=true; const opts=g.bombOptions(0);
+  if(opts.length){ opts.sort((a,b)=>(a.type==='bombsf'?1000:0)+a.rank-((b.type==='bombsf'?1000:0)+b.rank)); ui.sel=new Set(opts[0].cards); }
+  setMsg('폭탄으로 끊습니다. 카드를 확인하고 <b>폭탄 내기</b>를 누르세요'); render();
+}
+function cancelBomb(){ ui.bombMode=false; ui.sel.clear(); ui.msg=''; render(); schedule(); }
+function humanBomb(){
+  const cards=[...ui.sel].map(C); const r=analyze(cards,g.trick.combo).filter(isBomb);
+  if(!r.length){ setMsg('현재 테이블을 이기는 폭탄이 아닙니다',true); return; }
+  ui.bombMode=false; ui.sel.clear(); ui.msg='';
+  if(g.turn===0) apply(0,()=>g.play(0,r[0])); else apply(0,()=>g.interruptBomb(0,r[0]));
+}
+function setMsg(m,err){ ui.msg=m; ui.msgErr=!!err; renderMe(); }
+
+// ---------- rendering ----------
+function cwFor(w,n,max){ return Math.max(40,Math.min(max||84,Math.floor(w/7.2))); }
+function render(){ renderScore(); renderSeats(); renderCenter(); renderMe(); renderHand(); }
+function renderScore(){
+  const us=`${pname(0)}·${pname(2)}`, them=`${pname(1)}·${pname(3)}`;
+  if(M.mode==='rotation'){
+    $('score').innerHTML=`<div class="team us"><span class="tn">이번 판 파트너</span><span class="tv" style="font-size:16px;color:${PLAYERS[seatPid(2)].col}">${pname(2)}</span></div>`;
+    const top=Math.max(...M.indiv);
+    $('sub').innerHTML=`<div class="stagebar">파트너 순환 · 누구든 개인 ${M.target}점을 넘기면 종료 · ${M.handNo+1}번째 판</div><div class="indiv">${[0,1,2,3].map(p=>`<span${M.indiv[p]===top&&top>0?' style="border-color:var(--gold)"':''}><i style="color:${PLAYERS[p].col};font-style:normal">${PLAYERS[p].name}</i> <b>${M.indiv[p]}</b></span>`).join('')}</div>`;
+    return;
+  }
+  $('score').innerHTML=`<div class="team us"><span class="tn">${us}</span><span class="tv">${M.teamScore[0]}</span></div><div><div class="vs">:</div></div><div class="team"><span class="tn">${them}</span><span class="tv">${M.teamScore[1]}</span></div>`;
+  let sub='';
+  if(M.mode==='rotation'){
+    sub=`<div class="stagebar">파트너 순환 · 조합 ${M.stage+1}/3 · 목표 ${M.target}점 · ${M.handNo+1}번째 판</div><div class="indiv">${[0,1,2,3].map(p=>`<span><i style="color:${PLAYERS[p].col};font-style:normal">${PLAYERS[p].name}</i> <b>${M.indiv[p]}</b></span>`).join('')}</div>`;
+  } else sub=`<div class="stagebar">${M.target}점 먼저 도달하는 팀 승리 · ${M.handNo+1}번째 판</div>`;
+  $('sub').innerHTML=sub;
+}
+function seatChips(s){
+  const out=g.outOrder.indexOf(s); const n=g.hands[s].length; let h='';
+  if(out>=0) h+=`<span class="chip place">${out+1}등</span>`;
+  else h+=`<span class="chip cnt ${n<=2&&g.phase==='play'?'low':''}"><i></i>${n}</span>`;
+  h+=callChip(s);
+  const p=sumPts(g.won[s]); if(g.phase==='play'||g.phase==='handEnd') h+=`<span class="chip">${p}점</span>`;
+  return h;
+}
+function callState(s){ const c=g.calls[s]; if(!c) return null; const o=g.outOrder; return o.length? (o[0]===s?'ok':'fail') : 'live'; }
+function callChip(s){ const c=g.calls[s]; if(!c) return ''; const st=callState(s);
+  const label=c==='grand'?'그랜드 티츄':'티츄'; const tail=st==='ok'?' 성공':st==='fail'?' 실패':'';
+  return `<span class="chip call ${c==='grand'?'gt':'t'} ${st}">${label}${tail}</span>`; }
+function seatMedal(s){ const pid=seatPid(s); const c=g.calls[s]; if(!c) return medal(pid);
+  const st=callState(s);
+  return `<div class="mwrap call-${c==='grand'?'gt':'t'} ${st}">${medal(pid)}<span class="seal">${c==='grand'?'GT':'T'}</span></div>`; }
+function showBanner(s,kind){ const el=$('banner'); if(!el) return; const pid=seatPid(s);
+  el.innerHTML=`<span class="bm">${PLAYERS[pid].sym}</span><span><b style="color:${PLAYERS[pid].col}">${PLAYERS[pid].name}</b> ${kind==='grand'?'그랜드 티츄!':'티츄!'}</span>`;
+  el.className='banner '+(kind==='grand'?'gt':'t'); void el.offsetWidth; el.classList.add('show');
+  clearTimeout(ui.bannerT); ui.bannerT=setTimeout(()=>el.classList.remove('show'),1700); }
+function bubbleHTML(s){ const b=ui.bubbles[s]; if(!b||b.until<Date.now()) return ''; return `<div class="bubble ${b.kind}">${b.text}</div>`; }
+function renderSeats(){
+  for(const s of [1,2,3]){
+    const el=$('seat'+s); const pid=seatPid(s);
+    el.className='seat '+(s===2?'top':s===1?'right':'left')+(g.turn===s&&g.phase==='play'?' turn':'')+(g.isOut(s)?' out':'');
+    const showGrandWait=g.phase==='grand'?'':'';
+    const n=Math.min(g.hands[s].length,8);
+    el.style.setProperty('--pc',PLAYERS[pid].col);
+    el.innerHTML=`${seatMedal(s)}<div class="sinfo"><div class="sname" style="color:${PLAYERS[pid].col}">${PLAYERS[pid].name}${s===2?'<small>파트너</small>':''}</div><div class="chips">${seatChips(s)}</div></div>`+
+      (s===2?`<div class="backs" style="--cw:22px">${Array(n).fill(backHTML()).join('')}</div>`:'')+bubbleHTML(s)+showGrandWait;
+  }
+}
+function dirFor(seat){ return seat===0?['0px','120px']:seat===1?['140px','0px']:seat===2?['0px','-120px']:['-140px','0px']; }
+function trickCardsHTML(combo,cw,anim,seat){
+  const [fx,fy]=dirFor(seat);
+  const cards=orderForDisplay(combo);
+  return `<div class="tcards ${anim?'in':''}" style="--cw:${cw}px;--fx:${fx};--fy:${fy}">${cards.map(c=>cardHTML(c)).join('')}</div>`;
+}
+function orderForDisplay(combo){
+  const cs=combo.cards.map(C);
+  const ph=cs.find(c=>c.sp==='phoenix'); const rest=sortCards(cs.filter(c=>c.sp!=='phoenix'));
+  if(combo.type==='full'){ const t=combo.rank; const a=rest.filter(c=>c.r===t), b=rest.filter(c=>c.r!==t); if(ph){ if(a.length<3) a.push(ph); else b.push(ph); } return a.concat(b); }
+  if(ph&&(combo.type==='straight'||combo.type==='pairs')){
+    const per=combo.type==='pairs'?2:1; const lo=combo.rank-combo.len/per+1; let pr=lo;
+    for(let r=lo;r<=combo.rank;r++){ const k=rest.filter(c=>c.r===r).length; if(k<per){ pr=r; break; } }
+    const o=rest.slice(); const i=o.findIndex(c=>c.r>pr); o.splice(i<0?o.length:i,0,ph); return o;
+  }
+  if(ph){ return rest.concat([ph]); }
+  return sortCards(cs);
+}
+function renderCenter(){
+  const el=$('center'); const W=el.clientWidth||260;
+  if(g.phase==='grand'){
+    el.innerHTML=`<div class="panel"><h3>그랜드 티츄?</h3><p>처음 받은 8장만 보고 결정합니다. 1등으로 나가면 +200, 실패하면 −200점.</p><div class="btnrow"><button class="btn red" id="bGT" type="button">그랜드 티츄!</button><button class="btn gold" id="bGTno" type="button">나머지 6장 받기</button></div></div>`;
+    $('bGT').onclick=()=>grandDecide(true); $('bGTno').onclick=()=>grandDecide(false); return;
+  }
+  if(g.phase==='exchange'){
+    const cw=Math.max(40,Math.min(64,Math.floor((W-40)/3.6)));
+    const slot=(k,label,seat)=>{ const id=ui.slots[k]; return `<button class="slot ${id!=null?'ready':''}" data-slot="${k}" type="button">${id!=null?cardHTML(C(id)):`<div class="hole">${ui.sel.size===1?'여기에':'비어 있음'}</div>`}<span>${label} <b>${g.names[seat]}</b></span></button>`; };
+    const full=ui.slots.left!=null&&ui.slots.partner!=null&&ui.slots.right!=null;
+    el.innerHTML=`<div class="panel" style="--cw:${cw}px"><h3>카드 교환</h3><p>손패에서 카드를 고른 뒤 줄 사람 칸을 누르세요. 칸을 다시 누르면 돌려받습니다.</p>
+      <div class="slots">${slot('left','왼쪽',3)}${slot('partner','파트너',2)}${slot('right','오른쪽',1)}</div>
+      <div class="btnrow"><button class="btn ghost" id="bExHint" type="button">추천 교환</button><button class="btn gold" id="bEx" type="button" ${full?'':'disabled'}>교환하기</button></div></div>`;
+    el.querySelectorAll('.slot').forEach(b=>b.onclick=()=>slotClick(b.dataset.slot));
+    $('bExHint').onclick=humanHint; $('bEx').onclick=confirmExchange; return;
+  }
+  let h='';
+  if(g.wish!=null) h+=`<div class="wish"><span class="han">願</span>소원 ${RN[g.wish]}</div>`;
+  const tp=g.trick.plays;
+  if(tp.length){
+    const pts=g.trickPoints(); h+=`<div class="tpts">트릭 ${pts}점</div>`;
+    const top=tp[tp.length-1]; const key=tp.length+':'+top.combo.cards.join(',');
+    const anim=key!==ui.lastPlayKey; ui.lastPlayKey=key;
+    const n=top.combo.cards.length; const cw=Math.max(38,Math.min(62,Math.floor((W-20)/(n*0.58+0.6))));
+    h+=`<div class="trick"><div class="tmeta">${seatName(top.seat)}${TYPE_KO[top.combo.type]}</div>${trickCardsHTML(top.combo,cw,anim,top.seat)}`;
+    const prev=tp.slice(Math.max(0,tp.length-3),tp.length-1).reverse();
+    if(prev.length) h+=`<div class="tprev">${prev.map(p=>`<div class="row">${seatName(p.seat)}<div class="mini" style="--cw:24px">${orderForDisplay(p.combo).map(c=>cardHTML(c)).join('')}</div></div>`).join('')}</div>`;
+    h+='</div>';
+  } else if(ui.flash&&g.phase==='play'){
+    const f=ui.flash; const top=f.plays[f.plays.length-1]; const n=top.combo.cards.length; const cw=Math.max(34,Math.min(50,Math.floor((W-20)/(n*0.58+0.6))));
+    h+=`<div class="trick flash"><div class="tmeta">${seatName(f.winner)} 트릭 획득 · ${f.pts}점</div>${trickCardsHTML(top.combo,cw,false,top.seat)}</div>`;
+    h+=`<div class="hintline">${g.turn===0?'당신이 리드할 차례입니다':`${g.names[g.turn]}이(가) 리드합니다`}</div>`;
+  } else if(g.phase==='play'){
+    h+=`<div class="hintline">${g.turn===0?'당신이 리드할 차례입니다. 어떤 조합이든 낼 수 있어요':`${g.names[g.turn]}이(가) 리드합니다`}</div>`;
+  } else if(g.phase==='handEnd'){
+    h+=`<div class="hintline">판 종료 — 점수를 계산합니다</div>`;
+  }
+  el.innerHTML=h;
+}
+function renderMe(){
+  const el=$('merow'); if(!g) return;
+  const myTurn=g.turn===0&&g.phase==='play'&&!g.pending;
+  let status=ui.msg, err=ui.msgErr;
+  if(!status){
+    if(g.phase==='grand') status='처음 8장입니다. 그랜드 티츄를 부를지 정하세요';
+    else if(g.phase==='exchange') status=`교환할 카드 3장을 고르세요${g.canCallTichu(0)?' · 티츄는 첫 카드를 내기 전까지 부를 수 있어요':''}`;
+    else if(g.phase==='play'){
+      if(g.isOut(0)) status=`${g.outOrder.indexOf(0)+1}등으로 나갔습니다. 남은 진행을 지켜보세요`;
+      else if(myTurn){ const {forced}=g.legal(0); const tc=g.trick.combo;
+        if(!tc) status='<b>당신 차례</b> · 리드할 조합을 고르세요';
+        else status=`<b>당신 차례</b> · ${TYPE_KO[tc.type]}${tc.type==='single'?` ${rankLabel(tc.rank)}`:''}보다 높게 내거나 패스`;
+        if(forced) status+=` · <b>소원 ${RN[g.wish]}을(를) 반드시 내야 함</b>`;
+      } else status=`${g.names[g.turn]} 생각 중…`;
+    }
+  }
+  // selection info
+  if(!ui.msg&&g.phase==='play'&&ui.sel.size&&(myTurn||ui.bombMode)){
+    const chk=g.checkSelection(0,[...ui.sel]);
+    if(chk.ok) status=`선택: <b>${TYPE_KO[chk.combo.type]}</b> ${chk.combo.type==='single'?rankLabel(chk.combo.rank):''} — 낼 수 있음`;
+    else if(chk.msg){ status=chk.msg; err=true; }
+  }
+  let btns='';
+  if((g.phase==='exchange'||g.phase==='play')&&g.canCallTichu(0)) btns+=`<button class="btn red" id="bT" type="button">티츄!</button>`;
+  if(g.phase==='play'&&!g.isOut(0)){
+    if(ui.bombMode){ btns+=`<button class="btn ghost" id="bCancel" type="button">취소</button><button class="btn bomb" id="bPlay" type="button">폭탄 내기</button>`; }
+    else {
+      const canBomb=g.turn!==0&&!g.pending&&g.trick.combo&&g.bombOptions(0).length;
+      if(canBomb) btns+=`<button class="btn bomb" id="bBomb" type="button">폭탄!</button>`;
+      if(myTurn){
+        const {forced}=g.legal(0);
+        btns+=`<button class="btn ghost" id="bHint" type="button">추천</button>`;
+        btns+=`<button class="btn" id="bPass" type="button" ${!g.trick.combo||forced?'disabled':''}>패스</button>`;
+        const ok=ui.sel.size&&g.checkSelection(0,[...ui.sel]).ok;
+        btns+=`<button class="btn gold" id="bPlay" type="button" ${ok?'':'disabled'}>내기</button>`;
+      }
+    }
+  }
+  el.className='merow'+(myTurn?' turn':'');
+  el.innerHTML=`${seatMedal(0)}<div class="status ${err?'err':''}">${status}<div class="chips" style="justify-content:flex-start;margin-top:2px">${g.phase==='play'||g.phase==='handEnd'?seatChips(0):callChip(0)}</div></div><div class="actions">${btns}</div>${bubbleHTML(0)}`;
+  const on=(id,f)=>{ const b=$(id); if(b) b.onclick=f; };
+  on('bT',humanTichu); on('bPlay',humanPlay); on('bPass',humanPass); on('bHint',humanHint); on('bBomb',startBomb); on('bCancel',cancelBomb);
+}
+function rankLabel(r){ if(r>=15) return '용'; if(r%1) return '봉황('+(r-0.5>=2?RN[r-0.5]:'1')+'+½)'; return r===1?'1':RN[r]; }
+function renderHand(){
+  const el=$('hand'); const W=el.clientWidth||360;
+  let cards=g.hands[0];
+  if(g.phase==='exchange'){ const used=new Set(Object.values(ui.slots).filter(x=>x!=null)); cards=cards.filter(c=>!used.has(c.id)); }
+  const n=Math.max(cards.length,1);
+  const cw=cwFor(W,n,88);
+  const step=n>1?Math.min(cw*0.72,(W-cw-4)/(n-1)):cw;
+  el.style.setProperty('--cw',cw+'px');
+  el.innerHTML=cards.map((c,i)=>cardHTML(c,(ui.sel.has(c.id)?'sel ':'')+(ui.newIds.has(c.id)?'new ':'')).replace('class="card','style="margin-left:'+(i?(step-cw):0)+'px" class="card')).join('');
+  el.querySelectorAll('.card').forEach(d=>d.onclick=()=>cardClick(+d.dataset.id));
+  const sp=(g.phase==='grand'||g.phase==='exchange'||g.phase==='play')?cards.filter(c=>c.sp):[];
+  $('sphelp').innerHTML=sp.map(c=>`<div><b>${SPECIAL[c.sp][0]}</b><span><em>${SPECIAL[c.sp][2]}</em> ${SPHELP[c.sp]}</span></div>`).join('');
+  $('sphelp').hidden=!sp.length;
+}
+function cardClick(id){
+  sfx('select');
+  if(g.phase==='exchange'){ if(ui.sel.has(id)) ui.sel.clear(); else ui.sel=new Set([id]); render(); return; }
+  if(g.phase!=='play'||g.isOut(0)) return;
+  if(ui.sel.has(id)) ui.sel.delete(id); else ui.sel.add(id);
+  ui.msg=''; renderMe(); renderHand();
+}
+function slotClick(k){
+  if(ui.slots[k]!=null){ ui.slots[k]=null; render(); return; }
+  if(ui.sel.size!==1) return;
+  ui.slots[k]=[...ui.sel][0]; ui.sel.clear(); render();
+}
+function grandDecide(yes){
+  g.decideGrand(0,yes); g.revealGrand(); g.dealRest();
+  ui.newIds=new Set(g.rest[0].map(c=>c.id)); render(); sfx('deal',6);
+}
+function confirmExchange(){
+  const s=ui.slots; if(s.left==null||s.partner==null||s.right==null) return;
+  g.setExchange(0,{left:s.left,partner:s.partner,right:s.right});
+  g.doExchange(); ui.slots={left:null,partner:null,right:null}; ui.sel.clear();
+  ui.newIds=new Set(g.received[0].map(x=>x.card));
+  render();
+  const rec=g.received[0];
+  const rel=f=>f===2?'파트너':f===1?'오른쪽':'왼쪽';
+  openModal(`<h2>받은 카드</h2><div class="cardrow" style="--cw:64px">${rec.map(x=>`<figure>${cardHTML(C(x.card))}<figcaption>${g.names[x.from]} (${rel(x.from)})</figcaption></figure>`).join('')}</div>
+    ${[1,2,3].some(s=>g.calls[s])?`<p>${[1,2,3].filter(s=>g.calls[s]).map(s=>`<b>${g.names[s]}</b>: ${g.calls[s]==='grand'?'그랜드 티츄':'티츄'}`).join(' · ')}</p>`:''}
+    <p class="note">${g.names[g.turn]}이(가) 마작(1)을 가지고 있어 먼저 시작합니다. 받은 카드는 손패에 금테로 표시됩니다.</p>
+    <div class="btnrow"><button class="btn gold" id="mOk" type="button">게임 시작</button></div>`);
+  $('mOk').onclick=()=>{ closeModal(); afterAction(); };
+}
+// ---------- pending (wish / dragon) ----------
+function showPending(){
+  const p=g.pending; if(!p) return;
+  if(p.type==='wish'){
+    const rec=aiWish(g,0);
+    openModal(`<h2>마작의 소원</h2><p>숫자 하나를 바랍니다. 그 숫자를 가진 사람은 낼 수 있게 되는 즉시 반드시 내야 합니다.</p>
+      <div class="ranks">${[2,3,4,5,6,7,8,9,10,11,12,13,14].map(r=>`<button type="button" data-r="${r}" class="${rec===r?'rec':''}">${RN[r]}</button>`).join('')}</div>
+      <p class="note">${rec?`금테: AI 추천 (${RN[rec]})`:'AI 추천: 소원 없음'}</p>
+      <div class="btnrow"><button class="btn ghost" id="mNo" type="button">소원 없음</button></div>`);
+    document.querySelectorAll('.ranks button').forEach(b=>b.onclick=()=>{ closeModal(); apply(0,()=>g.setWish(+b.dataset.r)); });
+    $('mNo').onclick=()=>{ closeModal(); apply(0,()=>g.setWish(null)); };
+  } else if(p.type==='dragon'){
+    const rec=aiDragonTarget(g,0); const pts=sumPts(p.cards);
+    const opt=s=>`<button class="btn ${rec===s?'gold':''}" type="button" data-s="${s}">${g.names[s]} · ${g.isOut(s)?(g.outOrder.indexOf(s)+1)+'등':g.hands[s].length+'장'}${rec===s?' (추천)':''}</button>`;
+    openModal(`<h2>용 트릭 넘기기</h2><p>용으로 이긴 트릭(${pts}점)은 상대 한 명에게 줘야 합니다. 꼴찌로 남을 것 같은 상대에게 주면 판이 끝날 때 그 점수가 1등에게 넘어갑니다.</p><div class="btnrow">${opt(1)}${opt(3)}</div>`);
+    document.querySelectorAll('#sheet .btnrow button').forEach(b=>b.onclick=()=>{ closeModal(); const before=g.trick.plays.slice(); g.giveDragon(0,+b.dataset.s,p.cards,p.atEnd); ui.flash={plays:before,winner:0,pts}; afterAction(); });
+  }
+}
+// ---------- result ----------
+function showResult(){
+  if(ui.resultShown) return; ui.resultShown=true;
+  const r=g.result;
+  for(let t=0;t<2;t++) M.teamScore[t]+=r.total[t];
+  for(let s=0;s<4;s++) M.indiv[seatPid(s)]+=r.total[s%2];
+  M.handNo++;
+  const order=r.order.map((s,i)=>`${i+1}등 ${g.names[s]}`).join(' · ');
+  const tn=t=>t===0?`${pname(0)}·${pname(2)}`:`${pname(1)}·${pname(3)}`;
+  let calls=[0,1,2,3].filter(s=>r.calls[s]).map(s=>{ const ok=r.order[0]===s; return `<b>${g.names[s]}</b> ${r.calls[s]==='grand'?'그랜드 티츄':'티츄'} ${ok?'성공':'실패'}`; }).join(' · ');
+  let extra='';
+  if(r.dbl!=null) extra=`<p><b>${tn(r.dbl)}</b> 원투 피니시! 카드 점수 대신 200점을 얻습니다.</p>`;
+  else if(r.detail.length){ const d=r.detail[0]; extra=`<p class="note">꼴찌 ${g.names[d.last]}: 손에 남은 카드 ${d.handPts}점은 상대 팀에, 획득한 트릭 ${d.trickPts}점은 1등 ${g.names[d.first]}에게.</p>`; }
+  let ended=false, next='다음 판', title='판 결과';
+  if(M.mode==='normal'){
+    if(Math.max(...M.teamScore)>=M.target&&M.teamScore[0]!==M.teamScore[1]) { ended=true; next='최종 결과'; }
+  } else {
+    const pp=M.pair[seatPid(2)]; pp.hands++; pp.pts+=r.total[0];
+    const top=Math.max(...M.indiv); const leaders=M.indiv.filter(v=>v===top).length;
+    if(top>=M.target&&leaders===1){ ended=true; next='최종 결과'; }
+    else { const np=(M.stage+1)%3+1; next=`다음 판 · 파트너 ${PLAYERS[np].name}`; }
+  }
+  const indivTbl=M.mode==='rotation'?`<h4>개인 누적 점수 (목표 ${M.target}점)</h4><table><tr><th>플레이어</th><th>이번 판</th><th>누적</th></tr>${[0,1,2,3].slice().sort((a,b)=>M.indiv[b]-M.indiv[a]).map(p=>{ const s=M.seats.indexOf(p); const d=r.total[s%2]; return `<tr><td style="color:${PLAYERS[p].col}">${PLAYERS[p].name}</td><td>${d>0?'+':''}${d}</td><td class="big">${M.indiv[p]}</td></tr>`; }).join('')}</table>`:'';
+  openModal(`<h2>${title}</h2><p>${order}</p>${calls?`<p>${calls}</p>`:''}${extra}
+    <table><tr><th>팀</th><th>카드</th><th>티츄</th><th>이번 판</th>${M.mode==='normal'?'<th>합계</th>':''}</tr>
+    ${[0,1].map(t=>`<tr><td>${tn(t)}</td><td>${r.dbl!=null?(r.dbl===t?200:0):r.card[t]}</td><td>${r.tichu[t]>0?'+':''}${r.tichu[t]}</td><td>${r.total[t]>0?'+':''}${r.total[t]}</td>${M.mode==='normal'?`<td class="big">${M.teamScore[t]}</td>`:''}</tr>`).join('')}</table>
+    ${indivTbl}
+    <div class="btnrow"><button class="btn ghost" id="mLog" type="button">이번 판 기록</button><button class="btn gold" id="mNext" type="button">${next}</button></div>`);
+  $('mLog').onclick=showLog;
+  $('mNext').onclick=()=>{
+    if(ended){ showFinal(); return; }
+    if(M.mode==='rotation'){ M.stage=(M.stage+1)%3; setupStage(); }
+    newHand();
+  };
+  renderScore();
+}
+function showStageIntro(){
+  openModal(`<h2>조합 ${M.stage+1} / 3</h2><p>이번 파트너는 <b>${PLAYERS[M.seats[2]].name}</b>입니다. 상대는 ${PLAYERS[M.seats[1]].name}·${PLAYERS[M.seats[3]].name}. 팀 점수는 0부터 다시 시작해 한 팀이 ${M.target}점에 먼저 도달하면 이 조합이 끝나고, 개인 누적 점수는 그대로 이어집니다.</p><div class="btnrow"><button class="btn gold" id="mGo" type="button">시작</button></div>`);
+  $('mGo').onclick=()=>newHand();
+}
+function showFinal(){
+  let h='';
+  if(M.mode==='normal'){ const win=M.teamScore[0]>M.teamScore[1];
+    h=`<h2>${win?'승리했습니다!':'패배했습니다'}</h2><p>${pname(0)}·${pname(2)} <b>${M.teamScore[0]}</b> : <b>${M.teamScore[1]}</b> ${pname(1)}·${pname(3)}</p>`;
+  } else {
+    const rank=[0,1,2,3].slice().sort((a,b)=>M.indiv[b]-M.indiv[a]);
+    h=`<h2>${rank[0]===0?'개인 1위! 축하합니다':`최종 1위: ${PLAYERS[rank[0]].name}`}</h2>
+      <table><tr><th>순위</th><th style="text-align:left">플레이어</th><th>개인 합계</th></tr>${rank.map((p,i)=>`<tr><td>${i+1}</td><td style="text-align:left">${PLAYERS[p].name}</td><td class="big">${M.indiv[p]}</td></tr>`).join('')}</table>
+      <p class="note">총 ${M.handNo}판 · ${PLAYERS[rank[0]].name}이(가) 개인 ${M.target}점을 넘겨 종료</p>
+      <h4>나와 파트너별 성적</h4><table><tr><th>파트너</th><th>함께한 판</th><th>함께 얻은 점수</th></tr>${[1,2,3].map(p=>`<tr><td style="color:${PLAYERS[p].col}">${PLAYERS[p].name}</td><td>${M.pair[p].hands}</td><td>${M.pair[p].pts>0?'+':''}${M.pair[p].pts}</td></tr>`).join('')}</table>`;
+  }
+  openModal(h+`<div class="btnrow"><button class="btn gold" id="mNew" type="button">새 게임</button></div>`);
+  $('mNew').onclick=showStart;
+}
+// ---------- start / menu ----------
+function showStart(){
+  clearTimeout(ui.timer);
+  const st=ui.settings;
+  const seg=(key,vals)=>`<div class="seg" data-key="${key}">${vals.map(([v,l])=>`<button type="button" data-v="${v}" class="${String(st[key])===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
+  openModal(`<h2>티츄 · 4인 팀전</h2>
+    <div class="roster">${[1,2,3].map(p=>`<div>${medal(p,'span')}${nameC(p)}<span>${PLAYERS[p].desc}</span></div>`).join('')}</div>
+    <div class="opt"><label>모드</label><div class="modecard">
+      <button type="button" data-mode="normal" class="${st.mode==='normal'?'on':''}"><b>일반 팀전</b><span>파트너 청룡과 함께 목표 점수까지</span></button>
+      <button type="button" data-mode="rotation" class="${st.mode==='rotation'?'on':''}"><b>파트너 순환</b><span>판마다 파트너가 바뀌고, 누구든 개인 점수가 목표를 넘기면 끝</span></button></div></div>
+    <div class="opt" id="optTarget"><label>${st.mode==='rotation'?'개인 목표 점수 (누구든 넘기면 종료)':'팀 목표 점수'}</label>${seg('target',[[500,'500점'],[1000,'1000점']])}</div>
+    <div class="opt"><label>AI 속도</label>${seg('speed',[['slow','느리게'],['normal','보통'],['fast','빠르게']])}</div>
+    <div class="opt"><label>카드 효과음</label>${seg('sound',[['on','켜기'],['off','끄기']])}</div>
+    <div class="btnrow"><button class="btn ghost" id="mRules" type="button">규칙 보기</button><button class="btn gold" id="mStart" type="button">게임 시작</button></div>`);
+  document.querySelectorAll('.modecard button').forEach(b=>b.onclick=()=>{ st.mode=b.dataset.mode; showStart(); });
+  document.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const k=sg.dataset.key; const v=b.dataset.v; st[k]=isNaN(+v)?v:+v; sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }));
+  $('mRules').onclick=()=>showRules(showStart);
+  $('mStart').onclick=()=>{ saveSettings(); startMatch(); };
+}
+function showMenu(){
+  clearTimeout(ui.timer);
+  const st=ui.settings;
+  const seg=(key,vals)=>`<div class="seg" data-key="${key}">${vals.map(([v,l])=>`<button type="button" data-v="${v}" class="${st[key]===v?'on':''}">${l}</button>`).join('')}</div>`;
+  openModal(`<h2>메뉴</h2><div class="opt"><label>AI 속도</label>${seg('speed',[['slow','느리게'],['normal','보통'],['fast','빠르게']])}</div>
+    <div class="opt"><label>카드 효과음</label>${seg('sound',[['on','켜기'],['off','끄기']])}</div>
+    <div class="btnrow"><button class="btn ghost" id="mRules" type="button">규칙</button><button class="btn red" id="mRestart" type="button">새 게임</button><button class="btn gold" id="mClose" type="button">계속하기</button></div>`);
+  document.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{ st[sg.dataset.key]=b.dataset.v; saveSettings(); sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); if(sg.dataset.key==='sound'&&b.dataset.v==='on') sfx('play',1); }));
+  $('mRules').onclick=()=>showRules(showMenu);
+  $('mRestart').onclick=showStart;
+  $('mClose').onclick=()=>{ closeModal(); resume(); };
+}
+function resume(){ if(!g) return; if(g.phase==='handEnd'&&!ui.resultShown){ showResult(); return; } if(g.pending&&g.pending.seat===0){ showPending(); return; } schedule(); }
+function showLog(){
+  const keepResult=g.phase==='handEnd';
+  openModal(`<h2>진행 기록</h2><div class="logbox">${g.logs.map(l=>`<div class="${l.kind}">${l.msg}</div>`).join('')}</div><div class="btnrow"><button class="btn gold" id="mClose" type="button">닫기</button></div>`);
+  $('mClose').onclick=()=>{ if(keepResult&&ui.resultShown){ ui.resultShown=false; revertAndShow(); } else { closeModal(); resume(); } };
+}
+function revertAndShow(){ // re-open result without double counting
+  for(let t=0;t<2;t++) M.teamScore[t]-=g.result.total[t];
+  for(let s=0;s<4;s++) M.indiv[seatPid(s)]-=g.result.total[s%2];
+  M.handNo--; if(M.mode==='rotation'){ const pp=M.pair[seatPid(2)]; pp.hands--; pp.pts-=g.result.total[0]; }
+  showResult();
+}
+function showRules(back){
+  openModal(`<h2>티츄 규칙 요약</h2>
+  <h4>목표</h4><ul><li>마주 앉은 사람과 2:2 팀. 손패를 먼저 다 털고, 점수 카드를 모읍니다.</li><li>점수 카드: 5 = 5점, 10·K = 10점, 용 +25, 봉황 −25. (카드 우상단 금색 점 = 점수 카드)</li></ul>
+  <h4>진행</h4><ul><li>8장을 받고 <b>그랜드 티츄</b>(±200)를 정한 뒤 6장을 더 받습니다.</li><li>왼쪽·파트너·오른쪽에게 1장씩 교환합니다.</li><li>첫 카드를 내기 전까지 <b>티츄</b>(±100)를 부를 수 있습니다. 1등으로 나가면 성공.</li><li>마작(1) 가진 사람이 먼저 리드. 같은 종류·같은 장수로 더 높은 조합을 내거나 패스합니다. 패스한 뒤에도 다음 차례에 다시 낼 수 있어요. 나머지 모두가 패스하면 마지막에 낸 사람이 트릭을 가져갑니다.</li></ul>
+  <h4>조합</h4><ul><li>싱글, 페어, 트리플, 풀하우스(3+2), 스트레이트(5장 이상), 연속 페어(2쌍 이상)</li><li><b>폭탄</b>: 포카드 또는 같은 무늬 스트레이트(5장 이상). 언제든, 남의 차례에도 낼 수 있으며 무엇이든 이깁니다. 화면의 <b>폭탄!</b> 버튼으로 끊고 들어갈 수 있어요.</li></ul>
+  <h4>특수 카드</h4><ul><li><b>마작(1)</b>: 가장 낮은 싱글, 스트레이트에 1로 사용 가능. 낼 때 숫자 하나를 소원으로 빌면, 그 숫자를 가진 사람은 규칙상 낼 수 있게 되는 즉시 내야 합니다.</li><li><b>개</b>: 리드할 때만 단독으로. 리드권을 파트너에게 넘깁니다.</li><li><b>봉황</b>: 조커(폭탄 제외). 싱글로 내면 직전 카드 +½ (용은 못 이김), 리드하면 1½.</li><li><b>용</b>: 가장 높은 싱글. 용으로 이긴 트릭은 상대 중 한 명에게 줘야 합니다.</li></ul>
+  <h4>점수 계산</h4><ul><li>한 팀이 1·2등을 하면(원투 피니시) 200점, 카드 점수는 계산하지 않습니다.</li><li>그 외엔 꼴찌의 남은 손패 점수는 상대 팀, 꼴찌가 모은 트릭은 1등에게 갑니다.</li></ul>
+  <h4>파트너 순환 모드</h4><ul><li>판마다 파트너가 청룡 → 백호 → 주작 순으로 바뀝니다. 매 판 팀이 얻은 점수가 두 팀원 각자의 개인 점수에 더해지고, 누구든 개인 점수가 목표(500점 또는 1000점)를 넘기면 그 판에서 게임이 끝나 개인 점수 순으로 순위를 냅니다. 매 판 팀이 얻은 점수가 두 팀원 모두의 개인 점수에 더해지고, 개인 합계로 최종 순위를 냅니다.</li></ul>
+  <div class="btnrow"><button class="btn gold" id="mBack" type="button">돌아가기</button></div>`);
+  $('mBack').onclick=back;
+}
+function openModal(h){ $('sheet').innerHTML=h; $('modal').hidden=false; $('sheet').scrollTop=0; }
+function closeModal(){ $('modal').hidden=true; }
+window.__cardHTML=cardHTML;
+$('btnMenu').onclick=showMenu;
+$('btnLog').onclick=()=>{ if(g){ clearTimeout(ui.timer); showLog(); } };
+let rT; window.addEventListener('resize',()=>{ clearTimeout(rT); rT=setTimeout(()=>{ if(g) render(); },80); });
+// boot
+M={mode:'normal',target:1000,stage:0,handNo:0,teamScore:[0,0],indiv:[0,0,0,0],seats:[0,2,1,3],pair:{1:{hands:0,pts:0},2:{hands:0,pts:0},3:{hands:0,pts:0}}};
+newHand();
+showStart();
+})();
+
+</script>
+
+</body></html>
