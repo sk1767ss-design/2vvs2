@@ -643,6 +643,10 @@ body.force-m .lobby .boxart{width:96px;height:140px}
     const v = validateSelection(st, ids, region, overrides);
     if (!v.ok) return v;
     const p = cur(st);
+    if (overrides && Object.keys(overrides).length) {
+      if (p.courage <= 0) return { ok: false, why: '색을 바꿀 투지 토큰이 없습니다.' };
+      p.courage--;
+    }
     const cards = v.cards;
     // 손에서 내려놓기
     p.hand = p.hand.filter(c => ids.indexOf(c.id) < 0);
@@ -1973,8 +1977,9 @@ body.force-m .lobby .boxart{width:96px;height:140px}
         tip.innerHTML = '투지 1개로 색을 바꾸면 조합이 됩니다 · <b style="color:var(--gold2)">눌러서 사용</b>';
         tip.onclick = () => {
           if (me().courage <= 0) { toast('투지가 없습니다.'); return; }
-          const r = K.spendCourage(st, 'color');
-          if (r.ok) { V.overrides = ov; Snd.hit(); render(); }
+          V.overrides = ov; Snd.hit();
+          toast('투지 1개를 써서 색을 바꿉니다. 사냥을 시작하면 차감됩니다.');
+          render();
         };
         return;
       }
