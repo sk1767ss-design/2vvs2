@@ -36,7 +36,8 @@
   function rect(e) { var r = e.getBoundingClientRect(); return { t: r.top, b: r.bottom, l: r.left, r: r.right, h: r.height, w: r.width }; }
   function r1(v) { return Math.round(v * 10) / 10; }
 
-  function measure(fr) {
+  function measure(entry) {
+    var fr = entry.frame;
     var d = fr.contentDocument, w = fr.contentWindow;
     var game = d.getElementById('game');
     var R = {};
@@ -51,8 +52,7 @@
     var hand = R['.g-hand'], me = R['.g-me'];
     var m = {
       size: fr.size,
-      viewport: [w.innerWidth, w.innerHeight],
-      docScroll: [d.documentElement.scrollWidth, d.documentElement.scrollHeight],
+      viewport: [w.innerWidth, w.innerHeight],      docScroll: [d.documentElement.scrollWidth, d.documentElement.scrollHeight],
       gaps: gaps,
       overlapCount: gaps.filter(function (g) { return g[2] > 0.5; }).length,
       arenaH: r1(arena.h),
