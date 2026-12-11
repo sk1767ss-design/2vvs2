@@ -22,7 +22,7 @@
   --jade:#2fae7d;
   --shadow:0 10px 28px rgba(0,0,0,.45);
   /* 화면 높이에 따라 줄어드는 고정 높이들 (모바일 주소창·툴바 제외 실가용 높이 기준) */
-  --seat-h:clamp(98px,16.5dvh,124px);
+  --seat-h:clamp(86px,14.4dvh,106px);
   --me-h:clamp(62px,11.5dvh,78px);
   --hand-h:clamp(50px,9.4dvh,64px);
   --foot-h:clamp(38px,6.5dvh,44px);
@@ -132,6 +132,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .tinybadge{font-size:9.5px;letter-spacing:.06em;color:#c7cfdb;border:1px solid var(--line);
   border-radius:999px;padding:4px 8px;background:rgba(10,13,19,.6)}
 
+/* 점수 카드 고정 구성 안내 — 남은 카드를 세어 주지 않고 덱 구성만 보여 준다 */
+.deck-strip{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:5px;height:17px;
+  font-size:9.5px;font-weight:600;color:#a89d8c;white-space:nowrap;overflow:hidden}
+.deck-strip .dk-cap{color:#7d8492;letter-spacing:.02em}
+.deck-strip .dk{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;
+  background:rgba(10,13,19,.62);border:1px solid var(--line);line-height:1.2}
+.deck-strip .dk b{font-weight:800;letter-spacing:-.01em}
+.deck-strip .dk i{font-style:normal;font-weight:600;color:#7d8492}
+.deck-strip .mk b{color:#ffdf9a}
+.deck-strip .eg b{color:#ff9b93}
+
 /* 좌석 */
 .g-seats{flex:0 0 auto;display:flex;justify-content:center;align-items:flex-start;gap:5px;height:var(--seat-h)}
 .seat{position:relative;flex:1 1 0;min-width:0;max-width:92px;display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -146,9 +157,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .sscore.neg{color:#ff9b93}
 .seat-card{width:clamp(38px,6.1dvh,46px);height:clamp(50px,8.4dvh,64px);position:relative;margin:1px 0}
 .seat-card .slot{width:100%;height:100%}
-.used-mini{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;width:100%;max-width:62px;margin-top:3px}
-.used-mini i{height:4px;border-radius:1.5px;background:rgba(255,255,255,.07);display:block}
-.used-mini i.u{background:linear-gradient(180deg,#f3d291,#cf9a41);box-shadow:0 0 5px rgba(232,180,85,.45)}
 .seat.ready .seat-card .slot .back{box-shadow:0 0 0 2px rgba(232,180,85,.55),0 6px 14px rgba(0,0,0,.5)}
 
 /* 테이블(아레나) */
@@ -343,17 +351,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .kbd{display:inline-block;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.08);
   border:1px solid rgba(255,255,255,.12);font-size:11px;font-weight:700;color:#ffe0a3}
 
-/* ═══ 정보 시트 ══════════════════════════════════════════ */
-.intel-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}
-.intel-table th,.intel-table td{padding:3px 2px;text-align:center;border-bottom:1px solid rgba(255,255,255,.05)}
-.intel-table th{font-size:9.5px;color:var(--ink3);font-weight:600}
-.intel-table td.nm{text-align:left;font-size:11px;white-space:nowrap;color:#dfe5ee;max-width:76px;overflow:hidden;text-overflow:ellipsis}
-.intel-table td.c{width:17px;height:17px;border-radius:4px;font-size:9px;font-weight:700}
-.intel-table td.c.u{background:rgba(232,180,85,.16);color:#f0cf8c;box-shadow:inset 0 0 0 1px rgba(232,180,85,.35)}
-.intel-table td.c.h{background:rgba(120,170,255,.13);color:#b7cdff;box-shadow:inset 0 0 0 1px rgba(120,170,255,.34)}
-.intel-table td.c.e{background:rgba(255,255,255,.04);color:#5d6674}
-.intel-legend{display:flex;gap:12px;font-size:10.5px;color:var(--ink3);margin-top:9px}
-.intel-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+/* 정보 시트 */
 
 /* ═══ 기타 ═══════════════════════════════════════════════ */
 .toast{position:fixed;z-index:120;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(8px);
@@ -490,10 +488,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     <div class="round-pill"><i></i>라운드 <b id="roundNo">1</b><span style="color:#8b93a1">/ <span id="roundMax">15</span></span></div>
     <div class="tinybadge hidden" id="pileBadge">이월 1장</div>
     <div class="spacer"></div>
-    <button class="icon-btn" type="button" id="intelBtn" title="상대 패 현황">🔍</button>
     <button class="icon-btn" type="button" id="rulesBtnGame" title="룰북">📖</button>
     <button class="icon-btn" type="button" id="soundBtnGame" title="소리">🔊</button>
     <button class="icon-btn" type="button" id="menuBtn" title="메뉴">⋯</button>
+  </div>
+
+  <div class="deck-strip" id="deckStrip" role="note"
+       aria-label="점수 카드 구성: 미어캣 +1부터 +10까지 10장, 독수리 -1부터 -5까지 5장">
+    <span class="dk-cap">점수 카드</span>
+    <span class="dk mk">🐹 <b>+1~+10</b><i>10장</i></span>
+    <span class="dk eg">🦅 <b>-1~-5</b><i>5장</i></span>
   </div>
 
   <div class="g-seats" id="seats"></div>
@@ -556,17 +560,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   </div>
 </div>
 
-<!-- ═══════════ 패 현황 시트 ═══════════ -->
-<div class="modal" id="intelModal">
-  <div class="modal-card" style="height:auto;max-height:80%">
-    <div class="sheet-head">
-      <h3>남은 패 · 쓴 패</h3>
-      <button class="x" type="button" data-close="intelModal">✕</button>
-    </div>
-    <div class="sheet-body" id="intelBody"></div>
-  </div>
-</div>
-
 <!-- ═══════════ 메뉴 시트 ═══════════ -->
 <div class="modal" id="menuModal">
   <div class="modal-card" style="height:auto">
@@ -576,7 +569,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     </div>
     <div class="sheet-body">
       <div style="display:flex;flex-direction:column;gap:8px">
-        <button class="btn" type="button" id="menuIntel">🔍 남은 패 현황</button>
         <button class="btn" type="button" id="menuRules">📖 룰북</button>
         <button class="btn" type="button" id="menuSound">🔊 소리 켜기/끄기</button>
         <button class="btn" type="button" id="menuQuit" style="color:#ff9b93">나가기</button>
@@ -2158,8 +2150,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
           '<div class="sscore"></div>' +
           '<div class="seat-card"><div class="slot empty">' +
           '<div class="card3d"><div class="face back"></div><div class="face front"></div></div>' +
-          '<div class="xmark"></div><div class="badge-void">무효</div></div></div>' +
-          '<div class="used-mini">' + '<i></i>'.repeat(15) + '</div>';
+          '<div class="xmark"></div><div class="badge-void">무효</div></div></div>';
         box.appendChild(d);
       });
       box.setAttribute('data-count', String(others.length));
@@ -2182,11 +2173,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
         }
       }
       d.classList.toggle('ready', !!s.ready && st.phase === 'choose');
-      var mini = d.querySelector('.used-mini');
-      var used = s.used || [];
-      Array.prototype.forEach.call(mini.children, function (cell, i) {
-        cell.className = used.indexOf(i + 1) >= 0 ? 'u' : '';
-      });
     });
   }
 
@@ -2911,10 +2897,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
           '<li>② 모두 손에서 카드 한 장을 골라 뒷면으로 낸다</li>' +
           '<li>③ 전원이 냈으면 동시에 공개</li>' +
           '<li>④ 중복 숫자를 빼고 승자를 정한다</li>' +
-          '<li>⑤ 낸 숫자 카드는 <b>앞면으로 공개</b>해 버린다 — 다시 쓰지 못하고, 모두가 볼 수 있다</li></ul>' +
+          '<li>⑤ 낸 숫자 카드는 <b>앞면으로 공개</b>해 버린다 — 다시 쓰지 못하고, 그 라운드 동안 모두가 볼 수 있다</li></ul>' +
           '<div class="ex">숫자 카드는 15장뿐이라 15라운드 동안 <b>1~15를 정확히 한 번씩</b> 씁니다. 큰 수를 언제 쓸지가 전부입니다.</div>' +
           '<h4>이 게임의 핵심</h4>' +
-          '<p>15를 내도 다른 사람이 15를 내면 둘 다 사라집니다. 높은 점수일수록 모두가 큰 수를 내므로, <b>한 칸 아래의 단독 숫자</b>가 조용히 이기는 일이 자주 생깁니다. 이미 낸 카드는 모두에게 공개되니 후반에는 남은 패를 세는 것이 곧 실력입니다.</p>';
+          '<p>15를 내도 다른 사람이 15를 내면 둘 다 사라집니다. 높은 점수일수록 모두가 큰 수를 내므로, <b>한 칸 아래의 단독 숫자</b>가 조용히 이기는 일이 자주 생깁니다. 낸 카드는 그 라운드에서만 보이고 지나면 화면에서 사라지니, 후반에는 남은 패를 기억으로 세는 것이 곧 실력입니다.</p>';
       }
     },
     {
@@ -2957,7 +2943,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
           '<li>12라운드 뒤 점수로 승부. 두 사람만 남으면 겹침이 잦아 이월이 크게 쌓입니다</li></ul>' +
           '<div class="ex">온라인 2인 변형은 제외 카드를 무작위로 정합니다. 싱글에서는 직접 3장을 고를 수 있습니다.</div>' +
           '<h4>이 앱에서 지키는 것</h4>' +
-          '<ul><li>낸 카드는 각자 앞면으로 공개 — 화면 좌석 아래 막대로 확인</li>' +
+          '<ul><li>낸 카드는 그 라운드에서만 앞면으로 공개 — 라운드가 끝나면 화면에서 사라집니다</li>' +
           '<li>AI는 남은 패·이월 합계·상대 성향을 계산해 겹칠 확률을 피해 갑니다</li>' +
           '<li>온라인에서는 <b>전원이 내기 전까지 숫자가 상대 화면에 전송되지 않습니다</b></li></ul>';
       }
@@ -2974,37 +2960,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     S.tap();
   }
 
-  function openIntel() {
-    var st = V.state; if (!st) return;
-    var rows = st.seats.map(function (s) {
-      var cells = '';
-      for (var c = 1; c <= 15; c++) {
-        var used = (s.used || []).indexOf(c) >= 0;
-        var cls = used ? 'e' : (s.seat === V.mySeat ? 'h' : 'u');
-        cells += '<td class="c ' + cls + '">' + (used ? '' : c) + '</td>';
-      }
-      return '<tr><td class="nm">' + s.name + (s.seat === V.mySeat ? ' (나)' : '') + '</td>' + cells + '</tr>';
-    }).join('');
-    var head = '<tr><th></th>' + range(1, 15).map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>';
-    $('#intelBody').innerHTML =
-      '<div style="font-size:12px;color:#b9c1cd;margin-bottom:6px">숫자가 보이는 칸 = 아직 손에 있는 패 · 빈 칸 = 이미 낸 패</div>' +
-      '<table class="intel-table">' + head + rows + '</table>' +
-      '<div class="intel-legend"><span><i style="background:rgba(120,170,255,.5)"></i>내 패</span>' +
-      '<span><i style="background:rgba(232,180,85,.5)"></i>상대 남은 패</span>' +
-      '<span><i style="background:rgba(255,255,255,.12)"></i>사용함</span></div>' +
-      '<div class="mini-note">이월 중인 점수: ' + (st.pile.length ? st.pile.map(function (v) { return (v > 0 ? '+' : '') + v; }).join(' + ') + ' = ' + (st.sum > 0 ? '+' : '') + st.sum : '없음') + '</div>';
-    openModal('intelModal');
-    S.tap();
-  }
-
   /* ── 이벤트 연결 ───────────────────────────────────────────── */
   function bindGame() {
     $('#confirmBtn').addEventListener('click', confirm);
     $('#rulesBtnGame').addEventListener('click', function () { openRules(); });
-    $('#intelBtn').addEventListener('click', openIntel);
     $('#soundBtnGame').addEventListener('click', toggleSound);
     $('#menuBtn').addEventListener('click', function () { openModal('menuModal'); S.tap(); });
-    $('#menuIntel').addEventListener('click', function () { closeModal('menuModal'); openIntel(); });
     $('#menuRules').addEventListener('click', function () { closeModal('menuModal'); openRules(); });
     $('#menuSound').addEventListener('click', toggleSound);
     $('#menuQuit').addEventListener('click', function () { closeModal('menuModal'); quitGame(); });
@@ -3075,7 +3036,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     watchArena();
   }
 
-  global.GEIER_UI = { V: V, startSolo: startSolo, openRules: openRules, openIntel: openIntel, endNow: function () { endGame(); } };
+  global.GEIER_UI = { V: V, startSolo: startSolo, openRules: openRules, endNow: function () { endGame(); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })(typeof window !== 'undefined' ? window : globalThis);
