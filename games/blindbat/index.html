@@ -993,6 +993,10 @@ body{ color:var(--ink-1); }
   .tb-btn{ padding:6px 7px; font-size:11px; }
 }
 
+/* 복사가 필요한 텍스트는 선택 가능하게 (미니앱은 길게 눌러 복사) */
+.lb-link, .lb-code b, #lb-code{ user-select:text; -webkit-user-select:text; }
+.lb-link{ cursor:text; }
+
   </style>
 </head>
 <body>
@@ -5139,18 +5143,35 @@ function shareRoom() {
 function copyRoomLink() {
   copyText(roomBaseUrl() + '?room=' + NET.code, '초대 링크를 복사했어요!');
 }
+function selectRoomLink() {
+  try {
+    const el = document.getElementById('lb-room-link');
+    if (!el) return false;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const sel = window.getSelection();
+    sel.removeAllRanges(); sel.addRange(range);
+    showToast('주소를 선택했어요 · 길게 눌러 복사하세요', 'ok');
+    return true;
+  } catch (e) { return false; }
+}
 function copyText(text, okMsg) {
   const done = () => showToast(okMsg || '복사했어요', 'ok');
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
-  } else fallbackCopy(text, done);
+  // 미니앱(안드로이드 웹뷰)에는 navigator.clipboard 가 없어 선택 방식으로 안내한다
+  if (!isMiniPage() && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => { if (!fallbackCopy(text, done)) selectRoomLink(); });
+  } else if (!fallbackCopy(text, done)) selectRoomLink();
 }
 function fallbackCopy(text, done) {
   try {
     const ta = document.createElement('textarea');
     ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done();
-  } catch (e) { showToast('복사가 안 됩니다. 링크를 길게 눌러 복사하세요.', 'err'); }
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand && document.execCommand('copy');
+    ta.remove();
+    if (ok) { done(); return true; }
+    return false;
+  } catch (e) { return false; }
 }
 
 /* ---------------- 시작 흐름 ---------------- */
