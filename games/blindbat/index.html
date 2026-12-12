@@ -984,6 +984,15 @@ body{ color:var(--ink-1); }
 .rc .rc-top{ color:#eaf2ff; }
 .log-item{ background:#101a2c; }
 
+/* 상단바 — 좁은 화면에서 핵심만 */
+@media (max-width:460px){
+  #btn-report{ display:none !important; }
+  .brand span.txt{ max-width:96px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .brand{ font-size:12.5px; gap:4px; }
+  .brand-art{ width:30px; height:22px; }
+  .tb-btn{ padding:6px 7px; font-size:11px; }
+}
+
   </style>
 </head>
 <body>
@@ -2818,6 +2827,7 @@ body{ color:var(--ink-1); }
     // =========================================================================
     function selectCard(k) {
   if (MODE === 'client') { sendIntent('selectCard', [k]); return; }
+  if (!ACTION_KEYS.includes(k)) return;
       if (G.phase !== 'PLAY' || G.gameOver || G.aiBusy || G.active !== ME || G.subPhase !== 'IDLE') return;
       const p1 = G.players[ME];
       if (p1.isBat) return;
@@ -2934,6 +2944,7 @@ body{ color:var(--ink-1); }
 
     function hidePass(k) {
   if (MODE === 'client') { sendIntent('hidePass', [k]); return; }
+  if (!ACTION_KEYS.includes(k)) return;
       const p1 = G.players[ME];
       if (G.active !== ME || p1.isBat) return;
       if (p1.beaverActive) {
@@ -4962,12 +4973,18 @@ const NET = {
   myName: '', hostSeen: 0, lastBeat: 0, inboxSeen: {}, applying: false, pending: null
 };
 
+function netParam() {
+  try { return (new URLSearchParams(location.search || '').get('net') || '').toLowerCase(); } catch (e) { return ''; }
+}
 function isMiniPage() {
   try {
+    if (netParam() === 'relay') return true;   // 테스트/강제 릴레이 모드
+    if (netParam() === 'fb') return false;
     const h = String(location.href || '');
     return h.indexOf('about:srcdoc') === 0 || location.protocol === 'about:';
   } catch (e) { return false; }
 }
+function forceDirectApi() { return netParam() === 'relay' && String(location.href).indexOf('about:srcdoc') !== 0; }
 function netUid() {
   let v = '';
   try { v = sessionStorage.getItem('bb-uid') || ''; } catch (e) {}
@@ -5010,7 +5027,7 @@ function apiBridge(method, path, body) {
   });
 }
 function api(method, path, body) {
-  if (!isMiniPage() || apiDirectMode) return apiDirect(method, path, body);
+  if (!isMiniPage() || apiDirectMode || forceDirectApi()) return apiDirect(method, path, body);
   return apiBridge(method, path, body).catch(() => apiDirect(method, path, body).then(r => { apiDirectMode = true; return r; }));
 }
 
