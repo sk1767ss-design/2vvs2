@@ -643,6 +643,7 @@ function newGame(mode, chapterIdx, opts={}){
   G.players[0].human=true;
   if(mode==='ai'){ for(let s=1;s<4;s++) G.players[s].human=false; }
   if(opts.allAI){ G.players.forEach(p=>p.human=false); }
+  if(Array.isArray(opts.humans)){ G.players.forEach(p=>{ p.human=opts.humans.includes(p.seat); }); }
   logMsg(`챕터 ${ch.n} · ${ch.ko} — 라운드 1 시작`);
   buildRound();
   return G;
@@ -2016,7 +2017,7 @@ const LR_RELAY={
     const humans=this.players.filter(p=>p.seat!=null);
     const names=[0,1,2,3].map(s=>{ const p=humans.find(x=>x.seat===s); return p?p.name:['아라고른','레골라스','김리','보로미르'][s]||('동료 '+s); });
     const chapter=Math.min(Progress.max(),CHAPTERS.length-1);
-    newGame('online',chapter,{count:4,names});
+    newGame('online',chapter,{count:4,names,humans:humans.map(h=>h.seat)});
     G.online={isHost:true,mySeat:0,code:this.code,clientId:this.clientId};
     G.players.forEach(p=>{ p.human=humans.some(h=>h.seat===p.seat); });
     G.players[0].human=true;
