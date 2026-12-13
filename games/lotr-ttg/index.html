@@ -1792,7 +1792,7 @@ const LR_RELAY={
           if(msg.c&&msg.c.json) onl.onCast(msg.c);
         });
         if(typeof d.seat==="number"&&d.seat!=null&&onl.mySeat!==d.seat){
-          onl.mySeat=d.seat; onl.setStatus("좌석 "+(d.seat+1)+" 배정"); onl.renderLobby();
+          onl.mySeat=d.seat; onl.setStatus("좌석 "+(d.seat+1)+" 배정"); onl.renderLobby(); try{ if(typeof G!=="undefined"&&G) uiRender(); }catch(e){}
         }
         if(d.rejected){ self.on=false; onl.setStatus("방이 가득 찼습니다."); onl.leave(); return; }
         if(Array.isArray(d.players)&&d.players.length){ onl.players=d.players; onl.renderLobby(); }
@@ -1896,7 +1896,7 @@ const LR_RELAY={
     this.active=true; this.isHost=false; this.code=code; this.joinedAt=Date.now();
     this.players=Object.keys(room.players||{}).map(k=>Object.assign({seat:+k},room.players[k]));
     this.listen('players','value',s=>{ const v=s.val(); if(v){ this.players=Object.keys(v).map(k=>Object.assign({},v[k],{seat:+k})); this.renderLobby(); } });
-    this.listen('assign/'+this.clientId,'value',s=>{ const v=s.val(); if(v&&v.seat!=null){ this.mySeat=v.seat; this.presence(); this.setStatus('좌석 '+(v.seat+1)+' 배정'); this.renderLobby(); } });
+    this.listen('assign/'+this.clientId,'value',s=>{ const v=s.val(); if(v&&v.seat!=null){ this.mySeat=v.seat; this.presence(); this.setStatus('좌석 '+(v.seat+1)+' 배정'); this.renderLobby(); try{ if(typeof G!=='undefined'&&G) uiRender(); }catch(e){} } });
     this.listen('reject/'+this.clientId,'value',s=>{ if(s.val()){ this.setStatus('방이 가득 찼습니다.'); this.leave(); } });
     this.listen('cast/'+this.clientId,'value',s=>{ const v=s.val(); if(v&&v.json) this.onCast(v); });
     this.listen('meta/status','value',s=>{ if(s.val()==='playing'&&this.active) this.setStatus('게임이 시작되었습니다…'); });
