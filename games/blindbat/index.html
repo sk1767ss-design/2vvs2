@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#05070f" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%A6%87%3C/text%3E%3C/svg%3E" />
-  <title>블라인드 뱃 : 섀도우 타워 v5.0</title>
+  <title>블라인드 뱃 : 섀도우 타워 v5.1</title>
   <style>
     :root {
       --bg-deep: #05070f;
@@ -207,7 +207,7 @@
       min-width: 260px; min-height: 260px; max-width: 1180px; max-height: 1180px;
       background:
         linear-gradient(rgba(7,10,22,0.82), rgba(7,10,22,0.9)),
-        url('var(--art-wide)') center / cover no-repeat;
+        var(--art-wide) center / cover no-repeat;
       border: 3px solid #5b6f96; border-radius: 16px; padding: 7px;
       box-shadow: 0 18px 44px rgba(0,0,0,0.85), 0 0 34px rgba(147,51,234,0.28), inset 0 0 40px rgba(0,0,0,0.6);
       position: relative; overflow: hidden;
@@ -311,11 +311,12 @@
       border: 1.5px dashed rgba(71,95,140,0.65); color: #54678c;
       font-size: 13px; font-weight: 900;
     }
+    /* 박쥐의 눈먼 시야: 이미 열린 방은 '바닥판'으로 보이고, 미개방 빈칸은 점선 빈칸으로 남는다.
+       → 박쥐도 빈칸(미개방)에는 갈 수 없다는 것이 화면에서 바로 구분된다. */
     .room-cell.fogged {
-      background:
-        repeating-radial-gradient(circle at 50% 50%, rgba(34,211,238,0.07) 0 2px, transparent 2px 15px),
-        linear-gradient(160deg, #070b18, #04060e) !important;
-      border-color: #1c2947 !important; color: transparent !important;
+      background: linear-gradient(160deg, rgba(70,98,146,0.97), rgba(30,47,74,0.98)) !important;
+      border-color: #5b81b3 !important; color: transparent !important;
+      box-shadow: inset 0 0 0 1.5px rgba(170,198,236,.45), 0 0 10px rgba(56,102,168,.35) !important;
     }
     .room-cell.fogged .tile-label, .room-cell.fogged .door-seg, .room-cell.fogged .wall-seg { opacity: 0; }
 
@@ -333,21 +334,25 @@
     .tl-main { font-size: clamp(10px, calc(var(--board-size) * 0.021), 19px); font-weight: 900; white-space: nowrap; letter-spacing: 0.2px; }
     .tl-sub  { font-size: clamp(8.5px, calc(var(--board-size) * 0.0155), 14px); font-weight: 700; color: #d7e3f5; opacity: 0.92; white-space: nowrap; }
 
-    /* doors = glowing passage, walls = red brick */
-    .door-seg, .wall-seg { position: absolute; z-index: 5; pointer-events: none; border-radius: 3px; }
+    /* doors = glowing passage, walls = 막힌 면을 통째로 가로막는 굵은 빨간 막대 (v5.1) */
+    .door-seg, .wall-seg { position: absolute; z-index: 6; pointer-events: none; }
+    .wall-seg {
+      background: linear-gradient(180deg, #fca5a5 0%, #ef4444 26%, #dc2626 62%, #991b1b 100%);
+      box-shadow: 0 0 11px rgba(239,68,68,0.95), 0 0 3px rgba(255,255,255,0.5), inset 0 0 0 1px rgba(127,29,29,0.9);
+      border-radius: 2px;
+    }
+    .wallseg-W, .wallseg-E {
+      background: linear-gradient(90deg, #fca5a5 0%, #ef4444 26%, #dc2626 62%, #991b1b 100%);
+    }
     .door-seg { background: linear-gradient(90deg, transparent, #22d3ee, #a5f3fc, #22d3ee, transparent); box-shadow: 0 0 9px rgba(34,211,238,0.95); }
-    .wall-seg { background: repeating-linear-gradient(90deg, #dc2626 0 9px, #7f1d1d 9px 11px); box-shadow: 0 0 6px rgba(220,38,38,0.65), inset 0 1px 0 rgba(254,202,202,0.55); }
-    .door-N, .wallseg-N { top: -2px; left: 50%; transform: translateX(-50%); width: 46%; height: 6px; }
-    .door-S, .wallseg-S { bottom: -2px; left: 50%; transform: translateX(-50%); width: 46%; height: 6px; }
-    .door-W, .wallseg-W { left: -2px; top: 50%; transform: translateY(-50%); width: 6px; height: 46%; }
-    .door-E, .wallseg-E { right: -2px; top: 50%; transform: translateY(-50%); width: 6px; height: 46%; }
-    .wallseg-W, .wallseg-E { background: repeating-linear-gradient(0deg, #dc2626 0 9px, #7f1d1d 9px 11px); }
-    .door-W, .door-E { background: linear-gradient(180deg, transparent, #22d3ee, #a5f3fc, #22d3ee, transparent); }
-    .wallseg-N, .wallseg-S, .wallseg-W, .wallseg-E { width: auto; }
-    .wallseg-N { left: 4%; right: 4%; transform: none; height: 7px; }
-    .wallseg-S { left: 4%; right: 4%; transform: none; height: 7px; }
-    .wallseg-W { top: 4%; bottom: 4%; transform: none; width: 7px; }
-    .wallseg-E { top: 4%; bottom: 4%; transform: none; width: 7px; }
+    /* 칸 경계선 위에 정확히 걸쳐 그린다 → 이웃 칸의 벽과 한 줄로 맞물린다 */
+    .door-N, .wallseg-N { top: 0; left: 0; right: 0; height: 8px; transform: translateY(-50%); }
+    .door-S, .wallseg-S { bottom: 0; left: 0; right: 0; height: 8px; transform: translateY(50%); }
+    .door-W, .wallseg-W { left: 0; top: 0; bottom: 0; width: 8px; transform: translateX(-50%); }
+    .door-E, .wallseg-E { right: 0; top: 0; bottom: 0; width: 8px; transform: translateX(50%); }
+    /* 문(통로)은 벽보다 얇고 가운데만 빛나 '뚫린 면'으로 읽히게 */
+    .door-N, .door-S { left: 22%; right: 22%; height: 6px; }
+    .door-W, .door-E { top: 22%; bottom: 22%; width: 6px; }
 
     .cctv-badges { position: absolute; top: 2px; right: 2px; z-index: 15; display: flex; gap: 2px; pointer-events: none; }
     .cctv-dot { font-size: 8px; font-weight: 900; color: #fff; padding: 0 3px; border-radius: 99px; border: 1px solid #000; }
@@ -676,6 +681,7 @@
 }
 /* =====================================================================
    v5.0 — 가시성 · 한눈 레이아웃 · 로비/온라인 (2026-12-13)
+   v5.1 — 벽 면 전체 빨간 막대 · 박쥐/봇은 열린 방 위로만(미개방 칸 차단) · 돌진 불발 시 토큰 보존 (2026-12-13)
    ===================================================================== */
 :root{
   --ink-1:#f6f9ff;      /* 본문 최상위 */
@@ -977,8 +983,9 @@ body{ color:var(--ink-1); }
 .tl-sub{ font-size: clamp(8px, calc(var(--board-size) * 0.015), 13px); color:#e3ecfa; }
 .tl-ico{ filter: drop-shadow(0 2px 6px rgba(0,0,0,.9)); }
 .door-seg{ box-shadow: 0 0 12px rgba(34,211,238,1), 0 0 3px #fff; }
-.door-N,.door-S{ height:7px; width:52%; } .door-W,.door-E{ width:7px; height:52%; }
-.wall-seg{ box-shadow: 0 0 8px rgba(248,113,113,.9), inset 0 0 0 1px rgba(255,255,255,.25); }
+.wall-seg{ box-shadow: 0 0 12px rgba(239,68,68,.95), 0 0 4px rgba(255,255,255,.5), inset 0 0 0 1px rgba(127,29,29,.95); }
+.room-cell{ isolation:isolate; }
+.unopened-tag{ font-size: clamp(7.5px, calc(var(--board-size) * 0.0158), 11px); font-weight: 900; letter-spacing: .3px; color: #40527a; }
 .capsule{ filter: drop-shadow(0 3px 8px rgba(0,0,0,.6)); }
 .rc{ background:#121d33; border-color:#39507a; }
 .rc .rc-top{ color:#eaf2ff; }
@@ -1204,7 +1211,7 @@ body{ color:var(--ink-1); }
       </div>
       <div class="map-legend hud-pane" data-pane="help">
         <span><b class="lg-door">━ 빛나는 문</b> 통로</span>
-        <span><b class="lg-wall">▦ 붉은 벽</b> 막힌 길</span>
+        <span><b class="lg-wall">▮ 굵은 빨간 벽</b> 그 면 전체가 막힌 길</span>
         <span><b class="lg-cap">❖ 캡슐</b> 구역 4칸 모두 열리면 해금 · 모르는 상태로 획득(CCTV만 사전 확인)</span>
         <span><b class="lg-bat">🦇🤖 봇 1·2·3</b> 미니 박쥐봇 최대 3대</span>
         <span><b class="lg-move">🟩 초록 방</b> 이동 가능</span>
@@ -1250,7 +1257,7 @@ body{ color:var(--ink-1); }
       <!-- BAT CONTROLS -->
       <div id="bat-panel" class="panel-card bat-box">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;">
-          <span class="panel-title" style="margin:0;color:#fecaca;">🦇 광기박쥐 턴 — 일반 1~3칸(벽 통과 불가) · 비행 1~4칸(벽 통과, 라운드당 1회) · 거리는 본인이 정합니다</span>
+          <span class="panel-title" style="margin:0;color:#fecaca;">🦇 광기박쥐 턴 — 일반 1~3칸(벽 통과 불가) · 비행 1~4칸(벽 통과, 라운드당 1회) · 거리는 본인이 정합니다 · 이동·도착은 열린 방 위로만</span>
           <button id="btn-bat-dash" class="sbtn crimson" onclick="toggleHumanBatDash()">⚡ 비행 돌진(벽 통과 1~4칸)</button>
         </div>
         <div id="bat-props" class="prop-row"></div>
@@ -2454,6 +2461,13 @@ body{ color:var(--ink-1); }
       addLog(`📡 [초음파 경보 복도] ${report} (광기박쥐 기준)`, 'c-red');
     }
 
+    // 이동 소나: 추적 스티커(GPS) 보유자는 '방향 + 3칸 이내'만, 나머지는 방향+정확한 거리
+    function emitMoveSonar(p, label = '이동') {
+      if (!p || p.isBat) return;
+      if (p.gpsActive) emitGpsSignal(p);
+      else emitSonar(p, label, false);
+    }
+
     function emitGpsSignal(p) {
       const bat = G.players[G.batId];
       if (!bat || p.isBat || !p.gpsActive) return;
@@ -2998,7 +3012,7 @@ body{ color:var(--ink-1); }
           const p1f = G.players[ME];
           p1f.r = r; p1f.c = c; G.panicMap.clear();
           addLog(`🚀 [무료 도주] 구역 #${zoneOf(r, c)+1}로 도주 완료! (행동으로 치지 않음, 착지 특수 룸 발동)`, 'c-emerald');
-          emitSonar(p1f, '도주 방향', false);
+          emitMoveSonar(p1f, '도주 방향');
           const paused = resolveSurvivorArrival(p1f, false, () => finishPanicAndResume());
           if (!paused && !G.gameOver) finishPanicAndResume(); else renderAll();
         }
@@ -3007,6 +3021,12 @@ body{ color:var(--ink-1); }
 
       if (G.gameOver || G.aiBusy || G.active !== ME) return;
       const p1 = G.players[ME];
+
+      // 미개방 빈칸은 박쥐도 도착할 수 없다 — 클릭하면 이유를 알려 준다.
+      if (p1.isBat && G.phase === 'PLAY' && !G.board[r][c]) {
+        showToast('▨ 미개방 칸입니다 — 모든 말은 열린 방 위로만 이동합니다. (비행 돌진도 도착은 열린 방)', 'err');
+        return;
+      }
 
       // Bat direct click on map
       if (p1.isBat && G.batReachMap.has(k)) {
@@ -3750,7 +3770,7 @@ body{ color:var(--ink-1); }
                 const parts = String(val).split(',').map(Number);
                 pl2.r = parts[0]; pl2.c = parts[1];
                 addLog(`🚀 [무료 도주] ${pl2.code} 구역 #${zoneOf(pl2.r, pl2.c) + 1}로 도주! (착지 특수 룸 발동)`, 'c-emerald');
-                emitSonar(pl2, '도주 방향', false);
+                emitMoveSonar(pl2, '도주 방향');
                 const paused = resolveSurvivorArrival(pl2, false, () => finishPanicAndResume());
                 if (!paused && !G.gameOver) finishPanicAndResume();
               } else {
@@ -3764,7 +3784,7 @@ body{ color:var(--ink-1); }
         const pts = [...pMap.keys()].map(k => { const [r, c] = k.split(',').map(Number); return { r, c, d: newBat ? Math.abs(r - newBat.r) + Math.abs(c - newBat.c) : 0 }; }).sort((a, b) => b.d - a.d);
         pl.r = pts[0].r; pl.c = pts[0].c;
         addLog(`🚀 [무료 도주] ${pl.code} 구역 #${zoneOf(pl.r, pl.c)+1}로 도주! (원래 게임 순서, 행동으로 치지 않음, 착지 특수 룸 발동)`, 'c-emerald');
-        emitSonar(pl, '도주 방향', false);
+        emitMoveSonar(pl, '도주 방향');
         const paused = resolveSurvivorArrival(pl, false, () => processFleeQueue());
         if (paused || G.gameOver) { renderAll(); return; }
       }
@@ -3867,7 +3887,7 @@ body{ color:var(--ink-1); }
       } else {
         G.aiBusy = false; ME = G.batId; G.active = G.batId;
         const bs = document.getElementById('bat-sub');
-        if (bs) bs.innerHTML = '<span style="font-size:12.5px;color:#fca5a5;">방향 제안을 클릭해 일반 이동(벽 통과 불가 1~3칸, 거리는 본인이 선택)하거나 [⚡ 비행 돌진](벽 통과 1~4칸)을 누르세요.</span>';
+        if (bs) bs.innerHTML = '<span style="font-size:12.5px;color:#fca5a5;">방향 제안을 클릭해 일반 이동(벽 통과 불가 1~3칸, 거리는 본인이 선택)하거나 [⚡ 비행 돌진](벽 통과 1~4칸)을 누르세요. · 이동·도착은 열린 방 위로만 (미개방 빈칸 불가)</span>';
         renderAll();
         netMarkDirty(true);
       }
@@ -3954,7 +3974,7 @@ body{ color:var(--ink-1); }
             return `<button class="sbtn crimson" style="padding:4px 7px;font-size:11.5px;" ${ok ? '' : 'disabled'} onclick="executeHumanBatDash('${d}',${dist})">${DIR_KO[d].slice(0,1)} ${dist}칸</button>`;
           }).join('')).join('');
       } else {
-        document.getElementById('bat-sub').innerHTML = '<span style="font-size:12.5px;color:#fca5a5;">방향 제안을 클릭해 일반 이동(벽 통과 불가 1~3칸, 거리 본인 선택)하거나 [⚡ 비행 돌진]을 사용하세요.</span>';
+        document.getElementById('bat-sub').innerHTML = '<span style="font-size:12.5px;color:#fca5a5;">방향 제안을 클릭해 일반 이동(벽 통과 불가 1~3칸, 거리 본인 선택)하거나 [⚡ 비행 돌진]을 사용하세요. · 이동·도착은 열린 방 위로만 (미개방 빈칸 불가)</span>';
       }
       renderAll();
     }
@@ -3979,7 +3999,10 @@ body{ color:var(--ink-1); }
   if (MODE === 'client') { sendIntent('executeHumanBatDash', [dir, dist]); return; }
       if (G.dashTokens <= 0 || G.active !== ME || G.gameOver || G.batActedThisCycle) return;
       G.dashTokens--; G.batDashMode = false; G.batReachMap.clear();
+      onDashRefund = () => { G.dashTokens = Math.min(1, G.dashTokens + 1); };
       const res = executeBatFlyingDash(G.players[ME], dir, dist, proposerIdForDir(dir));
+      onDashRefund = () => {};
+      if (res && res.refund) { renderAll(); return; }
       if (!res.infected && !G.gameOver) {
         const doneBat = () => { G.batActedThisCycle = true; advanceFlow(); };
         moveBotsAfterBatTurn(doneBat);
@@ -3994,10 +4017,16 @@ body{ color:var(--ink-1); }
     }
 
     function executeBatNormalMove(bat, dir, dist, proposerId, isRebound = false) {
-      let moved = 0, sensed = false, hitWall = false;
+      let moved = 0, sensed = false, hitWall = false, hitEdge = false;
       for (let i = 0; i < dist; i++) {
         const nxt = canCrossBatNormal(bat.r, bat.c, dir);
-        if (!nxt) { hitWall = true; playSfx('wall'); break; }
+        if (!nxt) {
+          // 막고 있는 것이 '열린 방의 벽'인지 '미개방 빈칸'인지 구분한다(빈칸은 쿵이 아니라 정지).
+          const probe = stepCoord(bat.r, bat.c, dir);
+          if (inBounds(probe.r, probe.c) && G.board[probe.r][probe.c]) { hitWall = true; playSfx('wall'); }
+          else { hitEdge = true; }
+          break;
+        }
         bat.r = nxt.r; bat.c = nxt.c; moved++;
         if (i < dist - 1) {
           const passed = G.players.filter(s => !s.isBat && !s.escaped && s.r === bat.r && s.c === bat.c);
@@ -4008,7 +4037,7 @@ body{ color:var(--ink-1); }
         }
       }
       if (moved > 0 && !hitWall) { playSfx('flap'); queueFx('label', bat.r, bat.c, '🦇'); }
-      addLog(`🦇 ${bat.code} ${isRebound ? '[탈출] ' : ''}[${DIR_KO[dir]}] 일반 이동(벽 통과 불가) 본인이 정한 ${dist}칸 중 ${moved}칸 이동${hitWall ? ' (💥 쿵! 벽 충돌)' : ''}`, 'c-red');
+      addLog(`🦇 ${bat.code} ${isRebound ? '[탈출] ' : ''}[${DIR_KO[dir]}] 일반 이동(열린 방 위로만) 본인이 정한 ${dist}칸 중 ${moved}칸 이동${hitWall ? ' (💥 쿵! 벽 충돌)' : ''}${hitEdge ? ' (▨ 미개방 빈칸 앞 정지)' : ''}`, 'c-red');
       if (sensed) { G.sonarText = '👁️ 지나친 길에 기척이 스쳤다!'; playSfx('sonar'); addLog('👁️ [기척 감지!] 지나친 대원이 기척 토큰을 받았습니다(초기화 없이 누적, 소나는 받을 때 한 번만).', 'c-gold'); }
       const victims = G.players.filter(s => !s.isBat && !s.escaped && s.r === bat.r && s.c === bat.c);
       if (victims.length) {
@@ -4023,10 +4052,16 @@ body{ color:var(--ink-1); }
         G.sonarText = `💥 쿵! 벽 충돌 — 이동 종료. 나갈 수 있는 방향: [${openTxt}]`;
         addLog(`💥 [쿵! 벽 충돌] ${bat.code} 이동 종료. 나갈 수 있는 방향만 공개: [${openTxt}]`, 'c-gold');
         showToast(`💥 쿵! 벽에 부딪혀 이동이 종료됩니다. 나갈 수 있는 방향: ${openTxt}`, 'err');
+      } else if (hitEdge) {
+        // 빈칸(미개방)은 벽이 아니므로 쿵이 아니다. 그 자리에서 멈출 뿐이다.
+        G.sonarText = '▨ 미개방 빈칸 앞에서 이동 종료 — 열린 방 위로만 이동할 수 있습니다.';
+        addLog(`▨ [미개방 정지] ${bat.code} ${DIR_KO[dir]} 방향 ${moved}칸에서 정지 — 다음 칸은 아직 열리지 않은 빈칸입니다(도착 불가).`, 'c-gold');
+        showToast('▨ 미개방 빈칸 앞에서 이동이 끝났습니다. 열린 방 위로만 이동할 수 있습니다.', 'err');
       }
       return 'DONE';
     }
 
+    let onDashRefund = () => {};
     function executeBatFlyingDash(bat, dir, steps, proposerId = null) {
       playSfx('dash');
       // 벽과 빈칸은 넘어가되 도착은 열린 방이어야 한다. 빈칸이 목적지면 지나온 마지막 열린 방에 내린다.
@@ -4038,6 +4073,14 @@ body{ color:var(--ink-1); }
         if (G.board[dest.r][dest.c]) lastRoom = { ...dest };
       }
       if (!G.board[dest.r][dest.c]) dest = lastRoom;
+      if (!G.board[dest.r] || !G.board[dest.r][dest.c] || (dest.r === bat.r && dest.c === bat.c)) {
+        // 도착할 열린 방이 없으면 돌진 자체가 성립하지 않는다 → 라운드 1회 토큰을 쓰지 않은 것으로 본다.
+        playSfx('wall');
+        onDashRefund();
+        showToast('⚡ 그 방향에는 열린 방이 없어 비행 돌진이 성립하지 않습니다. 돌진 토큰은 그대로 남습니다.', 'err');
+        addLog(`⚡ [비행 돌진 불발] ${bat.code} ${DIR_KO[dir]} ${steps}칸 — 도착할 열린 방이 없어 이동하지 않았습니다(토큰 보존).`, 'c-red');
+        return { infected: false, hitBorder: false, refund: true };
+      }
       let moved = 0, sensed = false;
       const totalSteps = Math.abs(dest.r - bat.r) + Math.abs(dest.c - bat.c);
       for (let i = 0; i < totalSteps; i++) {
@@ -4219,10 +4262,14 @@ body{ color:var(--ink-1); }
       const doneBat = () => { G.batActedThisCycle = true; advanceFlow(); };
       if (G.dashTokens > 0 && (trapped || bestDash.score >= 8 || Math.random() < 0.45)) {
         G.dashTokens--;
+        onDashRefund = () => { G.dashTokens = Math.min(1, G.dashTokens + 1); };
         const res = executeBatFlyingDash(bat, bestDash.dir, bestDash.dist, proposerIdForDir(bestDash.dir));
-        if (!res.infected && !G.gameOver) { moveBotsAfterBatTurn(doneBat); }
-        else renderAll();
-        return;
+        onDashRefund = () => {};
+        if (!(res && res.refund)) {
+          if (!res.infected && !G.gameOver) { moveBotsAfterBatTurn(doneBat); }
+          else renderAll();
+          return;
+        }
       }
 
       if (!G.batProps.length) { moveBotsAfterBatTurn(doneBat); return; }
@@ -4546,7 +4593,9 @@ body{ color:var(--ink-1); }
       else if (G.subPhase === 'SPORE_FLIP') bt.textContent = '🪙 황금 포자 토큰 굴리기 결과를 확인하세요';
       else if (G.subPhase === 'BOT_MOVE') bt.textContent = '🦇🤖 미니 박쥐봇(최대 3대·숫자 1·2·3)의 방향과 거리(1~2칸)를 정하세요';
       else if (G.active !== VIEW) bt.textContent = `⏳ ${G.players[G.active].code}의 차례 진행 중...`;
-      else if (p1.isBat) bt.textContent = G.batDashMode ? '⚡ [비행 돌진·벽 통과 1~4칸] 맵의 붉은 칸을 클릭하거나 방향·거리를 직접 고르세요!' : '🦇 광기박쥐 턴 — 방향 제안 클릭해 일반 이동(벽 통과 불가 1~3칸·거리 본인 선택) 또는 [⚡ 비행 돌진] (벽에 부딪히면 이동 종료)';
+      else if (p1.isBat) bt.textContent = isBlindView
+        ? (G.batDashMode ? '⚡ [비행 돌진·벽 통과 1~4칸] 방향과 거리를 고르세요 · 도착은 열린 방(빛나는 바닥)만!' : '🦇 눈먼 시야 — 빛나는 바닥 = 이미 열린 방(이동 가능) · 점선 "미개방" 칸 = 이동 불가')
+        : (G.batDashMode ? '⚡ [비행 돌진·벽 통과 1~4칸] 맵의 붉은 칸을 클릭하거나 방향·거리를 직접 고르세요!' : '🦇 광기박쥐 턴 — 방향 제안 클릭해 일반 이동(벽 통과 불가 1~3칸·거리 본인 선택) 또는 [⚡ 비행 돌진] (벽에 부딪히면 이동 종료)');
       else if (G.turboBonus) bt.textContent = '⚡ [터보 보너스] 행동 카드 5장 중 1장을 무료(미소진)로 선택하세요!';
       else if (G.mode === 'MOVE') bt.textContent = G.ropeMode !== 'NONE' ? '🪢 비상 로프 활성! 노란/초록 방을 클릭해 이동하세요' : `🟩 초록색 방을 클릭해 [${p1.beaverActive ? beaverCardLabel(p1, G.selCard) : ACTION_NAMES[G.selCard]}] 이동 (진입 강탈 없음)`;
       else if (G.mode === 'PIPE') bt.textContent = '🌀 중앙(#5) 빈칸을 클릭하면 타일을 놓고 그 칸으로 이동합니다!';
@@ -4777,9 +4826,10 @@ body{ color:var(--ink-1); }
             const isPlaceable = (G.phase === 'OPENING_TILES' && G.openingPlacedOrder.length < 3 && isValidOpeningCell(r, c))
               || (G.mode === 'SUB' && (G.selCard === 'ACTION_1' || G.selCard === 'ACTION_2') && G.placeSet.has(k));
             const isPipeSpot = G.mode === 'PIPE' && G.pipeSet.has(k);
-            cell.className = 'room-cell unplaced' + (isPlaceable ? ' place-target' : '') + (isPipeSpot ? ' pipe-target' : '') + (isBatTarget ? ' bat-target' : '');
-            const distTag = isBatTarget ? `<span class="dist-tag bat">${G.batReachMap.get(k).dist}</span>` : '';
-            cell.innerHTML = distTag + (isPipeSpot ? '🌀' : (isPlaceable ? '＋' : '')) + tokHtml;
+            // 미개방 빈칸은 어떤 경우에도 이동/도착 대상이 아니다(모든 말은 열린 방 위로만 이동).
+            cell.className = 'room-cell unplaced' + (isPlaceable ? ' place-target' : '') + (isPipeSpot ? ' pipe-target' : '');
+            const unopenedTag = (G.phase === 'PLAY' && !isPlaceable && !isPipeSpot) ? '<span class="unopened-tag">미개방</span>' : '';
+            cell.innerHTML = unopenedTag + (isPipeSpot ? '🌀' : (isPlaceable ? '＋' : '')) + tokHtml;
             zBox.appendChild(cell); continue;
           }
 
