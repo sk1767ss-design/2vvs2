@@ -1720,6 +1720,89 @@ function goalStar(p){
    ============================================================ */
 const FB_URL='https://suzume-jong-default-rtdb.firebaseio.com';
 const FB_PATH='lotr-rooms';
+
+/* ============================================================
+   미니앱 릴레이 전송 계층 — 피클 앱 안은 외부 인터넷이 막혀 Firebase 를 못 쓴다.
+   웹에서는 쓰지 않고(LR_IS_MINI=false), 미니앱에서만 /api/relay/* 로 주고받는다.
+   ============================================================ */
+const LR_IS_MINI=(function(){try{var h=String(location.href||"");return h.indexOf("about:srcdoc")===0||location.protocol==="about:"}catch(e){return false}})();
+const LR_RELAY={
+  on:false,role:"",code:"",since:0,timer:null,direct:false,seq:0,
+  bridge:function(method,path,body){
+    var self=this;
+    if(this.direct) return this.raw(method,path,body);
+    return new Promise(function(resolve,reject){
+      var reqId="lotr"+(++self.seq)+Math.random().toString(36).slice(2,6),done=false;
+      var timer=setTimeout(function(){ if(done)return;done=true;window.removeEventListener("message",onMsg);reject(new Error("bridge_timeout")); },6000);
+      function onMsg(e){ var d=e.data; if(!d||d.__miniApiRes!==true||d.reqId!==reqId||done)return; done=true;clearTimeout(timer);window.removeEventListener("message",onMsg);resolve({ok:!!d.ok,status:d.status||0,data:d.data}); }
+      window.addEventListener("message",onMsg);
+      try{ window.parent.postMessage({__miniApi:true,reqId:reqId,method:method,path:path,body:body||null},"*"); }
+      catch(err){ done=true;clearTimeout(timer);window.removeEventListener("message",onMsg);reject(err); }
+    }).catch(function(err){ self.direct=true; return self.raw(method,path,body); });
+  },
+  raw:function(method,path,body){
+    var opt={method:method,headers:{"Content-Type":"application/json"},cache:"no-store"};
+    if(method!=="GET")opt.body=JSON.stringify(body||{});
+    return fetch(path,opt).then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){d={raw:t}} return {ok:r.ok,status:r.status,data:d}})});
+  },
+  api:function(method,path,body){ return this.bridge(method,path,body); },
+  send:function(pid,msg){ if(!this.code||!pid)return; this.api("POST","api/relay/push",{code:this.code,role:"host",clientId:Online.clientId,to:pid,m:msg}).catch(function(){}); },
+  toHost:function(msg){ if(!this.code)return; this.api("POST","api/relay/push",{code:this.code,role:"guest",clientId:Online.clientId,m:msg}).catch(function(){}); },
+  stop:function(){
+    var was=this.on,code=this.code;
+    this.on=false; clearTimeout(this.timer); this.timer=null;
+    this.code=""; this.role=""; this.since=0;
+    if(was&&code) this.api("POST","api/relay/leave",{code:code,clientId:Online.clientId}).catch(function(){});
+  },
+  hostLoop:function(onl){
+    var self=this;
+    (async function loop(){
+      if(!self.on||self.role!=="host")return;
+      try{
+        var r=await self.api("GET","api/relay/poll?code="+encodeURIComponent(self.code)+"&role=host&clientId="+encodeURIComponent(onl.clientId)+"&since="+self.since);
+        if(r.status===404){ self.on=false; onl.setStatus("방이 닫혔습니다."); onl.leave(); return; }
+        var d=(r&&r.data)||{};
+        (d.msgs||[]).forEach(function(m){
+          if(m.id) self.since=Math.max(self.since,m.id);
+          var msg=m.m; if(!msg) return;
+          if(msg.__left){ onl.relayGone(m.from); return; }
+          if(msg.a){ onl.relayAction(m.from,msg.a); }
+        });
+        (d.joins||[]).forEach(function(j){
+          if(!j||!j.clientId) return;
+          if(onl.players.some(function(p){return p.clientId===j.clientId})) return;
+          onl.relayOnJoin(j.clientId,j.name);
+        });
+        (d.gone||[]).forEach(function(g){ if(g&&g.clientId) onl.relayGone(g.clientId); });
+      }catch(e){}
+      if(self.on) self.timer=setTimeout(loop,550);
+    })();
+  },
+  guestLoop:function(onl){
+    var self=this;
+    (async function loop(){
+      if(!self.on||self.role!=="guest")return;
+      try{
+        var r=await self.api("GET","api/relay/poll?code="+encodeURIComponent(self.code)+"&role=guest&clientId="+encodeURIComponent(onl.clientId)+"&since="+self.since);
+        if(r.status===404||r.status===410){ self.on=false; onl.setStatus("방이 닫혔습니다."); onl.leave(); return; }
+        var d=(r&&r.data)||{};
+        (d.msgs||[]).forEach(function(m){
+          if(m.id) self.since=Math.max(self.since,m.id);
+          var msg=m.m; if(!msg) return;
+          if(msg.c&&msg.c.json) onl.onCast(msg.c);
+        });
+        if(typeof d.seat==="number"&&d.seat!=null&&onl.mySeat!==d.seat){
+          onl.mySeat=d.seat; onl.setStatus("좌석 "+(d.seat+1)+" 배정"); onl.renderLobby();
+        }
+        if(d.rejected){ self.on=false; onl.setStatus("방이 가득 찼습니다."); onl.leave(); return; }
+        if(Array.isArray(d.players)&&d.players.length){ onl.players=d.players; onl.renderLobby(); }
+        if(Number(d.hostAgo||0)>120){ self.on=false; onl.setStatus("방장과의 연결이 끊어졌습니다."); onl.leave(); }
+      }catch(e){}
+      if(self.on) self.timer=setTimeout(loop,550);
+    })();
+  }
+};
+
 	const Online={
   active:false,isHost:false,mySeat:0,code:null,db:null,ref:null,
   clientId:'c'+Math.random().toString(36).slice(2,10),
@@ -1782,6 +1865,7 @@ const FB_PATH='lotr-rooms';
     return null;
   },
   async createRoom(){
+    if(LR_IS_MINI){ return this.relayCreate(); }
     if(!this.init()){ this.setStatus('온라인 모듈을 불러오지 못했습니다. (인터넷 연결 확인)'); return; }
     this.setStatus('방을 만드는 중…');
     const code=await this.genCode();
@@ -1801,6 +1885,7 @@ const FB_PATH='lotr-rooms';
     this.renderLobby();
   },
   async joinRoom(raw){
+    if(LR_IS_MINI){ return this.relayJoin(raw); }
     const code=(raw||'').trim().toUpperCase();
     if(code.length<4){ this.setStatus('방 코드를 입력해 주세요.'); return; }
     if(!this.init()){ this.setStatus('온라인 모듈을 불러오지 못했습니다.'); return; }
@@ -1834,16 +1919,91 @@ const FB_PATH='lotr-rooms';
     this.ref.child('assign/'+req.clientId).set({seat:free}).catch(()=>{});
     this.renderLobby();
   },
+
+  async relayCreate(){
+    this.setStatus('방을 만드는 중…');
+    const r=await LR_RELAY.api('POST','api/relay/host',{game:'lotr',clientId:this.clientId,hostName:this.name||'방장'});
+    const d=(r&&r.data)||{};
+    if(!r.ok||!d.code){ this.setStatus('방을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.'); return; }
+    LR_RELAY.on=true; LR_RELAY.role='host'; LR_RELAY.code=d.code; LR_RELAY.since=0;
+    this.active=true; this.isHost=true; this.mySeat=0; this.code=d.code;
+    this.players=[{seat:0,name:this.name||'방장',clientId:this.clientId}];
+    this.setStatus('방 코드 · '+d.code);
+    this.renderLobby();
+    LR_RELAY.hostLoop(this);
+  },
+  async relayJoin(raw){
+    const code=(raw||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(code.length<4){ this.setStatus('방 코드를 입력해 주세요.'); return; }
+    const r=await LR_RELAY.api('POST','api/relay/join',{game:'lotr',code:code,clientId:this.clientId,name:this.name||'참가자'});
+    const d=(r&&r.data)||{};
+    if(!r.ok){ this.setStatus(d.error==='not_found'?'방을 찾을 수 없습니다. 코드('+code+')를 확인해 주세요.':'참가에 실패했습니다.'); return; }
+    LR_RELAY.on=true; LR_RELAY.role='guest'; LR_RELAY.code=code; LR_RELAY.since=0;
+    this.active=true; this.isHost=false; this.code=code; this.joinedAt=Date.now();
+    this.players=[{seat:null,name:this.name||'참가자',clientId:this.clientId}];
+    this.setStatus('방에 연결됨. 방장이 시작하기를 기다립니다.');
+    this.renderLobby();
+    LR_RELAY.guestLoop(this);
+  },
+  relayOnJoin(clientId,name){
+    if(!this.isHost||!LR_RELAY.on) return;
+    const free=[1,2,3].find(s=>!this.players.some(p=>p.seat===s));
+    if(free==null){
+      LR_RELAY.api('POST','api/relay/push',{code:LR_RELAY.code,role:'host',clientId:this.clientId,rejects:[{clientId:clientId,reason:'full'}]}).catch(()=>{});
+      return;
+    }
+    const p={seat:free,name:(name||('모험가'+(free+1))).slice(0,10),clientId:clientId};
+    this.players=this.players.filter(x=>x.clientId!==clientId).concat([p]);
+    LR_RELAY.api('POST','api/relay/push',{code:LR_RELAY.code,role:'host',clientId:this.clientId,
+      assigns:[{clientId:clientId,seat:free,name:p.name}],
+      players:this.players.map(x=>({clientId:x.clientId,name:x.name,seat:x.seat,isHost:x.seat===0}))}).catch(()=>{});
+    this.renderLobby();
+    if(G&&G.mode==='online'&&G.players[free]){
+      G.players[free].human=true;
+      logMsg(`${p.name} 님이 합류했습니다`);
+      this.cast();
+    }
+  },
+  relayAction(clientId,a){
+    const p=this.players.find(x=>x.clientId===clientId);
+    if(!p||p.seat==null||!a) return;
+    if(!this.isHost) return;
+    let payload={}; try{ payload=JSON.parse(a.payloadJson||'{}'); }catch(e){}
+    hostAct(p.seat,a.action,payload);
+  },
+  relayGone(clientId){
+    if(!this.isHost) return;
+    const gone=this.players.find(p=>p.clientId===clientId);
+    if(!gone) return;
+    this.players=this.players.filter(p=>p.clientId!==clientId);
+    this.renderLobby();
+    if(G&&G.mode==='online'&&gone.seat!=null&&G.players[gone.seat]){
+      G.players[gone.seat].human=false;
+      logMsg(`${G.players[gone.seat].name} 님이 나가 AI가 이어받습니다`);
+      this.cast();
+    }
+  },
+  relayCast(){
+    if(!this.isHost||!G) return;
+    const n=LR_RELAY;
+    this.players.filter(p=>p.seat!=null&&p.clientId!==this.clientId).forEach(h=>{
+      try{
+        const view=serializeFor(h.seat);
+        n.send(h.clientId,{c:{json:JSON.stringify(view),askSeat:G.ask&&G.ask.seat,at:Date.now()}});
+      }catch(e){}
+    });
+  },
   onGone(snap){
     if(!this.isHost) return;
     const gone=this.players.find(p=>p.clientId===snap.key);
     if(!gone) return;
     this.players=this.players.filter(p=>p.clientId!==snap.key);
-    if(gone.seat!=null) try{ this.ref.child('players/'+gone.seat).remove(); }catch(e){}
+    if(gone.seat!=null&&this.ref) try{ this.ref.child('players/'+gone.seat).remove(); }catch(e){}
     this.renderLobby();
     if(G&&G.mode==='online'&&G.players[gone.seat]){ G.players[gone.seat].human=false; logMsg(`${G.players[gone.seat].name} 님이 나가 AI가 이어받습니다`); this.cast(); }
   },
   presence(){
+    if(LR_RELAY.on) return;
     if(!this.ref) return;
     const r=this.ref.child('presence/'+this.clientId);
     r.set({seat:this.mySeat,name:this.name,at:Date.now()}).catch(()=>{});
@@ -1861,14 +2021,16 @@ const FB_PATH='lotr-rooms';
     G.players.forEach(p=>{ p.human=humans.some(h=>h.seat===p.seat); });
     G.players[0].human=true;
     this.active=true; this.isHost=true;
-    this.ref.child('meta').update({status:'playing',chapter}).catch(()=>{});
+    if(this.ref) this.ref.child('meta').update({status:'playing',chapter}).catch(()=>{});
     UI.lobby=false; closeModal(); show('game'); uiRender();
   },
 
   /* ---------- 방장: 상태 전송 ---------- */
   scheduleCast(){ clearTimeout(this._ct); this._ct=setTimeout(()=>this.cast(),70); },
   cast(){
-    if(!this.isHost||!this.ref||!G) return;
+    if(!this.isHost||!G) return;
+    if(LR_RELAY.on) return this.relayCast();
+    if(!this.ref) return;
     const humans=this.players.filter(p=>p.seat!=null&&p.clientId!==this.clientId);
     humans.forEach(h=>{
       try{
@@ -1885,6 +2047,7 @@ const FB_PATH='lotr-rooms';
     }catch(e){ console.warn('onCast',e); }
   },
   send(action,payload){
+    if(LR_RELAY.on){ LR_RELAY.toHost({a:{action:action,payloadJson:JSON.stringify(payload||{})}}); return; }
     if(!this.ref) return;
     this.ref.child('actions').push({seat:this.mySeat,clientId:this.clientId,action,payloadJson:JSON.stringify(payload||{}),at:Date.now()}).catch(()=>{});
   },

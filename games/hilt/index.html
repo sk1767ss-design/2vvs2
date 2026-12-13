@@ -633,6 +633,119 @@ pass(p.id)}
 function aiTurn(){if(!isHost||s?.stage!=='battle')return;let p=s.players.find(x=>x.id===s.current);if(!p||p.type!=='ai')return;clearTimeout(timer);timer=setTimeout(()=>{if(s?.stage!=='battle'||s.current!==p.id)return;const hand=p.hand,rivals=s.players.filter(x=>x.id!==p.id),style=p.trait||'계산가',ranked=[...rivals].sort((a,b)=>power(b.id)-power(a.id)),lead=ranked[0],top=lead?power(lead.id):0,mine=power(p.id),currentWinner=winner(),active=rivals.filter(x=>!x.passed&&x.hand.length),selfWinningSet=aiWinsWithChip(p,s.battle.color),threats=rivals.filter(x=>aiWinsWithChip(x,s.battle.color)),enemyImmediate=threats.some(x=>x.id===currentWinner?.id),forceHand=hand.filter(x=>x.type==='Force'||x.type==='Legend').sort((a,b)=>a.value-b.value||(a.type==='Legend'?1:-1)),ownForces=s.battle.played.filter(x=>x.pid===p.id&&x.card.type==='Force'),rng=Math.random(),deal=s.deals.find(d=>d.id===p.id&&d.partner===currentWinner?.id),danger=enemyImmediate||threats.some(x=>power(x.id)>=mine),persona={대담가:.20,기회주의자:.10,허풍꾼:.06,계산가:-.06,신중파:-.20,협상가:-.10}[style]||0;if(p.lastTalkBattle!==s.battleNo&&rng<.48){p.lastTalkBattle=s.battleNo;let lines=style==='허풍꾼'?['강한 패는 이미 냈지. 그렇게 생각해도 좋아.','이 정도가 전부라고 믿어?']:style==='대담가'?['칩이 걸렸는데 물러날 순 없지.','좋아, 정면으로 붙자.']:style==='협상가'?['이번 전투는 서로 패를 아끼는 게 어때?','이번엔 양보하면 다음 판엔 갚을게.']:style==='기회주의자'?['누가 먼저 지치나 좀 더 보자고.','빈틈이 보이면 바로 가져가겠어.']:style==='신중파'?['칩 상황부터 보자. 꼭 지금 쓸 필요는 없어.','큰 패는 마지막까지 아껴두겠어.']:['필요한 만큼만 내겠어.','패와 칩을 함께 계산해야지.'];chat(p.name,lines[rand(lines.length)],true);if(style==='협상가'&&currentWinner&&currentWinner.type!=='ai'&&rng<.34){s.deals.push({id:p.id,partner:currentWinner.id,odds:.48+(p.trust||.5)*.2,battleNo:s.battleNo});chat(p.name,'서로 패스하고 카드 아끼자. 약속은 각자 판단으로.',true)}}if(deal&&!danger&&currentWinner&&currentWinner.id!==p.id&&mine<=top){let trustScore=s.trust[p.id]?.[deal.partner]||0,honor=Math.max(.15,Math.min(.9,deal.odds*((p.trust||.5)+trustScore*.1)));if(rng<honor){chat(p.name,'이번엔 약속대로 힘을 아낄게.',true);trust(p.id,deal.partner,1);pass(p.id);return}}if(p.engine!=="legacy"){aiAct(p);return}const effective=c=>{let v=c.value;if(s.battle.fury[p.id]&&c.type!=='Legend')v*=2;return v},needed=Math.max(1,top-mine+1),canBeat=forceHand.filter(c=>effective(c)>=needed),selfUrgent=selfWinningSet&&currentWinner?.id!==p.id,forceCount=forceHand.length,scarcity=forceCount<=2?.20:forceCount<=4?.10:0,contestOdds=Math.max(.08,Math.min(.92,.18+(p.aggression||.5)*.42+persona+scarcity*-1+(selfUrgent?.28:0)+(enemyImmediate?.42:0)));if(canBeat.length&&(enemyImmediate||selfUrgent||rng<contestOdds)){let choice=canBeat[0];if(style==='대담가'&&canBeat.length>1&&rng<(p.aggression||.5)*.42)choice=canBeat[canBeat.length-1];if(style==='허풍꾼'&&rng<(p.bluff||.5)*.55)chat(p.name,'그게 내 전부라고 생각하면 곤란하지.',true);if(deal)trust(p.id,deal.partner,-1);play(p.id,choice.id);return}const fury=hand.find(x=>x.type==='Fury');if(fury&&!s.battle.fury[p.id]&&ownForces.length){let after=aiProjectedPower(p.id,s.battle.winter,p.id),myForce=ownForces.reduce((n,x)=>n+effective(x.card),0);if(after>mine&&after>=top+1&&(enemyImmediate||selfUrgent||rng<contestOdds+.08)){chat(p.name,'지금까지 낸 힘을 격노로 두 배로 만들겠어.',true);play(p.id,fury.id);return}}const winter=hand.find(x=>x.type==='Winter');if(winter&&!s.battle.winter&&top>mine){let afterMine=aiProjectedPower(p.id,p.id),afterTop=Math.max(0,...rivals.map(x=>aiProjectedPower(x.id,p.id)));if(afterMine>afterTop&&(enemyImmediate||selfUrgent||rng<contestOdds+.12)){chat(p.name,'겨울로 전세를 바꾸겠어.',true);play(p.id,winter.id);return}}const bait=hand.find(x=>x.type==='Bait'),baitTargets=ownForces.filter(x=>x.card.value>=7).sort((a,b)=>b.card.value-a.card.value);if(bait&&baitTargets.length){let saved=baitTargets[0],after=mine-effective(saved.card);if(after>top&&(!active.length||style==='계산가'||style==='신중파'||rng<.42)){chat(p.name,'미끼로 큰 힘 카드를 아껴두겠어.',true);play(p.id,bait.id,saved.card.id);return}}const crow=hand.find(x=>x.type==='Crows');if(crow&&currentWinner?.id===p.id&&active.length&&(enemyImmediate||selfWinningSet||rng<.24+(p.aggression||.5)*.42)){chat(p.name,'지금 승리를 확정하겠어.',true);play(p.id,crow.id);return}const dove=hand.find(x=>x.type==='Doves');if(dove&&enemyImmediate&&currentWinner?.id!==p.id&&!canBeat.length){chat(p.name,'저 승리만큼은 막아야겠어. 평화의 깃발!',true);play(p.id,dove.id);return}if(canBeat.length&&currentWinner?.id===p.id&&active.length&&style==='대담가'&&rng<(p.aggression||.5)*.22){play(p.id,canBeat[0].id);return}if(hand.length&&hand.every(c=>c.type!=='Force'&&c.type!=='Legend')&&hand.every(c=>!['Crows','Doves'].includes(c.type))){chat(p.name,'남은 특수패를 공개하고 버릴게.');pass(p.id,true);return}if(style==='허풍꾼'&&rng<(p.bluff||.5)*.32)chat(p.name,'패스는 항복이 아니야. 다음 수를 봐.',true);if(deal&&currentWinner?.id!==p.id)trust(p.id,deal.partner,-1);pass(p.id)},550+rand(950))}function trust(botId,other,delta){s.trust[botId]??={};s.trust[botId][other]=Math.max(-3,Math.min(3,(s.trust[botId][other]||0)+delta))}function say(id,text,target){let p=s.players.find(x=>x.id===id);if(!p||!text.trim())return;text=text.trim().slice(0,160);if(/패스할게|더 안 낼게|안 낼게/.test(text))p.promise=true;chat(p.name,text,!!target);if(target){let b=s.players.find(x=>x.id===target);if(b?.type==="ai"){let trustVal=s.trust[b.id]?.[id]||0,agree=Math.random()<(.48+(b.trust||.5)*.25+trustVal*.08);if(agree&&/패스|아끼|같이|칩|이번 전투|약속/.test(text)){chat(b.name,"좋아. 이번엔 서로 힘을 아끼자. 다만 칩이 급하면 생각이 바뀔 수 있어.",true);s.deals.push({id:b.id,partner:id,odds:.58+(b.trust||.5)*.25}) ;trust(b.id,id,1)}else{chat(b.name,agree?"말은 들어둘게. 테이블에서 보자.":"그 약속은 못 믿겠어. 내 패는 내가 판단할게.");trust(b.id,id,agree?0:-1)}}}sync();render()}
 function viewFor(id){let copy=JSON.parse(JSON.stringify(s));copy.players=copy.players.map(p=>({id:p.id,name:p.name,type:p.type,trait:p.trait,avatar:p.avatar,crowns:p.crowns,chips:p.chips,handCount:p.hand.length,passed:p.passed,color:p.color}));return{state:copy,id,hand:s.players.find(p=>p.id===id)?.hand||[]}}function sync(){if(!online)return;if(isHost){for(const [id,c] of conns)if(c.open)c.send({type:"state",data:viewFor(id)})}else if(conn?.open)conn.send({type:"action",a:{kind:"sync"}})}function draw(v){view=v;s=v.state;me=v.id;show("game");render()}function hostAction(id,a){if(a.kind==="restart")restartGame(a.mode);if(a.kind==="play")play(id,a.cid,a.bait);if(a.kind==="pass")pass(id,a.discardFate);if(a.kind==="color"&&s.stage==="pick"&&s.favor===id&&(s.supply[a.color]>0||!Object.keys(colors).some(k=>s.supply[k]>0)))startBattle(a.color);if(a.kind==="say")say(id,a.text,a.target)}
 let voiceStream=null,voicePeers=new Set(),voiceOutgoing=new Map(),voiceIncoming=new Map(),voiceAudio=new Map(),pttHeld=false,voiceStarting=null;function setVoiceRoster(ids){voicePeers=new Set((ids||[]).filter(id=>id&&id!==peer?.id));if(voiceStream&&pttHeld)connectVoicePeers()}function broadcastVoiceRoster(){if(!isHost||!peer?.id)return;let ids=[peer.id,...Array.from(conns.values()).filter(c=>c.open).map(c=>c.peer)];setVoiceRoster(ids);for(const c of conns.values())if(c.open)c.send({type:'voiceRoster',peers:ids})}function attachRemoteVoice(id,stream){let old=voiceAudio.get(id);if(old){old.srcObject=stream;old.play().catch(()=>{}) ;return}let audio=document.createElement('audio');audio.autoplay=true;audio.playsInline=true;audio.setAttribute('playsinline','');audio.srcObject=stream;audio.dataset.voicePeer=id;audio.style.display='none';document.body.appendChild(audio);voiceAudio.set(id,audio);audio.play().catch(()=>toast('음성 재생을 허용하려면 화면을 한 번 터치해 주세요.'))}function clearRemoteVoice(id){let audio=voiceAudio.get(id);if(audio){audio.pause();audio.srcObject=null;audio.remove();voiceAudio.delete(id)}}function handleVoiceCall(call){const prior=voiceIncoming.get(call.peer);if(prior)prior.close();voiceIncoming.set(call.peer,call);call.on('stream',stream=>attachRemoteVoice(call.peer,stream));call.on('close',()=>{if(voiceIncoming.get(call.peer)===call)voiceIncoming.delete(call.peer);clearRemoteVoice(call.peer)});call.on('error',()=>{if(voiceIncoming.get(call.peer)===call)voiceIncoming.delete(call.peer);clearRemoteVoice(call.peer)});try{call.answer()}catch(e){console.warn('음성 연결 응답 실패',e)}}function connectVoicePeers(){if(!peer||!voiceStream)return;for(const id of voicePeers){if(id===peer.id||voiceOutgoing.has(id))continue;try{let call=peer.call(id,voiceStream,{metadata:{kind:'hilt-ptt'}});if(!call)continue;voiceOutgoing.set(id,call);call.on('close',()=>{if(voiceOutgoing.get(id)===call)voiceOutgoing.delete(id)});call.on('error',()=>{if(voiceOutgoing.get(id)===call)voiceOutgoing.delete(id)})}catch(e){console.warn('음성 연결 시작 실패',e)}}}function updatePttButton(speaking=false,loading=false){let b=$('pttButton');if(!b)return;b.classList.toggle('speaking',speaking);b.classList.toggle('connecting',loading);b.setAttribute('aria-pressed',String(speaking));b.textContent=loading?'🎙 마이크 연결 중…':speaking?'🎙 말하는 중 · 놓으면 음소거':'🎙 눌러 말하기'}async function startPtt(){if(!online){toast('푸시투톡은 친구와 온라인 방에서 사용할 수 있어요.');return}if(!peer){toast('음성 채팅은 이번 온라인 방식에서 지원하지 않습니다. 게임 진행에는 문제 없습니다.');return}pttHeld=true;updatePttButton(false,true);try{if(!voiceStream){if(!navigator.mediaDevices?.getUserMedia){throw new Error('secure-context')}voiceStarting??=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});voiceStream=await voiceStarting;voiceStarting=null;voiceStream.getAudioTracks().forEach(t=>t.enabled=false)}if(!pttHeld){voiceStream.getAudioTracks().forEach(t=>t.enabled=false);updatePttButton();return}voiceStream.getAudioTracks().forEach(t=>t.enabled=true);connectVoicePeers();updatePttButton(true,false)}catch(e){pttHeld=false;voiceStarting=null;updatePttButton();if(e?.message==='secure-context')toast('마이크 사용은 HTTPS 주소에서 열어야 합니다.');else if(e?.name==='NotAllowedError'||e?.name==='PermissionDeniedError')toast('브라우저에서 마이크 권한을 허용해 주세요.');else toast('마이크에 연결할 수 없습니다. 기기 설정을 확인해 주세요.');console.warn('마이크 사용 실패',e)}}function stopPtt(){pttHeld=false;if(voiceStream)voiceStream.getAudioTracks().forEach(t=>t.enabled=false);updatePttButton()}function resetVoice(){stopPtt();for(const c of voiceOutgoing.values())try{c.close()}catch(e){}for(const c of voiceIncoming.values())try{c.close()}catch(e){}voiceOutgoing.clear();voiceIncoming.clear();for(const id of voiceAudio.keys())clearRemoteVoice(id);if(voiceStream){voiceStream.getTracks().forEach(t=>t.stop());voiceStream=null}voicePeers.clear();voiceStarting=null}
+
+// ===== 미니앱 릴레이 전송 계층 (피클 앱 안은 외부 인터넷이 막혀 Firebase 를 못 쓴다) =====
+const HL_IS_MINI=(function(){try{var h=String(location.href||"");return h.indexOf("about:srcdoc")===0||location.protocol==="about:"}catch(e){return false}})();
+const HL_CID=(function(){try{var v=sessionStorage.getItem("hilt-cid");if(!v){v="h"+Math.random().toString(36).slice(2,9);sessionStorage.setItem("hilt-cid",v)}return v}catch(e){return "h"+Math.random().toString(36).slice(2,9)}})();
+const HL_RELAY={
+  on:false,role:"",code:"",since:0,timer:null,lostT:null,direct:false,seq:0,
+  bridge:function(method,path,body){
+    var self=this;
+    if(this.direct) return this.raw(method,path,body);
+    return new Promise(function(resolve,reject){
+      var reqId="hilt"+(++self.seq)+Math.random().toString(36).slice(2,6),done=false;
+      var timer=setTimeout(function(){ if(done)return;done=true;window.removeEventListener("message",onMsg);reject(new Error("bridge_timeout")); },6000);
+      function onMsg(e){ var d=e.data; if(!d||d.__miniApiRes!==true||d.reqId!==reqId||done)return; done=true;clearTimeout(timer);window.removeEventListener("message",onMsg);resolve({ok:!!d.ok,status:d.status||0,data:d.data}); }
+      window.addEventListener("message",onMsg);
+      try{ window.parent.postMessage({__miniApi:true,reqId:reqId,method:method,path:path,body:body||null},"*"); HL_RELAY.seq=self.seq; }
+      catch(err){ done=true;clearTimeout(timer);window.removeEventListener("message",onMsg);reject(err); }
+    }).catch(function(err){ self.direct=true; return self.raw(method,path,body); });
+  },
+  raw:function(method,path,body){
+    var opt={method:method,headers:{"Content-Type":"application/json"},cache:"no-store"};
+    if(method!=="GET")opt.body=JSON.stringify(body||{});
+    return fetch(path,opt).then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){d={raw:t}} return {ok:r.ok,status:r.status,data:d}})});
+  },
+  api:function(method,path,body){ return this.bridge(method,path,body); },
+  startHost:async function(name){
+    this.stop(); this.on=true; this.role="host";
+    var r=await this.api("POST","api/relay/host",{game:"hilt",clientId:HL_CID,hostName:name,settings:{}});
+    var d=(r&&r.data)||{};
+    if(!r.ok||!d.code){ this.on=false; throw new Error(d.error||"host_failed"); }
+    this.code=d.code; this.since=0;
+    roomCode=d.code; online=true; isHost=true; me="host";
+    players=[human(me,clean($("name").value),0,"host",$("avatar").value)];
+    $("roomTitle").textContent="친구를 기다리는 중";$("codeOut").textContent=roomCode;$("roomCount").value=$("count").value;
+    show("room");lobbyRender();
+    $("status").textContent="방 열림 · 코드 공유 후 시작하세요.";
+    this.hostLoop();
+  },
+  join:async function(code,name){
+    this.stop(); this.on=true; this.role="guest"; this.lostT=null;
+    var r=await this.api("POST","api/relay/join",{game:"hilt",code:code,clientId:HL_CID,name:name});
+    var d=(r&&r.data)||{};
+    if(!r.ok) throw new Error(d.error||"join_failed");
+    this.code=code; this.since=0;
+    roomCode=code; online=true; isHost=false; me="r"+HL_CID;
+    $("roomTitle").textContent="방 참가 중";$("codeOut").textContent=code;show("room");
+    conn={open:true,send:function(m){HL_RELAY.toHost(m)}};
+    $("status").textContent="방에 연결됨. 방장이 시작하기를 기다립니다.";
+    this.toHost({type:"hello",name:clean($("name").value),avatar:$("avatar").value||"🙂"});
+    this.guestLoop();
+  },
+  send:function(pid,msg){ if(!this.code||!pid)return; this.api("POST","api/relay/push",{code:this.code,role:"host",clientId:HL_CID,to:pid,m:msg}).catch(function(){}); },
+  toHost:function(msg){ if(!this.code)return; this.api("POST","api/relay/push",{code:this.code,role:"guest",clientId:HL_CID,m:msg}).catch(function(){}); },
+  stop:function(){
+    var was=this.on,code=this.code;
+    this.on=false; clearTimeout(this.timer); this.timer=null; clearTimeout(this.lostT); this.lostT=null;
+    this.code=""; this.role=""; this.since=0;
+    if(was&&code) this.api("POST","api/relay/leave",{code:code,clientId:HL_CID}).catch(function(){});
+  },
+  hostLoop:function(){
+    var self=this;
+    (async function loop(){
+      if(!self.on||self.role!=="host")return;
+      try{
+        var r=await self.api("GET","api/relay/poll?code="+encodeURIComponent(self.code)+"&role=host&clientId="+encodeURIComponent(HL_CID)+"&since="+self.since);
+        if(r.status===404){ self.on=false; toast("방이 닫혔습니다."); leave(false); show("lobby"); return; }
+        var d=(r&&r.data)||{};
+        (d.msgs||[]).forEach(function(m){ if(m.id)self.since=Math.max(self.since,m.id); if(m.m) hostRecv(m.from,m.m); });
+        (d.joins||[]).forEach(function(j){
+          if(!j||!j.clientId)return;
+          if(players.some(function(p){return p.id==="r"+j.clientId})) return;
+          if(players.length>=Number($("count").value||6)) return;
+          var seat=players.length;
+          hostRecv(j.clientId,{type:"hello",name:j.name,avatar:"🙂"});
+          if(!players.some(function(p){return p.id==="r"+j.clientId})) return;
+          self.api("POST","api/relay/push",{code:self.code,role:"host",clientId:HL_CID,assigns:[{clientId:j.clientId,seat:seat}]}).catch(function(){});
+        });
+        (d.gone||[]).forEach(function(g){ if(g&&g.clientId) hostGone(g.clientId); });
+      }catch(e){}
+      if(self.on) self.timer=setTimeout(loop,550);
+    })();
+  },
+  guestLoop:function(){
+    var self=this;
+    (async function loop(){
+      if(!self.on||self.role!=="guest")return;
+      try{
+        var r=await self.api("GET","api/relay/poll?code="+encodeURIComponent(self.code)+"&role=guest&clientId="+encodeURIComponent(HL_CID)+"&since="+self.since);
+        if(r.status===404){ self.on=false; toast("방이 닫혔습니다."); leave(false); show("lobby"); return; }
+        if(r.status===410){ self.on=false; toast("방에서 나왔습니다."); leave(false); show("lobby"); return; }
+        var d=(r&&r.data)||{};
+        (d.msgs||[]).forEach(function(m){ if(m.id)self.since=Math.max(self.since,m.id); if(m.m) guestRecv(m.m); });
+        var ago=Number(d.hostAgo||0);
+        if(ago>60 && !self.lostT){
+          self.lostT=setTimeout(function(){ if(!self.on)return; toast("방장과의 연결이 끊어졌습니다."); leave(false); show("lobby"); },45000);
+        } else if(ago<=60 && self.lostT){ clearTimeout(self.lostT); self.lostT=null; }
+      }catch(e){}
+      if(self.on) self.timer=setTimeout(loop,550);
+    })();
+  }
+};
+function NETCONN(pid){ return HL_RELAY.on ? {peer:pid,open:true,send:function(m){HL_RELAY.send(pid,m)},close:function(){}} : fbConn(pid); }
+function relayRoomMake(){
+  HL_RELAY.startHost(clean($("name").value)).catch(function(e){ toast("방을 만들지 못했습니다 ("+((e&&e.message)||e)+")"); leave(false); show("lobby"); });
+}
+function relayRoomJoin(){
+  var code=$("codeIn").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(code.length<4) return toast("방 코드를 확인해 주세요.");
+  HL_RELAY.join(code,clean($("name").value)).catch(function(e){
+    toast((e&&e.message)==="not_found"?"방을 찾지 못했습니다. 코드를 확인해 주세요.":"방 연결에 실패했습니다.");
+    leave(false); show("lobby");
+  });
+}
+
 // ===== Firebase Realtime Database 온라인 (기존 PeerJS 데이터 채널 대체) =====
 const FB_URL="https://suzume-jong-default-rtdb.firebaseio.com",FB_PATH="hilt-rooms",FB_UID="u"+Math.random().toString(36).slice(2,10);
 let fbDb=null,fbRef=null,fbPresence=null,fbListeners=[],fbBeat=null,fbWatch=null,fbJoinTimer=null,fbHeard=false,fbHostLost=null,fbConnRef=null,fbConnHandler=null,fbMe=null;
@@ -640,8 +753,8 @@ const FB={
   ok(){if(fbDb)return true;if(typeof firebase==="undefined")return false;try{if(!firebase.apps||!firebase.apps.length)firebase.initializeApp({databaseURL:FB_URL});fbDb=firebase.database();return true}catch(e){console.warn("[FB]",e);return false}},
   watch(r,ev,cb){const h=r.on(ev,cb,e=>console.warn("[FB]",ev,e));fbListeners.push([r,ev,h])},
   cleanup(){this.stopTimers();this.unbindConn();fbHeard=false;for(const [r,ev,h] of fbListeners){try{r.off(ev,h)}catch(e){}}fbListeners=[];try{if(fbPresence){fbPresence.onDisconnect().cancel();fbPresence.remove()}}catch(e){}fbPresence=null;try{if(fbRef&&isHost)fbRef.remove()}catch(e){}fbRef=null},
-  send(pid,msg){if(!fbRef||!pid)return;try{fbRef.child("out/"+pid).push({j:JSON.stringify(msg)}).catch(()=>{})}catch(e){}},
-  sendToHost(msg){if(!fbRef)return;try{fbRef.child("inbox").push({from:FB_UID,j:JSON.stringify(msg)}).catch(()=>{})}catch(e){}},
+  send(pid,msg){if(HL_RELAY.on){HL_RELAY.send(pid,msg);return}if(!fbRef||!pid)return;try{fbRef.child("out/"+pid).push({j:JSON.stringify(msg)}).catch(()=>{})}catch(e){}},
+  sendToHost(msg){if(HL_RELAY.on){HL_RELAY.toHost(msg);return}if(!fbRef)return;try{fbRef.child("inbox").push({from:FB_UID,j:JSON.stringify(msg)}).catch(()=>{})}catch(e){}},
   stopTimers(){ if(fbBeat){clearInterval(fbBeat);fbBeat=null} if(fbWatch){clearTimeout(fbWatch);fbWatch=null} if(fbJoinTimer){clearTimeout(fbJoinTimer);fbJoinTimer=null} },
   startBeat(){ if(fbBeat)clearInterval(fbBeat); fbBeat=setInterval(()=>{ try{ if(fbRef&&isHost)fbRef.child("meta/beat").set(Date.now()).catch(()=>{}) }catch(e){} },25000) },
   armWatch(){ if(fbWatch)clearTimeout(fbWatch); fbWatch=setTimeout(()=>{ if(online&&!isHost){ toast("방장과의 연결이 끊어졌습니다."); leave(false); show("lobby") } },180000) },
@@ -713,7 +826,7 @@ function hostRecv(pid,m){
     if(players.some(p=>p.id===id)){players=players.map(p=>p.id===id?Object.assign({},p,{name:clean(m.name),avatar:m.avatar||p.avatar}):p);
       if(s){const rp=s.players.find(x=>x.id===id);if(rp&&rp.type!=="human"){rp.type="human";rp.trait="";chat("테이블",rp.name+" 님이 다시 연결되었습니다.");addlog(rp.name+" 다시 연결");sync();render()}}}
     else{if(players.length>=Number($("roomCount").value)){FB.send(pid,{type:"error",text:"방이 가득 찼습니다."});return}players.push(human(id,clean(m.name),players.length,"human",m.avatar||"🙂"))}
-    conns.set(id,fbConn(pid));
+    conns.set(id,NETCONN(pid));
     lobbyRender();broadcastLobby();
     if(s)sync();
     render();
@@ -737,6 +850,7 @@ function guestRecv(m){
 function roomMake(){
   if(window.__ARTIFACT)return toast("온라인 대전은 이 아티팩트 화면에서는 쓸 수 없습니다(브라우저 보안 제한). AI와 하는 모드만 가능해요.");
   leave(false);
+  if(HL_IS_MINI){relayRoomMake();return}
   if(!FB.ok())return toast("온라인 모듈을 못 불렀습니다. 인터넷을 확인하세요.");
   online=true;isHost=true;me="host";roomCode="hilt-"+Math.random().toString(36).slice(2,8);
   players=[human(me,clean($("name").value),0,"host",$("avatar").value)];
@@ -750,6 +864,7 @@ function roomMake(){
 function roomJoin(){
   if(window.__ARTIFACT)return toast("온라인 대전은 이 아티팩트 화면에서는 쓸 수 없습니다(브라우저 보안 제한). AI와 하는 모드만 가능해요.");
   unlockSound();startBgm();
+  if(HL_IS_MINI){relayRoomJoin();return}
   let code=$("codeIn").value.trim().toLowerCase();
   if(!/^hilt-[a-z0-9]{4,10}$/.test(code))return toast("방 코드를 확인해 주세요.");
   leave(false);
@@ -761,7 +876,7 @@ function roomJoin(){
     error:why=>{toast(why==="notfound"?"방을 찾지 못했습니다. 코드를 확인해 주세요.":why==="sdk"?"온라인 모듈을 못 불렀습니다. 인터넷을 확인하세요.":"방 연결에 실패했습니다.");leave(false);show("lobby")}
   });
 }
-function leave(note=true){resetVoice();if(fbHostLost){clearTimeout(fbHostLost);fbHostLost=null}fbMe=null;FB.cleanup();conn=null;conns.clear();online=false;isHost=false;s=null;view=null;players=[];clearTimeout(timer);if(note)toast("나갔습니다.")}
+function leave(note=true){HL_RELAY.stop();resetVoice();if(fbHostLost){clearTimeout(fbHostLost);fbHostLost=null}fbMe=null;FB.cleanup();conn=null;conns.clear();online=false;isHost=false;s=null;view=null;players=[];clearTimeout(timer);if(note)toast("나갔습니다.")}
 function lobbyRender(){let n=Number($("roomCount").value||$("count").value||4);if(!isHost)n=Number($("roomCount").value||4);$("roomlist").innerHTML=Array.from({length:n},(_,i)=>{let p=players[i];return `<div class="person" style="--seat:${p?.color||["#e932a6","#ff8a18","#71b7bb"][i%3]}">${p?`<span class="person-face">${esc(p.avatar||"🙂")}</span> ${esc(p.name)}`:"빈 자리 "+(i+1)}<small>${p?(p.type==="ai"?"왕실 AI":"플레이어"):"AI가 참여 예정"}</small></div>`}).join("");$("begin").classList.toggle("hidden",!isHost)}function esc(t){return String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}function specialArt(type){return ({Bait:`<svg viewBox="0 0 96 72" aria-hidden="true"><circle class="orange" cx="48" cy="37" r="29"/><path d="M17 12 79 63M79 12 17 63" stroke="#f02f9d" stroke-width="3" opacity=".8"/><path class="ink stroke" d="M48 11c-12 0-21 9-21 21 0 9 6 16 14 19v9h14v-9c8-3 14-10 14-19 0-12-9-21-21-21Z"/><circle class="pink" cx="48" cy="33" r="8"/><path d="M39 61h18m-15 5h12" stroke="#f8edd9" stroke-width="3" stroke-linecap="round"/></svg>`,Fury:`<svg viewBox="0 0 96 72" aria-hidden="true"><path class="orange" d="M48 4 84 17v20c0 17-15 27-36 32C27 64 12 54 12 37V17Z"/><path class="ink stroke" d="M50 9 28 40h16l-5 22 30-34H52Z"/><path class="pink" d="m55 16-17 24h13l-4 13 18-21H54z"/><path d="M17 18 8 13m71 3 9-6M14 52l-8 6m69-3 9 6" stroke="#f8edd9" stroke-width="3" stroke-linecap="round"/></svg>`,Crows:`<svg viewBox="0 0 96 72" aria-hidden="true"><circle class="orange" cx="49" cy="35" r="30"/><path class="ink stroke" d="M19 43c9-4 12-16 24-21 9-4 15 1 19 8l17 3-13 7c-3 9-14 14-26 11l-14 8 4-12Z"/><path class="ink" d="m60 30 22 3-19 7Z"/><circle class="ivory" cx="57" cy="28" r="2.5"/><path d="M34 51 23 61m19-9-3 11m18-11 7 9" stroke="#f02f9d" stroke-width="3" stroke-linecap="round"/><path d="m28 31-8-7m54 2 7-8" stroke="#f8edd9" stroke-width="2" opacity=".8"/></svg>`,Doves:`<svg viewBox="0 0 96 72" aria-hidden="true"><circle class="pink" cx="48" cy="34" r="29" opacity=".78"/><path class="ivory stroke" d="M12 42c13-3 21-13 29-26 5 12 3 19-4 25 12-2 21-9 28-17-1 11-6 19-17 24 10 2 20 0 31-7-8 14-20 21-35 17-12 9-26 7-37 1l14-5Z"/><path class="orange" d="m72 40 15 2-13 5Z"/><circle class="ink" cx="67" cy="33" r="1.8"/><path d="M25 60q20-17 45-12m-28 7-7-7m16 4-1-8m8 8 5-7" fill="none" stroke="#ee8a2e" stroke-width="2.5" stroke-linecap="round"/></svg>`,Winter:`<svg viewBox="0 0 96 72" aria-hidden="true"><circle class="ice" cx="49" cy="30" r="24" opacity=".92"/><path class="ink" d="m4 59 19-22 13 14 13-20 15 21 12-14 17 21v10H4z"/><path d="M49 8v22m-10-16 20 12m0-12L39 24m10 1v22m-10-6 20-12m0 12L39 29" stroke="#f8edd9" stroke-width="3" stroke-linecap="round"/><path d="m49 8-4 5m4-5 4 5m-10 6 1-6m-1 6-6-1m26 1-1-6m1 6 6-1m-10 40-4-5m4 5 4-5" stroke="#f02f9d" stroke-width="2" stroke-linecap="round"/></svg>`,Legend:`<svg viewBox="0 0 96 72" aria-hidden="true"><circle class="gold" cx="49" cy="35" r="30"/><circle class="ink" cx="49" cy="35" r="23"/><path class="orange" d="M28 52c1-13 5-23 13-29l-3-8 10 5 8-6 1 9c9 5 14 14 14 29l-9-5-6 7H40l-4-7Z"/><path class="ink" d="M39 27h25l-5 7H44Z"/><circle class="pink" cx="55" cy="38" r="3"/><path d="M17 48q-7-8-1-17m62 17q7-8 1-17M14 31l-5-4m7-3-2-6m65 13 5-4m-7-9 2-6" fill="none" stroke="#f8edd9" stroke-width="2.5" stroke-linecap="round"/><path d="M82 20v37m-4-3 4 5 4-5" stroke="#f8edd9" stroke-width="2.5" stroke-linecap="round"/></svg>`})[type]||""}function card(c,small=false){let force=c.type==="Force",onTable=small&&s?.battle?.played?.some(x=>x.card.id===c.id),winterHit=force&&onTable&&s.battle.played.some(x=>x.card.id===c.id&&x.wf),value=winterHit?1:c.value,n=force?c.value:names[c.type],g=force?value:glyph[c.type],cls=[force?"":"sp",small?"small":"",winterHit?"winter-hit":"",c.type==="Legend"?"legend-card":""].filter(Boolean).join(" "),label=winterHit?`겨울 · ${c.value}→1`:force?"힘 카드":n,art=force?`<b>${g}</b>`:c.type==="Legend"?`<span class="card-art">${specialArt(c.type)}</span><b class="legend-ten">10</b>`:c.type==="Favor"?`<span class="card-art favor-art">♛</span><b class="favor-ten">1</b>`:`<span class="card-art">${specialArt(c.type)}</span>`;return `<div class="card ${cls}" data-kind="${c.type}" data-id="${c.id}"><small>${n}</small>${art}<em>${label}</em></div>`}
 function render(){if(!s)return;$("pttButton").classList.toggle("hidden",!online);let p=s.players.find(x=>x.id===me),fav=s.players.find(x=>x.id===s.favor),onTurn=s.stage==="battle"&&s.current===me,canPick=s.stage==="pick"&&s.favor===me,turnPlayer=s.players.find(x=>x.id===s.current);let banner=$("turnBanner");banner.className="turn-banner"+(onTurn?" my-turn":canPick?" my-pick":" waiting-turn");banner.innerHTML=onTurn?"<span>⚔️</span><strong>내 차례입니다!</strong><small>카드를 내거나 패스하세요</small>":canPick?"<span>🎯</span><strong>내가 칩 색을 고릅니다</strong><small>다음 전투의 칩을 선택하세요</small>":s.stage==="done"?"<span>🏁</span><strong>게임 종료</strong><small>다시 시작할 수 있습니다</small>":`<span>⏳</span><strong>${esc(turnPlayer?.name||fav?.name||"테이블")} 차례</strong><small>내 차례가 되면 여기서 알려드립니다</small>`;$("gameOver").classList.toggle("hidden",s.stage!=="done");if(s.stage==="done"){$("restartMode").value=s.mode;let wp=s.players.find(x=>x.id===s.winner);$("winnerTitle").textContent=`${wp?.avatar||"👑"} ${wp?.name||"플레이어"} 승리!`;$("winnerDesc").textContent=s.mode==="crowns"?`왕관 ${wp?.crowns||3}개를 모았습니다.`:"칩 승리 조건을 달성했습니다."}$("meta").textContent=`라운드 ${s.round} · 전투 ${s.battleNo} · ${online?"온라인":"AI"} · ${s.mode==="crowns"?"왕관 모드":"기본 모드"}${s.players.length===2?" · 2인 룰":""}`;$("phase").textContent=s.stage==="done"?"게임 종료":s.stage==="pick"?(s.favor===me?"칩 색을 고르세요":fav?.name+" 색 선택 중"):s.stage==="battle"?(s.current===me?"내 차례":""+s.players.find(x=>x.id===s.current)?.name+" 차례"):"다음 전투 준비";$("chip").innerHTML=`<span class="chip-head">${s.battle.color?colors[s.battle.color][0]+" 칩 전투":"칩 색 선택 전"}</span><span class="chip-supply" title="남은 칩(색마다 10개)">${Object.keys(colors).map(k=>`<b class="${k===s.battle.color?"cur":""}${s.supply[k]<=0?" out":""}"><i style="background:${colors[k][1]}"></i><span class="nm">${colors[k][0]}</span> ${s.supply[k]}</b>`).join("")}</span>`;$("chip").style.border="2px solid "+(s.battle.color?colors[s.battle.color][1]:"#777");
 let at=s.players.findIndex(x=>x.id===me);if(at<0)at=0;let ordered=[...s.players.slice(at),...s.players.slice(0,at)],holder=(s.stage==="pick"?s.favor:favorHolder());
