@@ -2289,16 +2289,19 @@ const Voice = (function () {
   function renderSeats(v) {
     const box = $('#seats'), tb = $('#table'); const W = tb.clientWidth, H = tb.clientHeight;
     const ids = seatLayout(v), k = ids.length;
-    const seatW = W >= 700 ? 110 : W <= 400 ? 72 : 86;
+    // 자리 수가 많아도 겹치지 않게: 좌석 칸 너비를 화면 폭에 맞춰 줄이고 가로 간격을 균등하게 둔다.
+    const cssW = W >= 700 ? 110 : W <= 400 ? 72 : 86;
+    const seatW = Math.max(44, Math.min(cssW, Math.floor(W / (k + 1)) - 2));
     const keep = new Set(), oi = orderInfo(v);
     ids.forEach((i, idx) => {
-      const ang = Math.PI + (idx + 1) * Math.PI / (k + 1);
-      const rx = W / 2 - seatW / 2 - 2, ry = H * 0.5 - 48;
-      let x = W / 2 + rx * Math.cos(ang), y = H * 0.47 + ry * Math.sin(ang) * 1.0;
+      const t = (idx + 0.5) / Math.max(1, k);
+      const ry = H * 0.5 - 48;
+      let x = seatW / 2 + t * (W - seatW), y = H * 0.47 - ry * Math.sin(Math.PI * t);
       y = Math.max(58, y);
       let el = box.querySelector(`.seat[data-i="${i}"]`);
       if (!el) { el = document.createElement('div'); el.className = 'seat'; el.dataset.i = i; box.appendChild(el); }
       keep.add(el);
+      el.style.width = seatW + 'px';
       el.style.left = x + 'px'; el.style.top = y + 'px';
       el.classList.toggle('low', y < H * 0.25); el.classList.toggle('edgeL', x < W * 0.3); el.classList.toggle('edgeR', x > W * 0.7);
       const ghost = v.ghost && i === 2;
