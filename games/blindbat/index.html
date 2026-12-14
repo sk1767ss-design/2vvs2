@@ -4208,8 +4208,8 @@ async function netHostCreate() {
     } else {
       let code = code6();
       for (let i = 0; i < 5; i++) { const m = await fbGet('/' + code + '/meta').catch(() => null); if (!m || Date.now() - Number(m.beat || 0) > 7200000) break; code = code6(); }
-      NET.kind = 'fb'; NET.code = code;
-      await fbSet('/' + code + '/meta', { at: Date.now(), beat: Date.now(), host: NET.myId, code: code, dead: false });
+      NET.kind = 'fb'; NET.code = code; NET.createdAt = Date.now();
+      await fbSet('/' + code + '/meta', { at: NET.createdAt, beat: NET.createdAt, host: NET.myId, code: code, dead: false });
       await fbSet('/' + code + '/lobby', { seats: NET.seats, at: Date.now() });
       await fbSet('/' + code + '/inbox', { _: 0 });
       await fbSet('/' + code + '/presence', { _: { at: Date.now() } });
@@ -4304,6 +4304,10 @@ async function hostTick() {
       hostOnMsg(cid, arr[k]);
     });
   });
+  if (Date.now() - (NET.lastBeat || 0) > 2500) {
+    NET.lastBeat = Date.now();
+    fbSet('/' + NET.code + '/meta', { at: NET.createdAt || Date.now(), beat: Date.now(), host: NET.myId, code: NET.code, dead: false }).catch(() => {});
+  }
   const pres = await fbGet('/' + NET.code + '/presence').catch(() => null);
   if (pres) Object.keys(pres).forEach(cid => {
     if (cid === '_') return;
@@ -4431,17 +4435,18 @@ async function guestTick() {
   const lob = await fbGet('/' + NET.code + '/lobby').catch(() => null);
   if (lob) netApplyLobby(lob);
   if (st && st.v) { try { netApply(JSON.parse(st.v)); } catch (e) {} }
-  const ago = st && st.beat ? (Date.now() - Number(st.beat)) / 1000 : 999;
+  const ago = meta && meta.beat ? (Date.now() - Number(meta.beat)) / 1000 : 999;
   guestPresence(ago);
   fbSet('/' + NET.code + '/presence/' + NET.myId, { name: NET.name, at: Date.now() }).catch(() => {});
 }
 function guestPresence(ago) {
   NET.hostAgo = ago;
-  if (NET.started) {
-    if (ago > 45) netWaitShow('방장 연결을 기다리는 중', '잠시 끊겼습니다. 방장이 돌아오면 자동으로 이어집니다. (최대 10분)');
-    else if (ago > 12) netWaitShow('방장 연결을 기다리는 중…', '잠시 네트워크가 끊겼습니다. 최대 45초까지 기다립니다.');
-    else netWaitHide();
-  }
+  if (!NET.started) return;
+  /* 내가 낼 차례면 안내창을 띄우지 않는다 — 낸 선택은 방장이 돌아오면 처리된다 */
+  if (S.pending) { netWaitHide(); return; }
+  if (ago > 45) netWaitShow('방장 연결을 기다리는 중', '잠시 끊겼습니다. 방장이 돌아오면 자동으로 이어집니다. (최대 10분)');
+  else if (ago > 12) netWaitShow('방장 연결을 기다리는 중…', '잠시 네트워크가 끊겼습니다. 최대 45초까지 기다립니다.');
+  else netWaitHide();
 }
 function guestClosed(title, desc) {
   stopNetLoop();
