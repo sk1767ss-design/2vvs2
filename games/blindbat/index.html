@@ -4232,14 +4232,16 @@ async function netJoin(code, silent) {
   if (!silent) lbMsg('lb-msg', '들어가는 중…');
   try {
     if (isMiniPage()) {
-      const r = await api('POST', 'api/relay/join', { code: code, game: 'blindbat', clientId: NET.myId, name: name });
-      const d = (r && r.data) || {};
+      let r = await api('POST', 'api/relay/join', { code: code, game: 'blindbat', clientId: NET.myId, name: name });
+      let d = (r && r.data) || {};
+      if (d && d.host) { NET.myId = netUid() + Math.random().toString(36).slice(2, 5); r = await api('POST', 'api/relay/join', { code: code, game: 'blindbat', clientId: NET.myId, name: name }); d = (r && r.data) || {}; }
       if (!r.ok || !d.ok) throw new Error(d.error === 'full' ? '방이 가득 찼습니다' : (d.error === 'not_found' ? '방을 찾을 수 없습니다' : (d.error || 'join_failed')));
       NET.kind = 'relay';
       await api('POST', 'api/relay/push', { code: code, role: 'guest', clientId: NET.myId, m: { t: 'hi', name: name } });
     } else {
       const meta = await fbGet('/' + code + '/meta').catch(() => null);
       if (!meta || meta.dead) throw new Error('방을 찾을 수 없습니다 (방장이 닫았거나 2시간이 지났습니다)');
+      if (meta.host && meta.host === NET.myId) NET.myId = netUid() + Math.random().toString(36).slice(2, 5);
       NET.kind = 'fb';
       await fbSet('/' + code + '/presence/' + NET.myId, { name: name, at: Date.now() });
       await fbPush('/' + code + '/inbox/' + NET.myId, { t: 'hi', name: name, at: Date.now() });
@@ -4663,10 +4665,10 @@ function netBoot() {
   }
   let saved = null;
   try { saved = JSON.parse(sessionStorage.getItem('bb-net') || 'null'); } catch (e) {}
-  if (saved && saved.code && $('#lb-msg')) {
-    openLobby('home');
-    if (codeIn) codeIn.value = saved.code;
-    lbMsg('lb-msg', `마지막 방 ${saved.code} — 참가를 누르면 다시 들어갑니다.`);
+  if (saved && saved.code && codeIn) {
+    codeIn.value = saved.code;
+    lbMsg('lb-msg', `마지막 방 ${saved.code} — 🌐 온라인 대전에서 참가를 누르면 다시 들어갑니다.`);
+    toast(`마지막 방 ${saved.code} · 🌐 버튼으로 다시 들어갈 수 있어요`);
   }
 }
 
