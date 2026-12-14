@@ -2933,7 +2933,7 @@ const blind = () => !!S.game && G().phase === 'play' && me().isBat && !S.reveal 
 const knowsRole = p => amMe(p) || !S.game.goals || p.beaver.active || S.reveal || G().over;
 const artOf = p => ART.animal(p.role.art);
 const stars = r => '★'.repeat(r.stars || 0);
-const starTag = r => `<i class="stars" title="난이도 ${r.stars} / 5">${stars(r)}</i>`;
+const starTag = r => r && r.stars ? `<i class="stars" title="난이도 ${r.stars} / 5">${stars(r)}</i>` : '';
 const faceOf = p => p.isBat ? ART.animal('BAT') : knowsRole(p) ? artOf(p) : ART.animal('UNKNOWN');
 const tileIcon = (open, special, cls) => `<span class="nexttile ${cls || ''}">${DIRS.filter(d => !open[d]).map(d => `<i class="edge ${d} wall"></i>`).join('')}${special !== 'NORMAL' ? ART.room(special) : ''}</span>`;
 
@@ -4835,6 +4835,8 @@ function boot() {
   netBoot();
 }
 boot();
+/* 테스트·점검용 훅 (게임 상태 읽기/접근) */
+try { window.__bb = { S: S, NET: NET, G: G, start: start, startNetGame: startNetGame, netApply: netApply, packState: packState, render: render, ask: ask }; } catch (e) {}
 })();
 </script>
 
