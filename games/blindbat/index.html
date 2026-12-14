@@ -1020,7 +1020,7 @@ class Game {
     const spots = this.shuffle([0,1,2,3,4,5,6,7,8].filter(z => !this.capsAt(z).length)); /* 포자가 빠진 자리 포함 빈 구역 전부 */
     const types = this.shuffle(rest);
     spots.forEach((z, i) => G.capsules.push({ id: 10 + i, z, type: types[i], by: null, looted: [], known: new Set() }));
-    this.log(`[황금 포자 동전] 캡슐이 동전으로 바뀌었습니다 · 캡슐 ${G.capsules.length}개가 ${spots.length}개 구역에 배치`, 'arc');
+    this.log(`[황금 포자 동전] 포자 캡슐이 동전으로 · 빈 구역 ${spots.length}곳에 캡슐 ${types.length}개 배치 (총 ${G.capsules.length}개)`, 'arc');
     G.first = (bat.id + 1) % 4;
     G.order = [0, 1, 2, 3].map(k => (G.first + k) % 4);
     G.active = G.first;
@@ -4192,6 +4192,7 @@ function netWaitHide() { $('#netwait').hidden = true; }
 
 /* ---------- 방 만들기 / 참가 ---------- */
 async function netHostCreate() {
+  if (S.game && NET.mode === 'off') { S.game.dead = true; S.game = null; S.pending = null; S.sel = {}; }
   const name = (($('#lb-name') && $('#lb-name').value.trim()) || '방장').slice(0, 10);
   NET.name = name; NET.myId = netUid();
   try { localStorage.setItem('bb-name', name); } catch (e) {}
@@ -4307,7 +4308,12 @@ async function hostTick() {
   if (pres) Object.keys(pres).forEach(cid => {
     if (cid === '_') return;
     const p = pres[cid];
-    if (!p || !p.at || p.left || Date.now() - Number(p.at) > 45000) hostSeatGone(cid);
+    if (!p || !p.at) {
+      const at = (NET.joinedAt || {})[cid] || 0;
+      if (Date.now() - at > 20000) hostSeatGone(cid);
+      return;
+    }
+    if (p.left || Date.now() - Number(p.at) > 45000) hostSeatGone(cid);
   });
   flushHost();
 }
@@ -4324,6 +4330,8 @@ function hostOnJoin(cid, name) {
     api('POST', 'api/relay/push', { code: NET.code, role: 'host', clientId: NET.myId, assigns: [{ clientId: cid, seat: seat, name: name || '' }] }).catch(() => {});
   }
   netPushLobby();
+  renderLobby();
+  NET.joinedAt = NET.joinedAt || {}; NET.joinedAt[cid] = Date.now();
   netDirty(true);
 }
 async function hostSeatGone(cid) {
@@ -4342,6 +4350,7 @@ async function hostSeatGone(cid) {
     netDirty(true);
   }
   netPushLobby();
+  renderLobby();
 }
 function hostOnMsg(cid, m) {
   if (!m || !m.t) return;
@@ -4527,6 +4536,7 @@ function netApply(d) {
   S.V = d.view;
   S.names = d.pub.seatNames || S.names;
   S.game = makeShadow(d.pub);
+  if (!S.cells || !S.cells.length) buildBoard();
   if (d.pending) {
     if (!S.pending || S.pending.pid !== d.pending.pid) {
       const data = clonePrompt(d.pending);
