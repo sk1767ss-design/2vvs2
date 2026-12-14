@@ -3065,9 +3065,13 @@ const Voice = (function () {
   $('#bStart').onclick = () => {
     const L = App.lobby; if (!L) return; A.play('click');
     // 좌석 순서 그대로가 시계방향 진행 순서가 된다.
-    const players = L.seats.map(s => s.t === 'h'
-      ? { name: s.name, kind: 'human', cid: s.cid }
-      : { name: s.t === 'ai' && s.name ? s.name : aiNameExcept([]), kind: 'ai' });
+    const usedAi = [];
+    const players = L.seats.map(s => {
+      if (s.t === 'h') return { name: s.name, kind: 'human', cid: s.cid };
+      const nm = (s.t === 'ai' && s.name) ? s.name : aiNameExcept(usedAi);
+      usedAi.push(nm);
+      return { name: nm, kind: 'ai' };
+    });
     const mySeat = lobbySeatOfCid(L, App.cid);
     Host.peerOfSeat = {}; L.seats.forEach((s, i) => { if (s.t === 'h' && s.peer) Host.peerOfSeat[i] = s.peer; });
     App.me = mySeat >= 0 ? mySeat : 0;
