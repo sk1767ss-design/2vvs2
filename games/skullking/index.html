@@ -75,6 +75,26 @@ details.settings summary{font-weight:800;cursor:pointer;list-style:none}
 details.settings summary::before{content:"⚓ "}
 .crew{display:flex;flex-direction:column;gap:6px;margin:10px 0}
 .crew .m{display:flex;align-items:center;gap:10px;background:rgba(255,248,228,.45);border-radius:8px;padding:7px 10px}
+/* 좌석 배치 (시계방향) */
+.seatlist{display:flex;flex-direction:column;gap:6px;margin:8px 0 0}
+.srow{display:flex;align-items:center;gap:7px;background:rgba(255,248,228,.5);border:2px solid rgba(90,61,32,.32);border-radius:9px;padding:6px 8px;min-height:46px;transition:border-color .15s,transform .08s}
+.srow.ai{background:linear-gradient(180deg,rgba(20,70,74,.16),rgba(20,70,74,.07));border-color:rgba(20,70,74,.35)}
+.srow.open{background:rgba(214,167,55,.14);border-style:dashed;border-color:rgba(90,61,32,.6)}
+.srow.me{border-color:var(--gold);box-shadow:0 0 0 2px rgba(214,167,55,.3),0 2px 6px rgba(0,0,0,.16)}
+.srow.pick{cursor:pointer}
+.srow.pick:active{transform:scale(.99)}
+.srow .no{width:24px;height:24px;flex:none;border-radius:50%;background:var(--ink);color:var(--parch);font:800 12px/24px 'Gowun Batang',serif;text-align:center}
+.srow .ia{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:15px;background:rgba(0,0,0,.1)}
+.srow .who{flex:1;min-width:0;font-weight:800;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .who small{display:block;font-weight:400;font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .tag{flex:none;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,.12);color:var(--ink2)}
+.srow .mv{display:flex;gap:4px;flex:none}
+.srow .mv button{width:28px;height:28px;padding:0;border-radius:7px;border:1.5px solid var(--ink2);background:rgba(255,248,228,.85);color:var(--ink);font-size:14px;line-height:1;font-weight:800}
+.srow .mv button:disabled{opacity:.28}
+.srow .mv button:active{transform:translateY(1px)}
+.seathint{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:7px 0 0;font-size:12px;line-height:1.45;color:var(--ink2)}
+.seathint b{color:var(--ink)}
+.seatdir{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:var(--red)}
 .code{font-family:'Pirata One',serif;font-size:44px;letter-spacing:.18em;text-align:center;color:var(--red)}
 .note{font-size:13px;color:var(--ink2)}
 
@@ -443,6 +463,11 @@ table.sc .hand{font-family:'East Sea Dokdo';font-size:20px;line-height:1}
   <details class="settings" id="setBox" open>
    <summary>항해 규칙 설정</summary>
    <div class="field"><label>인원 (나 포함 · 빈자리는 AI)</label><div class="seg" id="segN"></div></div>
+   <div class="field"><label>좌석 배치 <span class="seatdir">시계방향 ↻</span></label>
+    <div class="seatlist" id="soloSeats"></div>
+    <div class="seathint"><span>자리를 누르면 <b>그 자리로 앉고</b>, ↑↓로 앞·뒤 자리와 바꿉니다. 내가 앉은 자리를 기준으로 시계방향 순서가 정해집니다.</span></div>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" id="bShuffleSeats" style="padding:8px 12px;font-size:14px">🎲 AI 자리 섞기</button></div>
+   </div>
    <div class="field"><label>점수 방식</label><div class="seg" id="segScore">
     <button data-v="sk">스컬킹 점수</button><button data-v="rascal">래스컬 점수</button><button data-v="cannon">래스컬 + 포탄</button></div></div>
    <div class="field"><label>라운드 구성</label><select id="selPreset"></select></div>
@@ -470,8 +495,9 @@ table.sc .hand{font-family:'East Sea Dokdo';font-size:20px;line-height:1}
   <button class="btn gold" id="bShare" style="width:100%;margin:10px 0 2px">💬 카톡·앱으로 초대장 보내기</button>
   <input id="skShareText" class="hidden" readonly style="width:100%;margin-top:6px;padding:8px 10px;border-radius:8px;border:1px dashed #9e1f1a;background:#fff8e6;color:#2a1a0c;font:inherit;font-size:12px;-webkit-user-select:text;user-select:text" value="" />
   <p class="note" id="roomNote" style="text-align:center"></p>
-  <div class="ribbon">승선한 선원</div>
-  <div class="crew" id="crewList"></div>
+  <div class="ribbon">좌석 배치 · 시계방향 ↻</div>
+  <div class="seatlist" id="roomSeats"></div>
+  <div class="seathint" id="seatHint"></div>
   <div id="hostCtl">
    <div class="field"><label>총 인원 (모자란 자리는 AI 해적)</label><div class="seg" id="segN2"></div></div>
    <div class="note" id="roomOpts"></div>
@@ -1884,7 +1910,7 @@ const Voice = (function () {
   const AI_NAMES = ['루피', '조로', '나미', '우솝', '상디', '쵸파', '로빈', '프랑키', '브룩', '에이스', '샹크스', '로우', '사보', '키드', '미호크', '핸콕'];
   const AV_ICON = ['i-pirate', 'i-flag', 'i-ship', 'i-chest', 'i-map', 'i-parrot', 'i-tiger', 'i-skull'];
 
-  const App = { mode: 'solo', me: 0, v: null, lastSeq: 0, gid: null, sel: null, bidSel: null, name: '', cid: '', lobby: null, roomCode: '', chatUnread: 0, peers: [], bendtSel: [], turnKey: '' };
+  const App = { mode: 'solo', me: 0, v: null, lastSeq: 0, gid: null, sel: null, bidSel: null, name: '', cid: '', lobby: null, roomCode: '', hostCid: '', chatUnread: 0, peers: [], bendtSel: [], turnKey: '' };
   App.cid = (() => { let c = null; try { c = sessionStorage.getItem('sk_cid'); } catch (e) {} if (!c) { c = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('sk_cid', c); } catch (e) {} } return c; })();
   const defOpts = { n: 4, scoring: 'sk', kraken: true, whale: false, loot: true, abilities: true, preset: 'std' };
   const OPT = Object.assign({}, defOpts, store.get('sk_opts', {}));
@@ -2082,30 +2108,45 @@ const Voice = (function () {
           return;
         }
         if (!L) return;
-        const ex = L.players.find(p => p.cid === d.cid);
-        if (ex) ex.peer = pid;
-        else { if (L.players.length >= 8) { Net.send(pid, { t: 'deny', why: '배가 꽉 찼습니다 (최대 8명).' }); return; } L.players.push({ name: String(d.name || '선원').slice(0, 10), cid: d.cid, peer: pid, kind: 'human' }); }
-        L.total = Math.max(L.total, L.players.length);
+        let hi = lobbySeatOfCid(L, d.cid);
+        if (hi >= 0) { L.seats[hi].peer = pid; if (d.name) L.seats[hi].name = String(d.name).slice(0, 10); }
+        else {
+          hi = L.seats.findIndex(s => s.t === 'open');
+          if (hi < 0) hi = L.seats.findIndex(s => s.t === 'ai');
+          if (hi < 0) {
+            if (L.seats.length >= 8) { Net.send(pid, { t: 'deny', why: '배가 꽉 찼습니다 (최대 8명).' }); return; }
+            lobbyResize(L, L.seats.length + 1); hi = L.seats.length - 1;
+          }
+          L.seats[hi] = { t: 'h', name: String(d.name || '선원').slice(0, 10), cid: d.cid, peer: pid };
+        }
+        L.total = L.seats.length;
         App.renderRoom(); this.sendLobby(); this.sendPeers();
         return;
       }
       const seat = this.seatOfPeer(pid);
       if (d.t === 'act' && seat >= 0) this.act(seat, d.a);
-      else if (d.t === 'chat') { const s = seat >= 0 ? seat : -1; const nm = s < 0 && App.lobby ? (App.lobby.players.find(p => p.peer === pid) || {}).name : null; this.chatFrom(s, String(d.text).slice(0, 80), nm); }
+      else if (d.t === 'pick' && App.lobby) {
+        // 게스트가 누른 좌석으로 옮겨 앉기 (빈자리·AI 자리만). 그 밖의 자리는 거절한다.
+        const L = App.lobby, from = lobbySeatOfPeer(L, pid), to = d.i | 0;
+        if (from < 0 || to < 0 || to >= L.seats.length) return;
+        if (L.seats[to] && L.seats[to].t !== 'h') { if (lobbyMove(L, from, to)) { App.renderRoom(); this.sendLobby(); } }
+        else if (to !== from) Net.send(pid, { t: 'seatDeny', why: '그 자리는 다른 선원이 앉아 있습니다.' });
+      }
+      else if (d.t === 'chat') { const s = seat >= 0 ? seat : -1; const lseat = App.lobby ? lobbySeatOfPeer(App.lobby, pid) : -1; const nm = s < 0 && lseat >= 0 ? App.lobby.seats[lseat].name : null; this.chatFrom(s, String(d.text).slice(0, 80), nm); }
       else if (d.t === 'mic' && seat >= 0) { this.st.players[seat].mic = !!d.on; this.changed(); }
     },
     chatFrom(seat, text, nm) { const m = { t: 'chat', from: seat, text, nm }; Net.broadcast(m); App.onChat(m); },
     seatOfPeer(pid) { for (const k in this.peerOfSeat) if (this.peerOfSeat[k] === pid) return +k; return -1; },
     onGuestClose(pid) {
       if (this.st) { const s = this.seatOfPeer(pid); if (s >= 0) { this.st.players[s].conn = false; delete this.peerOfSeat[s]; this.chat(-1, `${this.st.players[s].name} 님의 연결이 끊겨 AI가 대신 키를 잡습니다.`); this.changed(); } }
-      else if (App.lobby) { App.lobby.players = App.lobby.players.filter(p => p.peer !== pid || p.kind !== 'human' || !p.peer); App.renderRoom(); this.sendLobby(); }
+      else if (App.lobby) { const L = App.lobby, i = lobbySeatOfPeer(L, pid); if (i >= 0) { L.seats[i] = { t: 'open', name: '빈자리' }; App.renderRoom(); this.sendLobby(); } }
       this.sendPeers();
     },
-    sendLobby() { const L = App.lobby; Net.broadcast({ t: 'lobby', players: L.players.map(p => ({ name: p.name, cid: p.cid })), total: L.total, opts: L.opts, code: App.roomCode }); },
+    sendLobby() { const L = App.lobby; if (!L) return; Net.broadcast(lobbyBroadcast(L)); },
     sendPeers() {
       const list = [{ cid: App.cid, id: Net.id }];
       if (this.st) { for (const k in this.peerOfSeat) list.push({ cid: this.st.players[k].cid, id: this.peerOfSeat[k] }); }
-      else if (App.lobby) App.lobby.players.forEach(p => { if (p.peer) list.push({ cid: p.cid, id: p.peer }); });
+      else if (App.lobby) App.lobby.seats.forEach(p => { if (p.t === 'h' && p.peer) list.push({ cid: p.cid, id: p.peer }); });
       Net.broadcast({ t: 'peers', list }); App.onPeers(list);
     },
   };
@@ -2719,10 +2760,11 @@ const Voice = (function () {
 
   // ==================== LOBBY ====================
   const nameIn = $('#nameIn'); nameIn.value = store.get('sk_name', '');
+  nameIn.addEventListener('input', () => { try { renderSoloSeats(); } catch (e) {} });
   function myName() { const n = nameIn.value.trim().slice(0, 10) || '선장'; store.set('sk_name', n); return n; }
   function buildSeg(el, vals, cur, fn, lab) { el.innerHTML = vals.map(x => `<button data-v="${x}" class="${x === cur ? 'on' : ''}">${lab ? lab(x) : x}</button>`).join(''); el.querySelectorAll('button').forEach(b => b.onclick = () => { A.init(); A.play('click'); el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); fn(isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v); }); }
   function saveOpt() { store.set('sk_opts', OPT); }
-  buildSeg($('#segN'), [2, 3, 4, 5, 6, 7, 8], OPT.n, v => { OPT.n = v; saveOpt(); }, x => x + '명');
+  buildSeg($('#segN'), [2, 3, 4, 5, 6, 7, 8], OPT.n, v => { OPT.n = v; OPT.seats = null; saveOpt(); soloSeats(); renderSoloSeats(); }, x => x + '명');
   const scoreKey = () => OPT.scoring === 'rascal' ? (OPT.cannon ? 'cannon' : 'rascal') : 'sk';
   $$('#segScore button').forEach(b => { b.classList.toggle('on', b.dataset.v === scoreKey()); b.onclick = () => { A.init(); A.play('click'); $$('#segScore button').forEach(x => x.classList.toggle('on', x === b)); OPT.scoring = b.dataset.v === 'sk' ? 'sk' : 'rascal'; OPT.cannon = b.dataset.v === 'cannon'; saveOpt(); }; });
   const sel = $('#selPreset'); sel.innerHTML = Object.entries(E.PRESETS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join(''); sel.value = OPT.preset; sel.onchange = () => { OPT.preset = sel.value; saveOpt(); };
@@ -2730,12 +2772,64 @@ const Voice = (function () {
   function gameOpts() { return { noBonus: !!OPT.noBonus, scoring: OPT.scoring, cannon: OPT.scoring === 'rascal' && !!OPT.cannon, kraken: !!OPT.kraken, whale: !!OPT.whale, loot: !!OPT.loot, abilities: !!OPT.abilities, preset: OPT.preset }; }
   function aiPlayers(k, used) { const names = AI_NAMES.slice().sort(() => Math.random() - .5); const out = []; for (let i = 0; i < k; i++) out.push({ name: names[i], kind: 'ai' }); return out; }
   function assignAv(players) { const av = [0, 1, 2, 3, 4, 5, 6, 7]; players.forEach((p, i) => p.av = i); return players; }
+
+  // ---------- 좌석 배치 (솔로: 나와 AI를 원하는 순서로) ----------
+  function makeSoloSeats(n) {
+    const names = AI_NAMES.slice().sort(() => Math.random() - .5);
+    const out = [];
+    for (let i = 0; i < n; i++) out.push(i === 0 ? { me: true, name: '' } : { name: names[(i - 1) % names.length] || 'AI 해적' });
+    return out;
+  }
+  function soloSeats() {
+    if (!Array.isArray(OPT.seats) || OPT.seats.length !== OPT.n || OPT.seats.filter(s => s.me).length !== 1) { OPT.seats = makeSoloSeats(OPT.n); saveOpt(); }
+    return OPT.seats;
+  }
+  function renderSoloSeats() {
+    const box = $('#soloSeats'); if (!box) return;
+    const seats = soloSeats();
+    box.innerHTML = seats.map((s, i) => `<div class="srow ${s.me ? 'me' : ''}${s.me ? '' : ' pick'}" data-i="${i}">
+      <span class="no">${i + 1}</span><span class="ia">${s.me ? '🧑‍✈️' : '🤖'}</span>
+      <span class="who">${esc(s.me ? (myName() || '나') : s.name)}<small>${s.me ? '내 자리 · 화면 아래쪽' : 'AI 해적'}</small></span>
+      <span class="tag">${s.me ? '나' : 'AI'}</span>
+      <span class="mv"><button type="button" data-mv="-1"${i === 0 ? ' disabled' : ''} title="앞 자리와 바꾸기">↑</button><button type="button" data-mv="1"${i === seats.length - 1 ? ' disabled' : ''} title="뒤 자리와 바꾸기">↓</button></span>
+    </div>`).join('');
+    box.querySelectorAll('.srow').forEach(el => {
+      const i = +el.dataset.i;
+      el.onclick = () => {
+        if (i === seats.findIndex(s => s.me)) return;
+        A.init(); A.play('click');
+        const from = seats.findIndex(s => s.me), t = seats[i];
+        seats[i] = { me: true, name: '' }; seats[from] = { name: t.name || AI_NAMES[0] };
+        saveOpt(); renderSoloSeats();
+      };
+      el.querySelectorAll('button[data-mv]').forEach(b => {
+        b.onclick = ev => {
+          ev.stopPropagation();
+          const j = i + (+b.dataset.mv); if (j < 0 || j >= seats.length) return;
+          A.init(); A.play('click');
+          const t = seats[i]; seats[i] = seats[j]; seats[j] = t;
+          saveOpt(); renderSoloSeats();
+        };
+      });
+    });
+  }
+  const bShuffle = $('#bShuffleSeats');
+  if (bShuffle) bShuffle.onclick = () => {
+    A.init(); A.play('click');
+    const seats = soloSeats();
+    const names = seats.filter(s => !s.me).map(s => s.name).sort(() => Math.random() - .5);
+    let k = 0; seats.forEach(s => { if (!s.me) s.name = names[k++] || s.name; });
+    saveOpt(); renderSoloSeats();
+    toast('🎲 AI 해적 자리 순서를 섞었습니다');
+  };
+  renderSoloSeats();
   document.addEventListener('pointerdown', () => { A.init(); if (A.S.music) A.startMusic(); }, { once: true });
 
   $('#bSolo').onclick = () => {
     A.init(); App.mode = 'solo';
-    const players = [{ name: myName(), kind: 'human', cid: App.cid }].concat(aiPlayers(OPT.n - 1));
-    App.me = 0; App.lastPlayers = players;
+    const seats = soloSeats();
+    const players = seats.map(s => s.me ? { name: myName(), kind: 'human', cid: App.cid } : { name: s.name, kind: 'ai' });
+    App.me = Math.max(0, seats.findIndex(s => s.me)); App.lastPlayers = players;
     Host.start(assignAv(players), gameOpts());
   };
   function rematch() {
@@ -2753,10 +2847,60 @@ const Voice = (function () {
 
   // ---- online: host ----
   function genCode() { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += a[(Math.random() * a.length) | 0]; return s; }
+
+  // ---------- 대기방 좌석 (사람·AI 섞어 앉기) ----------
+  // 좌석 한 칸: {t:'h'(사람), name, cid, peer} | {t:'ai'(AI 해적), name} | {t:'open'(사람 기다리는 빈자리)}
+  function aiNameExcept(used) {
+    const pool = AI_NAMES.filter(n => used.indexOf(n) < 0);
+    const list = pool.length ? pool : AI_NAMES;
+    return list[(Math.random() * list.length) | 0];
+  }
+  function lobbyAiName(L, skip) {
+    const used = [];
+    L.seats.forEach((s, i) => { if (i !== skip && s.t === 'ai' && s.name) used.push(s.name); });
+    return aiNameExcept(used);
+  }
+  function makeLobby(name, total) {
+    total = Math.max(2, Math.min(8, total | 0));
+    const seats = [];
+    for (let i = 0; i < total; i++) seats.push(i === 0 ? { t: 'h', name: name, cid: App.cid, peer: null } : { t: 'ai', name: '' });
+    const L = { seats: seats, total: total, opts: gameOpts() };
+    L.seats.forEach((s, i) => { if (s.t === 'ai') s.name = lobbyAiName(L, i); });
+    return L;
+  }
+  function lobbyBroadcast(L) {
+    return { t: 'lobby', seats: L.seats.map(s => ({ t: s.t, name: s.name, cid: s.cid || null })), total: L.seats.length, opts: L.opts, code: App.roomCode, hostCid: App.hostCid || App.cid };
+  }
+  function lobbyResize(L, total) {
+    total = Math.max(2, Math.min(8, total | 0));
+    let need = 2;
+    L.seats.forEach((s, i) => { if (s.t === 'h') need = Math.max(need, i + 1); });
+    if (total < need) total = need;
+    while (L.seats.length < total) L.seats.push({ t: 'ai', name: lobbyAiName(L, L.seats.length) });
+    while (L.seats.length > total) L.seats.pop();
+    L.total = L.seats.length;
+    return L.total;
+  }
+  function lobbySeatOfPeer(L, pid) { for (let i = 0; i < L.seats.length; i++) if (L.seats[i].t === 'h' && L.seats[i].peer === pid) return i; return -1; }
+  function lobbySeatOfCid(L, cid) { for (let i = 0; i < L.seats.length; i++) if (L.seats[i].t === 'h' && L.seats[i].cid === cid) return i; return -1; }
+  // 사람 좌석을 비어 있는 좌석(AI·빈자리)으로 통째로 옮긴다. 떠난 자리는 AI가 차지한다.
+  function lobbyMove(L, from, to) {
+    if (from < 0 || to < 0 || from >= L.seats.length || to >= L.seats.length || from === to) return false;
+    if (L.seats[to].t === 'h') return false;
+    const moved = L.seats[from];
+    L.seats[to] = moved;
+    L.seats[from] = { t: 'ai', name: lobbyAiName(L, from) };
+    return true;
+  }
+  function lobbySwap(L, i, j) {
+    if (i < 0 || j < 0 || i >= L.seats.length || j >= L.seats.length || i === j) return false;
+    const t = L.seats[i]; L.seats[i] = L.seats[j]; L.seats[j] = t; return true;
+  }
   $('#bHost').onclick = () => {
     A.init(); App.mode = 'host'; const name = myName();
     App.roomCode = genCode();
-    App.lobby = { players: [{ name, cid: App.cid, peer: null, kind: 'human' }], total: Math.max(2, OPT.n), opts: gameOpts() };
+    App.hostCid = App.cid;
+    App.lobby = makeLobby(name, OPT.n);
     toast('⚓ 항구에 배를 대는 중…');
     try {
       Net.host(App.roomCode, {
@@ -2777,23 +2921,70 @@ const Voice = (function () {
     const L = App.lobby; if (!L) return;
     $('#roomCode').textContent = App.roomCode;
     const isHost = App.mode === 'host';
+    const mySeat = lobbySeatOfCid(L, App.cid);
+    const hostSeat = lobbySeatOfCid(L, App.hostCid || (isHost ? App.cid : ''));
     show('hostCtl', isHost); show('guestWait', !isHost);
-    const humans = L.players.length, total = Math.max(L.total, humans);
-    let h = L.players.map((p, i) => `<div class="m"><div class="av" style="width:30px;height:30px;border-radius:50%;background:${PCOL[i % 8]};display:grid;place-items:center;color:#fff;border:2px solid #e9cf96"><svg viewBox="0 0 64 64" style="width:20px;height:20px"><use href="#${AV_ICON[i % 8]}"/></svg></div><b style="flex:1">${esc(p.name)}</b>${i === 0 ? '<span class="chip">선장</span>' : ''}${p.cid === App.cid ? '<span class="chip">나</span>' : ''}</div>`).join('');
-    for (let k = humans; k < total; k++) h += `<div class="m" style="opacity:.75"><div style="width:30px;text-align:center">🤖</div><span style="flex:1">AI 해적 (빈자리)</span></div>`;
-    $('#crewList').innerHTML = h;
+    const box = $('#roomSeats');
+    box.innerHTML = L.seats.map((s, i) => {
+      const mine = i === mySeat, cap = i === hostSeat;
+      const kind = s.t === 'ai' ? 'ai' : s.t === 'open' ? 'open' : '';
+      const clickable = i !== mySeat && s.t !== 'h';
+      const cls = ['srow', kind, mine ? 'me' : '', clickable ? 'pick' : ''].filter(Boolean).join(' ');
+      const icon = s.t === 'ai' ? '🤖' : s.t === 'open' ? '➕' : (cap ? '🧑‍✈️' : '🧑‍🌾');
+      const tag = mine ? '나' : s.t === 'ai' ? 'AI' : s.t === 'open' ? '빈자리' : (cap ? '선장' : '선원');
+      const nm = s.t === 'h' ? s.name : s.t === 'ai' ? s.name : '빈자리';
+      const sub = mine ? '내 자리' : s.t === 'ai' ? 'AI 해적' : s.t === 'open' ? '선원을 기다리는 자리' : (cap ? '방장' : '참가자');
+      const mv = isHost ? `<span class="mv"><button type="button" data-mv="-1" data-i="${i}"${i === 0 ? ' disabled' : ''} title="앞 좌석과 바꾸기">↑</button><button type="button" data-mv="1" data-i="${i}"${i === L.seats.length - 1 ? ' disabled' : ''} title="뒤 좌석과 바꾸기">↓</button></span>` : '';
+      const sw = (isHost && s.t !== 'h') ? `<span class="mv"><button type="button" data-set="${s.t === 'ai' ? 'open' : 'ai'}" data-i="${i}" title="${s.t === 'ai' ? '사람 기다리는 빈자리로' : 'AI 해적으로'}">${s.t === 'ai' ? '🧑' : '🤖'}</button></span>` : '';
+      return `<div class="${cls}" data-i="${i}"><span class="no">${i + 1}</span><span class="ia">${icon}</span><span class="who">${esc(nm)}<small>${esc(sub)}</small></span><span class="tag">${tag}</span>${mv}${sw}</div>`;
+    }).join('');
+    box.querySelectorAll('.srow').forEach(el => {
+      const i = +el.dataset.i;
+      el.onclick = () => {
+        const s = L.seats[i]; if (!s) return;
+        if (i === mySeat) return;
+        if (s.t === 'h') { toast('그 자리에는 다른 선원이 앉아 있습니다'); return; }
+        A.init(); A.play('click');
+        if (isHost) { if (lobbyMove(L, mySeat, i)) { App.renderRoom(); Host.sendLobby(); } }
+        else { Net.toHost({ t: 'pick', i: i }); toast('🏴‍☠️ 자리를 옮기는 중…', 1200); }
+      };
+      el.querySelectorAll('button[data-mv]').forEach(b => {
+        b.onclick = ev => {
+          ev.stopPropagation();
+          if (!isHost) return;
+          A.init(); A.play('click');
+          if (lobbySwap(L, i, i + (+b.dataset.mv))) { App.renderRoom(); Host.sendLobby(); }
+        };
+      });
+      el.querySelectorAll('button[data-set]').forEach(b => {
+        b.onclick = ev => {
+          ev.stopPropagation();
+          if (!isHost) return;
+          A.init(); A.play('click');
+          if (L.seats[i] && L.seats[i].t !== 'h') {
+            L.seats[i] = b.dataset.set === 'ai' ? { t: 'ai', name: lobbyAiName(L, i) } : { t: 'open', name: '빈자리' };
+            App.renderRoom(); Host.sendLobby();
+          }
+        };
+      });
+    });
+    const hint = $('#seatHint');
+    if (hint) hint.innerHTML = isHost
+      ? '<span>↑↓로 <b>앞·뒤 좌석을 맞바꾸고</b>, 🤖/🧑 버튼으로 <b>AI 자리 ↔ 사람 기다리는 자리</b>를 바꿉니다. 자리를 눌러도 그 자리로 옮겨 앉습니다.</span>'
+      : '<span><b>빈자리나 AI 자리</b>를 누르면 그 자리로 옮겨 앉습니다. 좌석 순서대로 시계방향으로 진행합니다.</span>';
     if (isHost) {
-      const vals = [2, 3, 4, 5, 6, 7, 8].filter(x => x >= humans);
-      buildSeg($('#segN2'), vals, total, v => { L.total = v; App.renderRoom(); Host.sendLobby(); }, x => x + '명');
+      let need = 2; L.seats.forEach((s, i) => { if (s.t === 'h') need = Math.max(need, i + 1); });
+      const vals = [2, 3, 4, 5, 6, 7, 8].filter(x => x >= need);
+      buildSeg($('#segN2'), vals, Math.min(L.seats.length, 8), v => { lobbyResize(L, v); App.renderRoom(); Host.sendLobby(); }, x => x + '명');
       L.opts = gameOpts();
     }
     const o = L.opts;
-    $('#roomOpts').textContent = `규칙: ${o.scoring === 'rascal' ? (o.cannon ? '래스컬+포탄' : '래스컬 점수') : '스컬킹 점수'} · ${E.PRESETS[o.preset].name}${o.kraken ? ' · 크라켄' : ''}${o.whale ? ' · 흰고래' : ''}${o.loot ? ' · 전리품' : ''}${o.abilities ? ' · 해적 능력' : ''}${o.noBonus ? ' · 보너스 없음' : ''}`;
+    $('#roomOpts').textContent = `좌석 ${L.seats.length}석 · 규칙: ${o.scoring === 'rascal' ? (o.cannon ? '래스컬+포탄' : '래스컬 점수') : '스컬킹 점수'} · ${E.PRESETS[o.preset].name}${o.kraken ? ' · 크라켄' : ''}${o.whale ? ' · 흰고래' : ''}${o.loot ? ' · 전리품' : ''}${o.abilities ? ' · 해적 능력' : ''}${o.noBonus ? ' · 보너스 없음' : ''}`;
     show('roomOpts', true);
     show('miniInviteNote', skMiniEnv());
     $('#roomNote').textContent = isHost
-      ? (skMiniEnv() ? '방 코드를 친구에게 보내면 피클 앱에서 바로 들어올 수 있습니다.' : '친구에게 링크나 코드를 보내세요. 들어오면 아래 명단에 나타납니다.')
-      : '';
+      ? (skMiniEnv() ? '방 코드를 친구에게 보내면 피클 앱에서 바로 들어올 수 있습니다.' : '친구에게 링크나 코드를 보내세요. 들어오면 빈자리에 앉습니다.')
+      : '방장이 좌석을 바꾸면 바로 화면에 반영됩니다.';
   };
   function inviteLink() { return skMiniEnv() ? '' : location.origin + location.pathname + '?room=' + App.roomCode; }
   function inviteText() {
@@ -2869,12 +3060,15 @@ const Voice = (function () {
     location.href = location.pathname;
   };
   $('#bStart').onclick = () => {
-    const L = App.lobby; A.play('click');
-    const humans = L.players.map(p => ({ name: p.name, kind: 'human', cid: p.cid }));
-    const players = assignAv(humans.concat(aiPlayers(Math.max(L.total, humans.length) - humans.length)));
-    Host.peerOfSeat = {}; L.players.forEach((p, i) => { if (p.peer) Host.peerOfSeat[i] = p.peer; });
-    App.me = 0;
-    Host.start(players, gameOpts());
+    const L = App.lobby; if (!L) return; A.play('click');
+    // 좌석 순서 그대로가 시계방향 진행 순서가 된다.
+    const players = L.seats.map(s => s.t === 'h'
+      ? { name: s.name, kind: 'human', cid: s.cid }
+      : { name: s.t === 'ai' && s.name ? s.name : aiNameExcept([]), kind: 'ai' });
+    const mySeat = lobbySeatOfCid(L, App.cid);
+    Host.peerOfSeat = {}; L.seats.forEach((s, i) => { if (s.t === 'h' && s.peer) Host.peerOfSeat[i] = s.peer; });
+    App.me = mySeat >= 0 ? mySeat : 0;
+    Host.start(assignAv(players), gameOpts());
     App.lobby = null;
     for (const k in Host.peerOfSeat) Net.send(Host.peerOfSeat[k], { t: 'start' });
     Host.sendPeers(); Host.changed();
@@ -2893,7 +3087,8 @@ const Voice = (function () {
         open: () => { Net.toHost({ t: 'hello', name, cid: App.cid }); },
         error: e => { if (e && e.type === 'peer-unavailable') toast('⚠ 그 코드의 방을 찾을 수 없습니다.', 4000); else if (e && e.type === 'no-response') toast('⚠ 방장의 응답이 없습니다. 코드를 확인하고 다시 시도해 주세요.', 6000); else netFail(e); if (!App.v) { App.mode = 'solo'; screen('scr-lobby'); } },
         data: d => {
-          if (d.t === 'lobby') { App.lobby = { players: d.players, total: d.total, opts: d.opts }; App.roomCode = d.code; screen('scr-room'); App.renderRoom(); }
+          if (d.t === 'lobby') { App.lobby = { seats: d.seats, total: d.total, opts: d.opts }; App.roomCode = d.code; App.hostCid = d.hostCid || ''; screen('scr-room'); App.renderRoom(); }
+          else if (d.t === 'seatDeny') toast('⚠ ' + esc(d.why || '그 자리로 옮길 수 없습니다'), 3200);
           else if (d.t === 'view') App.receive(d.v);
           else if (d.t === 'chat') App.onChat(d);
           else if (d.t === 'peers') App.onPeers(d.list);
