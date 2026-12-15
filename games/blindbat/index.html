@@ -120,8 +120,6 @@
      원본 게임은 new Peer(코드) / peer.connect / conn.send / peer.call 만 쓰므로
      그 좁은 인터페이스만 같은 모양으로 구현한다.
      ══════════════════════════════════════════════════════════════════════ -->
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
 (function () {
   'use strict';
@@ -163,8 +161,29 @@
     if (b.length > 400) b.shift();
   }
 
-  /* ── Firebase 준비 ─────────────────────────────────────────────── */
-  var fdb = null;
+  /* ── Firebase 준비 (필요할 때만 불러온다: 앱 안에서는 외부망이 막혀 있다) ── */
+  var fdb = null, sdkReq = null;
+  function loadSdk() {
+    if (sdkReq) return sdkReq;
+    sdkReq = new Promise(function (res) {
+      if (typeof firebase !== 'undefined') { res(true); return; }
+      var urls = ['https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
+                  'https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js'];
+      var i = 0, done = false;
+      function finish() { if (!done) { done = true; res(typeof firebase !== 'undefined'); } }
+      function next() {
+        if (done) return;
+        if (i >= urls.length) { finish(); return; }
+        var s = document.createElement('script');
+        s.src = urls[i++];
+        s.onload = next; s.onerror = next;
+        document.head.appendChild(s);
+      }
+      next();
+      setTimeout(finish, 8000);
+    });
+    return sdkReq;
+  }
   function fready() {
     if (fdb) return true;
     if (typeof firebase === 'undefined') return false;
@@ -363,7 +382,17 @@
   /* 방 만들기 (방장) */
   Peer.prototype._startFirebase = function () {
     var self = this;
-    if (!fready()) { setTimeout(function () { self._err({ type: 'network' }); }, 0); return; }
+    if (this._mini) { setTimeout(function () { self._err({ type: 'network' }); }, 0); return; }
+    if (fready()) { this._startFirebaseNow(); return; }
+    loadSdk().then(function (ok) {
+      if (self._closed) return;
+      if (!ok || !fready()) { self._err({ type: 'network' }); return; }
+      self._startFirebaseNow();
+    });
+  };
+  Peer.prototype._startFirebaseNow = function () {
+    var self = this;
+    if (this._mini) return;
     if (!this._host) { setTimeout(function () { if (!self._closed) self.emit('open', self.id); }, 0); return; }
     var ref = fdb.ref(PATH + '/' + this._code);
     this._ref = ref;
@@ -422,7 +451,14 @@
 
   Peer.prototype._fbJoin = function (pid, conn) {
     var self = this;
-    if (!fready()) { setTimeout(function () { self._err({ type: 'network' }); }, 0); return; }
+    if (!fready()) {
+      loadSdk().then(function (ok) {
+        if (self._closed) return;
+        if (!ok || !fready()) { self._err({ type: 'network' }); return; }
+        self._fbJoin(pid, conn);
+      });
+      return;
+    }
     var code = pid.replace(/^bbst-/, '').toUpperCase();
     this._code = code;
     var ref = fdb.ref(PATH + '/' + code);
@@ -516,6 +552,7 @@
     this._watch(this._rtcRef, 'child_added', function (s) {
       var m = s.val(); try { s.ref.remove(); } catch (e) {}
       if (!m || !m.from || m.from === self.id) return;
+      trace('rtc-in', m.from, m.k || 'rtc');
       if (m.k === 'call-offer') self._onOffer(m);
       else if (m.k === 'call-answer') self._onAnswer(m);
       else if (m.k === 'ice') self._onIce(m);
@@ -523,6 +560,7 @@
   };
   Peer.prototype._rtcSend = function (to, m) {
     if (!this._ref || !to || this._mini) return;
+    trace('rtc-out', to, m.k || 'rtc');
     var pay = { from: this.id, at: Date.now(), k: m.k };
     if (m.dir) pay.dir = m.dir;
     if (m.sdp) pay.sdp = m.sdp;
