@@ -151,6 +151,15 @@
     return this;
   };
   function noop() {}
+  // 연결이 잠깐 끊긴 순간의 쓰기는 조용히 사라질 수 있다. 몇 번 다시 밀어 넣는다.
+  function pushRetry(ref, payload, tries) {
+    tries = tries || 0;
+    var retry = function () { if (tries < 3) setTimeout(function () { pushRetry(ref, payload, tries + 1); }, 300 * (tries + 1)); };
+    try { ref.push(payload).catch(retry); } catch (e) { retry(); }
+  }
+  function setRetry(ref, val) {
+    try { ref.set(val).catch(function () { setTimeout(function () { setRetry(ref, val); }, 500); }); } catch (e) {}
+  }
   var DBG = /[?&]batdbg=1/.test(String(location.search));
   function trace(dir, who, what) {
     if (!DBG) return;
@@ -540,8 +549,8 @@
     }
     if (!this._ref) return;
     try {
-      if (this._host) this._ref.child('out/' + pid).push({ j: s }).catch(noop);
-      else this._ref.child('inbox').push({ from: this.id, j: s }).catch(noop);
+      if (this._host) pushRetry(this._ref.child('out/' + pid), { j: s });
+      else pushRetry(this._ref.child('inbox'), { from: this.id, j: s });
     } catch (e) {}
   };
 
@@ -565,7 +574,7 @@
     if (m.dir) pay.dir = m.dir;
     if (m.sdp) pay.sdp = m.sdp;
     if (m.c) pay.c = m.c;
-    try { this._ref.child('rtc/' + to).push(pay).catch(noop); } catch (e) {}
+    try { pushRetry(this._ref.child('rtc/' + to), pay); } catch (e) {}
   };
   Peer.prototype._newPc = function (dir, pid) {
     var self = this, key = dir + ':' + pid;
