@@ -3113,7 +3113,10 @@ const Voice = (function () {
     Host.start(players, st.opts);
     if (App.mode === 'host') { for (const k in Host.peerOfSeat) Net.send(Host.peerOfSeat[k], { t: 'start' }); Host.changed(); }
   }
-  function quit() { if (!confirm('게임을 나가시겠습니까?')) return; Net.destroy(); location.href = location.pathname; }
+  // 앱(미니앱) 안에서는 화면 주소가 about:srcdoc 이라 location 이동이 먹히지 않는다 → 새로 고침으로 로비로 돌아간다.
+  const MINI_ENV = (typeof skMiniEnv === 'function') && skMiniEnv();
+  function backToLobby() { try { if (MINI_ENV) location.reload(); else location.href = location.pathname; } catch (e) { try { location.reload(); } catch (e2) {} } }
+  function quit() { if (!confirm('게임을 나가시겠습니까?')) return; Net.destroy(); backToLobby(); }
 
   // ---- online: host ----
   function genCode() { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += a[(Math.random() * a.length) | 0]; return s; }
@@ -3174,7 +3177,6 @@ const Voice = (function () {
   };
   function inviteLink() { return location.origin + location.pathname + '?room=' + App.roomCode; }
   // 앱(미니앱) 안에서는 클립보드·공유 창이 막혀 있어 코드를 그대로 보여 준다.
-  const MINI_ENV = (typeof skMiniEnv === 'function') && skMiniEnv();
   function showCode() { toast(`🔗 방 코드 <b style="font-size:1.5em;letter-spacing:.12em">${App.roomCode}</b><br>친구에게 이 코드를 알려 주면 함께 탈 수 있어요.`, 9000); }
   $('#bCopy').onclick = async () => {
     if (MINI_ENV) { showCode(); return; }
@@ -3184,7 +3186,7 @@ const Voice = (function () {
     if (MINI_ENV) { showCode(); return; }
     if (navigator.share) { try { await navigator.share({ title: '스컬킹 한 판?', text: `요호호! 스컬킹 방 코드 ${App.roomCode}`, url: inviteLink() }); } catch (e) {} } else $('#bCopy').onclick();
   };
-  $('#bLeave').onclick = () => { Net.destroy(); location.href = location.pathname; };
+  $('#bLeave').onclick = () => { Net.destroy(); backToLobby(); };
   $('#bStart').onclick = () => {
     const L = App.lobby; A.play('click');
     fixSeats(L);
