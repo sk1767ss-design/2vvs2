@@ -2019,7 +2019,7 @@ const Voice = (function () {
   ] };
   let stream = null, on = false, spk = true;
   let onLevel = () => {}, actx = null, timer = null;
-  const audios = new Map(), pcs = new Map(), meters = new Map();
+  const audios = new Map(), pcs = new Map(), meters = new Map(), orphans = new Map();
   let peers = [];
   function meter(id, s) {
     try {
@@ -2043,11 +2043,25 @@ const Voice = (function () {
     try { rec.pc.close(); } catch (e) {}
     if (dir === 'i') { const a = audios.get(id); if (a) { try { a.srcObject = null; } catch (e) {} } meters.delete(id); }
   }
+  // RTCIceCandidate 는 고유 열거 속성이 없어 Firebase 에 그대로 넣으면 {} 로 저장되어 사라진다.
+  // (offer/answer 의 sdp 는 {type, sdp} 로 직접 풀어 보내므로 문제가 없었다)
+  function candObj(c) {
+    if (!c) return null;
+    if (typeof c === 'string') return { candidate: c, sdpMid: null, sdpMLineIndex: 0 };
+    return {
+      candidate: c.candidate, sdpMid: c.sdpMid,
+      sdpMLineIndex: c.sdpMLineIndex != null ? c.sdpMLineIndex : 0,
+      usernameFragment: c.usernameFragment || null,
+    };
+  }
   function newPc(dir, remote) {
     const pc = new RTCPeerConnection(ICE);
     const rec = { pc, dir, remote, pending: [], ready: false };
     pcs.set(dir + ':' + remote, rec);
-    pc.onicecandidate = e => { if (e.candidate) Net.rtcSend(remote, { k: 'ice', dir: dir, c: e.candidate }); };
+    // pc 가 만들어지기 전에 도착한 후보를 붙여 준다.
+    const early = orphans.get(dir + ':' + remote);
+    if (early) { orphans.delete(dir + ':' + remote); rec.pending.push(...early); }
+    pc.onicecandidate = e => { if (e.candidate) Net.rtcSend(remote, { k: 'ice', dir: dir, c: candObj(e.candidate) }); };
     pc.onconnectionstatechange = () => { if (/failed|closed/.test(pc.connectionState)) closePc(dir, remote); };
     return rec;
   }
@@ -2087,9 +2101,13 @@ const Voice = (function () {
   }
   function onIce(m) {
     if (!m.from || !m.c) return;
-    const key = (m.dir === 'o' ? 'i:' : 'o:') + m.from, rec = pcs.get(key); if (!rec) return;
-    if (rec.ready) { try { rec.pc.addIceCandidate(m.c).catch(() => {}); } catch (e) {} }
-    else rec.pending.push(m.c);
+    const key = (m.dir === 'o' ? 'i:' : 'o:') + m.from, rec = pcs.get(key);
+    const c = candObj(m.c);
+    if (!rec) { // 아직 pc 가 없으면 잠시 모아 두었다가 만들 때 붙인다
+      const q = orphans.get(key) || []; if (q.length < 40) q.push(c); orphans.set(key, q); return;
+    }
+    if (rec.ready) { try { rec.pc.addIceCandidate(c).catch(() => {}); } catch (e) {} }
+    else rec.pending.push(c);
   }
   Net.rtcListen(m => {
     if (!m || m.from === Net.id) return;
