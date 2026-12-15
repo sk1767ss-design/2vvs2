@@ -405,6 +405,7 @@
     if (!this._host) { setTimeout(function () { if (!self._closed) self.emit('open', self.id); }, 0); return; }
     var ref = fdb.ref(PATH + '/' + this._code);
     this._ref = ref;
+    window.__batRoomCode = this._code;
     once(ref).then(function (snap) {
       if (self._closed) return null;
       var room = snap.val();
@@ -470,6 +471,7 @@
     }
     var code = pid.replace(/^bbst-/, '').toUpperCase();
     this._code = code;
+    window.__batRoomCode = code;
     var ref = fdb.ref(PATH + '/' + code);
     this._ref = ref;
     once(ref).then(function (snap) {
@@ -665,6 +667,7 @@
       var d = (res && res.data) || {};
       if (!res || !res.ok || !d.code) { self._err({ type: (res && res.status) || 'network' }); return; }
       self._code = d.code;
+      window.__batRoomCode = d.code;   // 초대 UI가 실제로 열린 방 코드를 쓰도록
       self.id = 'bbst-' + d.code;
       self.emit('open', self.id);
       self._startPoll();
@@ -681,6 +684,7 @@
       if (res.status === 409 || d.error === 'full') { self._err({ type: 'full' }); return; }
       if (!res.ok) { self._err({ type: 'network' }); return; }
       self._code = d.code || code;
+      window.__batRoomCode = self._code;
       conn.open = true;
       conn.emit('open');
       self._startPoll();
@@ -762,6 +766,186 @@
 
   window.Peer = Peer;
   window.BatNet = Peer;   // 디버그용
+})();
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     카톡 초대 + 초대 링크(?room=XXXX) 자동 참가
+       · 로비(#lobby)의 방 코드 바로 아래에 '카톡/링크로 초대 · 복사' 버튼을 붙인다.
+         로비는 원본의 ct()가 innerHTML을 다시 그리므로 MutationObserver로 매번 확인해 붙인다.
+       · 웹(GitHub Pages): .../games/blindbat/?room=XXXX 링크를 navigator.share → 클립보드 순으로
+       · 피클 앱(about:srcdoc): 웹 링크는 앱 릴레이 방에 닿지 않으므로 릴레이 방 코드만 알려 준다.
+     원본 게임 코드·CSS·이미지·룰은 건드리지 않는다(클릭 처리도 원본과 겹치지 않는 id만 쓴다).
+     ══════════════════════════════════════════════════════════════════════ -->
+<script>
+(function () {
+  'use strict';
+  if (window.__batInvite) return;
+  window.__batInvite = true;
+
+  function inMini() {
+    try { return window.parent !== window && String(window.location.protocol) === 'about:'; } catch (e) { return false; }
+  }
+  var MINI = inMini();
+
+  function roomParam() {
+    var v = '';
+    try { v = new URLSearchParams(location.search).get('room') || ''; } catch (e) {}
+    if (!v && MINI) { try { v = new URLSearchParams(window.parent.location.search).get('room') || ''; } catch (e) {} }
+    return String(v).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  }
+  var ROOM = roomParam();
+
+  function q(sel) { return document.querySelector(sel); }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+  }
+  function toast(html, ms) {
+    var box = q('#toasts'); if (!box) return;
+    var d = document.createElement('div');
+    d.className = 'toast';
+    d.innerHTML = html;
+    box.appendChild(d);
+    setTimeout(function () { try { d.remove(); } catch (e) {} }, ms || 2600);
+  }
+  function code() {
+    var c = window.__batRoomCode;
+    if (!c) { var el = q('#lobby .lb-head .code') || q('#lobby .code'); c = el ? el.textContent : ''; }
+    return String(c || '').trim().toUpperCase();
+  }
+  // 앱 릴레이가 다른 코드를 배정했을 때(드문 충돌) 로비 표시도 실제 코드로 맞춘다.
+  function syncCode() {
+    var real = String(window.__batRoomCode || '').trim().toUpperCase();
+    if (!real) return '';
+    var el = q('#lobby .lb-head .code');
+    if (el && el.textContent.trim().toUpperCase() !== real) el.textContent = real;
+    return real;
+  }
+  function inviteUrl(c) { return location.origin + location.pathname + '?room=' + c; }
+
+  function showCode(c, copied) {
+    if (MINI) {
+      toast('📋 방 코드 <b style="font-size:1.6em;letter-spacing:.14em">' + esc(c) + '</b><br>' +
+            (copied ? '복사했어요 · 친구에게 이 코드를 알려 주세요' : '길게 눌러 복사해 주세요'), 9000);
+    } else {
+      var url = inviteUrl(c);
+      toast((copied ? '🔗 초대 링크를 복사했어요' : '🔗 이 링크를 길게 눌러 복사해 주세요') +
+            '<br><span style="font-size:11.5px;font-weight:600;word-break:break-all">' + esc(url) + '</span>', 9000);
+    }
+  }
+  function copyText(value, c) {
+    var ok = function () { showCode(c, true); };
+    var fail = function () { showCode(c, false); };
+    var legacy = function () {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = value; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, value.length);
+        var done = false;
+        try { done = document.execCommand('copy'); } catch (e) { done = false; }
+        ta.remove();
+        return done;
+      } catch (e) { return false; }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        navigator.clipboard.writeText(value).then(ok, function () { if (legacy()) ok(); else fail(); });
+        return;
+      } catch (e) {}
+    }
+    if (legacy()) ok(); else fail();
+  }
+
+  function share() {
+    var c = code(); if (!c) return;
+    var title = '블라인드 뱃 : 섀도우 타워';
+    var text = '블라인드 뱃 : 섀도우 타워 같이 해요! 방 코드 ' + c;
+    var url = inviteUrl(c);
+    if (navigator.share) {
+      try {
+        navigator.share(MINI ? { title: title, text: text } : { title: title, text: text, url: url })
+          .catch(function (e) {
+            if (e && e.name === 'AbortError') return;      // 사용자가 공유 창을 닫은 경우
+            copyText(MINI ? c : url, c);
+          });
+        return;
+      } catch (e) {}
+    }
+    copyText(MINI ? c : url, c);
+  }
+  function copyInvite() {
+    var c = code(); if (!c) return;
+    copyText(MINI ? c : inviteUrl(c), c);
+  }
+
+  function addRow() {
+    var lobby = q('#lobby');
+    if (!lobby || lobby.hidden) return;
+    syncCode();
+    if (lobby.querySelector('#b-bat-share') || !code()) return;
+    var row = document.createElement('div');
+    row.className = 'row';
+    row.setAttribute('data-bat-invite', '1');
+    row.innerHTML =
+      '<button type="button" class="btn arc" id="b-bat-share">' +
+        (MINI ? '💬 카톡으로 초대' : '💬 카톡/링크로 초대') + '</button>' +
+      '<button type="button" class="btn ghost" id="b-bat-copy">' +
+        (MINI ? '📋 방 코드 복사' : '🔗 링크 복사') + '</button>';
+    var head = lobby.querySelector('.lb-head');
+    if (head && head.parentNode === lobby) head.insertAdjacentElement('afterend', row);
+    else lobby.insertBefore(row, lobby.firstChild);
+    row.querySelector('#b-bat-share').addEventListener('click', share);
+    row.querySelector('#b-bat-copy').addEventListener('click', copyInvite);
+  }
+
+  // ?room=XXXX 로 들어오면 코드를 채우고 바로 참가한다(GitHub Pages 웹 전용).
+  // 참가가 끝나면 내 자리(P2~P4)에 '(나)'가 붙는다. 실패하면 기본값인 P1에 붙어 있다.
+  function joinedOk(lobby) {
+    var lis = [].slice.call(lobby.querySelectorAll('.lb-seats li'));
+    for (var i = 0; i < lis.length; i++) {
+      var cls = String(lis[i].className || '');
+      var txt = String(lis[i].textContent || '');
+      if (cls.indexOf('me') >= 0 || txt.indexOf('(나)') >= 0) return i > 0;
+    }
+    return false;
+  }
+  function autoJoin() {
+    if (!/^[A-Z]{4}$/.test(ROOM)) return;
+    var tries = 0, announced = false, done = false;
+    var timer = setInterval(function () {
+      if (done) return;
+      var lobby = q('#lobby');
+      var inp = q('#on-code');
+      if (inp && String(inp.value).toUpperCase() !== ROOM) inp.value = ROOM;
+      if (lobby && !lobby.hidden) { done = true; clearInterval(timer); return; }   // 참가를 시도했다(로비가 뜰었다)
+      if (tries++ >= 2) { done = true; clearInterval(timer); return; }
+      var btn = q('#b-join');
+      if (!btn) return;
+      if (!announced) { announced = true; toast('🔗 초대 링크로 들어왔습니다 · 방 ' + ROOM + ' 참가 중…', 3000); }
+      try { btn.click(); } catch (e) {}
+    }, 900);
+    // 방이 이미 닫혔거나 코드가 틀리면 원본 토스트가 사라진 뒤 한 번 더 알려 준다.
+    setTimeout(function () {
+      var lobby = q('#lobby');
+      if (lobby && !lobby.hidden && !joinedOk(lobby)) {
+        toast('방 ' + ROOM + '을(를) 찾지 못했어요 · 코드를 확인하거나 방장에게 다시 받아 주세요', 7000);
+      }
+    }, 6500);
+  }
+
+  function boot() {
+    var lobby = q('#lobby');
+    if (lobby) {
+      try {
+        new MutationObserver(addRow).observe(lobby, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+      } catch (e) {}
+      addRow();
+    }
+    autoJoin();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
 </script>
 
