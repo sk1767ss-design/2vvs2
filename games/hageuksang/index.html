@@ -41,6 +41,9 @@ a{color:inherit}
 .home-sub b{color:#ffd77a;font-weight:700}
 .profile-card{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,rgba(58,24,17,.9),rgba(28,10,8,.92));border:1.5px solid var(--line);border-radius:14px;padding:8px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 18px rgba(0,0,0,.35)}
 .profile-info{flex:1;min-width:0}
+.flag-toggle{flex:none;min-height:32px;font-size:11px;padding:4px 9px;white-space:nowrap;border-color:var(--gold)}
+.flag-editor{margin-top:6px;background:linear-gradient(180deg,rgba(46,19,14,.94),rgba(24,9,7,.96));border:1.5px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.flag-editor[hidden]{display:none}
 .pr-name{font-family:var(--font-title);font-size:17px;font-weight:700;color:#fff3d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
 .pr-sub{font-size:10px;color:#c7a97a;margin:1px 0 5px}
 .home-actions{display:flex;gap:6px;flex-wrap:wrap}
@@ -142,65 +145,85 @@ a{color:inherit}
 .ibtn{position:relative;width:36px;height:36px;flex:none;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--paper);font-size:16px;display:grid;place-items:center;padding:0;line-height:1}
 .ibtn:active{background:rgba(224,176,67,.2)}
 .ibtn .ndot{position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:#ff8a6a}
-.seats-top{flex:0 0 auto;display:grid;gap:5px;padding:6px 8px 2px}
-.seats-top.n3{grid-template-columns:repeat(2,minmax(0,1fr))}
-.seats-top.n4{grid-template-columns:repeat(3,minmax(0,1fr))}
-.seat{min-width:0;background:linear-gradient(180deg,rgba(58,24,17,.92),rgba(26,9,7,.94));border:1.5px solid var(--line2);border-radius:11px;padding:4px 5px 4px;display:flex;flex-direction:column;gap:2px;position:relative;transition:border-color .2s,box-shadow .2s}
+/* 4면 테이블 (참새작식: 상·좌·우·하) */
+.table-body{flex:1 1 auto;min-height:0;display:grid;gap:3px;padding:4px 5px 3px;
+  grid-template-columns:clamp(80px,22.5vw,132px) minmax(0,1fr) clamp(80px,22.5vw,132px);
+  grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"top top top" "left center right" "bottom bottom bottom";
+  overflow:hidden}
+.seat-slot{min-width:0;min-height:0;display:flex}
+.slot-top{grid-area:top;justify-content:center;align-items:stretch}
+.slot-left{grid-area:left;align-items:center;justify-content:center}
+.slot-right{grid-area:right;align-items:center;justify-content:center}
+.slot-top:empty,.slot-left:empty,.slot-right:empty{display:none}
+.seat{min-width:0;max-width:100%;background:linear-gradient(180deg,rgba(58,24,17,.92),rgba(26,9,7,.94));border:1.5px solid var(--line2);border-radius:11px;padding:4px 5px;display:flex;flex-direction:column;gap:3px;position:relative;transition:border-color .2s,box-shadow .2s}
 .seat.turn{border-color:var(--gold2);box-shadow:0 0 0 1px var(--gold2),0 0 14px rgba(255,200,80,.45)}
-.seat.turn::after{content:'차례';position:absolute;top:-8px;right:5px;background:var(--gold2);color:#2a0e0b;font-size:9px;font-weight:800;padding:2px 5px;border-radius:999px;line-height:1}
 .seat.lead{border-color:rgba(255,215,122,.75)}
-.seat-top{display:flex;align-items:center;gap:4px;min-width:0}
-.seat-nm{min-width:0;flex:1}
-.seat-nm b{display:block;font-family:var(--font-title);font-size:11.5px;font-weight:700;color:#fff3d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.18}
-.seat-sub{font-size:8.8px;color:#d7bd92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.22}
-.seat-bot{display:flex;align-items:center;gap:4px;min-width:0}
-.pips{display:inline-flex;gap:2px;flex:none;align-items:center}
-.pips i{width:8px;height:8px;border-radius:50%;border:1px solid rgba(224,176,67,.55);display:block;background:transparent;line-height:0}
-.pips i.on{border-color:rgba(0,0,0,.3);box-shadow:0 0 0 1px rgba(0,0,0,.3)}
-.seat-stat{font-size:8.8px;color:#e8d5b2;white-space:nowrap;margin-left:auto;overflow:hidden;text-overflow:ellipsis}
-.seat-stat.hot{color:#ffd77a;font-weight:700}
+.seat-head{display:flex;align-items:center;gap:3px;min-width:0}
+.seat-flag{flex:none;display:flex}
+.seat-nm{flex:1;min-width:0}
+.seat-nm b{display:block;font-family:var(--font-title);font-size:11px;font-weight:700;color:#fff3d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.seat-state{flex:none;font-size:8px;font-weight:700;color:#d7bd92;background:rgba(0,0,0,.32);border:1px solid var(--line2);border-radius:999px;padding:1px 4px;line-height:1.25;white-space:nowrap}
+.seat-state.hot{color:#2a0e0b;background:var(--gold2);border-color:var(--gold2)}
+.seat-meta{display:flex;align-items:center;justify-content:space-between;gap:3px;min-width:0;font-size:8.5px;color:#d7bd92;white-space:nowrap}
+.seat-meta-v{flex-direction:column;align-items:flex-start;gap:1px;justify-content:flex-start}
+.seat-tk{font-size:9.5px;color:#ffe2a8;font-weight:700;display:inline-flex;align-items:baseline;gap:2px;white-space:nowrap}
+.seat-tk b{font-family:var(--font-title);font-size:14px;line-height:1;color:#ffd77a;text-shadow:0 1px 0 #4a0f0a}
+.seat-piles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;justify-items:center;justify-content:center;min-width:0}
+.seat-piles:empty{display:none}
+.pile{position:relative;display:block;width:var(--pcw,32px);line-height:0}
+.pile .card{--cw:var(--pcw,32px);border-width:1px;border-radius:calc(var(--pcw,32px)*.13);box-shadow:0 1.5px 0 #a88f5f,0 3px 6px rgba(0,0,0,.4)}
+.pile .card .t{font-size:max(7px,calc(var(--pcw,32px)*.2));border-top-width:1px}
+.pile-n{position:absolute;right:-3px;bottom:-2px;min-width:14px;height:14px;padding:0 2px;border-radius:999px;background:#2a0e0b;border:1px solid var(--gold);color:#ffe2a8;font:700 8.5px/12px var(--font-body);text-align:center;line-height:12px;white-space:nowrap}
+.pile-empty{font-size:8px;color:#a98d63;text-align:center;line-height:1.3;padding:3px 0}
+.seat-v{width:100%;--pcw:clamp(30px,8.6vw,36px)}
+.seat-v .seat-meta{gap:2px}
+.seat-v .seat-meta .sm-hide{display:none}
+.seat-h{width:min(100%,340px);--pcw:clamp(32px,9vw,38px)}
+.seat-h .seat-mid{display:flex;align-items:center;gap:6px;min-width:0}
+.seat-h .seat-meta{flex:0 0 auto;flex-direction:column;align-items:flex-start;gap:1px;justify-content:flex-start}
+.seat-h .seat-piles{display:flex;flex:1;gap:3px;align-items:center;justify-content:flex-start;overflow:hidden}
 
-.arena{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 8px;overflow:hidden}
-.arena-watermark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.11;pointer-events:none;--sz:120px;width:120px;height:139px}
+.table-center{grid-area:center;min-width:0;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 2px;overflow:hidden}
+.arena-watermark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.1;pointer-events:none;--sz:96px;width:96px;height:111px}
 .arena-watermark .flag{filter:none}
-.evbar{display:flex;align-items:center;gap:7px;padding:3px 9px 3px 5px;border-radius:12px;background:rgba(0,0,0,.34);border:1px solid var(--line2);max-width:100%;--cw:40px;flex:none;position:relative;z-index:1}
+.evbar{display:flex;align-items:center;gap:5px;padding:2px 7px 2px 4px;border-radius:11px;background:rgba(0,0,0,.36);border:1px solid var(--line2);max-width:100%;width:100%;--cw:30px;flex:none;position:relative;z-index:1}
 .evbar .ev-mini{flex:none;display:flex;cursor:pointer}
-.evx{min-width:0}
-.ev-k{font-size:9px;color:#d9b46a;letter-spacing:.08em;line-height:1.15}
-.ev-name{font-family:var(--font-title);font-size:14.5px;color:#ffd77a;line-height:1.16;white-space:nowrap}
-.ev-rule{font-size:10px;color:#f0e2c4;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ev-deck{flex:none;display:flex;flex-direction:column;align-items:center;font-size:8px;color:#c9b38a;line-height:1.2;margin-left:2px}
-.ev-deck .stk{width:20px;height:27px;border-radius:4px;background:#8f1d15;border:1.2px solid var(--gold);box-shadow:2px 2px 0 #3d0c08;margin-bottom:1px}
-.ev-deck .stk.shuf{animation:shuf .3s 3}
-.ev-note{font-family:var(--font-body);font-size:9.5px;color:#ffb38a;line-height:1.2}
+.evbar .ev-deck{display:none}
+.evx{min-width:0;flex:1}
+.ev-k{font-size:8.5px;color:#d9b46a;letter-spacing:.06em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-name{font-family:var(--font-title);font-size:13px;color:#ffd77a;line-height:1.16;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-rule{font-size:9px;color:#f0e2c4;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.trick-row{display:grid;gap:5px;width:100%;align-items:end;justify-items:stretch;flex:none;--tcw:clamp(56px,20.5vw,84px);position:relative;z-index:1}
-.trick-row.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.trick-row.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.tslot{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;--cw:var(--tcw)}
-.tslot-head{display:flex;align-items:center;gap:3px;max-width:100%;min-width:0;font-size:9.5px;color:#e9d5ae;line-height:1}
+.trick-cross{width:100%;flex:1 1 auto;min-height:0;display:grid;gap:1px 3px;align-items:center;justify-items:center;position:relative;z-index:1;--tcw:clamp(48px,14vw,64px)}
+.trick-cross.n4{grid-template-areas:"t t t" "l c r" "b b b";grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:auto minmax(0,1fr) auto}
+.trick-cross.n3{grid-template-areas:"l c r" "b b b";grid-template-rows:minmax(0,1fr) auto;grid-template-columns:auto minmax(0,1fr) auto}
+.tslot{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;max-width:100%;--cw:var(--tcw)}
+.tslot.pos-top{grid-area:t}.tslot.pos-left{grid-area:l}.tslot.pos-right{grid-area:r}.tslot.pos-bottom{grid-area:b}
+.tslot-head{display:flex;align-items:center;gap:2px;max-width:100%;min-width:0;font-size:8.5px;color:#e9d5ae;line-height:1}
 .tslot-head b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .tslot-head .mini{flex:none;display:flex}
-.lead-tag{flex:none;background:var(--gold2);color:#2a0e0b;font-size:8px;font-weight:800;border-radius:999px;padding:1px 4px;line-height:1.15}
+.lead-tag{flex:none;background:var(--gold2);color:#2a0e0b;font-size:7.5px;font-weight:800;border-radius:999px;padding:1px 4px;line-height:1.15}
 .tslot-box{width:var(--tcw);max-width:100%;display:grid;place-items:center;position:relative;min-height:calc(var(--tcw)*1.4)}
-.tslot-ph{width:100%;aspect-ratio:5/7;border:2px dashed rgba(224,176,67,.28);border-radius:8px;display:grid;place-items:center;font-family:var(--font-title);font-size:10px;color:rgba(255,215,122,.7);text-align:center;line-height:1.2;padding:2px}
+.tslot-ph{width:100%;aspect-ratio:5/7;border:1.5px dashed rgba(224,176,67,.28);border-radius:7px;display:grid;place-items:center;font-family:var(--font-title);font-size:9px;color:rgba(255,215,122,.7);text-align:center;line-height:1.2;padding:2px}
 .tslot.now .tslot-ph{border-color:var(--gold2);box-shadow:0 0 12px rgba(255,215,122,.32);color:#ffd77a}
 .tslot .card{animation:cardIn .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes cardIn{from{transform:translateY(-14px) scale(.82) rotate(-5deg);opacity:.25}}
 .tslot.win .card{box-shadow:0 0 0 2.5px var(--gold2),0 0 16px rgba(255,200,80,.8)}
 .tslot.win .tslot-head b{color:#ffd77a}
 .tslot.dim .card{filter:grayscale(.65) brightness(.62)}
-.turnline{flex:none;min-height:20px;line-height:20px;font-family:var(--font-title);font-size:11.5px;color:#ffe2a8;text-align:center;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
-.turnline.me{color:#2a0e0b;background:linear-gradient(180deg,#ffe7a0,#e0b043);border-radius:999px;font-weight:700;box-shadow:0 0 10px rgba(255,200,80,.4)}
+.turnline{flex:none;min-height:20px;line-height:20px;font-family:var(--font-title);font-size:11px;color:#ffe2a8;text-align:center;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.turnline.me{color:#2a0e0b;background:linear-gradient(180deg,#ffe7a0,#e0b043);border-radius:999px;font-weight:700;box-shadow:0 0 10px rgba(255,200,80,.4);padding:0 10px}
 
-.me-panel{flex:0 0 auto;background:linear-gradient(180deg,rgba(44,17,12,.96),rgba(20,7,5,.98));border-top:1.5px solid var(--line);padding:3px 8px calc(4px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:2px;box-shadow:0 -6px 16px rgba(0,0,0,.45);position:relative;z-index:4}
-.me-head{display:flex;align-items:center;gap:5px;min-width:0;height:26px}
-.me-nm{font-family:var(--font-title);font-size:12.5px;font-weight:700;color:#fff1d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34%}
-.me-pips{display:flex;align-items:center;gap:4px;font-size:9.5px;color:#e8d5b2;white-space:nowrap}
-.jobchips{display:flex;gap:2px;flex:none}
-.jobchip{width:13px;height:13px;border-radius:3px;display:grid;place-items:center;font-size:8px;font-weight:800;font-family:var(--font-title);border:1px solid rgba(0,0,0,.35);line-height:1}
-.jobchip.empty{background:rgba(255,255,255,.04);border:1px dashed rgba(224,176,67,.4);color:transparent}
-.me-trk{margin-left:auto;font-size:9.5px;color:#d7bd92;white-space:nowrap}
+.me-panel{grid-area:bottom;background:linear-gradient(180deg,rgba(44,17,12,.96),rgba(20,7,5,.98));border-top:1.5px solid var(--line);padding:3px 8px calc(4px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:2px;box-shadow:0 -6px 16px rgba(0,0,0,.45);position:relative;z-index:4}
+.me-head{display:flex;align-items:center;gap:4px;min-width:0;min-height:28px}
+.me-nm{font-family:var(--font-title);font-size:12px;font-weight:700;color:#fff1d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:24%}
+.me-piles{display:flex;align-items:center;gap:2px;flex:1;min-width:0;overflow:hidden}
+.me-piles .pile{--pcw:23px}
+.me-piles .pile-n{min-width:12px;height:12px;font-size:7.5px;line-height:10px;right:-2px;bottom:-1px;padding:0 1px}
+.me-piles .pile-empty{text-align:left;padding:0;font-size:8px}
+.me-trk{margin-left:auto;font-size:9.5px;color:#ffe2a8;white-space:nowrap;font-weight:700;display:flex;align-items:baseline;gap:3px}
+.me-trk b{font-family:var(--font-title);font-size:13px;color:#ffd77a;line-height:1}
 .me-hand-wrap{position:relative}
 #hand{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:4px;padding:11px 2px 2px;--cw:var(--hcw,50px);--hcw:52px;min-height:calc(var(--hcw,52px)*1.4 + 13px);position:relative;transition:min-height .15s}
 #hand.pick{gap:3px;flex-wrap:nowrap;padding-top:12px}
@@ -273,9 +296,8 @@ a{color:inherit}
 .vol-slider input{flex:1;min-width:0;accent-color:#e0b043;height:26px;margin:0}
 .vol-slider b{width:38px;text-align:right;font-variant-numeric:tabular-nums;color:#ffd77a;font-size:11px}
 
-/* 국기 꾸미기 */
-#flagOv .sheet{max-width:440px}
-.flag-preview{display:grid;place-items:center;padding:10px 0 8px;background:radial-gradient(ellipse at 50% 40%,rgba(255,200,80,.12),transparent 70%);border-radius:12px;margin-bottom:8px}
+/* 국기 꾸미기 (접기/펼치기) */
+.flag-preview{display:grid;place-items:center;padding:8px 0 6px;background:radial-gradient(ellipse at 50% 40%,rgba(255,200,80,.12),transparent 70%);border-radius:12px;margin-bottom:6px}
 .field-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .field-row span{font-size:11.5px;color:#e9d5ae;flex:none;min-width:58px}
 .field-row input{flex:1;min-width:0;min-height:38px;border-radius:10px;border:1.5px solid #8c6a2c;background:rgba(10,4,3,.6);color:#fff3d9;padding:0 10px;font-size:14px;font-weight:700}
@@ -301,8 +323,8 @@ a{color:inherit}
 .size-seg button{border:0;background:transparent;color:#f0e2c4;font-size:10px;min-height:26px;padding:0 8px}
 .size-seg button.on{background:#e0b043;color:#2a0e0b;font-weight:700}
 .deco-tools .hint-s{font-size:9px;color:#bfa57b;line-height:1.3}
-#flagOv .sheet-foot{display:flex;gap:6px;margin-top:8px}
-#flagOv .sheet-foot .btn{flex:1;font-size:13.5px;min-height:40px}
+.flag-editor .sheet-foot{display:flex;gap:6px;margin-top:8px}
+.flag-editor .sheet-foot .btn{flex:1;font-size:13.5px;min-height:40px}
 
 /* 안내 */
 .gtabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
@@ -373,6 +395,19 @@ table.score .mini .flag{filter:none}
 .duel-btns button.sel{background:#ffe7a0;border-color:#8f1d15;box-shadow:0 0 0 2px #ffd77a}
 .duel-btns button:disabled{opacity:.4}
 
+/* 같은 직업 다시 이김: 맨 위 카드 선택 */
+#topOv .sheet{max-width:400px;text-align:center}
+.top-sub{font-size:11.5px;color:#ecd9b5;line-height:1.5;margin:0 0 6px}
+.top-cards{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px 0 8px;--cw:64px}
+.top-card-btn{position:relative;border:2px solid transparent;border-radius:12px;padding:3px;background:rgba(255,255,255,.04);display:flex;flex-direction:column;align-items:center;gap:3px;color:#e9d5ae;font-size:9px;line-height:1.2}
+.top-card-btn .card{cursor:pointer}
+.top-card-btn.sel{border-color:var(--gold2);background:rgba(224,176,67,.18);box-shadow:0 0 0 1px var(--gold2),0 0 14px rgba(255,200,80,.35)}
+.top-card-btn.picked{border-color:#7cf29a;background:rgba(60,180,90,.2)}
+.top-card-btn:disabled{opacity:.6}
+.top-card-btn .who{max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-msg{font-family:var(--font-title);font-size:12px;color:#ffe2a8;min-height:18px;line-height:1.4;margin-bottom:8px}
+.top-ok{width:100%;min-height:42px;font-size:14.5px}
+
 /* 결과 */
 #endOv .sheet{max-width:430px}
 .end-kicker{font-family:var(--font-title);font-size:11px;letter-spacing:.24em;color:#8f1d15;text-align:center}
@@ -420,9 +455,54 @@ table.score .mini .flag{filter:none}
       <div class="profile-info">
         <div class="pr-name" id="homeName">나의 나라</div>
         <div class="pr-sub">나의 나라 이름과 국기 문장</div>
-        <div class="home-actions">
-          <button class="mini-btn" id="homeFlagEdit" type="button">🏳️ 국기 꾸미기</button>
+      </div>
+      <button class="mini-btn flag-toggle" id="homeFlagEdit" type="button" aria-expanded="false" aria-controls="flagEditor">국기 꾸미기 ▼</button>
+    </div>
+
+    <div class="flag-editor" id="flagEditor" hidden>
+      <div class="flag-preview" id="flagPreview"></div>
+      <div class="field-row"><span>나라 이름</span><input id="flagName" type="text" maxlength="10" placeholder="예: 조선" autocomplete="off"></div>
+      <div class="fl-sec">
+        <span class="ttl">바탕색</span>
+        <div class="bg-row" id="bgRow"></div>
+      </div>
+      <div class="fl-sec">
+        <span class="ttl">바탕 문양</span>
+        <div class="pat-row" id="patRow"></div>
+      </div>
+      <div class="fl-sec">
+        <span class="ttl">주 문양 (가운데 크게)</span>
+        <div class="emoji-grid" id="mainGrid"></div>
+      </div>
+      <div class="deco-box" id="decoBox0">
+        <div class="deco-head"><span>겹칠 장식 1</span><button class="mini-btn" type="button" data-deco-toggle="0">없음</button></div>
+        <div class="emoji-grid" id="decoGrid0"></div>
+        <div class="deco-tools">
+          <div class="pad9" id="decoPad0"></div>
+          <div>
+            <div class="size-seg" id="decoSize0">
+              <button type="button" data-sz="0">작게</button><button type="button" data-sz="1">보통</button><button type="button" data-sz="2">크게</button>
+            </div>
+          </div>
+          <span class="hint-s">위치를 옮겨 주 문양과<br>겹치게 꾸밀 수 있어요</span>
         </div>
+      </div>
+      <div class="deco-box" id="decoBox1">
+        <div class="deco-head"><span>겹칠 장식 2</span><button class="mini-btn" type="button" data-deco-toggle="1">없음</button></div>
+        <div class="emoji-grid" id="decoGrid1"></div>
+        <div class="deco-tools">
+          <div class="pad9" id="decoPad1"></div>
+          <div>
+            <div class="size-seg" id="decoSize1">
+              <button type="button" data-sz="0">작게</button><button type="button" data-sz="1">보통</button><button type="button" data-sz="2">크게</button>
+            </div>
+          </div>
+          <span class="hint-s">겹치는 순서는 장식 2가<br>맨 위입니다</span>
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn ghost" id="flagRandom" type="button">🎲 무작위</button>
+        <button class="btn" id="flagApply" type="button">이 국기로 정한다</button>
       </div>
     </div>
 
@@ -501,91 +581,42 @@ table.score .mini .flag{filter:none}
     <button class="ibtn" id="btnVol" type="button" aria-label="소리 음량" title="음량">🔊</button>
   </div>
 
-  <div class="seats-top n4" id="seatsTop"></div>
-
-  <div class="arena" id="arena">
-    <div class="arena-watermark" id="arenaWatermark" aria-hidden="true"></div>
-    <div class="evbar" id="evbar">
-      <div class="ev-mini" id="evMini" role="button" tabindex="0" aria-label="이번 사건 카드"></div>
-      <div class="evx">
-        <div class="ev-k" id="evK">이번 사건</div>
-        <div class="ev-name" id="evName">사건 대기</div>
-        <div class="ev-rule" id="evRule">직업을 고르면 사건 카드가 뒤집힙니다</div>
+  <div class="table-body" id="tableBody">
+    <div class="seat-slot slot-top" id="seatTop"></div>
+    <div class="seat-slot slot-left" id="seatLeft"></div>
+    <div class="table-center" id="arena">
+      <div class="arena-watermark" id="arenaWatermark" aria-hidden="true"></div>
+      <div class="evbar" id="evbar">
+        <div class="ev-mini" id="evMini" role="button" tabindex="0" aria-label="이번 사건 카드"></div>
+        <div class="evx">
+          <div class="ev-k" id="evK">이번 사건</div>
+          <div class="ev-name" id="evName">사건 대기</div>
+          <div class="ev-rule" id="evRule">직업을 고르면 사건 카드가 뒤집힙니다</div>
+        </div>
+        <div class="ev-deck" id="evDeck"><div class="stk" id="evStk"></div>사건 더미</div>
       </div>
-      <div class="ev-deck" id="evDeck"><div class="stk" id="evStk"></div>사건 더미</div>
+      <div class="trick-cross n4" id="trickRow"></div>
+      <div class="turnline" id="turnLine"></div>
     </div>
-    <div class="trick-row n4" id="trickRow"></div>
-    <div class="turnline" id="turnLine"></div>
-  </div>
-
-  <div class="me-panel">
-    <div class="me-head">
-      <span id="meFlag"></span>
-      <span class="me-nm" id="meName">나</span>
-      <span class="me-pips"><span class="jobchips" id="meJobs"></span><span id="meWonCnt">0/4</span></span>
-      <span class="me-trk" id="meTrk"></span>
-    </div>
-    <div class="me-hand-wrap">
-      <div class="hand-note" id="handNote"></div>
-      <div id="hand"></div>
-    </div>
-    <div class="act-row">
-      <span id="hint"></span>
-      <button class="btn" id="actBtn" type="button">기다리는 중…</button>
-    </div>
+    <div class="seat-slot slot-right" id="seatRight"></div>
+    <section class="me-panel" id="mePanel">
+      <div class="me-head">
+        <span id="meFlag"></span>
+        <span class="me-nm" id="meName">나</span>
+        <span class="me-piles" id="mePiles"></span>
+        <span class="me-trk" id="meTrk"></span>
+      </div>
+      <div class="me-hand-wrap">
+        <div class="hand-note" id="handNote"></div>
+        <div id="hand"></div>
+      </div>
+      <div class="act-row">
+        <span id="hint"></span>
+        <button class="btn" id="actBtn" type="button">기다리는 중…</button>
+      </div>
+    </section>
   </div>
 </section>
-
-<!-- ══════════ 국기 꾸미기 ══════════ -->
-<div class="ov" id="flagOv" role="dialog" aria-modal="true" aria-label="나의 나라 국기 꾸미기">
-  <div class="sheet">
-    <div class="sheet-head"><b>나의 나라 국기</b><button class="xbtn" type="button" data-close="flagOv" aria-label="닫기">✕</button></div>
-    <div class="flag-preview" id="flagPreview"></div>
-    <div class="field-row"><span>나라 이름</span><input id="flagName" type="text" maxlength="10" placeholder="예: 조선" autocomplete="off"></div>
-    <div class="fl-sec">
-      <span class="ttl">바탕색</span>
-      <div class="bg-row" id="bgRow"></div>
-    </div>
-    <div class="fl-sec">
-      <span class="ttl">바탕 문양</span>
-      <div class="pat-row" id="patRow"></div>
-    </div>
-    <div class="fl-sec">
-      <span class="ttl">주 문양 (가운데 크게)</span>
-      <div class="emoji-grid" id="mainGrid"></div>
-    </div>
-    <div class="deco-box" id="decoBox0">
-      <div class="deco-head"><span>겹칠 장식 1</span><button class="mini-btn" type="button" data-deco-toggle="0">없음</button></div>
-      <div class="emoji-grid" id="decoGrid0"></div>
-      <div class="deco-tools">
-        <div class="pad9" id="decoPad0"></div>
-        <div>
-          <div class="size-seg" id="decoSize0">
-            <button type="button" data-sz="0">작게</button><button type="button" data-sz="1">보통</button><button type="button" data-sz="2">크게</button>
-          </div>
-        </div>
-        <span class="hint-s">위치를 옮겨 주 문양과<br>겹치게 꾸밀 수 있어요</span>
-      </div>
-    </div>
-    <div class="deco-box" id="decoBox1">
-      <div class="deco-head"><span>겹칠 장식 2</span><button class="mini-btn" type="button" data-deco-toggle="1">없음</button></div>
-      <div class="emoji-grid" id="decoGrid1"></div>
-      <div class="deco-tools">
-        <div class="pad9" id="decoPad1"></div>
-        <div>
-          <div class="size-seg" id="decoSize1">
-            <button type="button" data-sz="0">작게</button><button type="button" data-sz="1">보통</button><button type="button" data-sz="2">크게</button>
-          </div>
-        </div>
-        <span class="hint-s">겹치는 순서는 장식 2가<br>맨 위입니다</span>
-      </div>
-    </div>
-    <div class="sheet-foot">
-      <button class="btn ghost" id="flagRandom" type="button">🎲 무작위</button>
-      <button class="btn" id="flagApply" type="button">이 국기로 정한다</button>
-    </div>
-  </div>
-</div>
 
 <!-- ══════════ 안내(서열·사건·점수표·규칙) ══════════ -->
 <div class="ov" id="guideOv" role="dialog" aria-modal="true" aria-label="하극상 안내">
@@ -625,6 +656,17 @@ table.score .mini .flag{filter:none}
     </div>
     <div class="duel-msg" id="duelMsg"></div>
     <div class="duel-btns" id="duelBtns"></div>
+  </div>
+</div>
+
+<!-- ══════════ 같은 직업으로 다시 이김: 맨 위에 열어 둘 카드 선택 ══════════ -->
+<div class="ov" id="topOv" role="dialog" aria-modal="true" aria-label="맨 위에 열어 둘 카드 선택">
+  <div class="sheet">
+    <div class="sheet-head"><b id="topTitle">맨 위에 열어 둘 카드</b></div>
+    <p class="top-sub" id="topSub"></p>
+    <div class="top-cards" id="topCards"></div>
+    <div class="top-msg" id="topMsg"></div>
+    <button class="btn gold top-ok" id="topOk" type="button">이 카드를 맨 위에 둔다</button>
   </div>
 </div>
 
@@ -1171,7 +1213,7 @@ function createEngine(specs, opts) {
     round: 0, trick: 0, ev: 0, evLog: [], tokOn: !!opts.tokOn, tok: [0, 2, 2, 2, 2, 2, 2, 2],
     phase: 'wait', turn: -1, lead: 0, start: rnd(players.length), need: 0,
     trickCards: [], lastTrick: null, history: [], over: null,
-    flash: null, cut: null, reveal: null, duel: null,
+    flash: null, cut: null, reveal: null, duel: null, topPick: null,
     startedAt: Date.now()
   };
   CUR_EV = 0;
@@ -1213,6 +1255,22 @@ function aiOne(p, trick) {
   }
   return dump();
 }
+/* 같은 직업으로 다시 이겼을 때 더미 맨 위에 열어 둘 카드 1장을 고른다.
+   이긴 직업 카드를 우선하고, 그중 자기 카드(이번에 낸 승리 카드)를 우선한다. */
+function aiTopFromCards(cards, wr, wpid) {
+  cards = cards || [];
+  if (!cards.length) return 0;
+  let best = 0, bs = -1e9;
+  for (let i = 0; i < cards.length; i++) {
+    const c = cards[i];
+    let sc = Math.random() * 0.4;
+    if (c.r === wr) sc += 4;
+    if (c.p === wpid) sc += 2;
+    if (c.r === wr && c.p === wpid) sc += 1;
+    if (sc > bs) { bs = sc; best = i; }
+  }
+  return best;
+}
 
 function askHuman(p, kind, opts) {
   const pid = G.players[p].pid;
@@ -1234,6 +1292,7 @@ function askHuman(p, kind, opts) {
       if (!P) { finish(null); return; }
       if (kind === 'pick') auto = aiJobs(P, Math.min(entry.opts.need || 1, P.res.size));
       else if (kind === 'duel') auto = SUITS[rnd(3)];
+      else if (kind === 'top') auto = aiTopFromCards(entry.opts.cards || [], entry.opts.job || 0, p);
       else { auto = aiOne(p, G.trickCards || []) || P.hand[0]; }
       finish(auto);
     }, 70000);
@@ -1261,6 +1320,12 @@ function validateDecision(pid, kind, val) {
     if (!['R', 'S', 'P'].includes(val)) return { ok: false };
     return { ok: true, val };
   }
+  if (kind === 'top') {
+    const n = (d.opts.cards || []).length;
+    const idx = Number(val);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= n) return { ok: false };
+    return { ok: true, val: idx };
+  }
   return { ok: false };
 }
 function submitDecision(pid, kind, val) {
@@ -1282,7 +1347,7 @@ function giveJobs(P, idx, jobs) {
 
 async function charge(n, id) {
   if (!G || G.gid !== id) return false;
-  G.need = n; G.phase = 'pick'; G.turn = -1; G.trickCards = []; G.flash = null;
+  G.need = n; G.phase = 'pick'; G.turn = -1; G.trickCards = []; G.flash = null; G.topPick = null;
   G.players.forEach(P => {
     if (P.dummy) return;
     P.picked = false; P.pickChoice = null; P.pickNeed = Math.min(n, P.res.size);
@@ -1423,7 +1488,7 @@ async function resolveTrick(trick, id) {
     sDrum(50, 0.7);
   } else {
     const isNew = !W.won.has(wr);
-    setFlash('gain', `${jo(W.name, '이', '가')} 가져간다`, `${R[wr].name}` + (isNew ? ` — 새 직업 승리 ${W.won.size + 1}/4` : ' — 이미 이긴 직업이라 더미 밑으로'), w.p);
+    setFlash('gain', `${jo(W.name, '이', '가')} 가져간다`, `${R[wr].name}` + (isNew ? ` — 새 직업 승리 ${W.won.size + 1}/4` : ' — 이미 이긴 직업, 맨 위에 열어 둘 카드를 고른다'), w.p);
     sChime();
   }
   await sleep(1000);
@@ -1435,7 +1500,7 @@ async function runGameLoop(id) {
   while (G && G.gid === id && !G.over) {
     G.round++; G.trick = 0; G.turn = -1; G.lead = G.start; G.start = (G.start + 1) % G.n;
     G.players.forEach(P => P.tk = 0);
-    G.phase = 'wait'; G.trickCards = []; G.flash = null; G.cut = null; G.duel = null; emit();
+    G.phase = 'wait'; G.trickCards = []; G.flash = null; G.cut = null; G.duel = null; G.topPick = null; emit();
     if (G.round > 1) { if (!(await charge(1, id))) return; }
     if (!G || G.gid !== id) return;
     if (!G.players.some(P => !P.dummy && P.hand.length)) return endByCards();
@@ -1484,10 +1549,29 @@ async function runGameLoop(id) {
       if (W.dummy) { W.gone = (W.gone || 0) + trick.length; }
       else {
         const first = !W.won.has(w.c.r);
+        let topC = { r: w.c.r, s: w.c.s };
+        if (!first) {
+          /* 같은 직업으로 다시 이기면 트릭 카드 중 맨 위에 열어 둘 1장을 고른다 */
+          const tpCards = trick.map(e => ({ p: e.p, r: e.c.r, s: e.c.s, id: e.c.id }));
+          G.phase = 'top'; G.turn = -1; G.flash = null;
+          G.topPick = { winner: w.p, job: w.c.r, cards: tpCards, pick: null };
+          emit();
+          let idx;
+          if (W.ai) { await sleep(650 + rnd(300)); idx = aiTopFromCards(tpCards, w.c.r, w.p); }
+          else idx = await askHuman(w.p, 'top', { cards: tpCards, job: w.c.r });
+          if (!G || G.gid !== id) return;
+          idx = Number(idx);
+          if (!Number.isInteger(idx) || idx < 0 || idx >= tpCards.length) idx = aiTopFromCards(tpCards, w.c.r, w.p);
+          topC = { r: tpCards[idx].r, s: tpCards[idx].s };
+          G.topPick.pick = idx; emit();
+          await sleep(700);
+          if (!G || G.gid !== id) return;
+          G.topPick = null; G.phase = 'resolve'; emit();
+        }
         W.tro.push({ c: { r: w.c.r, s: w.c.s }, under: trick.length - 1, first });
         W.piles = W.piles || {}; W.order = W.order || [];
-        if (W.piles[w.c.r]) W.piles[w.c.r].n += trick.length;
-        else { W.piles[w.c.r] = { c: { r: w.c.r, s: w.c.s }, n: trick.length }; W.order.push(w.c.r); }
+        if (W.piles[w.c.r]) { W.piles[w.c.r].n += trick.length; W.piles[w.c.r].c = topC; }
+        else { W.piles[w.c.r] = { c: topC, n: trick.length }; W.order.push(w.c.r); }
         W.won.add(w.c.r);
       }
       G.trickCards = []; G.flash = null; emit();
@@ -1550,7 +1634,7 @@ function gameOver(w, byCards) {
       cards: totalCards(o.P)
     }))
   };
-  G.phase = 'over'; G.turn = -1; G.trickCards = []; G.duel = null; G.flash = null; G.cut = null; G.reveal = null;
+  G.phase = 'over'; G.turn = -1; G.trickCards = []; G.duel = null; G.flash = null; G.cut = null; G.reveal = null; G.topPick = null;
   emit(); sGong();
 }
 
@@ -1564,12 +1648,13 @@ function buildPublic() {
       i, pid: P.pid, name: P.name, flag: P.dummy ? null : P.flag, dummy: !!P.dummy, ai: !!P.ai, host: !!P.host,
       handCount: P.hand.length, tk: P.tk || 0, gone: P.gone || 0,
       won: P.dummy ? [] : [...P.won].sort((a, b) => a - b),
-      piles: P.dummy ? [] : (P.order || []).map(r => ({ r, n: P.piles[r].n, s: P.piles[r].c.s })),
+      piles: P.dummy ? [] : (P.order || []).map(r => ({ r, n: P.piles[r].n, s: P.piles[r].c.s, tr: P.piles[r].c.r, ts: P.piles[r].c.s })),
       picked: !!P.picked
     })),
     trickCards: G.trickCards.map(e => ({ p: e.p, c: { id: e.c.id, r: e.c.r, s: e.c.s } })),
     lastTrick: G.lastTrick, history: G.history,
     flash: G.flash, cut: G.cut, reveal: G.reveal,
+    topPick: G.topPick ? { winner: G.topPick.winner, job: G.topPick.job, cards: G.topPick.cards, pick: G.topPick.pick } : null,
     duel: G.duel ? {
       id: G.duel.id, a: G.duel.a, b: G.duel.b, r: G.duel.r, s: G.duel.s, sub: G.duel.sub,
       roundNo: G.duel.roundNo, submitted: G.duel.submitted || {}, show: G.duel.show, result: G.duel.result
@@ -2208,7 +2293,8 @@ const V = {
   inGame: false, online: false, lastSetup: null,
   sel: [], sentKind: null, sentAt: 0, duelSel: null, duelKey: '',
   lastRevealId: 0, lastCutId: 0, lastFlashId: 0,
-  guideTab: 'rank', endShownKey: '', edit: null,
+  guideTab: 'rank', endShownKey: '', edit: null, flagOpen: false,
+  topSel: null, topKey: '',
   autoJoinTried: false, _rvT: 0, _cutT: 0, _bnT: 0, _toastT: 0
 };
 
@@ -2227,7 +2313,7 @@ function showScreen(name) {
   V.screen = name;
   $('#home').classList.toggle('on', name === 'home');
   $('#game').classList.toggle('on', name === 'game');
-  if (name !== 'game') { clearTimeout(V._rvT); clearTimeout(V._cutT); $('#revealOv').classList.remove('on'); $('#cutOv').classList.remove('on'); $('#banner').classList.remove('on'); }
+  if (name !== 'game') { clearTimeout(V._rvT); clearTimeout(V._cutT); $('#revealOv').classList.remove('on'); $('#cutOv').classList.remove('on'); $('#topOv').classList.remove('on'); $('#banner').classList.remove('on'); }
 }
 function baseUrl() { return location.href.split('?')[0].split('#')[0]; }
 
@@ -2316,14 +2402,23 @@ function renderLobby() {
   }
 }
 
-/* ── 국기 꾸미기 ───────────────────────────── */
-function openFlagEditor() {
-  V.edit = { name: PROFILE.name, flag: normalizeFlag(PROFILE.flag) };
-  $('#flagName').value = V.edit.name;
-  renderFlagEditor();
-  $('#flagOv').classList.add('on');
-  SND.ensure();
+/* ── 국기 꾸미기 (기본 접힘 · 버튼으로 접기/펼치기) ── */
+function setFlagEditor(open) {
+  V.flagOpen = !!open;
+  const box = $('#flagEditor'), btn = $('#homeFlagEdit');
+  if (V.flagOpen) {
+    V.edit = { name: PROFILE.name, flag: normalizeFlag(PROFILE.flag) };
+    $('#flagName').value = V.edit.name;
+    renderFlagEditor();
+    SND.ensure();
+  }
+  box.hidden = !V.flagOpen;
+  btn.textContent = V.flagOpen ? '국기 꾸미기 ▲' : '국기 꾸미기 ▼';
+  btn.setAttribute('aria-expanded', V.flagOpen ? 'true' : 'false');
+  btn.classList.toggle('open', V.flagOpen);
 }
+function toggleFlagEditor() { setFlagEditor(!V.flagOpen); sTick(); }
+function openFlagEditor() { setFlagEditor(true); }
 function renderFlagEditor() {
   if (!V.edit) return;
   const f = V.edit.flag;
@@ -2356,7 +2451,7 @@ function bindFlagEditor() {
     V.edit.name = e.target.value.slice(0, 10);
     renderFlagEditor();
   });
-  $('#flagOv').addEventListener('click', e => {
+  $('#flagEditor').addEventListener('click', e => {
     if (!V.edit) return;
     const t = e.target.closest('button, [data-main], [data-deco], [data-pad], [data-bg], [data-pat]');
     if (!t) return;
@@ -2399,7 +2494,7 @@ function bindFlagEditor() {
     saveProfile();
     renderHome();
     if (Net.active && Net.lobby) Net.updateMyProfile(PROFILE);
-    $('#flagOv').classList.remove('on');
+    setFlagEditor(false);
     toast('국기를 정했습니다 · ' + PROFILE.name);
     sChime();
   });
@@ -2444,7 +2539,7 @@ function isLocalHost() { return !V.online || (Net.active && Net.role === 'host')
 
 function startGameWithSpecs(specs, opts) {
   pending.clear();
-  V.sel = []; V.sentKind = null; V.duelSel = null; V.duelKey = '';
+  V.sel = []; V.sentKind = null; V.duelSel = null; V.duelKey = ''; V.topSel = null; V.topKey = '';
   V.endShownKey = ''; V.lastRevealId = 0; V.lastCutId = 0; V.lastFlashId = 0;
   V.online = !!opts.online;
   G = createEngine(specs, opts);
@@ -2521,6 +2616,7 @@ function onNetGuestAct(pid, a, p) {
   if (a === 'pick' && p && Array.isArray(p.jobs)) submitDecision(pid, 'pick', p.jobs.map(Number));
   else if (a === 'play' && p && typeof p.id === 'string') submitDecision(pid, 'play', p.id);
   else if (a === 'duel' && p && p.h) submitDecision(pid, 'duel', p.h);
+  else if (a === 'top' && p && p.idx !== undefined) submitDecision(pid, 'top', Number(p.idx));
 }
 function autoResolveForPid(pid) {
   if (!G) return;
@@ -2529,6 +2625,7 @@ function autoResolveForPid(pid) {
   let val;
   if (d.kind === 'pick') val = aiJobs(P, Math.min((d.opts && d.opts.need) || 1, P.res.size));
   else if (d.kind === 'duel') val = SUITS[rnd(3)];
+  else if (d.kind === 'top') val = aiTopFromCards((d.opts && d.opts.cards) || [], (d.opts && d.opts.job) || 0, d.p);
   else val = aiOne(d.p, G.trickCards || []) || P.hand[0];
   if (submitDecision(pid, d.kind, val)) toast(`${P.name} 연결이 끊겨 대신 진행합니다`, 2400);
 }
@@ -2554,6 +2651,18 @@ function pipsHTML(won) {
   }
   return h + '</span>';
 }
+/* 좌석에 보여 주는 '내가 딴 더미의 맨 위 카드' — 실제 카드 앞면(직업·무늬)과 더미 장수 */
+function pilesHTML(P) {
+  const pls = (P && P.piles) || [];
+  if (!pls.length) return '<div class="pile-empty">아직 없음</div>';
+  return pls.map(pl => {
+    const topR = pl.tr != null ? pl.tr : pl.r;
+    const topS = pl.ts !== undefined ? pl.ts : (pl.s !== undefined ? pl.s : null);
+    const nm = `${R[topR].name}${topS ? '·' + SU[topS].name : ''}`;
+    return `<span class="pile" data-job="${pl.r}" data-top="${topR}${topS || ''}" title="${R[pl.r].name} 더미 ${pl.n}장 · 맨 위 ${nm}">` +
+      cardHTML({ r: topR, s: topS }, 'noev', 0) + `<i class="pile-n">${pl.n}</i></span>`;
+  }).join('');
+}
 function childSlotState(P, p, ph, tr) {
   if (P.dummy) return tr.has(p) ? '냈음' : '대기';
   if (ph === 'pick') return P.picked ? '고름' : '고르는 중';
@@ -2577,29 +2686,53 @@ function renderGame() {
   else if (ph === 'event') sub = '사건 공개';
   else if (ph === 'play') sub = `트릭 ${PUB.trick}/3`;
   else if (ph === 'duel') sub = '칼·붓·엽전 승부';
+  else if (ph === 'top') sub = '맨 위 카드 선택';
   else if (ph === 'resolve') sub = `트릭 ${PUB.trick}/3`;
   else if (ph === 'over') sub = '판 끝';
   else sub = '…';
   $('#gmeta').textContent = (PUB.round ? `${PUB.round}라운드` : '준비') + ' · ' + sub;
 
-  /* 상대 좌석 (표시 순서: 내 다음부터 시계 방향) */
+  /* 4면 좌석: 아래=나, 왼쪽=다음 차례, 위=맞은편, 오른쪽=마지막 */
   const tr = new Map((PUB.trickCards || []).map(e => [e.p, e.c]));
-  const opps = [];
-  for (let k = 1; k < n; k++) opps.push((myIdx + k) % n);
-  const st = $('#seatsTop');
-  st.className = 'seats-top ' + (opps.length >= 3 ? 'n4' : 'n3');
-  st.innerHTML = opps.map(p => {
+  const leadPhase = (ph === 'play' || ph === 'resolve' || ph === 'duel' || ph === 'top');
+  const seatHTMLFor = (p, pos) => {
     const P = PUB.players[p];
     const state = childSlotState(P, p, ph, tr);
     const turn = PUB.turn === p;
-    const lead = PUB.lead === p && (ph === 'play' || ph === 'resolve' || ph === 'duel');
-    return `<div class="seat ${turn ? 'turn' : ''} ${lead ? 'lead' : ''} ${P.dummy ? 'dummy' : ''}" data-p="${p}">
-      <div class="seat-top">${flagOrDummyHTML(P, 26)}<div class="seat-nm"><b title="${esc(P.name)}">${esc(P.name)}</b>
-        <div class="seat-sub">${P.dummy ? '더미 덱 · 남은 카드 ' + P.handCount + '장' : '직업 ' + P.won.length + '/4 · 트릭 ' + P.tk}</div></div></div>
-      <div class="seat-bot">${P.dummy ? '<span class="seat-sub">가로챈 카드 ' + P.gone + '장</span>' : pipsHTML(P.won)}
-        <span class="seat-stat ${(turn || tr.has(p)) ? 'hot' : ''}">${P.dummy ? state : '패 ' + P.handCount + ' · ' + state}</span></div>
+    const lead = PUB.lead === p && leadPhase;
+    const hot = turn || (ph === 'play' && tr.has(p));
+    const flagSz = pos === 'top' ? 24 : 20;
+    const piles = P.dummy ? '' : pilesHTML(P);
+    const cls = `seat ${pos === 'top' ? 'seat-h' : 'seat-v'} ${turn ? 'turn' : ''} ${lead ? 'lead' : ''} ${P.dummy ? 'dummy' : ''}`;
+    if (pos === 'top') {
+      return `<div class="${cls}" data-p="${p}">
+        <div class="seat-head">${flagOrDummyHTML(P, flagSz)}<span class="seat-nm"><b title="${esc(P.name)}">${esc(P.name)}</b></span><span class="seat-state ${hot ? 'hot' : ''}">${state}</span></div>
+        <div class="seat-mid"><div class="seat-meta">
+          <span class="seat-tk">트릭 <b>${P.tk || 0}</b></span>
+          <span>${P.dummy ? '남은 카드 ' + P.handCount + '장' : '직업 ' + P.won.length + '/4 · 패 ' + P.handCount}</span>
+          ${P.dummy ? `<span>가로챈 카드 ${P.gone || 0}장</span>` : ''}
+        </div><div class="seat-piles">${piles}</div></div>
+      </div>`;
+    }
+    return `<div class="${cls}" data-p="${p}">
+      <div class="seat-head">${flagOrDummyHTML(P, flagSz)}<span class="seat-nm"><b title="${esc(P.name)}">${esc(P.name)}</b></span></div>
+      <div class="seat-meta seat-meta-v">
+        <span class="seat-tk">트릭 <b>${P.tk || 0}</b></span>
+        <span>${P.dummy ? '남은 카드 ' + P.handCount + '장' : '직업 ' + P.won.length + '/4 · 패 ' + P.handCount}</span>
+        ${P.dummy ? `<span>가로챈 ${P.gone || 0}장</span>` : ''}
+        <span class="seat-state ${hot ? 'hot' : ''}" style="margin-top:1px">${state}</span>
+      </div>
+      <div class="seat-piles">${piles}</div>
     </div>`;
-  }).join('');
+  };
+  const seatSlots = { top: $('#seatTop'), left: $('#seatLeft'), right: $('#seatRight') };
+  Object.keys(seatSlots).forEach(k => { seatSlots[k].innerHTML = ''; });
+  for (let k = 1; k < n; k++) {
+    const p = (myIdx + k) % n;
+    const rel = (p - myIdx + n) % n;
+    const pos = rel === 1 ? 'left' : (rel === 2 && n >= 4 ? 'top' : 'right');
+    seatSlots[pos].innerHTML = seatHTMLFor(p, pos);
+  }
 
   /* 이번 사건 바 */
   if (PUB.ev) {
@@ -2616,12 +2749,13 @@ function renderGame() {
   $('#evStk').classList.toggle('shuf', ph === 'event');
   $('#arenaWatermark').innerHTML = me && me.flag ? flagHTML(me.flag, 120) : '';
 
-  /* 아레나 트릭 슬롯 */
+  /* 중앙 트릭 슬롯 — 4면 테이블의 각 방향에 낸 카드를 놓는다 */
   const row = $('#trickRow');
-  row.className = 'trick-row n' + n;
-  const order = [];
-  for (let k = 0; k < n; k++) order.push((PUB.lead + k) % n);
-  row.innerHTML = order.map((p, idx) => {
+  row.className = 'trick-cross ' + (n >= 4 ? 'n4' : 'n3');
+  const relOrder = n >= 4 ? [myIdx, (myIdx + 1) % n, (myIdx + 2) % n, (myIdx + 3) % n] : [myIdx, (myIdx + 1) % n, (myIdx + 2) % n];
+  row.innerHTML = relOrder.map(p => {
+    const rel = (p - myIdx + n) % n;
+    const pos = rel === 0 ? 'bottom' : rel === 1 ? 'left' : (rel === 2 && n >= 4 ? 'top' : 'right');
     const P = PUB.players[p];
     const played = tr.get(p);
     const isTurn = ph === 'play' && PUB.turn === p;
@@ -2631,9 +2765,11 @@ function renderGame() {
       box = `<div class="tslot-ph">${isTurn ? '차례' : (ph === 'pick' || ph === 'event' ? '···' : '대기')}</div>`;
       if (isTurn) cls = 'now';
     }
-    const showLead = idx === 0 && (ph === 'play' || ph === 'resolve' || ph === 'duel');
-    return `<div class="tslot ${cls}" data-p="${p}">
-      <div class="tslot-head"><span class="mini">${flagOrDummyHTML(P, 14)}</span>${showLead ? '<span class="lead-tag">선</span>' : ''}<b>${esc(p === myIdx ? '나' : P.name)}</b></div>
+    const showLead = PUB.lead === p && leadPhase;
+    const isWin = ph === 'top' && PUB.topPick && PUB.topPick.winner === p;
+    if (isWin) cls += ' win';
+    return `<div class="tslot pos-${pos} ${cls}" data-p="${p}">
+      <div class="tslot-head"><span class="mini">${flagOrDummyHTML(P, 13)}</span>${showLead ? '<span class="lead-tag">선</span>' : ''}<b>${esc(p === myIdx ? '나' : P.name)}</b></div>
       <div class="tslot-box">${box}</div>
     </div>`;
   }).join('');
@@ -2649,25 +2785,19 @@ function renderGame() {
   } else if (ph === 'pick') line = me && me.picked ? '직업 선택 완료 — 다른 나라를 기다리는 중…' : '들고 나갈 직업을 고르세요';
   else if (ph === 'event') line = '사건 카드를 뒤집는 중…';
   else if (ph === 'duel') line = '칼·붓·엽전 승부!';
+  else if (ph === 'top') line = (PUB.topPick && PUB.topPick.winner === myIdx) ? '맨 위에 열어 둘 카드 1장을 고르세요' : `${PUB.topPick && PUB.players[PUB.topPick.winner] ? PUB.players[PUB.topPick.winner].name : '상대'} 맨 위 카드를 고르는 중…`;
   else if (ph === 'resolve') line = '트릭을 가져가는 중…';
   else if (ph === 'over') line = '판이 끝났습니다';
   else line = '준비 중…';
   tl.textContent = line;
 
-  /* 내 패널 */
+  /* 내 패널 — 내가 딴 더미의 맨 위 카드도 그대로 보여 준다 */
   if (me) {
-    const wj = me.won || [];
     $('#meFlag').innerHTML = flagOrDummyHTML(me, 24);
     $('#meName').textContent = me.name + (V.online && me.host ? ' · 방장' : '');
-    let chips = '<span class="jobchips">';
-    for (let k = 0; k < 4; k++) {
-      if (wj[k]) { const c = JC[wj[k]]; chips += `<span class="jobchip" style="background:${c[0]};color:${c[1]}" title="${R[wj[k]].name}">${wj[k]}</span>`; }
-      else chips += '<span class="jobchip empty">·</span>';
-    }
-    chips += '</span>';
-    $('#meJobs').innerHTML = chips;
-    $('#meWonCnt').textContent = `직업 ${wj.length}/4`;
-    $('#meTrk').textContent = `트릭 ${me.tk} · 패 ${me.handCount}장` + ((PUB.lead === myIdx && (ph === 'play' || ph === 'resolve' || ph === 'duel')) ? ' · 선' : '');
+    $('#mePiles').innerHTML = (me.piles && me.piles.length) ? pilesHTML(me) : '<span class="pile-empty">아직 없음</span>';
+    $('#meTrk').innerHTML = `트릭 <b>${me.tk || 0}</b> · 패 ${me.handCount}장` +
+      ((PUB.lead === myIdx && leadPhase) ? ' <span class="lead-tag">선</span>' : '');
   }
 
   /* 손패 */
@@ -2732,6 +2862,7 @@ function renderGame() {
       else if (ph === 'play') note = '상대 차례를 기다리는 중…';
       else if (ph === 'duel') note = '칼·붓·엽전 승부 중…';
       else if (ph === 'resolve') note = '트릭을 가져가는 중…';
+      else if (ph === 'top') note = (PUB.topPick && PUB.topPick.winner === myIdx) ? '맨 위에 열어 둘 카드를 고르세요' : '맨 위 카드를 고르는 중…';
       else if (ph === 'event') note = '사건 공개 중…';
       else if (ph === 'over') note = '판이 끝났습니다';
       else note = '';
@@ -2764,6 +2895,7 @@ function renderGame() {
     }
   } else if (ph === 'event') { hint = '사건 카드를 뒤집는 중…'; label = '사건 공개'; }
   else if (ph === 'duel') { hint = '칼·붓·엽전 승부 중…'; label = '승부 중'; }
+  else if (ph === 'top') { hint = (PUB.topPick && PUB.topPick.winner === myIdx) ? '맨 위에 열어 둘 카드 1장을 고르세요' : '맨 위에 열어 둘 카드를 고르는 중…'; label = '맨 위 카드 선택'; }
   else if (ph === 'resolve') { hint = '트릭을 가져가는 중…'; label = '트릭 정리'; }
   else if (ph === 'over') { hint = '판이 끝났습니다'; label = '결과 보기'; enabled = true; }
   else { hint = '기다리는 중…'; label = '기다리는 중'; }
@@ -2774,7 +2906,7 @@ function renderGame() {
   actBtn.classList.toggle('hidden', !label);
 
   /* 연출 동기화 */
-  syncReveal(); syncCut(); syncFlash(); renderDuel(); renderEnd(false);
+  syncReveal(); syncCut(); syncFlash(); renderDuel(); renderTopPick(); renderEnd(false);
 }
 
 function layoutHand(count, pickMode) {
@@ -2885,6 +3017,67 @@ function renderDuel() {
     `<button type="button" data-h="${k}" class="${V.duelSel === k ? 'sel' : ''}" ${canChoose ? '' : 'disabled'}>${glyph(k, 'g')}${SU[k].name}<small>${jo(SU[BEAT[k]].name, '을', '를')} ${SU[k].vb}</small></button>`).join('');
 }
 
+/* ── 같은 직업으로 다시 이김: 맨 위에 열어 둘 카드 선택 ── */
+function renderTopPick() {
+  const tp = PUB && PUB.topPick;
+  const ov = $('#topOv');
+  if (!tp) { ov.classList.remove('on'); V.topKey = ''; V.topSel = null; return; }
+  ov.classList.add('on');
+  const W = PUB.players[tp.winner] || {};
+  const mine = tp.winner === MYIDX;
+  const key = PUB.gid + ':' + PUB.round + ':' + PUB.trick + ':' + tp.winner + ':' + tp.job;
+  if (V.topKey !== key) {
+    V.topKey = key; V.topSel = null;
+    if (V.sentKind === 'top') V.sentKind = null;
+  }
+  const picked = tp.pick != null ? tp.pick : null;
+  const locked = picked != null || (mine && V.sentKind === 'top');
+  $('#topTitle').textContent = `${R[tp.job].name} — 같은 직업으로 또 이겼다!`;
+  $('#topSub').textContent = mine
+    ? '트릭 카드 중 이 직업 더미 맨 위에 열어 둘 카드 1장을 고르세요. 나머지 카드는 그 더미 밑으로 들어갑니다.'
+    : `${jo(W.name || '상대', '이', '가')} 맨 위에 열어 둘 카드를 고르는 중…`;
+  $('#topCards').innerHTML = (tp.cards || []).map((c, i) => {
+    const P = PUB.players[c.p] || {};
+    let cls = 'top-card-btn';
+    if (picked === i) cls += ' picked';
+    else if (mine && picked == null && V.topSel === i) cls += ' sel';
+    return `<button type="button" class="${cls}" data-topidx="${i}" ${(!mine || locked) ? 'disabled' : ''}>` +
+      cardHTML({ r: c.r, s: c.s, id: c.id }, 'noev', 0) +
+      `<span class="who">${esc(c.p === MYIDX ? '나' : (P.name || ''))}</span></button>`;
+  }).join('');
+  const msg = $('#topMsg');
+  if (picked != null) {
+    const pc = tp.cards[picked];
+    msg.textContent = `${W.name || '상대'} — ${R[pc.r].name} ${pc.s ? SU[pc.s].name : ''} 카드를 맨 위에 펼쳤다!`;
+  } else if (mine && V.sentKind === 'top') msg.textContent = '고른 카드를 보내는 중…';
+  else if (mine) msg.textContent = V.topSel != null ? `${R[tp.cards[V.topSel].r].name} ${SU[tp.cards[V.topSel].s].name} 카드를 맨 위에 둔다` : '카드 1장을 눌러 고르세요';
+  else msg.textContent = `${W.name || '상대'} 차례를 기다리는 중…`;
+  const ok = $('#topOk');
+  const canOk = mine && picked == null && V.topSel != null && V.sentKind !== 'top';
+  ok.disabled = !canOk;
+  ok.classList.toggle('hidden', !mine || picked != null);
+  ok.textContent = V.sentKind === 'top' ? '보내는 중…' : '이 카드를 맨 위에 둔다';
+}
+function chooseTopIndex(i) {
+  const tp = PUB && PUB.topPick;
+  if (!tp || tp.winner !== MYIDX || tp.pick != null || V.sentKind === 'top') return;
+  if (!(i >= 0 && i < (tp.cards || []).length)) return;
+  V.topSel = i; sTick(); renderTopPick();
+}
+function submitTop() {
+  const tp = PUB && PUB.topPick;
+  if (!tp || tp.winner !== MYIDX || tp.pick != null || V.sentKind === 'top' || V.topSel == null) return;
+  const idx = V.topSel;
+  if (isLocalHost()) {
+    if (!submitDecision(myPid(), 'top', idx)) { V.topSel = null; renderGame(); }
+  } else {
+    V.sentKind = 'top'; V.sentAt = Date.now();
+    Net.sendAction('top', { idx });
+    scheduleSentTimeout();
+    renderTopPick();
+  }
+}
+
 function renderEnd(force) {
   const o = PUB && PUB.over;
   const ov = $('#endOv');
@@ -2992,7 +3185,7 @@ function renderGuide() {
       '<li><b>한 라운드 = 사건 1번 + 트릭 3번.</b> 라운드가 끝나면 아직 꺼내지 않은 직업 1개를 골라 그 직업 3장을 통째로 가져와 9장으로 채웁니다.</li>' +
       '<li><b>트릭</b> — 선부터 차례로 1장씩, 아무 카드나 냅니다. 가장 센 카드가 트릭을 가져갑니다. 세기: 사건 직업 &gt; 임금 &gt; 영의정 &gt; 장군 &gt; 암행어사 &gt; 사또 &gt; 백성 &gt; 노비.</li>' +
       '<li><b>같은 직업끼리</b> 붙으면 카드 오른쪽 위 무늬로 승부 — 칼은 붓을 벤다 · 붓은 엽전을 고발한다 · 엽전은 칼을 매수한다. 무늬까지 같으면 칼·붓·엽전 승부 카드를 몰래 골라 동시에 뒤집습니다(같은 패면 다시).</li>' +
-      '<li>이긴 사람은 트릭 카드를 모두 가져가 자기 직업 더미에 놓습니다. 이긴 사람이 다음 트릭의 선이 되고, 라운드의 첫 선은 라운드마다 돌아갑니다.</li>' +
+      '<li>이긴 사람은 트릭 카드를 모두 가져가 자기 카드를 맨 위에 펼칩니다(직업마다 더미 1개). 같은 직업으로 또 이기면 <b>열어 둘 카드 1장만 맨 위에 두고</b>, 나머지 카드는 그 더미 밑으로 넣습니다. 이긴 사람이 다음 트릭의 선이 되고, 라운드의 첫 선은 라운드마다 돌아갑니다.</li>' +
       '<li><b>서로 다른 직업 4개로 먼저 이긴 사람이 승리.</b> 남은 직업을 다 꺼내고 패까지 떨어지면 ① 이긴 직업 수 ② 이긴 직업 중 가장 낮은 직업 ③ 그 직업으로 딴 트릭 수 ④ 칼·붓·엽전 승부 순으로 승자를 정합니다.</li>' +
       '</ol>' +
       '<p><b>2인 전용 룰</b> — 21장 더미 덱이 세 번째 자리에 앉습니다. 차례 순서·선 돌아가기는 사람과 똑같고, 더미 차례엔 맨 위 카드를 뒤집어 냅니다. 더미가 트릭을 따면 그 카드는 모두 버려지고 누구도 직업을 얻지 못합니다. 더미와 같은 직업이 붙으면 더미는 칼·붓·엽전 카드 3장을 섞어 1장을 뒤집습니다.</p>' +
@@ -3099,7 +3292,7 @@ function leaveGameToHome() {
   pending.clear();
   G = null; PUB = null; PRIV = null;
   V.inGame = false; V.online = false; V.sel = []; V.sentKind = null; V.duelSel = null;
-  V.duelKey = ''; V.endShownKey = ''; V.lastSetup = null;
+  V.duelKey = ''; V.endShownKey = ''; V.lastSetup = null; V.topSel = null; V.topKey = '';
   closeAllModals(); bgmStop();
   showScreen('home');
   V.tab = wasOnline ? 'online' : 'solo';
@@ -3109,8 +3302,8 @@ function leaveGameToHome() {
 /* ── 이벤트 연결 ───────────────────────────── */
 function bindEvents() {
   /* 홈 */
-  $('#homeFlag').addEventListener('click', openFlagEditor);
-  $('#homeFlagEdit').addEventListener('click', openFlagEditor);
+  $('#homeFlag').addEventListener('click', toggleFlagEditor);
+  $('#homeFlagEdit').addEventListener('click', toggleFlagEditor);
   $('#homeRulesBtn').addEventListener('click', () => openGuide('rules'));
   $('#modeTabs').addEventListener('click', e => {
     const b = e.target.closest('button[data-tab]'); if (!b) return;
@@ -3194,7 +3387,7 @@ function bindEvents() {
     const c = e.target.closest('[data-close]');
     if (c) { const el = document.getElementById(c.dataset.close); if (el) el.classList.remove('on'); sTick(); }
   });
-  ['flagOv', 'guideOv', 'lastOv'].forEach(id => {
+  ['guideOv', 'lastOv'].forEach(id => {
     const ov = document.getElementById(id);
     ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('on'); });
   });
@@ -3223,6 +3416,11 @@ function bindEvents() {
     const b = e.target.closest('button[data-h]'); if (!b || b.disabled) return;
     chooseDuel(b.dataset.h);
   });
+  $('#topCards').addEventListener('click', e => {
+    const b = e.target.closest('[data-topidx]'); if (!b || b.disabled) return;
+    chooseTopIndex(Number(b.dataset.topidx));
+  });
+  $('#topOk').addEventListener('click', submitTop);
 
   /* 결과 */
   $('#endAgain').addEventListener('click', () => {
