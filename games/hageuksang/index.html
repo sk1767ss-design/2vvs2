@@ -2239,6 +2239,7 @@ function buildPriv(idx) {
       if (kind === 'fb' && this.ref) {
         try { this.ref.off(); } catch (e) {}
         try {
+          this.ref.child('presence/' + this.myId).onDisconnect().cancel();
           if (role === 'guest') {
             this.ref.child('presence/' + this.myId).remove();
             this.ref.child('hello/' + this.myId).remove();
