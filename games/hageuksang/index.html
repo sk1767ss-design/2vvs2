@@ -527,6 +527,20 @@ table.score .mini .flag{filter:none}
   .act-row{min-height:31px}
   .act-row .btn{min-height:31px;font-size:12.5px}
 }
+@media (max-height:715px){
+  .gtop{min-height:29px;padding:1px 4px}
+  .gtop .ibtn{width:28px;height:28px;font-size:13px}
+  .evbar{--cw:19px;padding:0 4px 0 2px}
+  .ev-name{font-size:11px}
+  .ev-rule{font-size:8px}
+  .evbar .ev-deck{display:none}
+  .round-track{--rt:12px}
+  .turnline{min-height:13px;line-height:13px}
+  .act-row{min-height:29px}
+  .act-row .btn{min-height:29px}
+  #hint{-webkit-line-clamp:1;font-size:10px}
+  .me-trk{font-size:9px}
+}
 /* 결과 */
 #endOv .sheet{max-width:430px}
 .end-kicker{font-family:var(--font-title);font-size:11px;letter-spacing:.24em;color:#8f1d15;text-align:center}
@@ -3345,9 +3359,17 @@ function fitGame() {
   g.style.setProperty('--pcwMe', Math.round(Math.max(32, Math.min(tight ? 42 : 50, vw * (tight ? 0.106 : 0.115)))) + 'px');
   const rows = cross.classList.contains('n4') ? 3 : 2;
   const wByW = Math.floor((arena.clientWidth - 8) / 3);
-  const byH = Math.floor((cross.clientHeight - 2) / rows / (88 / 63));
-  let tcw = Math.min(wByW, byH, 110);
-  tcw = Math.max(40, tcw);
+  const hand = $('#hand');
+  let hcw = parseInt((hand && hand.style.getPropertyValue('--hcw')) || '0', 10) || 0;
+  const calc = () => Math.max(40, Math.min(wByW, Math.floor((cross.clientHeight - 2) / rows / (88 / 63)), 110));
+  let tcw = calc();
+  /* 높이가 빠듯하면 손패 카드를 조금 줄여 중앙 트릭 카드와 균형을 맞춘다 */
+  for (let i = 0; i < 4 && hcw && hcw - tcw > 8; i++) {
+    hcw = Math.round((hcw + Math.max(46, tcw + 8)) / 2);
+    hand.style.setProperty('--hcw', hcw + 'px');
+    void hand.offsetHeight;
+    tcw = calc();
+  }
   g.style.setProperty('--tcw', tcw + 'px');
 }
 
