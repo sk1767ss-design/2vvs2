@@ -3094,6 +3094,7 @@ function chooseDuel(h) {
   renderGame();
 }
 function leaveGameToHome() {
+  const wasOnline = V.online && Net.active;
   if (Net.active) Net.leave(true);
   pending.clear();
   G = null; PUB = null; PRIV = null;
@@ -3101,7 +3102,7 @@ function leaveGameToHome() {
   V.duelKey = ''; V.endShownKey = ''; V.lastSetup = null;
   closeAllModals(); bgmStop();
   showScreen('home');
-  V.tab = 'solo';
+  V.tab = wasOnline ? 'online' : 'solo';
   renderHome();
 }
 
@@ -3113,6 +3114,7 @@ function bindEvents() {
   $('#homeRulesBtn').addEventListener('click', () => openGuide('rules'));
   $('#modeTabs').addEventListener('click', e => {
     const b = e.target.closest('button[data-tab]'); if (!b) return;
+    if (b.dataset.tab === 'solo' && Net.active) { toast('먼저 방을 나간 뒤 혼자 대전을 시작할 수 있습니다'); return; }
     V.tab = b.dataset.tab; renderHome();
   });
   $('#segN').addEventListener('click', e => {
@@ -3124,6 +3126,7 @@ function bindEvents() {
     V.soloTok = Number(b.dataset.v); renderHome();
   });
   $('#startSoloBtn').addEventListener('click', () => {
+    if (Net.active) { toast('먼저 방을 나가 주세요'); return; }
     SND.ensure();
     const N = V.soloN;
     const specs = [{ pid: 'me', name: PROFILE.name, flag: PROFILE.flag, human: true, host: true, ai: false }];
@@ -3258,7 +3261,7 @@ async function doJoinRoom(raw, auto) {
   if (!code) { toast('방 코드를 입력해 주세요'); return; }
   if (Net.active) return;
   try {
-    SND.ensure();
+    if (!auto) SND.ensure();
     await Net.joinRoom(code, PROFILE);
     V.tab = 'online';
     renderHome();
