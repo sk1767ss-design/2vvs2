@@ -4489,7 +4489,10 @@ SND.ensure();
 const code = await Net.createRoom(PROFILE, { tokOn: true, fillAI: true, size: 4 });
 V.tab = 'online';
 renderHome();
-toast('방이 만들어졌습니다 · 코드 ' + code, 2600);
+/* 만든 직후 초대 링크를 클립보드에 넣어 둔다 — 카톡에 바로 붙여 넣을 수 있게 */
+copyInvite(code, true).then(function (copied) {
+if (copied) toast('방이 만들어졌습니다 · 코드 ' + code + ' — 초대 링크도 복사했습니다', 3200);
+}).catch(function () {});
 sChime();
 } catch (e) {
 toast('방을 만들지 못했습니다 (' + errText(e) + ')', 3000);
@@ -4517,6 +4520,12 @@ if (Net.role === 'host') Net.hostSetSetting('fillAI', e.target.checked);
 else if (Net.lobby) e.target.checked = Net.lobby.settings.fillAI;
 });
 $('#shareBtn').addEventListener('click', shareInvite);
+try {
+$('#roomCode').addEventListener('click', function () {
+if (Net.isMini || !Net.code) return;
+copyInvite(Net.code);
+});
+} catch (e) {}
 $('#leaveRoomBtn').addEventListener('click', () => {
 Net.leave();
 V.inGame = false; V.online = false; G = null; PUB = null;
@@ -4654,25 +4663,62 @@ specs.push({ pid: 'ai_fill_' + i + '_' + Math.random().toString(36).slice(2, 5),
 if (specs.length < 2) { toast('2명부터 시작할 수 있습니다'); return; }
 startGameWithSpecs(specs, { tokOn: L.settings.tokOn, online: true, match: ygNewMatch(ygModeOk(L.settings.mode), specs) });
 }
+function inviteData(code) {
+return {
+code: code, url: baseUrl() + '?room=' + code, title: '수궁전 · 뒤집힌 옥좌',
+text: `《수궁전》 같이 해요! 방 코드 ${code}`
+};
+}
+/* 예전 브라우저·WebView용 복사 (navigator.clipboard 가 없거나 막혔을 때) */
+function legacyCopy(text) {
+try {
+const ta = document.createElement('textarea');
+ta.value = text; ta.setAttribute('readonly', '');
+ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+document.body.appendChild(ta);
+ta.select();
+try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+const ok = !!(document.execCommand && document.execCommand('copy'));
+document.body.removeChild(ta);
+return ok;
+} catch (e) { return false; }
+}
+/* 초대 문구+링크를 클립보드로. quiet=true 면 성공 안내를 띄우지 않는다. */
+function copyInvite(code, quiet) {
+const d = inviteData(code);
+/* 미니앱(about:srcdoc)에서는 주소가 쓸모없으니 코드와 여는 방법만 복사한다 */
+const all = Net.isMini ? (d.text + ' — 피클 앱 AI 보드게임에서 수궁전을 열고 방 코드를 입력하세요') : (d.text + '\n' + d.url);
+const ok = function () { if (!quiet) toast('초대 링크가 복사되었습니다 — 카톡에 붙여 넣어 보내세요', 3000); return true; };
+const no = function () { selectRoomCode(code); return false; };
+try {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+return navigator.clipboard.writeText(all).then(ok, function () { return legacyCopy(all) ? ok() : no(); });
+}
+} catch (e) {}
+return Promise.resolve(legacyCopy(all) ? ok() : no());
+}
 function shareInvite() {
-if (!Net.active || !Net.code) return;
-const code = Net.code;
-const url = baseUrl() + '?room=' + code;
-const text = `《수궁전》 같이 해요! 방 코드 ${code}`;
+if (!Net.active || !Net.code) { toast('먼저 방을 만들거나 참가해 주세요'); return; }
+const d = inviteData(Net.code);
 const mini = Net.isMini;
+const shareData = mini
+? { title: d.title, text: d.text + ' — 피클 앱 AI 보드게임에서 수궁전을 열고 방 코드를 입력하세요' }
+: { title: d.title, text: d.text, url: d.url };
+const fallback = function () { copyInvite(Net.code); };
 if (navigator.share) {
-try {
-navigator.share(mini ? { title: '수궁전', text: text + ' — 피클 앱 AI 보드게임에서 수궁전을 열고 방 코드를 입력하세요' } : { title: '수궁전', text: text, url: url }).catch(() => {});
+let pr = null;
+try { pr = navigator.share(shareData); } catch (e) { pr = null; }
+if (pr && pr.then) {
+/* 공유 시트를 닫기만 한 경우(AbortError)는 그대로 두고, 실제로 못 보낸 경우만 복사로 넘긴다 */
+pr.then(function () {}, function (err) {
+const nm = String((err && err.name) || '');
+if (nm === 'AbortError') return;
+fallback();
+});
 return;
-} catch (e) {}
 }
-if (!mini && navigator.clipboard && navigator.clipboard.writeText) {
-try {
-navigator.clipboard.writeText(text + '\n' + url).then(() => toast('초대 링크가 복사되었습니다')).catch(() => selectRoomCode(code));
-return;
-} catch (e) {}
 }
-selectRoomCode(code);
+fallback();
 }
 function selectRoomCode(code) {
 try {
