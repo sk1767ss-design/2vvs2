@@ -3601,45 +3601,61 @@
             } catch (e) {}
         }
 
-        function mpHandleRemoteTap(ev) {
-            const slotKey = String(ev.slotKey || '');
-            const slot = getSlotByKey(slotKey);
-            if (!slot) return;
+        function mpPlayRemoteBuffer(slot, slotKey, hasSound) {
             let buf = null;
             let gain = 0.96;
-            if (ev.h && MPNet.roomSoundBuffers[slotKey]) {
+            if (hasSound && MPNet.roomSoundBuffers[slotKey]) {
                 buf = MPNet.roomSoundBuffers[slotKey];
                 gain = 1.08;
             } else {
                 buf = getDefaultMosquitoBuffer(slot);
             }
-            let played = false;
-            if (buf) {
-                const ctx = ensureAudioContext();
-                if (ctx) {
-                    const fire = function () { try { playBufferOverlap(buf, gain); } catch (e) {} };
-                    if (ctx.state === 'running') {
-                        fire();
-                        played = true;
-                    } else {
-                        MPNet.blockedCount = (MPNet.blockedCount || 0) + 1;
-                        MPNet.audioBlocked = true;
-                        try {
-                            ctx.resume().then(function () {
-                                if (ctx.state === 'running') {
-                                    MPNet.audioBlocked = false;
-                                    fire();
-                                }
-                            }).catch(function () {});
-                        } catch (e) {}
-                    }
-                }
+            if (!buf) return false;
+            const ctx = ensureAudioContext();
+            if (!ctx) return false;
+            const fire = function () { try { playBufferOverlap(buf, gain); } catch (e) {} };
+            if (ctx.state === 'running') {
+                fire();
+                return true;
             }
+            MPNet.blockedCount = (MPNet.blockedCount || 0) + 1;
+            MPNet.audioBlocked = true;
+            try {
+                ctx.resume().then(function () {
+                    if (ctx.state === 'running') {
+                        MPNet.audioBlocked = false;
+                        fire();
+                    }
+                }).catch(function () {});
+            } catch (e) {}
+            return false;
+        }
+
+        function mpHandleRemoteTap(ev) {
+            const slotKey = String(ev.slotKey || '');
+            const slot = getSlotByKey(slotKey);
+            if (!slot) return;
             mpFlashRemotePad(slotKey);
             MPNet.remoteTapCount = (MPNet.remoteTapCount || 0) + 1;
-            MPNet.lastRemoteEvent = { slotKey: slotKey, h: !!ev.h, played: played, at: ev.at };
+            const hasSound = !!ev.h;
+            const pending = hasSound && !MPNet.roomSoundBuffers[slotKey] && MPNet.sounds[slotKey] && MPNet.sounds[slotKey].d;
+            if (pending) {
+                // 녹음 사운드가 아직 디코딩 전이면, 받은 뒤에 그 소리로 재생한다
+                const s = MPNet.sounds[slotKey];
+                mpDecodeRoomSound(s).then(function (b) {
+                    if (b) MPNet.roomSoundBuffers[slotKey] = b;
+                    const ok = mpPlayRemoteBuffer(slot, slotKey, hasSound);
+                    MPNet.lastRemoteEvent = { slotKey: slotKey, h: hasSound, played: ok, at: ev.at, delayed: true };
+                    if (typeof MPNet.onRemotePlay === 'function') {
+                        try { MPNet.onRemotePlay({ slotKey: slotKey, h: hasSound, played: ok, at: ev.at, delayed: true }); } catch (e) {}
+                    }
+                }).catch(function () {});
+                return;
+            }
+            const played = mpPlayRemoteBuffer(slot, slotKey, hasSound);
+            MPNet.lastRemoteEvent = { slotKey: slotKey, h: hasSound, played: played, at: ev.at };
             if (typeof MPNet.onRemotePlay === 'function') {
-                try { MPNet.onRemotePlay({ slotKey: slotKey, h: !!ev.h, played: played, at: ev.at }); } catch (e) {}
+                try { MPNet.onRemotePlay({ slotKey: slotKey, h: hasSound, played: played, at: ev.at }); } catch (e) {}
             }
         }
 
@@ -4003,14 +4019,18 @@
                 mpWatchRtc();
                 try { MPNet.ref.child('rtc/presence/' + MPNet.myId).onDisconnect().remove(); } catch (e) {}
                 try { await MPNet.ref.child('rtc/presence/' + MPNet.myId).set({ mic: true, at: Date.now(), name: MPNet.name || '참가자' }); } catch (e) {}
+                // 아이디가 작은 쪽이 먼저 건다 (양쪽에서 동시에 offer가 엇갈리지 않게)
                 const targets = Object.keys(v.pres || {}).filter(function (id) {
-                    return id !== MPNet.myId && v.pres[id] && v.pres[id].mic;
+                    return id !== MPNet.myId && v.pres[id] && v.pres[id].mic && String(MPNet.myId) < String(id);
                 });
                 for (let i = 0; i < targets.length; i++) await mpVoiceCall(targets[i]);
                 mpVoiceRetryPlay();
                 mpArmAudioGesture();
                 mpEmit();
-                if (targets.length) showToast('마이크를 켰습니다 — 음성 연결을 시작합니다', 'success');
+                const peerMicCount = Object.keys(v.pres || {}).filter(function (id) {
+                    return id !== MPNet.myId && v.pres[id] && v.pres[id].mic;
+                }).length;
+                if (peerMicCount) showToast('마이크를 켰습니다 — 음성 연결을 시작합니다', 'success');
                 else showToast('마이크를 켰습니다 — 상대가 켜면 자동으로 연결됩니다', 'info');
                 return true;
             } catch (e) {
@@ -4419,8 +4439,10 @@
             // 어떤 터치/클릭에도 AudioContext를 깨워 둔다 (자동재생 정책 대응)
             document.addEventListener('pointerdown', function () {
                 try {
-                    ensureAudioContext();
-                    mpRenderOnlineUI();
+                    if (!audioCtx || audioCtx.state !== 'running') {
+                        ensureAudioContext();
+                        setTimeout(function () { try { mpRenderOnlineUI(); } catch (e) {} }, 220);
+                    }
                 } catch (e) {}
             }, true);
 
