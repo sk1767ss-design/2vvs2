@@ -1498,7 +1498,8 @@
         // 1. 전역 상수 & 플레이어/AI 슬롯 데이터 구조
         // =========================================================
         const MAX_RECORD_MS = 1000;       // 최대 녹음 시간 1.0초
-        const PLAY_DURATION_SEC = 0.5;    // 터치당 재생 시간 0.5초
+        const REC_PREP_DELAY_MS = 200;    // 녹음 버튼 누른 뒤 실제 녹음 시작까지 준비 대기 0.2초
+        const PLAY_DURATION_SEC = 0.8;    // 터치당 재생 시간 0.8초
         const MAX_POLYPHONY = 40;         // 최대 동시 중첩 오디오 채널
         const MAX_AI_COUNT = 3;           // 최대 AI 수
         const MAX_TOTAL_SLOTS = 6;        // 한 화면 최대 6칸 대칭 그리드
@@ -1506,7 +1507,7 @@
         // 녹음 후처리 상수 — 앞뒤 무음 자동 자르기 + 피크 볼륨 자동 증폭(Normalize)
         const TRIM_SILENCE_THRESHOLD = 0.02; // 앞뒤 무음으로 판단할 진폭 임계값
         const TRIM_MIN_DURATION_MS = 50;     // 아무리 짧아도 유지할 최소 길이
-        const TRIM_PRE_ROLL_MS = 10;         // 앞쪽 프리롤 = 페이드인 길이(클릭 노이즈 방지)
+        const TRIM_PRE_ROLL_MS = 20;         // 앞쪽 프리롤 = 페이드인 길이(클릭 노이즈 방지, 말머리 보호)
         const TRIM_POST_ROLL_MS = 15;        // 뒤쪽 여유 = 페이드아웃 길이(클릭 노이즈 방지)
         const NORM_TARGET_PEAK = 0.91;       // 정규화 목표 피크 (0.90~0.92)
         const NORM_MAX_GAIN = 6.0;           // 과증폭 방지 게인 상한
@@ -1562,6 +1563,7 @@
 
         // 녹음 상태 변수
         let isRecording = false;
+        let isPreparingRec = false;            // 녹음 전 0.2초 준비 대기 중 (이 동안 들어오는 소리는 recChunks에 담지 않음)
         let isRequestingMic = false;
         let recordingSlotKey = null;
         let recStream = null;
@@ -1573,6 +1575,8 @@
         let recStartTime = 0;
         let recTimerInterval = null;
         let recAutoStopTimeout = null;
+        let recPrepTimeout = null;
+        let recPrepStartedAt = 0;
         let recMediaRecorder = null;
         let recMediaChunks = [];
         let slotVolumes = {};                  // slotKey -> 0.0 ~ 1.5 배율 (기본 1.0)
@@ -1985,7 +1989,7 @@
             return buffer;
         }
 
-        // 최대 0.5초 중첩 재생 (연타 및 동시 다중 터치 완벽 지원)
+        // 최대 0.8초 중첩 재생 (연타 및 동시 다중 터치 완벽 지원)
         function playBufferOverlap(buffer, gainMultiplier = 1.0) {
             const ctx = ensureAudioContext();
             if (!ctx || !buffer || !masterCompressor) return false;
@@ -1999,7 +2003,7 @@
                 const now = ctx.currentTime;
                 const playLen = Math.min(PLAY_DURATION_SEC, buffer.duration);
 
-                // 클릭 잡음 없는 초고속 어택 & 깔끔한 0.5초 종료 페이드
+                // 클릭 잡음 없는 초고속 어택 & 깔끔한 0.8초 종료 페이드
                 voiceGain.gain.setValueAtTime(0.0001, now);
                 voiceGain.gain.linearRampToValueAtTime(gainMultiplier, now + 0.008);
                 if (playLen > 0.04) {
@@ -2045,7 +2049,7 @@
         // =========================================================
         // 녹음된 1초 원본에서 ① 앞뒤 무음을 자르고 ② 피크를 0.90~0.92로 자동 증폭한다.
         //   - 진폭 임계값 0.02 이상인 첫/마지막 지점만 남기고 앞뒤 무음 제거
-        //   - 최소 50ms 길이 보장, 앞 10ms 페이드인·뒤 15ms 페이드아웃으로 클릭 노이즈 방지
+        //   - 최소 50ms 길이 보장, 앞 20ms 프리롤(페이드인)·뒤 15ms 페이드아웃으로 말머리 보호 및 클릭 노이즈 방지
         //   - 전체가 무음이면 자르지 않고 그대로 사용
         //   - 잘라낸 구간 피크가 작으면 최대 6배까지 키워 0.91 수준으로 정규화
         function processRecordedFloat32(raw, sampleRate) {
@@ -2097,7 +2101,7 @@
             }
             // 전체가 임계값 이하인 무음이면 자르지 않고 원본 구간을 그대로 사용
 
-            // 3) 재생 시간(0.5초) 상한 유지
+            // 3) 재생 시간(0.8초) 상한 유지
             const maxLen = Math.floor(sr * PLAY_DURATION_SEC);
             if (end - start > maxLen) end = start + maxLen;
             const sliceLen = end - start;
@@ -2119,7 +2123,7 @@
             const outBuffer = ctx.createBuffer(1, sliceLen, sr);
             const outData = outBuffer.getChannelData(0);
 
-            // 클릭 노이즈 방지: 앞쪽 10ms 페이드인 · 끝쪽 15ms 페이드아웃
+            // 클릭 노이즈 방지: 앞쪽 20ms 페이드인 · 끝쪽 15ms 페이드아웃
             const fadeInSamples = Math.min(Math.floor(sr * TRIM_PRE_ROLL_MS / 1000), Math.floor(sliceLen * 0.2));
             const fadeOutSamples = Math.min(Math.floor(sr * TRIM_POST_ROLL_MS / 1000), Math.floor(sliceLen * 0.25));
 
@@ -2138,6 +2142,11 @@
         }
 
         function cleanupRecordingResources() {
+            if (recPrepTimeout) {
+                clearTimeout(recPrepTimeout);
+                recPrepTimeout = null;
+            }
+            isPreparingRec = false;
             if (recTimerInterval) {
                 clearInterval(recTimerInterval);
                 recTimerInterval = null;
@@ -2178,6 +2187,9 @@
             if (isRecording) {
                 recordBtn.classList.add('is-recording-btn');
                 recordBtnLabelEl.textContent = '녹음 중지';
+            } else if (isPreparingRec) {
+                recordBtn.classList.remove('is-recording-btn');
+                recordBtnLabelEl.textContent = '준비 중... 0.2초';
             } else if (isRequestingMic) {
                 recordBtn.classList.remove('is-recording-btn');
                 recordBtnLabelEl.textContent = '마이크 연결 중...';
@@ -2187,7 +2199,40 @@
             }
         }
 
+        // 0.2초 준비 대기 취소 — 타이머·마이크 스트림·버튼 상태를 안전하게 정리한다
+        function cancelPreparingRecording(showNotice) {
+            if (!isPreparingRec && !recPrepTimeout) return false;
+            if (recPrepTimeout) {
+                clearTimeout(recPrepTimeout);
+                recPrepTimeout = null;
+            }
+            isPreparingRec = false;
+            cleanupRecordingResources();
+            setAudioSessionMode('playback');
+            recProgressBarEl.style.width = '0%';
+            recTimerTextEl.textContent = '0.00 / 1.00s';
+            updateRecordButtonUI();
+            if (showNotice) showToast('녹음을 취소했습니다.', 'info');
+            return true;
+        }
+
+        // 녹음 중이거나 0.2초 준비 대기 중이면 안전하게 취소/중지한다 (잠금·탭 전환·슬롯 변경 등)
+        function cancelActiveRecording() {
+            if (isPreparingRec) {
+                return cancelPreparingRecording(true);
+            }
+            if (isRecording) {
+                finalizeRecording(true);
+                return true;
+            }
+            return false;
+        }
+
         async function finalizeRecording(cancelOnly = false) {
+            if (isPreparingRec) {
+                cancelPreparingRecording(false);
+                return;
+            }
             if (!isRecording) return;
             isRecording = false;
 
@@ -2304,8 +2349,61 @@
             return false;
         }
 
+        // 0.2초 준비 대기 후 실제 녹음 시작 (1.0초 녹음 → 앞뒤 무음 자르기 → 최대 0.8초 재생 버퍼)
+        function beginActualRecording() {
+            if (!isPreparingRec || isRecording) return;
+            const slot = getSlotByKey(recordingSlotKey);
+            if (isMosquitoActivityLocked || !slot || !recStream) {
+                cancelPreparingRecording(false);
+                return;
+            }
+
+            isPreparingRec = false;
+            isRecording = true;
+            recStartTime = performance.now();
+
+            // 모바일 호환 MediaRecorder 이중 안전장치 (실제 녹음 시작 시점부터 기록)
+            if (typeof MediaRecorder !== 'undefined') {
+                try {
+                    const mimeCandidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'];
+                    const chosenMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m));
+                    recMediaRecorder = chosenMime ? new MediaRecorder(recStream, { mimeType: chosenMime }) : new MediaRecorder(recStream);
+                    recMediaRecorder.ondataavailable = (e) => {
+                        if (e.data && e.data.size > 0) recMediaChunks.push(e.data);
+                    };
+                    recMediaRecorder.start();
+                } catch (_) {
+                    recMediaRecorder = null;
+                }
+            }
+
+            updateRecordButtonUI();
+            recTimerTextEl.textContent = '0.00 / 1.00s';
+            showToast(`🎙️ [${slot.name}] 지금 1초 동안 말하세요!`, 'info');
+
+            recTimerInterval = setInterval(() => {
+                if (!isRecording) return;
+                const elapsedMs = Math.min(MAX_RECORD_MS, performance.now() - recStartTime);
+                const pct = (elapsedMs / MAX_RECORD_MS) * 100;
+                recProgressBarEl.style.width = `${pct.toFixed(1)}%`;
+                recTimerTextEl.textContent = `${(elapsedMs / 1000).toFixed(2)} / 1.00s`;
+            }, 30);
+
+            recAutoStopTimeout = setTimeout(() => {
+                recAutoStopTimeout = null;
+                if (isRecording) {
+                    finalizeRecording(false);
+                }
+            }, MAX_RECORD_MS);
+        }
+
         async function startRecordingForSelectedSlot() {
             if (isMosquitoActivityLocked) return;
+            if (isPreparingRec) {
+                // 0.2초 준비 대기 중 버튼을 다시 누르면 녹음을 취소한다
+                cancelPreparingRecording(true);
+                return;
+            }
             if (isRecording) {
                 finalizeRecording(false);
                 return;
@@ -2361,6 +2459,18 @@
                     await ctx.resume().catch(() => {});
                 }
 
+                // 마이크를 연결하는 동안 모기활동 잠금이 켜졌다면 녹음하지 않고 정리한다
+                if (isMosquitoActivityLocked) {
+                    try { stream.getTracks().forEach((t) => t.stop()); } catch (_) {}
+                    isRequestingMic = false;
+                    cleanupRecordingResources();
+                    setAudioSessionMode('playback');
+                    recProgressBarEl.style.width = '0%';
+                    recTimerTextEl.textContent = '0.00 / 1.00s';
+                    updateRecordButtonUI();
+                    return;
+                }
+
                 recStream = stream;
                 recordingSlotKey = slot.slotKey;
                 recSampleRate = ctx.sampleRate;
@@ -2395,41 +2505,23 @@
                 recProcessorNode.connect(recKeepAliveGain);
                 recKeepAliveGain.connect(ctx.destination);
 
-                // 모바일 호환 MediaRecorder 이중 안전장치
-                if (typeof MediaRecorder !== 'undefined') {
-                    try {
-                        const mimeCandidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'];
-                        const chosenMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m));
-                        recMediaRecorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
-                        recMediaRecorder.ondataavailable = (e) => {
-                            if (e.data && e.data.size > 0) recMediaChunks.push(e.data);
-                        };
-                        recMediaRecorder.start();
-                    } catch (_) {
-                        recMediaRecorder = null;
-                    }
-                }
-
+                // 준비 대기 0.2초 동안은 isRecording이 false라 onaudioprocess가 recChunks에 담지 않는다.
+                // (마이크 연결 직후의 숨 고르는 소리·잡음이 녹음 앞부분에 섞이지 않도록)
                 isRequestingMic = false;
-                isRecording = true;
-                recStartTime = performance.now();
+                isPreparingRec = true;
+                recPrepStartedAt = performance.now();
+                recProgressBarEl.style.width = '0%';
+                recTimerTextEl.textContent = '준비 중... 0.2초';
                 updateRecordButtonUI();
-                showToast(`🎙️ [${slot.name}] 지금 1초 동안 말하세요!`, 'info');
+                showToast(`⏳ [${slot.name}] 준비 중... 0.2초 후 녹음이 시작됩니다`, 'info');
 
-                recTimerInterval = setInterval(() => {
-                    const elapsedMs = Math.min(MAX_RECORD_MS, performance.now() - recStartTime);
-                    const pct = (elapsedMs / MAX_RECORD_MS) * 100;
-                    recProgressBarEl.style.width = `${pct.toFixed(1)}%`;
-                    recTimerTextEl.textContent = `${(elapsedMs / 1000).toFixed(2)} / 1.00s`;
-                }, 30);
-
-                recAutoStopTimeout = setTimeout(() => {
-                    if (isRecording) {
-                        finalizeRecording(false);
-                    }
-                }, MAX_RECORD_MS);
+                recPrepTimeout = setTimeout(() => {
+                    recPrepTimeout = null;
+                    beginActualRecording();
+                }, REC_PREP_DELAY_MS);
             } catch (err) {
                 isRequestingMic = false;
+                isPreparingRec = false;
                 isRecording = false;
                 cleanupRecordingResources();
                 setAudioSessionMode('playback');
@@ -2492,7 +2584,7 @@
                 return;
             }
 
-            // 소리 0.5초 중첩 재생
+            // 소리 0.8초 중첩 재생
             const buf = slot.audioBuffer || getDefaultMosquitoBuffer(slot);
             if (buf) {
                 playBufferOverlap(buf, (slot.audioBuffer ? 1.08 : 0.96) * getSlotVolume(slot));
@@ -2572,7 +2664,7 @@
 
                 btn.addEventListener('click', () => {
                     if (isMosquitoActivityLocked) return;
-                    if (isRecording) finalizeRecording(true);
+                    cancelActiveRecording();
                     selectedSlotKey = slot.slotKey;
                     renderRecordSlotChips();
                     syncSelectedNameInput();
@@ -2749,8 +2841,8 @@
         }
 
         function setMosquitoActivityLock(locked) {
-            if (locked && isRecording) {
-                finalizeRecording(true);
+            if (locked) {
+                cancelActiveRecording();
             }
 
             if (locked && !isMosquitoActivityLocked) {
@@ -2832,7 +2924,7 @@
 
         tabTransformBtn.addEventListener('click', () => {
             if (isMosquitoActivityLocked) return;
-            if (isRecording) finalizeRecording(true);
+            cancelActiveRecording();
             activeControlTab = 'transform';
             isStudioOpen = true;
             syncTabView();
@@ -2846,7 +2938,7 @@
             const nextCount = Number(btn.getAttribute('data-count'));
             if (!Number.isFinite(nextCount) || nextCount < 1 || nextCount > 5) return;
 
-            if (isRecording) finalizeRecording(true);
+            cancelActiveRecording();
             participantCount = nextCount;
             // 총 슬롯이 6칸을 넘지 않도록 AI 수 자동 조정
             if (participantCount + aiCount > MAX_TOTAL_SLOTS) {
@@ -2862,7 +2954,7 @@
                 showToast('한 화면에 최대 6칸까지 추가할 수 있습니다.', 'info');
                 return;
             }
-            if (isRecording) finalizeRecording(true);
+            cancelActiveRecording();
             aiCount += 1;
             const newAi = aiSlots[aiCount - 1];
             selectedSlotKey = newAi.slotKey;
@@ -2872,7 +2964,7 @@
 
         removeAiBtn.addEventListener('click', () => {
             if (isMosquitoActivityLocked || aiCount <= 0) return;
-            if (isRecording) finalizeRecording(true);
+            cancelActiveRecording();
             aiCount -= 1;
             renderAllUI();
             showToast('AI 1명을 제거했습니다.', 'info');
@@ -3067,7 +3159,7 @@
 
         openDiagBtn.addEventListener('click', () => {
             if (isMosquitoActivityLocked) return;
-            if (isRecording) finalizeRecording(true);
+            cancelActiveRecording();
             diagModalEl.classList.add('is-open');
         });
 
@@ -3942,7 +4034,7 @@
             }
             return btoa(binary);
         }
-        // 녹음된 AudioBuffer를 16kHz 모노 16bit PCM(base64)으로 압축 — 0.5초 ≈ 21KB
+        // 녹음된 AudioBuffer를 16kHz 모노 16bit PCM(base64)으로 압축 — 최대 0.8초 ≈ 34KB(16kHz*2byte*0.8s=25.6KB 원본)
         function mpEncodeRoomSound(buffer) {
             try {
                 const ch = buffer.getChannelData(0);
