@@ -631,6 +631,101 @@
             cursor: pointer;
         }
 
+        /* 선택된 모기 슬롯 개별 볼륨 조절 (녹음 제어 줄 옆) */
+        .slot-volume-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            width: 100%;
+            min-width: 0;
+            padding: 3px 8px;
+            border-radius: 11px;
+            background: rgba(2, 6, 23, 0.42);
+            border: 1px solid rgba(100, 116, 139, 0.35);
+        }
+
+        .slot-volume-label {
+            flex: 0 1 auto;
+            min-width: 0;
+            max-width: 42%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 11px;
+            font-weight: 800;
+            color: #cbd5e1;
+        }
+
+        .slot-volume-row .volume-slider {
+            min-width: 0;
+            height: 7px;
+        }
+
+        .slot-volume-row .volume-slider::-webkit-slider-thumb {
+            width: 18px;
+            height: 18px;
+            border-width: 2px;
+        }
+
+        .slot-volume-row .volume-slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-width: 2px;
+        }
+
+        .slot-volume-value {
+            flex: 0 0 auto;
+            min-width: 40px;
+            text-align: right;
+            font-size: 11.5px;
+            font-weight: 900;
+            color: #7dd3fc;
+        }
+
+        /* 사람 변신 광대 남녀 얼굴 아이콘 */
+        .clown-face {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: inline-block;
+            flex-shrink: 0;
+            vertical-align: middle;
+            background: #1e1b4b;
+            border: 1.5px solid rgba(233, 213, 255, 0.9);
+            box-shadow: 0 0 0 1px rgba(2, 6, 23, 0.45);
+        }
+
+        .clown-face.is-xs {
+            width: 14px;
+            height: 14px;
+            border-width: 1px;
+        }
+
+        .clown-inline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            min-width: 0;
+            white-space: nowrap;
+        }
+
+        .clown-inline .clown-face {
+            width: 17px;
+            height: 17px;
+        }
+
+        @media (max-width: 400px) {
+            .clown-inline .clown-face {
+                width: 15px;
+                height: 15px;
+            }
+            .clown-inline {
+                gap: 3px;
+            }
+        }
+
         /* =========================================================
            5. 토스트 알림 & 자가 진단(테스트) 모달
         ========================================================= */
@@ -1138,7 +1233,7 @@
                         <span id="tabRecordBadge" class="font-num" style="font-size:10px;padding:2px 7px;border-radius:9999px;background:rgba(2,6,23,0.5);color:#7dd3fc;">0/3</span>
                     </button>
                     <button id="tabTransformBtn" type="button" role="tab" aria-selected="false" class="mode-tab-btn">
-                        <span>🧑 사람 변신</span>
+                        <span class="clown-inline"><img class="clown-face" data-clown="male" alt="" aria-hidden="true"><span>사람 변신</span><img class="clown-face" data-clown="female" alt="" aria-hidden="true"></span>
                         <span id="tabTransformBadge" style="font-size:10px;padding:2px 7px;border-radius:9999px;background:rgba(2,6,23,0.5);color:#d8b4fe;max-width:78px;overflow:hidden;text-overflow:ellipsis;">없음</span>
                     </button>
                 </div>
@@ -1195,6 +1290,13 @@
                         <button id="previewSoundBtn" type="button" title="선택된 사람 소리 미리듣기" style="padding:9px 10px;border-radius:12px;border:1px solid rgba(56,189,248,0.55);background:rgba(14,165,233,0.22);color:#e0f2fe;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">▶ 듣기</button>
 
                         <button id="resetSoundBtn" type="button" title="선택된 사람 기본음으로 되돌리기" style="padding:9px 10px;border-radius:12px;border:1px solid rgba(100,116,139,0.5);background:rgba(30,41,59,0.9);color:#cbd5e1;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">기본음</button>
+                    </div>
+
+                    <!-- 선택된 사람(슬롯) 개별 볼륨 조절 — 패드 칸이 아니라 녹음 제어 줄 옆에 배치 -->
+                    <div class="slot-volume-row" aria-label="선택된 모기 소리 개별 볼륨 조절">
+                        <span id="slotVolumeLabel" class="slot-volume-label">녹음 1 볼륨</span>
+                        <input id="slotVolumeSlider" type="range" min="0" max="150" step="5" value="100" class="volume-slider" aria-label="선택된 모기 소리 개별 볼륨 슬라이더">
+                        <span id="slotVolumeValue" class="slot-volume-value font-num">100%</span>
                     </div>
 
                     <!-- 녹음 진행 바 + 실시간 마이크 볼륨 미터 -->
@@ -1401,6 +1503,23 @@
         const MAX_AI_COUNT = 3;           // 최대 AI 수
         const MAX_TOTAL_SLOTS = 6;        // 한 화면 최대 6칸 대칭 그리드
 
+        // 녹음 후처리 상수 — 앞뒤 무음 자동 자르기 + 피크 볼륨 자동 증폭(Normalize)
+        const TRIM_SILENCE_THRESHOLD = 0.02; // 앞뒤 무음으로 판단할 진폭 임계값
+        const TRIM_MIN_DURATION_MS = 50;     // 아무리 짧아도 유지할 최소 길이
+        const TRIM_PRE_ROLL_MS = 10;         // 앞쪽 프리롤 = 페이드인 길이(클릭 노이즈 방지)
+        const TRIM_POST_ROLL_MS = 15;        // 뒤쪽 여유 = 페이드아웃 길이(클릭 노이즈 방지)
+        const NORM_TARGET_PEAK = 0.91;       // 정규화 목표 피크 (0.90~0.92)
+        const NORM_MAX_GAIN = 6.0;           // 과증폭 방지 게인 상한
+
+        // 슬롯별 개별 볼륨 (0.0 ~ 1.5, 기본 1.0)
+        const SLOT_VOLUME_STORAGE_KEY = 'mpPadSlotVolumes';
+        const SLOT_VOLUME_MAX = 1.5;
+        const SLOT_VOLUME_DEFAULT = 1.0;
+
+        // 사람 변신 광대 남녀 얼굴 아이콘 (mosquito_story_3_hunt_v2.png 정사각 크롭 · 96px webp data URL)
+        const CLOWN_MALE_ICON = 'data:image/webp;base64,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';
+        const CLOWN_FEMALE_ICON = 'data:image/webp;base64,UklGRsgOAABXRUJQVlA4ILwOAABQMgCdASpgAGAAPlkijUUjoiEY7mb8OAWEtABZ2W9i0+080q1/67dVy9W2PRLt3fMp5tnSH9LpvSX7nWoJuP+1+Af4380/lPzS/uXG26A8wv5D97P3nlJ3r/Cv/J9QL8q/pX+l8SnZSAA+s3/H8PrU7yAP1g/4/lK+DD6F7An6A9Wn+7/9/mJ+pf/Z/qvgK/nn90/7HZU9JtVX/fzn4VBDSNUsDCyhlBxEoFpfBcKzaETblSpFn7pSVdkhZOcsBEkz3Fds6rVCPed3ONhXrhnYnM8FhN4IP+8EUKzgCtig4NyJV7ef7BT47vhBQr23BIcl/AUThhW0xLU7cQhyO9pFfa5uzpwIjcn/yaZURPZ/jN0BphJTKPYSHq42I5gU4yMMgViI5Fq5RxvwPHcXxzrJ5udRnqdc9QH8D7KI49VD5iCUMadzs4szpXllKZBC1a5fiJomnefzA1WD5ogA++hjkJP2W4O12GlUZlHicraZNrT666VN3iOHC6xTJypRnsBpDdUayZSKJWO9ZjlsgNJAYSpX1s4/bR5fhgAA/vvGylKMnOiZ7Ocj9K/4CQzFBWCvB9g7LmDbaEyWsDGBR1LzB5eP4h2ReyTjHKA/Z9H2zi1h+Ww3X3IeoyfLr4NvIqKzki5YRQz942d2IYDltKdnj5q//5cNbob+5/BtP+JuVG8B4R7HR7E3Tu1hXqEBvjbdNnxsirpnAOwQYU73zFfhhbydTtZaq+59aesJjKMT5oGTG9k+9b6P12eln+je5vuFSOlD/jlPrHgXdxE6zdT071P57JS4C8AVtY61f6DJ7kk19chmJn6PJ/994LLhEjG1z8sBJFmJndMJJu/v9KA37XscxRVUT4HqDClm/sPBP8LIqo1aZHjdxamHcYB0q/UHK9H7mfEiK6d2vcjA44TRm6thzQP4z9GiF/RaRrO6etx4Auap6svwao28u3Htwtj58nqimCt+fr/xiMEwEjxhlVE7WKwyjvMJULS1UCkAT8NQYCBinVzYcikENcx0bsviD5nSM4JvfX9n+Rg829fwpwhwCTi3IGcL/bAnCDpfOvOpmOGsk/JJyokmqu509Q8lw87RnW9Htq34bOfdmLzMgc96E91SXYDCndfFRcD2AX6iFebtYRl//kk0qrvLQsZwFuMqjp8fCQ9aU9sVD3odUol5mrwLWte7apqYa+kE1DOLTlAYRrBgJMMnOa/9GLajh63h6jug1H829QrooHwoLWv9Vppk2p/DUz77jveULnVGxK07xPGEU4I1zedSqoXYlLc05RHguBSBbybf/+7ig/v9AIHs0RcWYrY81wKWs7SyoI+kuoml70f3UNg4IDfWKdSTVN7yhRnrbhEMy09nrqCH7ZPnrtRK7oVsCwzxLL/vhu64ryMRTSIWzu8cGsO1JChM8WiWzPRUXqfxutJmV2TqkIs1fkUA0G7D9dP9aSyfnkNOzQE1nu2quvzgM18Ltivqoegs2nsSpho/BmvJ+bQppkQjqkC3UIdXPE2oYaCG/CMYRyM3BnyGQ/r/VmMFU63q+ocqKfZl+q4UpymVexRMIc9ctgP3urmv7bAJJZbi4ZI8JSzESkl8qNw8yRnLzPT9b/0GZ1A76bIzRK+1R3tw+Lrt3GGSuA23VgnGLeN400TR9caxWjft8hrKw3GkBFeBpkbP5zvHYfumtdlTBh+rlWHZe8udmutCQxMhYXAZHDlH1CDkYfK76f4gQG3rEhMZ5yw8kkw+vV635QA9pnDPlZgZb5oOD8Ra4JIFwIrDGGry19ikGp47NhsmJbAm0cO9zxinZU/mnKK/50+BcKPZgO8lTbEz8LTkRulJQ3N2nEKMzKE/7yp3CnigriM4zmu6/6ABpEZw724PZN1+/d27+b0v1lnCSdjle5I6an2ein44W6iznFxNZF+8zcefEK6M64qeO/XnqMbZx7X+TkFLxVCpWFzucfUu0hIW1nEeh4jj0RafOzVn7e3zjGzOoJ5xLClS8DDKoad37wD7CEWUIIgfcONYnZxCZbAyZp+2AOkFzoFGnFRQM0Y1Sveb/IQ6n1xHTWM0+0fU1kR/I6mKIysnovY+PW3zJz76ujWPjxNbvCq38HP09VfftajRU+Xno6awJ4x2ewHONb3Y+AZyxXeHxm6mdekB/jzKjhQ/QBgr6VEMfnQGfLXLi1rwGwVY/OmFORbjI/+OrvqvW3Fcy+BT83Smltb20Z2YteaU9iLz/nyEevm4/+TLtPwBbSNvFT0O0pQ8RJiRDCas/j3c0HGkMfK9/Vr+CbeRXlNEb+2Ut6txdWiISxn31tAzHmR1CPYJT25Xhma1Qk0NUdA3+rUw4p/X+wGMKPfUqtvM+Z2bjZZS/K/FVL58SNMu12THSORNPe0UWsx6Jo+C7y1a4RtJUMnt2g33WPgUnJKJTEbtfpg2zp3e9No3QF1qR6ZcT2dqOqqBPbPje+CJqOEA5p4UlQ8f3WZm3egQJbdb8qjOi99glHqYIJccKOVGI/VTMli5q1LvBF4XQXjBvX3SPZFaEei/W5RdoY/7dQWhKW5+ja3ONNolpCdT9E9t76yC+V98hEO1fwJoNEyvHwcRv4tg2gfwE+hLCte0xuGzwIx7cIZ10W7XqOlAXU9vrffSCjuZFj6qvYzdCt7fCb/+v/rmrem3i7mMsJHL3IHzW//US0oWCEaVDd10tbjVFy/2flLu9MXsYtyqb+7g7C9U9PU+BE6Xc0Ez4Msa6LIYBenei7NFD518UD3uunKstmYOIVAe9KWo9In4e9ppYnrsniMldb7nVo2wKReLalS+Kcn7BMcqLQS7r7LZ2TtGGMvs2dH6P0Ad6GwIfKXwdtXb/jjl6Sa3oXsUc1zrHmKlzmypxfcHe4ODFVe23IjJfG0x+l1c3JLrBdpAl6eggsdWi2y/XrAbKx3aHBoajTrMTrkGsjwLVm9AoV33Tgaaz7izFxE8Etxrsch5n9l7YwG4ayFo9UtbAvQoYs9e2AUbOH+Y8U0jioX97gyc98LJRuUu5RZVXiVyXoX5kWkGRRtwbAN2ESoH9K6joc3mC2pogcT5Jd/IjPErurYMgX3CRMFdEWP8mx9nign9Pfz4OXkw2cYlb29ReCrwEU0Xlxxf9Fg+ZMyetdp4cVbAZxgsvf7/tZ1e2ihosIHIqS17kIS6VNKtJJXTwbmEJ9Ti9pBRFgmI/x0mR5k977HAL+Bw9qiBvwd3/vGpbQ5PfSOLel+8g4+G7HsS1dPvvXePfk+tVedgBMxd2nCT77a3SdHBdpQZNBGEgBVnfSK4Nia2av1Hzd9n9OQ+VFOWrS5Jto+mNwg1icDMKTYqZW65E4vYLJmDf4N0ZZnQxDPn/vQIddfV7fpO31S8PWO8uL/tV13L3QZhEfq52A4J+dybSR1zLXB0ct6Ic41tu1HDlrm3Xd3mk42kIgyIcwnPZyAVm0RuBxL1wluhXurele9gvlgUndd6VTWXzbyd8RlJncH4ayHjrs2hR2XzNcU8lvvqvM/hOog5XeGXNDlo4pCuKjGG1ZSHFeROuAgCaQEopopnAX23fwvRxVJuzJSJHWLZN8e1NZXr9A1s2LlocvH7MqXPd+F/adUid3fpd5WGgKLSYlbcQOoeSWjBFM/4MBGSQHVcOcrIPZRLmyy2lbO2SXhVsElmzmkm1PTmxysk2OCOhwEMHPfXoLi/3ZxY32Y7z4+HIFtz4wZw22R7GGYz5/B6sLznrG961k5V2xtEyRn95bGr2Xc2uaaY7Lv+A0oykwv94sdqk8owC4sNcjyas3Ebl6S7x4jVsTFyPkUmWVNu7WDRB0FLuDW0xXtrsiW00XcJsifsJbfvd21rydFQ6ShzmNTQwIh8kudaGchEODVzxNqflhNlRex5ahvbrQI2nqRQPpumJqwCnuy6JEv0RppwFo7ec+JxuWZA7eP8f9sDOo28TYW7RbhVpj21AWI1TFkP8qtudQBoX8DVnE99KFNkOS68MZPPfewhCgZX6daWYPCeS0ka45zm0F9aVAUXaeRlMBWHczmyuia8Ly6iX+QT0PXuXPT8kiOWSf5WMBGdx5ix6/IcjVDVSFsJBawxoZWrZ9aYYeKyV3GZXrutqJsX8SDZqRsHmPsEOCxF2aZCE2PGjaLcYCaG6F5AWr1Ve3zc+Zm2pBoW8RKQPus+XG0wm9rqr2inrd2XP2i52iebFogO4bvi9+CQKC4tmhr+W74BGSqbyHZkgp6eWTUjNpUBVoQT7lzo+XDMLf0KxyH9iYUMmrlPjEgulAMLdPF+1EDALlge8kLyyD7PAoK1q7DJxWs/mPUtc8qNn1sZcIPrK5Eclt/pgujbZSVmfhgI7eGkuu+OD30gq/MRYz/DQLYU1bwhSwTC118HBHzDXf23GE3GiS3DwrvvKi/V9A1qjqxx5TNKxu99+zCI5T58YEu5++QnaoLgdANbKvpdGHwyK1NX37xeDsf0A8lMK4TGFhENfrIhxMGekF2kUYwJafPL7ZFI7gWdmj9vwbQpfkcN1Z0fmPe5O2Ov/6qT3prwxLyBRSMWrfk2z9Edsdr5kF28nY+y/+K2U8euK5ZkMToz//1cfsbRvtYgT6dIQrviQtmB1Zyp7nL7sx0K/cCjSmCzv2XcDRjFUMZ9wBvus+ZfgIqI7hiyEKsHUZJBl9fVhw70cDL8XpGPtcf4YlNA0VG9F5YAbqO3S3jUFhlUKWj5yRMML+rR16ofcV6QwNdl8eRdt/D2VZOnueYKSB84K6dcXFckybtfHKb8fgiseBP6n0C4iHaTTygvziDr/3kYfXQ6kvfeYPSoqtBs8eZdh32AytyrbR+QFAXritiyplPT3SjBpCNWgK6R6RRYa4VV851o9TCdcnAjW7rmIQp0IDtm++eU4OcImIg213JmlLxmhGLKi3Miw27/Xan6VusHLEP8H3Vl7yvjfc1TV+hKCE84j9Xs+nw7niQcpogNe9us98ZSOjd+gWx/2Q+/b7gfkOZQojZliUfkRfTz3cVK2sTuuth7DK0jZgdirmTgC3+jctXXI3/mBwOCAAAA';
+
         // 사람 플레이어 1~5 슬롯 (인원을 바꿨다 늘려도 녹음과 이름 보존)
         const humanSlots = [
             { slotKey: 'human-0', isAI: false, defaultName: '녹음 1', name: '녹음 1', themeClass: 'theme-0', colorHex: '#38bdf8', freqBase: 480, audioBuffer: null, count: 0 },
@@ -1456,6 +1575,7 @@
         let recAutoStopTimeout = null;
         let recMediaRecorder = null;
         let recMediaChunks = [];
+        let slotVolumes = {};                  // slotKey -> 0.0 ~ 1.5 배율 (기본 1.0)
 
         // 진단(테스트) 모달 상태
         let diagMicStream = null;
@@ -1503,6 +1623,9 @@
         const recProgressBarEl = document.getElementById('recProgressBar');
         const recTimerTextEl = document.getElementById('recTimerText');
         const micLevelBarEl = document.getElementById('micLevelBar');
+        const slotVolumeLabelEl = document.getElementById('slotVolumeLabel');
+        const slotVolumeSliderEl = document.getElementById('slotVolumeSlider');
+        const slotVolumeValueEl = document.getElementById('slotVolumeValue');
 
         const turnStatusDotEl = document.getElementById('turnStatusDot');
         const turnStatusTextEl = document.getElementById('turnStatusText');
@@ -1581,6 +1704,62 @@
             return humanSlots.find((s) => s.slotKey === slotKey)
                 || aiSlots.find((s) => s.slotKey === slotKey)
                 || null;
+        }
+
+        // 슬롯별 개별 볼륨 (localStorage에 저장, 0.0 ~ 1.5, 기본 1.0)
+        function loadSlotVolumes() {
+            try {
+                const raw = localStorage.getItem(SLOT_VOLUME_STORAGE_KEY);
+                if (!raw) return;
+                const obj = JSON.parse(raw);
+                if (!obj || typeof obj !== 'object') return;
+                Object.keys(obj).forEach((k) => {
+                    const v = Number(obj[k]);
+                    if (Number.isFinite(v)) slotVolumes[k] = Math.max(0, Math.min(SLOT_VOLUME_MAX, v));
+                });
+            } catch (_) {}
+        }
+
+        function saveSlotVolumes() {
+            try {
+                localStorage.setItem(SLOT_VOLUME_STORAGE_KEY, JSON.stringify(slotVolumes));
+            } catch (_) {}
+        }
+
+        function getSlotVolume(slotOrKey) {
+            const key = typeof slotOrKey === 'string' ? slotOrKey : (slotOrKey && slotOrKey.slotKey);
+            if (!key) return SLOT_VOLUME_DEFAULT;
+            const v = slotVolumes[key];
+            return Number.isFinite(v) ? Math.max(0, Math.min(SLOT_VOLUME_MAX, v)) : SLOT_VOLUME_DEFAULT;
+        }
+
+        function setSlotVolume(slotKey, volume) {
+            if (!slotKey) return;
+            const v = Number.isFinite(volume)
+                ? Math.max(0, Math.min(SLOT_VOLUME_MAX, volume))
+                : SLOT_VOLUME_DEFAULT;
+            if (Math.abs(v - SLOT_VOLUME_DEFAULT) < 1e-6) delete slotVolumes[slotKey];
+            else slotVolumes[slotKey] = v;
+            saveSlotVolumes();
+        }
+
+        // 사람 변신 광대 남녀 얼굴 이미지 (data URL 내장)
+        function makeClownFaceImg(kind, alt, extraClass) {
+            const img = document.createElement('img');
+            img.className = `clown-face${extraClass ? ' ' + extraClass : ''}`;
+            img.src = kind === 'female' ? CLOWN_FEMALE_ICON : CLOWN_MALE_ICON;
+            img.alt = alt || '';
+            if (!alt) img.setAttribute('aria-hidden', 'true');
+            return img;
+        }
+
+        function applyClownFaceImages(root) {
+            const scope = root || document;
+            scope.querySelectorAll('img[data-clown]').forEach((img) => {
+                const kind = img.getAttribute('data-clown');
+                const src = kind === 'female' ? CLOWN_FEMALE_ICON : CLOWN_MALE_ICON;
+                if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+            });
         }
 
         function ensureValidSelection() {
@@ -1677,6 +1856,25 @@
                 volumeIconEl.innerHTML = effectivePct <= 60 ? SVG_VOL_LOW : SVG_VOL_HIGH;
                 volumeValueEl.textContent = `${effectivePct}%`;
                 volumeValueEl.style.color = effectivePct > 100 ? '#fbbf24' : '#38bdf8';
+            }
+        }
+
+        // 현재 선택된 슬롯의 개별 볼륨 UI 갱신 (0% ~ 150%)
+        function updateSlotVolumeUI() {
+            if (!slotVolumeSliderEl) return;
+            const cur = getSlotByKey(selectedSlotKey);
+            const pct = Math.round(getSlotVolume(cur) * 100);
+            if (slotVolumeLabelEl) {
+                slotVolumeLabelEl.textContent = `${cur ? cur.name : '선택'} 볼륨`;
+            }
+            slotVolumeSliderEl.value = String(pct);
+            slotVolumeSliderEl.setAttribute('aria-valuetext', `${pct}%`);
+            const fillRatio = (pct / 150) * 100;
+            const barColor = pct > 100 ? '#f59e0b' : '#38bdf8';
+            slotVolumeSliderEl.style.background = `linear-gradient(90deg, ${barColor} 0%, ${barColor} ${fillRatio}%, rgba(30, 41, 59, 0.95) ${fillRatio}%)`;
+            if (slotVolumeValueEl) {
+                slotVolumeValueEl.textContent = `${pct}%`;
+                slotVolumeValueEl.style.color = pct > 100 ? '#fbbf24' : '#7dd3fc';
             }
         }
 
@@ -1839,103 +2037,99 @@
             }
             const buf = slot.audioBuffer || getDefaultMosquitoBuffer(slot);
             if (!buf) return;
-            playBufferOverlap(buf, slot.audioBuffer ? 1.08 : 0.95);
+            playBufferOverlap(buf, (slot.audioBuffer ? 1.08 : 0.95) * getSlotVolume(slot));
         }
 
         // =========================================================
         // 5. 1초 목소리 녹음 & 자동 무음 제거 / 음량 정규화 엔진
         // =========================================================
+        // 녹음된 1초 원본에서 ① 앞뒤 무음을 자르고 ② 피크를 0.90~0.92로 자동 증폭한다.
+        //   - 진폭 임계값 0.02 이상인 첫/마지막 지점만 남기고 앞뒤 무음 제거
+        //   - 최소 50ms 길이 보장, 앞 10ms 페이드인·뒤 15ms 페이드아웃으로 클릭 노이즈 방지
+        //   - 전체가 무음이면 자르지 않고 그대로 사용
+        //   - 잘라낸 구간 피크가 작으면 최대 6배까지 키워 0.91 수준으로 정규화
         function processRecordedFloat32(raw, sampleRate) {
             if (!raw || raw.length < 128) return null;
+            const sr = sampleRate || 44100;
 
-            // 1) 마이크 초기 클릭 잡음(앞 18ms) 스킵 및 DC 오프셋 제거
-            const skipInitial = Math.min(Math.floor(sampleRate * 0.018), Math.floor(raw.length * 0.15));
-            const trimmed = raw.subarray(skipInitial);
-            if (trimmed.length < 64) return null;
-
+            // 1) DC 오프셋 제거
             let mean = 0;
-            for (let i = 0; i < trimmed.length; i++) {
-                mean += trimmed[i];
-            }
-            mean /= trimmed.length;
+            for (let i = 0; i < raw.length; i++) mean += raw[i];
+            mean /= raw.length;
 
-            const cleaned = new Float32Array(trimmed.length);
-            let maxAbs = 0;
-            for (let i = 0; i < trimmed.length; i++) {
-                const v = trimmed[i] - mean;
+            const cleaned = new Float32Array(raw.length);
+            let rawPeak = 0;
+            for (let i = 0; i < raw.length; i++) {
+                const v = raw[i] - mean;
                 cleaned[i] = v;
                 const av = Math.abs(v);
-                if (av > maxAbs) maxAbs = av;
+                if (av > rawPeak) rawPeak = av;
+            }
+            if (rawPeak < 0.0025) return null; // 거의 완전 무음
+
+            // 2) 앞뒤 무음 자동 자르기 — 진폭 임계값(0.02) 이상인 첫/마지막 샘플 탐색
+            let firstLoud = -1;
+            let lastLoud = -1;
+            for (let i = 0; i < cleaned.length; i++) {
+                if (Math.abs(cleaned[i]) >= TRIM_SILENCE_THRESHOLD) { firstLoud = i; break; }
+            }
+            for (let i = cleaned.length - 1; i >= 0; i--) {
+                if (Math.abs(cleaned[i]) >= TRIM_SILENCE_THRESHOLD) { lastLoud = i; break; }
             }
 
-            if (maxAbs < 0.0025) {
-                return null; // 거의 완전 무음
-            }
+            let start = 0;
+            let end = cleaned.length;
+            if (firstLoud >= 0 && lastLoud >= firstLoud) {
+                const preRoll = Math.floor(sr * TRIM_PRE_ROLL_MS / 1000);
+                const postRoll = Math.floor(sr * TRIM_POST_ROLL_MS / 1000);
+                start = Math.max(0, firstLoud - preRoll);
+                end = Math.min(cleaned.length, lastLoud + 1 + postRoll);
 
-            // 2) 프레임 단위 RMS 에너지 계산으로 실제 목소리 시작 지점 탐색
-            const frameSize = Math.max(64, Math.floor(sampleRate * 0.01)); // 10ms
-            const frameCount = Math.floor(cleaned.length / frameSize);
-            let peakRms = 0;
-            const rmsArr = new Float32Array(frameCount);
-
-            for (let f = 0; f < frameCount; f++) {
-                let sumSq = 0;
-                const offset = f * frameSize;
-                for (let j = 0; j < frameSize; j++) {
-                    const s = cleaned[offset + j];
-                    sumSq += s * s;
+                // 최소 50ms 길이 보장
+                const minLen = Math.floor(sr * TRIM_MIN_DURATION_MS / 1000);
+                if (end - start < minLen) {
+                    const need = minLen - (end - start);
+                    start = Math.max(0, start - Math.floor(need / 2));
+                    end = Math.min(cleaned.length, start + minLen);
+                    start = Math.max(0, end - minLen);
+                    end = Math.min(cleaned.length, start + minLen);
                 }
-                const rms = Math.sqrt(sumSq / frameSize);
-                rmsArr[f] = rms;
-                if (rms > peakRms) peakRms = rms;
             }
+            // 전체가 임계값 이하인 무음이면 자르지 않고 원본 구간을 그대로 사용
 
-            const startThreshold = Math.max(0.008, peakRms * 0.16);
-            let startFrame = 0;
-            for (let f = 0; f < frameCount; f++) {
-                if (rmsArr[f] >= startThreshold) {
-                    startFrame = Math.max(0, f - 1); // 10ms 여유 프리롤
-                    break;
-                }
-            }
+            // 3) 재생 시간(0.5초) 상한 유지
+            const maxLen = Math.floor(sr * PLAY_DURATION_SEC);
+            if (end - start > maxLen) end = start + maxLen;
+            const sliceLen = end - start;
+            if (sliceLen < 64) return null;
 
-            // 시작 지점이 너무 뒤쪽이라 남은 구간이 짧으면 최소 0.25초는 확보되도록 보정
-            let startIdx = startFrame * frameSize;
-            const minSamples = Math.min(cleaned.length, Math.floor(sampleRate * 0.25));
-            if (cleaned.length - startIdx < minSamples) {
-                startIdx = Math.max(0, cleaned.length - minSamples);
-            }
-
-            const targetLen = Math.min(cleaned.length - startIdx, Math.floor(sampleRate * PLAY_DURATION_SEC));
-            if (targetLen < 64) return null;
-
-            const slice = cleaned.subarray(startIdx, startIdx + targetLen);
-
-            // 3) 선택 구간의 피크 기준 자동 증폭 + 소프트 리미터
+            // 4) 잘라낸 구간의 피크를 확인해 작으면 0.90~0.92 수준까지 자동 증폭 (최대 6배)
             let slicePeak = 0;
-            for (let i = 0; i < slice.length; i++) {
-                const av = Math.abs(slice[i]);
+            for (let i = start; i < end; i++) {
+                const av = Math.abs(cleaned[i]);
                 if (av > slicePeak) slicePeak = av;
             }
-            const gain = slicePeak > 0.0001 ? Math.min(6.5, 0.88 / slicePeak) : 1.0;
+            let gain = 1.0;
+            if (slicePeak > 0.0001 && slicePeak < NORM_TARGET_PEAK) {
+                gain = Math.min(NORM_MAX_GAIN, NORM_TARGET_PEAK / slicePeak);
+            }
 
             const ctx = ensureAudioContext();
             if (!ctx) return null;
-            const outBuffer = ctx.createBuffer(1, slice.length, sampleRate);
+            const outBuffer = ctx.createBuffer(1, sliceLen, sr);
             const outData = outBuffer.getChannelData(0);
 
-            const fadeInSamples = Math.min(Math.floor(sampleRate * 0.008), Math.floor(slice.length * 0.2));
-            const fadeOutSamples = Math.min(Math.floor(sampleRate * 0.025), Math.floor(slice.length * 0.25));
+            // 클릭 노이즈 방지: 앞쪽 10ms 페이드인 · 끝쪽 15ms 페이드아웃
+            const fadeInSamples = Math.min(Math.floor(sr * TRIM_PRE_ROLL_MS / 1000), Math.floor(sliceLen * 0.2));
+            const fadeOutSamples = Math.min(Math.floor(sr * TRIM_POST_ROLL_MS / 1000), Math.floor(sliceLen * 0.25));
 
-            for (let i = 0; i < slice.length; i++) {
-                let v = slice[i] * gain;
-                // 부드러운 tanh 소프트 클리핑으로 소리 찢어짐 방지
-                v = Math.tanh(v * 1.15) * 0.94;
-
+            for (let i = 0; i < sliceLen; i++) {
+                let v = cleaned[start + i] * gain;
+                if (v > 1) v = 1; else if (v < -1) v = -1;
                 if (i < fadeInSamples) {
                     v *= i / fadeInSamples;
-                } else if (i >= slice.length - fadeOutSamples) {
-                    v *= (slice.length - 1 - i) / fadeOutSamples;
+                } else if (i >= sliceLen - fadeOutSamples) {
+                    v *= (sliceLen - 1 - i) / fadeOutSamples;
                 }
                 outData[i] = v;
             }
@@ -2259,14 +2453,14 @@
             // 사람 변신 중인 플레이어는 모기소리 잠금 차단
             if (!slot.isAI && currentTurnSlotKey === slot.slotKey) {
                 safeVibrate(25);
-                showToast(`🧑 [${slot.name}]님은 사람 변신 중이라 모기소리가 잠겨 있습니다!`, 'purple');
+                showToast(`[${slot.name}]님은 사람 변신 중이라 모기소리가 잠겨 있습니다!`, 'purple');
                 return;
             }
 
             // 소리 0.5초 중첩 재생
             const buf = slot.audioBuffer || getDefaultMosquitoBuffer(slot);
             if (buf) {
-                playBufferOverlap(buf, slot.audioBuffer ? 1.08 : 0.96);
+                playBufferOverlap(buf, (slot.audioBuffer ? 1.08 : 0.96) * getSlotVolume(slot));
             }
 
             // 같은 방의 다른 참가자 기기로 소리 이벤트 전송 (온라인 동기화)
@@ -2358,6 +2552,7 @@
             selectedSlotHintEl.textContent = cur
                 ? `${cur.name} (${cur.audioBuffer ? '녹음 완료' : '기본음'})`
                 : '';
+            updateSlotVolumeUI();
         }
 
         function syncSelectedNameInput() {
@@ -2399,11 +2594,18 @@
                 const dot = document.createElement('span');
                 dot.style.cssText = `width:8px;height:8px;border-radius:9999px;background:${isTransformed ? '#f3e8ff' : slot.colorHex};flex-shrink:0;`;
 
-                const text = document.createElement('span');
-                text.textContent = isTransformed ? `🧑 ${slot.name} (잠금 중)` : slot.name;
-
                 btn.appendChild(dot);
-                btn.appendChild(text);
+                if (isTransformed) {
+                    btn.appendChild(makeClownFaceImg('male'));
+                    const text = document.createElement('span');
+                    text.textContent = `${slot.name} (잠금 중)`;
+                    btn.appendChild(text);
+                    btn.appendChild(makeClownFaceImg('female'));
+                } else {
+                    const text = document.createElement('span');
+                    text.textContent = slot.name;
+                    btn.appendChild(text);
+                }
 
                 btn.addEventListener('click', () => {
                     if (isMosquitoActivityLocked) return;
@@ -2412,7 +2614,7 @@
                         showToast(`🔓 [${slot.name}] 사람 변신 해제 (모기소리 사용 가능)`, 'info');
                     } else {
                         currentTurnSlotKey = slot.slotKey;
-                        showToast(`🧑 [${slot.name}] 사람 변신 지정 · 모기소리 잠금!`, 'purple');
+                        showToast(`[${slot.name}] 사람 변신 지정 · 모기소리 잠금!`, 'purple');
                     }
                     renderTransformPanel();
                     renderPlayGrid();
@@ -2464,8 +2666,12 @@
                 // 상단 상태 배지
                 const statusBadge = document.createElement('span');
                 if (isLocked) {
-                    statusBadge.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:9999px;background:rgba(147,51,234,0.88);border:1px solid #f3e8ff;color:#ffffff;font-size:clamp(10px,1.5vh,12px);font-weight:900;';
-                    statusBadge.textContent = '🔒 사람 변신 · 모기소리 잠금';
+                    statusBadge.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:9999px;background:rgba(147,51,234,0.88);border:1px solid #f3e8ff;color:#ffffff;font-size:clamp(10px,1.5vh,12px);font-weight:900;';
+                    statusBadge.appendChild(makeClownFaceImg('male', '', 'is-xs'));
+                    const lockLabel = document.createElement('span');
+                    lockLabel.textContent = '사람 변신 · 모기소리 잠금';
+                    statusBadge.appendChild(lockLabel);
+                    statusBadge.appendChild(makeClownFaceImg('female', '', 'is-xs'));
                 } else {
                     const hasVoice = Boolean(slot.audioBuffer);
                     statusBadge.style.cssText = `padding:2px 9px;border-radius:9999px;background:${hasVoice ? 'rgba(2,6,23,0.42)' : 'rgba(2,6,23,0.28)'};border:1px solid rgba(255,255,255,0.28);color:${hasVoice ? '#fef08a' : '#e2e8f0'};font-size:clamp(10px,1.4vh,11.5px);font-weight:800;`;
@@ -2528,7 +2734,7 @@
             activityFooterHintEl.style.display = locked ? 'inline-flex' : 'none';
 
             // 잠금 대상 버튼 비활성화 동기화
-            const lockTargets = [openDiagBtn, toggleStudioBtn, tabRecordBtn, tabTransformBtn, resetCountBtn, muteToggleBtn, volumeSliderEl];
+            const lockTargets = [openDiagBtn, toggleStudioBtn, tabRecordBtn, tabTransformBtn, resetCountBtn, muteToggleBtn, volumeSliderEl, slotVolumeSliderEl];
             lockTargets.forEach((el) => {
                 if (el) el.disabled = locked;
             });
@@ -2546,6 +2752,7 @@
             renderPlayGrid();
             syncTabView();
             updateVolumeUI();
+            updateSlotVolumeUI();
         }
 
         // =========================================================
@@ -2698,7 +2905,7 @@
             currentTurnSlotKey = nextSlot.slotKey;
             renderTransformPanel();
             renderPlayGrid();
-            showToast(`🧑 [${nextSlot.name}] 사람 변신 지정 · 모기소리 잠금!`, 'purple');
+            showToast(`[${nextSlot.name}] 사람 변신 지정 · 모기소리 잠금!`, 'purple');
         });
 
         // 중앙 사운드 패드 멀티터치 연타 처리 (pointerdown/up/cancel)
@@ -2771,6 +2978,17 @@
             applyMasterVolume();
             updateVolumeUI();
         });
+
+        // 선택된 모기 슬롯 개별 볼륨 슬라이더 실시간 조절 (0% ~ 150%)
+        if (slotVolumeSliderEl) {
+            slotVolumeSliderEl.addEventListener('input', () => {
+                if (isMosquitoActivityLocked) return;
+                const val = Number(slotVolumeSliderEl.value);
+                if (!Number.isFinite(val)) return;
+                setSlotVolume(selectedSlotKey, val / 100);
+                updateSlotVolumeUI();
+            });
+        }
 
         // 음소거 토글 버튼
         muteToggleBtn.addEventListener('click', () => {
@@ -3126,6 +3344,8 @@
 
         function startApp() {
             mosquitoActivityIconEl.innerHTML = SVG_LOCK_OPEN;
+            loadSlotVolumes();
+            applyClownFaceImages();
             renderAllUI();
             resizeCanvas();
             initMosquitoes();
@@ -3603,10 +3823,12 @@
 
         function mpPlayRemoteBuffer(slot, slotKey, hasSound) {
             let buf = null;
-            let gain = 0.96;
+            // 이 기기에서 그 슬롯에 설정한 개별 볼륨(0~150%)을 수신 재생 게인에도 곱한다
+            const slotVol = (typeof getSlotVolume === 'function') ? getSlotVolume(slot) : 1.0;
+            let gain = 0.96 * slotVol;
             if (hasSound && MPNet.roomSoundBuffers[slotKey]) {
                 buf = MPNet.roomSoundBuffers[slotKey];
-                gain = 1.08;
+                gain = 1.08 * slotVol;
             } else {
                 buf = getDefaultMosquitoBuffer(slot);
             }
