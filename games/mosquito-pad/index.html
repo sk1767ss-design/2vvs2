@@ -1,0 +1,4440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>모기 사운드 패드 - 보드게임 다인용</title>
+    <meta name="color-scheme" content="dark">
+    <meta name="supported-color-schemes" content="dark">
+    <meta name="theme-color" content="#020617">
+    <style>
+        /* =========================================================
+           1. 기본 리셋 및 모바일 보드게임 전용 뷰포트 고정
+        ========================================================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            color-scheme: dark;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 20%, #1e293b 0%, #0f172a 55%, #020617 100%);
+            color: #f8fafc;
+            font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        input {
+            user-select: text;
+            -webkit-user-select: text;
+            font-family: inherit;
+        }
+
+        button {
+            font-family: inherit;
+            touch-action: manipulation;
+        }
+
+        .font-num {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* =========================================================
+           2. 배경 모기 캔버스 & 전체 앱 쉘
+        ========================================================= */
+        #mosquitoCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #appShell {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 960px;
+            height: 100vh;
+            margin: 0 auto;
+            padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow: hidden;
+        }
+
+        @supports (height: 100dvh) {
+            #appShell {
+                height: 100dvh;
+            }
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.84);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            border-radius: 18px;
+            box-shadow: 0 10px 28px rgba(2, 6, 23, 0.45);
+        }
+
+        /* =========================================================
+           3. 상단 헤더, 모기활동 잠금 버튼 & 메인 탭 스타일
+        ========================================================= */
+        .mode-tab-btn {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 10px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+
+        .mode-tab-btn.is-active-record {
+            background: linear-gradient(90deg, rgba(14, 165, 233, 0.36), rgba(2, 132, 199, 0.32));
+            border-color: rgba(56, 189, 248, 0.72);
+            color: #ffffff;
+            box-shadow: 0 3px 12px rgba(14, 165, 233, 0.3);
+        }
+
+        .mode-tab-btn.is-active-transform {
+            background: linear-gradient(90deg, rgba(147, 51, 234, 0.48), rgba(126, 34, 206, 0.38));
+            border-color: rgba(192, 132, 252, 0.82);
+            color: #ffffff;
+            box-shadow: 0 3px 12px rgba(147, 51, 234, 0.38);
+        }
+
+        /* 상단 타이틀 옆 빨간색 모기활동 ON/OFF 잠금 버튼 */
+        .mosquito-activity-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 5px 8px 5px 9px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(248, 113, 113, 0.72);
+            background: rgba(127, 29, 29, 0.52);
+            color: #fecaca;
+            font-size: 11px;
+            font-weight: 900;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            box-shadow: 0 3px 10px rgba(127, 29, 29, 0.38);
+            transition: transform 0.12s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .mosquito-activity-btn:active {
+            transform: scale(0.95);
+        }
+
+        .mosquito-activity-btn .lock-svg {
+            width: 13.5px;
+            height: 13.5px;
+            flex-shrink: 0;
+            display: block;
+        }
+
+        /* ON / OFF 구분 배지 */
+        .activity-state-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 28px;
+            padding: 2px 6px;
+            border-radius: 9999px;
+            font-size: 9.5px;
+            font-weight: 900;
+            letter-spacing: 0.03em;
+            line-height: 1.1;
+            background: rgba(15, 23, 42, 0.86);
+            border: 1px solid rgba(248, 113, 113, 0.5);
+            color: #fca5a5;
+            transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        }
+
+        @keyframes activityPulse {
+            0%, 100% { box-shadow: 0 0 0 2px #ffffff, 0 0 14px rgba(239, 68, 68, 0.8); }
+            50% { box-shadow: 0 0 0 2px #ffffff, 0 0 24px rgba(239, 68, 68, 1); }
+        }
+
+        .mosquito-activity-btn.is-active {
+            background: linear-gradient(90deg, #ef4444, #dc2626);
+            border-color: #ffffff;
+            color: #ffffff;
+            animation: activityPulse 1.3s infinite;
+        }
+
+        .mosquito-activity-btn.is-active .activity-state-pill {
+            background: #ffffff;
+            border-color: #ffffff;
+            color: #dc2626;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+        }
+
+        /* 모기활동 잠금 시 소리 패드 외 UI 비활성화 */
+        .activity-locked .lockable-ui {
+            opacity: 0.28 !important;
+            filter: grayscale(0.75);
+            pointer-events: none !important;
+            cursor: not-allowed !important;
+        }
+
+        /* 상단 탭 바 잠금 오버레이 배지 */
+        .tab-bar-wrap {
+            position: relative;
+        }
+
+        .tab-lock-overlay {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border-radius: 16px;
+            background: rgba(127, 29, 29, 0.68);
+            border: 1.5px solid rgba(252, 165, 165, 0.82);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: -0.01em;
+            text-shadow: 0 1px 4px rgba(2, 6, 23, 0.7);
+            box-shadow: inset 0 0 16px rgba(239, 68, 68, 0.35);
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        .activity-locked .tab-lock-overlay {
+            display: flex;
+        }
+
+        .count-pill {
+            padding: 5px 9px;
+            border-radius: 10px;
+            border: 1px solid rgba(100, 116, 139, 0.45);
+            background: rgba(30, 41, 59, 0.85);
+            color: #cbd5e1;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .count-pill.is-selected {
+            background: linear-gradient(90deg, #0ea5e9, #2563eb);
+            border-color: #7dd3fc;
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(14, 165, 233, 0.4);
+        }
+
+        .ai-add-btn {
+            padding: 5px 9px;
+            border-radius: 10px;
+            border: 1px solid rgba(34, 211, 238, 0.55);
+            background: rgba(8, 145, 178, 0.25);
+            color: #67e8f9;
+            font-size: 11.5px;
+            font-weight: 900;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .ai-add-btn.is-recommended {
+            background: linear-gradient(90deg, #06b6d4, #0891b2);
+            border-color: #a5f3fc;
+            color: #ffffff;
+            box-shadow: 0 3px 12px rgba(6, 182, 212, 0.45);
+        }
+
+        .ai-add-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* 슬롯 선택 칩 (녹음 대상 / 사람 변신 대상 공용) */
+        .slot-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 10px;
+            border-radius: 11px;
+            border: 1.5px solid rgba(100, 116, 139, 0.45);
+            background: rgba(30, 41, 59, 0.86);
+            color: #cbd5e1;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .slot-chip.is-selected {
+            background: rgba(14, 165, 233, 0.28);
+            border-color: #7dd3fc;
+            color: #ffffff;
+            box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.45), 0 4px 12px rgba(14, 165, 233, 0.32);
+        }
+
+        .slot-chip.is-transformed {
+            background: linear-gradient(90deg, rgba(147, 51, 234, 0.72), rgba(126, 34, 206, 0.72));
+            border-color: #e9d5ff;
+            color: #ffffff;
+            box-shadow: 0 0 0 1px rgba(233, 213, 255, 0.55), 0 4px 14px rgba(147, 51, 234, 0.48);
+        }
+
+        /* =========================================================
+           4. 중앙 순수 터치 사운드 패드 그리드 & 컬러 테마
+        ========================================================= */
+        #padStage {
+            flex: 1 1 0;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #playGrid {
+            flex: 1 1 0;
+            min-height: 0;
+            width: 100%;
+            height: 100%;
+            display: grid;
+            gap: 10px;
+            touch-action: none;
+        }
+
+        /* 1~6칸 대칭 그리드 레이아웃 */
+        #playGrid.grid-1 {
+            grid-template-columns: 1fr;
+            grid-template-rows: 1fr;
+        }
+        #playGrid.grid-2 {
+            grid-template-columns: 1fr;
+            grid-template-rows: 1fr 1fr;
+        }
+        #playGrid.grid-3 {
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+        }
+        #playGrid.grid-3 .pad-btn:first-child {
+            grid-column: span 2;
+        }
+        #playGrid.grid-4 {
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+        }
+        #playGrid.grid-5 {
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr 1fr;
+        }
+        #playGrid.grid-5 .pad-btn:first-child {
+            grid-column: span 2;
+        }
+        #playGrid.grid-6 {
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr 1fr;
+        }
+
+        /* 가로 화면(태블릿/휴대폰 눕힘) 자동 재배치 */
+        @media (orientation: landscape) and (min-width: 560px) {
+            #playGrid.grid-2 {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: 1fr;
+            }
+            #playGrid.grid-3 {
+                grid-template-columns: 1fr 1fr 1fr;
+                grid-template-rows: 1fr;
+            }
+            #playGrid.grid-3 .pad-btn:first-child {
+                grid-column: span 1;
+            }
+            #playGrid.grid-5 {
+                grid-template-columns: repeat(6, 1fr);
+                grid-template-rows: 1fr 1fr;
+            }
+            #playGrid.grid-5 .pad-btn:nth-child(1),
+            #playGrid.grid-5 .pad-btn:nth-child(2),
+            #playGrid.grid-5 .pad-btn:nth-child(3) {
+                grid-column: span 2;
+            }
+            #playGrid.grid-5 .pad-btn:nth-child(4),
+            #playGrid.grid-5 .pad-btn:nth-child(5) {
+                grid-column: span 3;
+            }
+            #playGrid.grid-6 {
+                grid-template-columns: 1fr 1fr 1fr;
+                grid-template-rows: 1fr 1fr;
+            }
+        }
+
+        /* 패드 기본 스타일 (폴백 파란색 포함) */
+        .pad-btn {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            border: 2px solid rgba(255, 255, 255, 0.28);
+            border-radius: 22px;
+            background: linear-gradient(150deg, #38bdf8 0%, #0284c7 58%, #0369a1 100%);
+            color: #ffffff;
+            padding: clamp(4px, 1.2vh, 10px) 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(2px, 0.7vh, 6px);
+            cursor: pointer;
+            overflow: hidden;
+            touch-action: none;
+            box-shadow:
+                0 7px 0 rgba(15, 23, 42, 0.72),
+                0 14px 26px rgba(2, 6, 23, 0.45),
+                inset 0 2px 3px rgba(255, 255, 255, 0.38);
+            transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.14s ease;
+        }
+
+        /* 좁은 모바일 화면에서 상단 헤더 및 다인용 패드 잘림 방지 */
+        @media (max-width: 400px) {
+            #appShell header h1 {
+                font-size: 13px !important;
+            }
+            .mosquito-activity-btn {
+                padding: 4px 6px 4px 7px;
+                font-size: 10.5px;
+                gap: 4px;
+            }
+            .mode-tab-btn {
+                padding: 7px 6px;
+                font-size: 12px;
+            }
+        }
+
+        .pad-content-layer {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(2px, 0.7vh, 6px);
+            pointer-events: none;
+        }
+
+        .pad-btn.is-pressed {
+            transform: translateY(5px) scale(0.975);
+            box-shadow:
+                0 2px 0 rgba(15, 23, 42, 0.8),
+                0 6px 14px rgba(2, 6, 23, 0.45),
+                inset 0 2px 4px rgba(255, 255, 255, 0.45);
+            filter: brightness(1.12);
+        }
+
+        /* 플레이어 1~5 및 AI 1~3 전용 컬러 테마 */
+        .pad-btn.theme-0 {
+            background: linear-gradient(150deg, #38bdf8 0%, #0284c7 58%, #0369a1 100%);
+            border-color: rgba(186, 230, 253, 0.65);
+        }
+        .pad-btn.theme-1 {
+            background: linear-gradient(150deg, #fb7185 0%, #e11d48 58%, #9f1239 100%);
+            border-color: rgba(254, 205, 211, 0.65);
+        }
+        .pad-btn.theme-2 {
+            background: linear-gradient(150deg, #34d399 0%, #059669 58%, #065f46 100%);
+            border-color: rgba(167, 243, 208, 0.65);
+        }
+        .pad-btn.theme-3 {
+            background: linear-gradient(150deg, #fbbf24 0%, #d97706 58%, #92400e 100%);
+            border-color: rgba(253, 230, 138, 0.7);
+        }
+        .pad-btn.theme-4 {
+            background: linear-gradient(150deg, #818cf8 0%, #4f46e5 58%, #3730a3 100%);
+            border-color: rgba(199, 210, 254, 0.68);
+        }
+        .pad-btn.theme-ai-0 {
+            background: linear-gradient(150deg, #22d3ee 0%, #0891b2 58%, #155e75 100%);
+            border-color: rgba(165, 243, 252, 0.68);
+        }
+        .pad-btn.theme-ai-1 {
+            background: linear-gradient(150deg, #2dd4bf 0%, #0d9488 58%, #115e59 100%);
+            border-color: rgba(153, 246, 228, 0.68);
+        }
+        .pad-btn.theme-ai-2 {
+            background: linear-gradient(150deg, #94a3b8 0%, #475569 58%, #1e293b 100%);
+            border-color: rgba(203, 213, 225, 0.65);
+        }
+
+        /* 사람 변신으로 잠긴 패드 스타일 (보라색 잠금 & 자물쇠 강조) */
+        .pad-btn.is-turn-locked {
+            background: repeating-linear-gradient(
+                -45deg,
+                rgba(59, 7, 100, 0.88),
+                rgba(59, 7, 100, 0.88) 12px,
+                rgba(30, 27, 75, 0.94) 12px,
+                rgba(30, 27, 75, 0.94) 24px
+            ) !important;
+            border-color: rgba(216, 180, 254, 0.85) !important;
+            box-shadow:
+                0 4px 0 rgba(15, 23, 42, 0.8),
+                inset 0 0 24px rgba(147, 51, 234, 0.35);
+            cursor: not-allowed;
+        }
+
+        .pad-lock-watermark {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(216, 180, 254, 0.16);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .pad-corner-lock {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 30px;
+            height: 30px;
+            border-radius: 9999px;
+            background: rgba(147, 51, 234, 0.92);
+            border: 1.5px solid #f3e8ff;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(2, 6, 23, 0.55);
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        /* 터치 파동 애니메이션 */
+        .tap-ripple {
+            position: absolute;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.45);
+            transform: translate(-50%, -50%) scale(0.2);
+            animation: tapRipple 0.42s ease-out forwards;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes tapRipple {
+            0% {
+                transform: translate(-50%, -50%) scale(0.2);
+                opacity: 0.72;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(2.6);
+                opacity: 0;
+            }
+        }
+
+        .is-recording-btn {
+            animation: recPulse 1s infinite;
+        }
+
+        @keyframes recPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
+            50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+        }
+
+        /* 모기소리 음량 조절 컨트롤 */
+        .volume-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding-top: 6px;
+            border-top: 1px solid rgba(100, 116, 139, 0.28);
+        }
+
+        .volume-mute-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 5px 8px;
+            border-radius: 10px;
+            border: 1px solid rgba(100, 116, 139, 0.5);
+            background: rgba(30, 41, 59, 0.9);
+            color: #e0f2fe;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .volume-mute-btn.is-muted {
+            background: rgba(127, 29, 29, 0.55);
+            border-color: rgba(248, 113, 113, 0.7);
+            color: #fecaca;
+        }
+
+        .volume-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            flex: 1;
+            height: 8px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #38bdf8 0%, #38bdf8 66.7%, rgba(30, 41, 59, 0.95) 66.7%);
+            border: 1px solid rgba(71, 85, 105, 0.65);
+            outline: none;
+            cursor: pointer;
+            touch-action: pan-x;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 9999px;
+            background: #ffffff;
+            border: 2.5px solid #38bdf8;
+            box-shadow: 0 2px 8px rgba(2, 6, 23, 0.6);
+            cursor: pointer;
+        }
+
+        .volume-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 9999px;
+            background: #ffffff;
+            border: 2.5px solid #38bdf8;
+            box-shadow: 0 2px 8px rgba(2, 6, 23, 0.6);
+            cursor: pointer;
+        }
+
+        /* =========================================================
+           5. 토스트 알림 & 자가 진단(테스트) 모달
+        ========================================================= */
+        #toastBox {
+            position: fixed;
+            left: 50%;
+            bottom: max(92px, calc(env(safe-area-inset-bottom) + 88px));
+            transform: translate(-50%, 14px);
+            z-index: 60;
+            padding: 9px 16px;
+            border-radius: 9999px;
+            background: rgba(15, 23, 42, 0.94);
+            border: 1.5px solid rgba(56, 189, 248, 0.68);
+            color: #e0f2fe;
+            font-size: 12.5px;
+            font-weight: 800;
+            text-align: center;
+            max-width: calc(100vw - 24px);
+            box-shadow: 0 10px 26px rgba(2, 6, 23, 0.65);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        #toastBox.is-visible {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        #diagModal {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(2, 6, 23, 0.76);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        #diagModal.is-open {
+            display: flex;
+        }
+    </style>
+    <style id="mpOnlineStyle">
+        /* =========================================================
+           6. 온라인 방 · 마이크 (추가 레이어)
+        ========================================================= */
+        #toastBox { z-index: 100; }
+
+        #mpOnlineBar {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+            min-height: 34px;
+            padding: 3px 5px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.84);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            box-shadow: 0 6px 18px rgba(2, 6, 23, 0.32);
+        }
+
+        .mp-ob-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 5px 9px;
+            border-radius: 10px;
+            border: 1px solid rgba(100, 116, 139, 0.5);
+            background: rgba(30, 41, 59, 0.9);
+            color: #e2e8f0;
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1.2;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+            -webkit-user-select: none;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        .mp-ob-btn:active { transform: scale(0.96); }
+        .mp-ob-btn[hidden] { display: none !important; }
+
+        .mp-ob-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 9999px;
+            background: #64748b;
+            flex-shrink: 0;
+        }
+        #mpOnlineBar.is-online .mp-ob-dot {
+            background: #34d399;
+            box-shadow: 0 0 8px rgba(52, 211, 153, 0.9);
+        }
+        #mpOnlineBar.is-online .mp-ob-main {
+            background: rgba(6, 78, 59, 0.55);
+            border-color: rgba(52, 211, 153, 0.6);
+            color: #d1fae5;
+        }
+        .mp-ob-main { font-size: 11.5px; font-weight: 900; letter-spacing: 0.01em; }
+        .mp-ob-invite {
+            background: rgba(14, 165, 233, 0.22);
+            border-color: rgba(56, 189, 248, 0.55);
+            color: #e0f2fe;
+        }
+        .mp-ob-spacer { flex: 1 1 auto; min-width: 0; }
+        .mp-ob-mode.is-ptt {
+            background: rgba(147, 51, 234, 0.3);
+            border-color: rgba(192, 132, 252, 0.7);
+            color: #f3e8ff;
+        }
+        .mp-ob-mic.is-mic-on {
+            background: linear-gradient(90deg, #9333ea, #7e22ce);
+            border-color: #d8b4fe;
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(147, 51, 234, 0.4);
+        }
+        .mp-ob-mic.is-mic-ptt {
+            background: rgba(147, 51, 234, 0.3);
+            border-color: rgba(192, 132, 252, 0.7);
+            color: #f3e8ff;
+        }
+        .mp-ob-mic.is-mic-talk {
+            background: linear-gradient(90deg, #16a34a, #15803d);
+            border-color: #86efac;
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(22, 163, 74, 0.45);
+        }
+        .mp-ob-mic.is-mic-offline { opacity: 0.72; }
+        .mp-ob-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 16px;
+            padding: 1px 4px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.22);
+            font-size: 9.5px;
+            font-weight: 900;
+            line-height: 1.1;
+        }
+        .mp-ob-badge[hidden] { display: none !important; }
+
+        /* 온라인 · 마이크 모달 */
+        #mpOnlineModal {
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            background: rgba(2, 6, 23, 0.76);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+        #mpOnlineModal.is-open { display: flex; }
+
+        .mp-modal-panel {
+            width: 100%;
+            max-width: 420px;
+            max-height: 88vh;
+            max-height: 88dvh;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        .mp-modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .mp-modal-head h2 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 900;
+            color: #ffffff;
+        }
+        .mp-x-btn {
+            padding: 6px 11px;
+            border-radius: 10px;
+            border: 1px solid rgba(100, 116, 139, 0.5);
+            background: rgba(30, 41, 59, 0.9);
+            color: #e2e8f0;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .mp-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 11px;
+            border-radius: 14px;
+            background: rgba(2, 6, 23, 0.6);
+            border: 1px solid rgba(71, 85, 105, 0.45);
+        }
+        .mp-box[hidden] { display: none !important; }
+
+        .mp-lbl {
+            font-size: 11px;
+            font-weight: 800;
+            color: #94a3b8;
+        }
+        #mpNameInput, #mpCodeInput {
+            width: 100%;
+            padding: 10px 11px;
+            border-radius: 12px;
+            border: 1px solid rgba(100, 116, 139, 0.55);
+            background: rgba(2, 6, 23, 0.72);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 800;
+            outline: none;
+        }
+        #mpCodeInput {
+            flex: 1 1 110px;
+            min-width: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            text-align: center;
+        }
+        #mpNameInput:focus, #mpCodeInput:focus {
+            border-color: rgba(56, 189, 248, 0.8);
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+        }
+
+        .mp-row {
+            display: flex;
+            align-items: stretch;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .mp-row > .mp-btn { flex: 1 1 100px; }
+        .mp-row-2 > .mp-seg-btn { flex: 1 1 120px; }
+        .mp-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+        .mp-row-3 > .mp-btn { padding: 9px 6px; font-size: 11.5px; }
+
+        .mp-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-height: 42px;
+            padding: 9px 11px;
+            border-radius: 12px;
+            border: 1px solid rgba(100, 116, 139, 0.55);
+            background: rgba(30, 41, 59, 0.9);
+            color: #e2f2fe;
+            font-size: 12px;
+            font-weight: 900;
+            line-height: 1.2;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: transform 0.1s ease, filter 0.12s ease;
+        }
+        .mp-btn:active { transform: scale(0.97); }
+        .mp-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .mp-btn[hidden] { display: none !important; }
+        .mp-btn-primary {
+            background: linear-gradient(90deg, #0ea5e9, #2563eb);
+            border-color: #7dd3fc;
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+        }
+        .mp-btn-join {
+            flex: 0 0 auto !important;
+            background: rgba(14, 165, 233, 0.24);
+            border-color: rgba(56, 189, 248, 0.65);
+            color: #e0f2fe;
+        }
+        .mp-btn-kakao {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            border-color: #fde68a;
+            color: #1c1206;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+        }
+        .mp-btn-leave {
+            background: rgba(127, 29, 29, 0.55);
+            border-color: rgba(248, 113, 113, 0.7);
+            color: #fecaca;
+        }
+        .mp-btn-voice {
+            background: linear-gradient(90deg, #9333ea, #7e22ce);
+            border-color: #d8b4fe;
+            color: #ffffff;
+        }
+
+        .mp-seg-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(100, 116, 139, 0.5);
+            background: rgba(30, 41, 59, 0.86);
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .mp-seg-btn.is-on {
+            background: linear-gradient(90deg, rgba(147, 51, 234, 0.62), rgba(126, 34, 206, 0.62));
+            border-color: #e9d5ff;
+            color: #ffffff;
+            box-shadow: 0 0 0 1px rgba(233, 213, 255, 0.4);
+        }
+
+        .mp-or {
+            text-align: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: #64748b;
+            letter-spacing: 0.02em;
+        }
+        .mp-hint {
+            font-size: 11px;
+            line-height: 1.5;
+            font-weight: 700;
+            color: #94a3b8;
+        }
+        .mp-hint[hidden] { display: none !important; }
+
+        .mp-code-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 4px 2px 2px;
+        }
+        .mp-code-cap {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #94a3b8;
+        }
+        .mp-code-big {
+            padding: 6px 14px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(52, 211, 153, 0.65);
+            background: rgba(6, 78, 59, 0.5);
+            color: #a7f3d0;
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 0.18em;
+            line-height: 1.1;
+            cursor: pointer;
+            -webkit-user-select: all;
+            user-select: all;
+        }
+
+        .mp-sec-title {
+            font-size: 11.5px;
+            font-weight: 900;
+            color: #cbd5e1;
+            margin-top: 4px;
+        }
+
+        .mp-members {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .mp-member {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 9px;
+            border-radius: 9999px;
+            border: 1px solid rgba(100, 116, 139, 0.5);
+            background: rgba(30, 41, 59, 0.86);
+            color: #e2e8f0;
+            font-size: 11.5px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .mp-member.is-off { opacity: 0.45; }
+        .mp-member-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 9999px;
+            background: #34d399;
+            flex-shrink: 0;
+        }
+        .mp-member.is-off .mp-member-dot { background: #64748b; }
+        .mp-member em { font-style: normal; color: #7dd3fc; }
+        .mp-member b {
+            font-size: 9.5px;
+            font-weight: 900;
+            padding: 1px 5px;
+            border-radius: 9999px;
+            background: rgba(14, 165, 233, 0.3);
+            border: 1px solid rgba(56, 189, 248, 0.6);
+            color: #e0f2fe;
+        }
+        .mp-member-mic { font-size: 11px; }
+
+        .mp-voice-status {
+            padding: 8px 10px;
+            border-radius: 11px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(100, 116, 139, 0.4);
+            font-size: 11.5px;
+            font-weight: 800;
+            line-height: 1.45;
+            color: #e2e8f0;
+            word-break: break-word;
+        }
+
+        .mp-note {
+            min-height: 16px;
+            font-size: 11.5px;
+            font-weight: 800;
+            line-height: 1.45;
+            color: #7dd3fc;
+            text-align: center;
+            word-break: break-word;
+        }
+        .mp-note:empty { display: none; }
+
+        .mp-mini .mp-mini-title { font-size: 13px; font-weight: 900; color: #fcd34d; }
+        .mp-mini .mp-mini-desc { font-size: 11.5px; line-height: 1.55; font-weight: 700; color: #cbd5e1; }
+        .mp-web-link {
+            display: block;
+            padding: 9px 10px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.55);
+            color: #7dd3fc;
+            font-size: 11.5px;
+            font-weight: 800;
+            line-height: 1.4;
+            word-break: break-all;
+            text-decoration: none;
+            -webkit-user-select: all;
+            user-select: all;
+        }
+    </style>
+</head>
+<body>
+    <!-- 배경 날아다니는 모기 & 충격파 캔버스 -->
+    <canvas id="mosquitoCanvas" aria-hidden="true"></canvas>
+
+    <!-- 메인 앱 컨테이너 -->
+    <div id="appShell" class="studio-open">
+        <!-- [0. 상단 컴팩트 온라인 · 마이크 바] -->
+        <div id="mpOnlineBar" aria-label="온라인 방과 마이크">
+            <button id="mpOnlineOpenBtn" type="button" class="mp-ob-btn mp-ob-main" title="온라인 방 만들기 · 참가 · 초대">
+                <span id="mpObDot" class="mp-ob-dot" aria-hidden="true"></span>
+                <span id="mpObLabel">오프라인</span>
+            </button>
+            <button id="mpObInviteBtn" type="button" class="mp-ob-btn mp-ob-invite" hidden title="카톡·링크로 초대">📤 초대</button>
+            <span class="mp-ob-spacer"></span>
+            <button id="mpObModeBtn" type="button" class="mp-ob-btn mp-ob-mode" hidden title="마이크 방식 전환 (토글 ↔ 눌러 말하기)">🎙️ 토글</button>
+            <button id="mpObMicBtn" type="button" class="mp-ob-btn mp-ob-mic" title="마이크 (음성 통화)">
+                <span id="mpObMicLabel">🎤 마이크</span>
+                <span id="mpObMicCount" class="mp-ob-badge" hidden>0</span>
+            </button>
+        </div>
+
+        <!-- [1. 상단 헤더 영역] -->
+        <header style="display:flex;flex-direction:column;gap:7px;flex-shrink:0;">
+            <!-- 상단 1줄: 타이틀 + 빨간색 모기활동 ON/OFF 버튼 + 테스트/패드크게 -->
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1;">
+                    <div style="display:flex;align-items:center;gap:5px;min-width:0;">
+                        <span style="font-size:17px;line-height:1;" aria-hidden="true">🦟</span>
+                        <h1 style="margin:0;font-size:14.5px;font-weight:900;color:#ffffff;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">모기 사운드 패드</h1>
+                    </div>
+
+                    <!-- 빨간색 모기활동 ON/OFF 잠금 버튼 -->
+                    <button id="mosquitoActivityBtn" type="button" class="mosquito-activity-btn" aria-pressed="false" title="모기활동 ON 시 소리 패드 외 모든 버튼 잠금">
+                        <span id="mosquitoActivityIcon" style="display:inline-flex;align-items:center;" aria-hidden="true"></span>
+                        <span>모기활동</span>
+                        <span id="mosquitoActivityState" class="activity-state-pill font-num">OFF</span>
+                    </button>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                    <button id="openDiagBtn" type="button" class="lockable-ui" style="padding:7px 9px;border-radius:11px;border:1px solid rgba(100,116,139,0.55);background:rgba(30,41,59,0.9);color:#e2e8f0;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">테스트</button>
+                    <button id="toggleStudioBtn" type="button" class="lockable-ui" style="padding:7px 9px;border-radius:11px;border:1px solid rgba(56,189,248,0.55);background:rgba(14,165,233,0.26);color:#ffffff;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;">
+                        <span id="toggleStudioLabel">패드 크게</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 상단 2줄: [🎤 녹음하기] / [🧑 사람 변신] 탭 바 -->
+            <div class="tab-bar-wrap">
+                <div id="modeTabBar" class="lockable-ui" role="tablist" aria-label="기능 탭 선택" style="display:flex;align-items:center;gap:6px;padding:4px;border-radius:16px;background:rgba(15,23,42,0.9);border:1px solid rgba(100,116,139,0.42);">
+                    <button id="tabRecordBtn" type="button" role="tab" aria-selected="true" class="mode-tab-btn is-active-record">
+                        <span>🎤 녹음하기</span>
+                        <span id="tabRecordBadge" class="font-num" style="font-size:10px;padding:2px 7px;border-radius:9999px;background:rgba(2,6,23,0.5);color:#7dd3fc;">0/3</span>
+                    </button>
+                    <button id="tabTransformBtn" type="button" role="tab" aria-selected="false" class="mode-tab-btn">
+                        <span>🧑 사람 변신</span>
+                        <span id="tabTransformBadge" style="font-size:10px;padding:2px 7px;border-radius:9999px;background:rgba(2,6,23,0.5);color:#d8b4fe;max-width:78px;overflow:hidden;text-overflow:ellipsis;">없음</span>
+                    </button>
+                </div>
+                <!-- 모기활동 잠금 시 탭 위 선명한 자물쇠 안내 -->
+                <div id="tabLockOverlay" class="tab-lock-overlay" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <span>모기활동 ON · 잠금 중 (소리 패드만 작동)</span>
+                </div>
+            </div>
+
+            <!-- 상단 3줄: 탭별 설정 패널 -->
+            <section id="studioPanel" class="glass-panel lockable-ui" style="padding:10px 12px;display:flex;flex-direction:column;gap:8px;" aria-label="녹음하기 및 사람 변신 설정">
+                <!-- [탭 A] 녹음하기 패널 -->
+                <div id="recordTabPanel" style="display:flex;flex-direction:column;gap:8px;">
+                    <!-- 인원 선택 + AI 추가/제거 -->
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                        <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;" id="participantCountBar" aria-label="참여 인원 선택">
+                            <span style="font-size:11px;font-weight:800;color:#94a3b8;margin-right:2px;">인원</span>
+                            <button type="button" class="count-pill" data-count="1">1명</button>
+                            <button type="button" class="count-pill" data-count="2">2명</button>
+                            <button type="button" class="count-pill is-selected" data-count="3">3명</button>
+                            <button type="button" class="count-pill" data-count="4">4명</button>
+                            <button type="button" class="count-pill" data-count="5">5명</button>
+                        </div>
+
+                        <div style="display:flex;align-items:center;gap:4px;">
+                            <button id="addAiBtn" type="button" class="ai-add-btn">🤖 + AI 추가</button>
+                            <button id="removeAiBtn" type="button" style="display:none;padding:5px 8px;border-radius:10px;border:1px solid rgba(148,163,184,0.45);background:rgba(30,41,59,0.85);color:#cbd5e1;font-size:11px;font-weight:800;cursor:pointer;">AI -1</button>
+                        </div>
+                    </div>
+
+                    <!-- 이번에 녹음할 사람 선택 칩 -->
+                    <div style="display:flex;flex-direction:column;gap:4px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#94a3b8;font-weight:700;">
+                            <span>이번에 녹음할 사람 선택</span>
+                            <span id="selectedSlotHint" style="color:#7dd3fc;font-weight:800;">녹음 1 선택됨</span>
+                        </div>
+                        <div id="recordSlotList" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;"></div>
+                    </div>
+
+                    <!-- 이름 입력 + 1초 녹음 실행 + 미리듣기 + 기본음 -->
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <input id="nameInput" type="text" maxlength="10" enterkeyhint="done" placeholder="이름 입력" aria-label="선택된 플레이어 이름"
+                            style="flex:1 1 92px;min-width:86px;padding:8px 10px;border-radius:12px;border:1px solid rgba(100,116,139,0.55);background:rgba(2,6,23,0.72);color:#ffffff;font-size:12.5px;font-weight:800;outline:none;">
+
+                        <button id="recordBtn" type="button" style="flex:1.4 1 132px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 12px;border-radius:12px;border:1px solid rgba(252,165,165,0.65);background:linear-gradient(90deg,#ef4444,#e11d48);color:#ffffff;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px rgba(225,29,72,0.4);">
+                            <span id="recordBtnDot" style="width:8px;height:8px;border-radius:9999px;background:#ffffff;flex-shrink:0;"></span>
+                            <span id="recordBtnLabel">1초 녹음</span>
+                        </button>
+
+                        <button id="previewSoundBtn" type="button" title="선택된 사람 소리 미리듣기" style="padding:9px 10px;border-radius:12px;border:1px solid rgba(56,189,248,0.55);background:rgba(14,165,233,0.22);color:#e0f2fe;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">▶ 듣기</button>
+
+                        <button id="resetSoundBtn" type="button" title="선택된 사람 기본음으로 되돌리기" style="padding:9px 10px;border-radius:12px;border:1px solid rgba(100,116,139,0.5);background:rgba(30,41,59,0.9);color:#cbd5e1;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">기본음</button>
+                    </div>
+
+                    <!-- 녹음 진행 바 + 실시간 마이크 볼륨 미터 -->
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <div style="flex:1;height:7px;border-radius:9999px;background:rgba(30,41,59,0.95);overflow:hidden;border:1px solid rgba(71,85,105,0.5);">
+                            <div id="recProgressBar" style="width:0%;height:100%;background:linear-gradient(90deg,#38bdf8,#fb7185);transition:width 0.04s linear;"></div>
+                        </div>
+                        <span id="recTimerText" class="font-num" style="font-size:11px;font-weight:800;color:#cbd5e1;min-width:62px;text-align:right;">0.00 / 1.00s</span>
+                        <div title="실시간 마이크 입력" style="width:36px;height:7px;border-radius:9999px;background:rgba(30,41,59,0.95);overflow:hidden;border:1px solid rgba(71,85,105,0.5);flex-shrink:0;">
+                            <div id="micLevelBar" style="width:0%;height:100%;background:linear-gradient(90deg,#34d399,#facc15,#ef4444);transition:width 0.05s linear;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- [탭 B] 사람 변신 지정 패널 (보라색 테마) -->
+                <div id="transformTabPanel" style="display:none;flex-direction:column;gap:8px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                        <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
+                            <span id="turnStatusDot" style="width:8px;height:8px;border-radius:9999px;background:#64748b;flex-shrink:0;"></span>
+                            <span id="turnStatusText" style="font-size:12px;font-weight:800;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">이번에 사람으로 변신할 사람을 눌러 지정하세요</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                            <button id="clearTurnBtn" type="button" style="display:none;padding:5px 9px;border-radius:10px;border:1px solid rgba(148,163,184,0.45);background:rgba(30,41,59,0.9);color:#e2e8f0;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">변신 해제</button>
+                            <button id="nextTurnBtn" type="button" style="padding:5px 10px;border-radius:10px;border:1px solid rgba(192,132,252,0.78);background:linear-gradient(90deg,#9333ea,#7e22ce);color:#ffffff;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;">순서대로 ▶</button>
+                        </div>
+                    </div>
+
+                    <!-- 사람 변신 대상 선택 칩 목록 -->
+                    <div id="transformSlotList" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
+
+                    <div style="font-size:11px;color:#c4b5fd;font-weight:700;">
+                        ※ 사람으로 변신한 플레이어는 아래 소리 패드가 잠겨 모기소리를 사용할 수 없습니다.
+                    </div>
+                </div>
+            </section>
+        </header>
+
+        <!-- [2. 중앙 순수 터치 사운드 패드 영역] -->
+        <main id="padStage" aria-label="플레이어 모기소리 연타 패드">
+            <div id="playGrid" class="grid-3"></div>
+        </main>
+
+        <!-- [3. 하단 대시보드] 전체 카운트 + 초당 연타(CPS) + 모기소리 음량 조절 -->
+        <footer class="glass-panel" style="padding:8px 12px;display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;">
+                <div style="display:flex;align-items:center;gap:14px;min-width:0;">
+                    <div style="display:flex;align-items:baseline;gap:5px;">
+                        <span style="font-size:11px;font-weight:800;color:#94a3b8;">총 터치</span>
+                        <span id="tapCount" class="font-num" style="font-size:20px;font-weight:900;color:#38bdf8;line-height:1;">0</span>
+                        <span style="font-size:11px;font-weight:700;color:#64748b;">회</span>
+                    </div>
+                    <div style="width:1px;height:18px;background:rgba(100,116,139,0.35);"></div>
+                    <div style="display:flex;align-items:baseline;gap:4px;">
+                        <span style="font-size:11px;font-weight:800;color:#94a3b8;">연타</span>
+                        <span id="cpsValue" class="font-num" style="font-size:14px;font-weight:900;color:#34d399;line-height:1;">0.0</span>
+                        <span style="font-size:10px;font-weight:700;color:#64748b;">/초</span>
+                    </div>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span id="activityFooterHint" style="display:none;align-items:center;gap:4px;font-size:11px;font-weight:900;color:#fecaca;background:rgba(220,38,38,0.3);border:1.5px solid rgba(252,165,165,0.68);padding:4px 10px;border-radius:9999px;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span>모기활동 ON · 잠금</span>
+                    </span>
+                    <button id="resetCountBtn" type="button" class="lockable-ui" title="카운트 초기화" style="padding:7px 10px;border-radius:12px;background:rgba(30,41,59,0.9);border:1px solid rgba(71,85,105,0.65);color:#cbd5e1;font-size:11.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:4px;" aria-label="모든 카운트 초기화">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                            <path d="M3 3v5h5"></path>
+                        </svg>
+                        <span>초기화</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 모기소리 음량 조절 바 (0% ~ 150%) -->
+            <div class="volume-row lockable-ui" aria-label="모기소리 음량 조절">
+                <button id="muteToggleBtn" type="button" class="volume-mute-btn" aria-pressed="false" title="음소거 전환">
+                    <span id="volumeIcon" style="display:inline-flex;align-items:center;" aria-hidden="true"></span>
+                    <span>음량</span>
+                </button>
+                <input id="volumeSlider" type="range" min="0" max="150" step="5" value="100" class="volume-slider" aria-label="모기소리 음량 슬라이더">
+                <span id="volumeValue" class="font-num" style="font-size:12px;font-weight:900;color:#38bdf8;min-width:42px;text-align:right;">100%</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 온라인 · 마이크 모달 -->
+    <div id="mpOnlineModal" role="dialog" aria-modal="true" aria-labelledby="mpModalTitle">
+        <div class="mp-modal-panel glass-panel">
+            <div class="mp-modal-head">
+                <h2 id="mpModalTitle">🌐 온라인 · 🎤 마이크</h2>
+                <button id="mpModalCloseBtn" type="button" class="mp-x-btn">닫기</button>
+            </div>
+
+            <div id="mpMiniNotice" class="mp-box mp-mini" hidden>
+                <div class="mp-mini-title">피클 앱(미니앱) 안에서는 온라인·마이크를 쓸 수 없어요</div>
+                <div class="mp-mini-desc">소리 패드는 이대로 쓸 수 있고, 방 코드 온라인과 음성 마이크는 폰 브라우저(크롬)에서 아래 주소를 열어 주세요.</div>
+                <a class="mp-web-link" href="https://sk1767ss-design.github.io/2vvs2/games/mosquito-pad/" target="_blank" rel="noopener">https://sk1767ss-design.github.io/2vvs2/games/mosquito-pad/</a>
+                <button id="mpCopyWebBtn" type="button" class="mp-btn">📋 웹 주소 복사</button>
+            </div>
+
+            <!-- 오프라인: 방 만들기 / 참가 -->
+            <div id="mpOfflineBox" class="mp-box">
+                <label class="mp-lbl" for="mpNameInput">내 이름 (참가자 목록에 표시)</label>
+                <input id="mpNameInput" type="text" maxlength="10" placeholder="예: 사람 폰" autocomplete="off">
+                <div class="mp-row">
+                    <button id="mpCreateBtn" type="button" class="mp-btn mp-btn-primary">🌐 방 만들기</button>
+                </div>
+                <div class="mp-or">또는 방 코드로 참가</div>
+                <div class="mp-row">
+                    <input id="mpCodeInput" type="text" maxlength="8" placeholder="방 코드 4자리" autocapitalize="characters" autocomplete="off">
+                    <button id="mpJoinBtn" type="button" class="mp-btn mp-btn-join">참가</button>
+                </div>
+                <div class="mp-hint">방을 만들면 초대 코드·링크가 자동으로 복사됩니다. 카톡에 붙여 넣어 보내세요.</div>
+            </div>
+
+            <!-- 온라인: 방 상태 -->
+            <div id="mpOnlineBox" class="mp-box" hidden>
+                <div class="mp-code-row">
+                    <div class="mp-code-cap">방 코드 (눌러서 복사)</div>
+                    <button id="mpCodeBig" type="button" class="mp-code-big font-num" title="눌러서 복사">----</button>
+                </div>
+                <div class="mp-row mp-row-3">
+                    <button id="mpCopyCodeBtn" type="button" class="mp-btn" title="방 코드와 초대 링크 복사">📋 복사</button>
+                    <button id="mpShareBtn" type="button" class="mp-btn mp-btn-kakao" title="카톡·링크로 바로 초대">💬 카톡 초대</button>
+                    <button id="mpLeaveBtn" type="button" class="mp-btn mp-btn-leave">🚪 나가기</button>
+                </div>
+
+                <div class="mp-sec-title">참가자 <span id="mpMemberCount" class="font-num">0</span>명</div>
+                <div id="mpMemberList" class="mp-members"></div>
+
+                <div class="mp-sec-title">🎤 마이크 · 음성 통화</div>
+                <div id="mpVoiceStatus" class="mp-voice-status">마이크 꺼짐</div>
+                <div class="mp-row mp-row-2">
+                    <button id="mpMicModeToggle" type="button" class="mp-seg-btn">🎙️ 토글 (켜기/끄기)</button>
+                    <button id="mpMicModePtt" type="button" class="mp-seg-btn">✋ 눌러 말하기</button>
+                </div>
+                <div class="mp-hint">토글: 마이크 버튼을 눌러 켜고 끕니다. 눌러 말하기: 마이크 버튼을 꾹 누르는 동안만 말합니다.</div>
+                <div id="mpAudioHint" class="mp-hint" hidden>🔈 휴대폰 자동재생 정책 때문에 소리가 안 들리면 화면을 한 번 터치해 주세요.</div>
+                <div class="mp-row">
+                    <button id="mpMicOnBtn" type="button" class="mp-btn mp-btn-voice">🎤 마이크 켜기</button>
+                    <button id="mpMicStopBtn" type="button" class="mp-btn mp-btn-leave" hidden>🔇 마이크 끄기</button>
+                </div>
+            </div>
+
+            <div id="mpModalNote" class="mp-note" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 박스 (alert 대체) -->
+    <div id="toastBox" role="status" aria-live="polite"></div>
+
+    <!-- 자가 진단(테스트) 모달 -->
+    <div id="diagModal" role="dialog" aria-modal="true" aria-labelledby="diagTitle">
+        <div class="glass-panel" style="width:100%;max-width:420px;padding:16px;display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+                <h2 id="diagTitle" style="margin:0;font-size:15px;font-weight:900;color:#ffffff;">🔧 오디오 · 마이크 · 멀티터치 점검</h2>
+                <button id="closeDiagBtn" type="button" style="padding:5px 10px;border-radius:10px;border:1px solid rgba(100,116,139,0.5);background:rgba(30,41,59,0.9);color:#e2e8f0;font-size:12px;font-weight:800;cursor:pointer;">닫기</button>
+            </div>
+
+            <!-- 1. 오디오 중첩 테스트 -->
+            <div style="padding:10px;border-radius:14px;background:rgba(2,6,23,0.6);border:1px solid rgba(71,85,105,0.45);display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <div>
+                    <div style="font-size:12.5px;font-weight:800;color:#e2e8f0;">1. 소리 중복 재생 확인</div>
+                    <div id="diagAudioStatus" style="font-size:11px;color:#94a3b8;margin-top:2px;">버튼을 눌러 3연타 소리를 확인하세요</div>
+                </div>
+                <button id="diagSoundBtn" type="button" style="padding:7px 11px;border-radius:10px;border:1px solid rgba(56,189,248,0.6);background:rgba(14,165,233,0.28);color:#ffffff;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">소리 테스트</button>
+            </div>
+
+            <!-- 2. 마이크 입력 테스트 -->
+            <div style="padding:10px;border-radius:14px;background:rgba(2,6,23,0.6);border:1px solid rgba(71,85,105,0.45);display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                    <div>
+                        <div style="font-size:12.5px;font-weight:800;color:#e2e8f0;">2. 마이크 권한 및 입력 감도</div>
+                        <div id="diagMicStatus" style="font-size:11px;color:#94a3b8;margin-top:2px;">점검 시작 후 목소리를 내보세요</div>
+                    </div>
+                    <button id="diagMicBtn" type="button" style="padding:7px 11px;border-radius:10px;border:1px solid rgba(52,211,153,0.6);background:rgba(16,185,129,0.26);color:#ffffff;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">마이크 점검</button>
+                </div>
+                <div style="height:8px;border-radius:9999px;background:rgba(30,41,59,0.95);overflow:hidden;">
+                    <div id="diagMicBar" style="width:0%;height:100%;background:linear-gradient(90deg,#34d399,#facc15,#ef4444);transition:width 0.05s linear;"></div>
+                </div>
+            </div>
+
+            <!-- 3. 멀티터치 인식 테스트 -->
+            <div id="diagTouchZone" style="padding:14px;border-radius:14px;background:rgba(15,23,42,0.85);border:1.5px dashed rgba(148,163,184,0.55);text-align:center;touch-action:none;user-select:none;">
+                <div style="font-size:12.5px;font-weight:800;color:#e2e8f0;">3. 멀티터치 테스트 영역</div>
+                <div id="diagTouchStatus" class="font-num" style="font-size:13px;font-weight:900;color:#38bdf8;margin-top:4px;">여기에 여러 손가락을 동시에 대보세요 (현재 0개)</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        'use strict';
+
+        // =========================================================
+        // 1. 전역 상수 & 플레이어/AI 슬롯 데이터 구조
+        // =========================================================
+        const MAX_RECORD_MS = 1000;       // 최대 녹음 시간 1.0초
+        const PLAY_DURATION_SEC = 0.5;    // 터치당 재생 시간 0.5초
+        const MAX_POLYPHONY = 40;         // 최대 동시 중첩 오디오 채널
+        const MAX_AI_COUNT = 3;           // 최대 AI 수
+        const MAX_TOTAL_SLOTS = 6;        // 한 화면 최대 6칸 대칭 그리드
+
+        // 사람 플레이어 1~5 슬롯 (인원을 바꿨다 늘려도 녹음과 이름 보존)
+        const humanSlots = [
+            { slotKey: 'human-0', isAI: false, defaultName: '녹음 1', name: '녹음 1', themeClass: 'theme-0', colorHex: '#38bdf8', freqBase: 480, audioBuffer: null, count: 0 },
+            { slotKey: 'human-1', isAI: false, defaultName: '녹음 2', name: '녹음 2', themeClass: 'theme-1', colorHex: '#fb7185', freqBase: 580, audioBuffer: null, count: 0 },
+            { slotKey: 'human-2', isAI: false, defaultName: '녹음 3', name: '녹음 3', themeClass: 'theme-2', colorHex: '#34d399', freqBase: 690, audioBuffer: null, count: 0 },
+            { slotKey: 'human-3', isAI: false, defaultName: '녹음 4', name: '녹음 4', themeClass: 'theme-3', colorHex: '#fbbf24', freqBase: 810, audioBuffer: null, count: 0 },
+            { slotKey: 'human-4', isAI: false, defaultName: '녹음 5', name: '녹음 5', themeClass: 'theme-4', colorHex: '#818cf8', freqBase: 940, audioBuffer: null, count: 0 }
+        ];
+
+        // AI 플레이어 1~3 슬롯
+        const aiSlots = [
+            { slotKey: 'ai-0', isAI: true, defaultName: '🤖 AI 1', name: '🤖 AI 1', themeClass: 'theme-ai-0', colorHex: '#22d3ee', freqBase: 630, audioBuffer: null, count: 0 },
+            { slotKey: 'ai-1', isAI: true, defaultName: '🤖 AI 2', name: '🤖 AI 2', themeClass: 'theme-ai-1', colorHex: '#2dd4bf', freqBase: 760, audioBuffer: null, count: 0 },
+            { slotKey: 'ai-2', isAI: true, defaultName: '🤖 AI 3', name: '🤖 AI 3', themeClass: 'theme-ai-2', colorHex: '#94a3b8', freqBase: 890, audioBuffer: null, count: 0 }
+        ];
+
+        // 앱 상태 변수
+        let participantCount = 3;             // 기본 참여 인원 3명
+        let aiCount = 0;                      // 추가된 AI 수 (0~3)
+        let selectedSlotKey = 'human-0';      // 현재 녹음/이름 수정 대상 슬롯 키
+        let currentTurnSlotKey = null;        // 현재 사람으로 변신한 슬롯 키 (해당 사람 소리 잠금)
+        let activeControlTab = 'record';      // 'record' | 'transform'
+        let isStudioOpen = true;              // 상단 설정 패널 열림 여부
+        let isMosquitoActivityLocked = false; // 모기활동 잠금 모드 (소리 패드 외 전체 잠금)
+        let studioOpenBeforeLock = true;      // 잠금 해제 시 복원할 패널 상태
+
+        let totalTapCount = 0;
+        const recentTapTimestamps = [];       // 최근 1초 연타 속도 계산용
+        const activePointerMap = new Map();   // 멀티터치 포인터ID -> 버튼 엘리먼트 매핑
+
+        // Web Audio 엔진 상태
+        let audioCtx = null;
+        let masterCompressor = null;
+        let masterGain = null;
+        let activeVoiceCount = 0;
+        let masterVolumePercent = 100;        // 모기소리 음량 (0 ~ 150%)
+        let lastNonZeroVolume = 100;          // 음소거 해제 시 복원할 음량
+        let isVolumeMuted = false;            // 음소거 상태
+        const defaultBufferCache = new Map();
+
+        // 녹음 상태 변수
+        let isRecording = false;
+        let isRequestingMic = false;
+        let recordingSlotKey = null;
+        let recStream = null;
+        let recSourceNode = null;
+        let recProcessorNode = null;
+        let recKeepAliveGain = null;
+        let recChunks = [];
+        let recSampleRate = 44100;
+        let recStartTime = 0;
+        let recTimerInterval = null;
+        let recAutoStopTimeout = null;
+        let recMediaRecorder = null;
+        let recMediaChunks = [];
+
+        // 진단(테스트) 모달 상태
+        let diagMicStream = null;
+        let diagMicSource = null;
+        let diagMicAnalyser = null;
+        let diagMicAnimId = null;
+        const diagActiveTouches = new Set();
+
+        // 토스트 타이머
+        let toastTimer = null;
+
+        // =========================================================
+        // 2. DOM 요소 참조 & SVG 아이콘 상수
+        // =========================================================
+        const appShellEl = document.getElementById('appShell');
+        const mosquitoActivityBtn = document.getElementById('mosquitoActivityBtn');
+        const mosquitoActivityIconEl = document.getElementById('mosquitoActivityIcon');
+        const mosquitoActivityStateEl = document.getElementById('mosquitoActivityState');
+        const activityFooterHintEl = document.getElementById('activityFooterHint');
+
+        const openDiagBtn = document.getElementById('openDiagBtn');
+        const toggleStudioBtn = document.getElementById('toggleStudioBtn');
+        const toggleStudioLabelEl = document.getElementById('toggleStudioLabel');
+
+        const tabRecordBtn = document.getElementById('tabRecordBtn');
+        const tabTransformBtn = document.getElementById('tabTransformBtn');
+        const tabRecordBadgeEl = document.getElementById('tabRecordBadge');
+        const tabTransformBadgeEl = document.getElementById('tabTransformBadge');
+
+        const studioPanelEl = document.getElementById('studioPanel');
+        const recordTabPanelEl = document.getElementById('recordTabPanel');
+        const transformTabPanelEl = document.getElementById('transformTabPanel');
+
+        const participantCountBarEl = document.getElementById('participantCountBar');
+        const addAiBtn = document.getElementById('addAiBtn');
+        const removeAiBtn = document.getElementById('removeAiBtn');
+        const selectedSlotHintEl = document.getElementById('selectedSlotHint');
+        const recordSlotListEl = document.getElementById('recordSlotList');
+
+        const nameInputEl = document.getElementById('nameInput');
+        const recordBtn = document.getElementById('recordBtn');
+        const recordBtnLabelEl = document.getElementById('recordBtnLabel');
+        const previewSoundBtn = document.getElementById('previewSoundBtn');
+        const resetSoundBtn = document.getElementById('resetSoundBtn');
+        const recProgressBarEl = document.getElementById('recProgressBar');
+        const recTimerTextEl = document.getElementById('recTimerText');
+        const micLevelBarEl = document.getElementById('micLevelBar');
+
+        const turnStatusDotEl = document.getElementById('turnStatusDot');
+        const turnStatusTextEl = document.getElementById('turnStatusText');
+        const clearTurnBtn = document.getElementById('clearTurnBtn');
+        const nextTurnBtn = document.getElementById('nextTurnBtn');
+        const transformSlotListEl = document.getElementById('transformSlotList');
+
+        const playGridEl = document.getElementById('playGrid');
+        const tapCountEl = document.getElementById('tapCount');
+        const cpsValueEl = document.getElementById('cpsValue');
+        const resetCountBtn = document.getElementById('resetCountBtn');
+        const muteToggleBtn = document.getElementById('muteToggleBtn');
+        const volumeIconEl = document.getElementById('volumeIcon');
+        const volumeSliderEl = document.getElementById('volumeSlider');
+        const volumeValueEl = document.getElementById('volumeValue');
+        const toastBoxEl = document.getElementById('toastBox');
+
+        // 진단 모달 요소
+        const diagModalEl = document.getElementById('diagModal');
+        const closeDiagBtn = document.getElementById('closeDiagBtn');
+        const diagSoundBtn = document.getElementById('diagSoundBtn');
+        const diagAudioStatusEl = document.getElementById('diagAudioStatus');
+        const diagMicBtn = document.getElementById('diagMicBtn');
+        const diagMicStatusEl = document.getElementById('diagMicStatus');
+        const diagMicBarEl = document.getElementById('diagMicBar');
+        const diagTouchZoneEl = document.getElementById('diagTouchZone');
+        const diagTouchStatusEl = document.getElementById('diagTouchStatus');
+
+        // 자물쇠 SVG 아이콘 (열림 / 닫힘)
+        const SVG_LOCK_OPEN = `
+            <svg class="lock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+            </svg>`;
+        const SVG_LOCK_CLOSED = `
+            <svg class="lock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>`;
+
+        // 음량 상태별 스피커 SVG 아이콘
+        const SVG_VOL_MUTE = `
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>`;
+        const SVG_VOL_LOW = `
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>`;
+        const SVG_VOL_HIGH = `
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>`;
+
+        // =========================================================
+        // 3. 슬롯 헬퍼 & 토스트 / 진동 / 오디오 세션 유틸리티
+        // =========================================================
+        function getActiveHumanSlots() {
+            return humanSlots.slice(0, participantCount);
+        }
+
+        function getActiveAiSlots() {
+            return aiSlots.slice(0, aiCount);
+        }
+
+        function getActiveSlots() {
+            return [...getActiveHumanSlots(), ...getActiveAiSlots()];
+        }
+
+        function getSlotByKey(slotKey) {
+            return humanSlots.find((s) => s.slotKey === slotKey)
+                || aiSlots.find((s) => s.slotKey === slotKey)
+                || null;
+        }
+
+        function ensureValidSelection() {
+            const active = getActiveSlots();
+            if (!active.some((s) => s.slotKey === selectedSlotKey)) {
+                selectedSlotKey = active[0] ? active[0].slotKey : 'human-0';
+            }
+            const activeHumans = getActiveHumanSlots();
+            if (currentTurnSlotKey && !activeHumans.some((s) => s.slotKey === currentTurnSlotKey)) {
+                currentTurnSlotKey = null;
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            if (!toastBoxEl) return;
+            toastBoxEl.textContent = message;
+
+            if (type === 'error') {
+                toastBoxEl.style.borderColor = 'rgba(248, 113, 113, 0.85)';
+                toastBoxEl.style.color = '#fecaca';
+            } else if (type === 'success') {
+                toastBoxEl.style.borderColor = 'rgba(52, 211, 153, 0.82)';
+                toastBoxEl.style.color = '#d1fae5';
+            } else if (type === 'purple') {
+                toastBoxEl.style.borderColor = 'rgba(192, 132, 252, 0.88)';
+                toastBoxEl.style.color = '#f3e8ff';
+            } else {
+                toastBoxEl.style.borderColor = 'rgba(56, 189, 248, 0.72)';
+                toastBoxEl.style.color = '#e0f2fe';
+            }
+
+            toastBoxEl.classList.add('is-visible');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastBoxEl.classList.remove('is-visible');
+            }, 2200);
+        }
+
+        function safeVibrate(ms) {
+            try {
+                if (navigator.vibrate) {
+                    navigator.vibrate(ms);
+                }
+            } catch (_) {
+                // 일부 모바일 브라우저 진동 미지원 무시
+            }
+        }
+
+        function setAudioSessionMode(mode) {
+            try {
+                if (navigator.audioSession && 'type' in navigator.audioSession) {
+                    navigator.audioSession.type = mode;
+                }
+            } catch (_) {
+                // iOS Safari 외 환경 무시
+            }
+        }
+
+        // =========================================================
+        // 4. Web Audio 음량 제어 & 폴리포닉 중복 재생 엔진
+        // =========================================================
+        function getTargetMasterGain() {
+            if (isVolumeMuted || masterVolumePercent <= 0) return 0;
+            const ratio = masterVolumePercent / 100;
+            // 작은 음량 구간은 자연스럽게, 100% 초과는 증폭(최대 150%) 지원
+            return ratio <= 1
+                ? Math.pow(ratio, 1.35) * 0.95
+                : 0.95 + (ratio - 1) * 1.1;
+        }
+
+        function applyMasterVolume() {
+            if (masterGain && audioCtx) {
+                masterGain.gain.setTargetAtTime(getTargetMasterGain(), audioCtx.currentTime, 0.015);
+            }
+        }
+
+        function updateVolumeUI() {
+            const effectivePct = isVolumeMuted ? 0 : masterVolumePercent;
+            const fillRatio = (effectivePct / 150) * 100;
+            const barColor = effectivePct > 100 ? '#f59e0b' : '#38bdf8';
+
+            volumeSliderEl.value = String(effectivePct);
+            volumeSliderEl.style.background = `linear-gradient(90deg, ${barColor} 0%, ${barColor} ${fillRatio}%, rgba(30, 41, 59, 0.95) ${fillRatio}%)`;
+
+            if (effectivePct === 0) {
+                muteToggleBtn.classList.add('is-muted');
+                muteToggleBtn.setAttribute('aria-pressed', 'true');
+                volumeIconEl.innerHTML = SVG_VOL_MUTE;
+                volumeValueEl.textContent = '음소거';
+                volumeValueEl.style.color = '#fca5a5';
+            } else {
+                muteToggleBtn.classList.remove('is-muted');
+                muteToggleBtn.setAttribute('aria-pressed', 'false');
+                volumeIconEl.innerHTML = effectivePct <= 60 ? SVG_VOL_LOW : SVG_VOL_HIGH;
+                volumeValueEl.textContent = `${effectivePct}%`;
+                volumeValueEl.style.color = effectivePct > 100 ? '#fbbf24' : '#38bdf8';
+            }
+        }
+
+        function ensureAudioContext() {
+            try {
+                if (!audioCtx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return null;
+                    audioCtx = new AudioCtx();
+
+                    masterCompressor = audioCtx.createDynamicsCompressor();
+                    masterCompressor.threshold.setValueAtTime(-16, audioCtx.currentTime);
+                    masterCompressor.knee.setValueAtTime(18, audioCtx.currentTime);
+                    masterCompressor.ratio.setValueAtTime(8, audioCtx.currentTime);
+                    masterCompressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
+                    masterCompressor.release.setValueAtTime(0.15, audioCtx.currentTime);
+
+                    masterGain = audioCtx.createGain();
+                    masterGain.gain.setValueAtTime(getTargetMasterGain(), audioCtx.currentTime);
+
+                    masterCompressor.connect(masterGain);
+                    masterGain.connect(audioCtx.destination);
+                }
+
+                if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+                    audioCtx.resume().catch(() => {});
+                }
+                return audioCtx;
+            } catch (err) {
+                console.error('AudioContext 초기화 오류:', err);
+                return null;
+            }
+        }
+
+        // iOS Safari 구버전 콜백 방식과 Promise 방식 모두 호환하는 디코더
+        function decodeAudioSafe(ctx, arrayBuffer) {
+            return new Promise((resolve, reject) => {
+                const cloned = arrayBuffer.slice(0);
+                try {
+                    const maybePromise = ctx.decodeAudioData(
+                        cloned,
+                        (decoded) => resolve(decoded),
+                        (err) => reject(err || new Error('오디오 디코딩 실패'))
+                    );
+                    if (maybePromise && typeof maybePromise.then === 'function') {
+                        maybePromise.then(resolve).catch(reject);
+                    }
+                } catch (err) {
+                    reject(err);
+                }
+            });
+        }
+
+        // 녹음 전 각 슬롯별 고유 톤의 모기 기본음 합성 (외부 파일 불필요)
+        function getDefaultMosquitoBuffer(slot) {
+            const ctx = ensureAudioContext();
+            if (!ctx) return null;
+
+            const cacheKey = `${slot.slotKey}-${ctx.sampleRate}`;
+            if (defaultBufferCache.has(cacheKey)) {
+                return defaultBufferCache.get(cacheKey);
+            }
+
+            const sampleRate = ctx.sampleRate;
+            const length = Math.floor(sampleRate * PLAY_DURATION_SEC);
+            const buffer = ctx.createBuffer(1, length, sampleRate);
+            const data = buffer.getChannelData(0);
+
+            const baseFreq = slot.freqBase || 560;
+            let phase1 = 0;
+            let phase2 = 0;
+
+            for (let i = 0; i < length; i++) {
+                const t = i / sampleRate;
+                const progress = t / PLAY_DURATION_SEC;
+
+                // 자연스러운 페이드 인/아웃 엔벨로프
+                const attack = Math.min(1, t / 0.015);
+                const release = Math.min(1, (PLAY_DURATION_SEC - t) / 0.055);
+                const env = attack * release;
+
+                // 모기 날갯짓 비브라토 (AI는 전자 펄스 느낌 가미)
+                const vibrato = slot.isAI
+                    ? Math.sin(2 * Math.PI * 26 * t) * 42
+                    : Math.sin(2 * Math.PI * 15 * t) * 28 + Math.sin(2 * Math.PI * 4.5 * t) * 18;
+                const glide = (1 - progress) * 35;
+                const instFreq = baseFreq + vibrato + glide;
+
+                phase1 += (2 * Math.PI * instFreq) / sampleRate;
+                phase2 += (2 * Math.PI * instFreq * 2.01) / sampleRate;
+
+                let wave;
+                if (slot.isAI) {
+                    const sq = Math.sin(phase1) >= 0 ? 0.55 : -0.55;
+                    const overtone = Math.sin(phase2) * 0.35;
+                    wave = (sq * 0.55 + overtone) * (0.75 + 0.25 * Math.sin(2 * Math.PI * 34 * t));
+                } else {
+                    const sawApprox = Math.sin(phase1) * 0.62
+                        + Math.sin(phase2) * 0.32
+                        + Math.sin(phase1 * 3.0) * 0.16;
+                    wave = sawApprox;
+                }
+
+                data[i] = Math.max(-0.92, Math.min(0.92, wave * env * 0.52));
+            }
+
+            defaultBufferCache.set(cacheKey, buffer);
+            return buffer;
+        }
+
+        // 최대 0.5초 중첩 재생 (연타 및 동시 다중 터치 완벽 지원)
+        function playBufferOverlap(buffer, gainMultiplier = 1.0) {
+            const ctx = ensureAudioContext();
+            if (!ctx || !buffer || !masterCompressor) return false;
+            if (activeVoiceCount >= MAX_POLYPHONY) return true;
+
+            try {
+                const src = ctx.createBufferSource();
+                src.buffer = buffer;
+
+                const voiceGain = ctx.createGain();
+                const now = ctx.currentTime;
+                const playLen = Math.min(PLAY_DURATION_SEC, buffer.duration);
+
+                // 클릭 잡음 없는 초고속 어택 & 깔끔한 0.5초 종료 페이드
+                voiceGain.gain.setValueAtTime(0.0001, now);
+                voiceGain.gain.linearRampToValueAtTime(gainMultiplier, now + 0.008);
+                if (playLen > 0.04) {
+                    voiceGain.gain.setValueAtTime(gainMultiplier, now + playLen - 0.032);
+                }
+                voiceGain.gain.linearRampToValueAtTime(0.0001, now + playLen);
+
+                src.connect(voiceGain);
+                voiceGain.connect(masterCompressor);
+
+                activeVoiceCount += 1;
+                src.onended = () => {
+                    activeVoiceCount = Math.max(0, activeVoiceCount - 1);
+                    try {
+                        src.disconnect();
+                        voiceGain.disconnect();
+                    } catch (_) {}
+                };
+
+                src.start(now, 0, playLen);
+                return true;
+            } catch (err) {
+                console.error('오디오 재생 오류:', err);
+                return false;
+            }
+        }
+
+        // 선택된 슬롯 소리 미리듣기 (카운트 미증가)
+        function playSlotPreview(slot) {
+            if (!slot) return;
+            const ctx = ensureAudioContext();
+            if (!ctx) {
+                showToast('이 기기에서 오디오 재생을 시작할 수 없습니다.', 'error');
+                return;
+            }
+            const buf = slot.audioBuffer || getDefaultMosquitoBuffer(slot);
+            if (!buf) return;
+            playBufferOverlap(buf, slot.audioBuffer ? 1.08 : 0.95);
+        }
+
+        // =========================================================
+        // 5. 1초 목소리 녹음 & 자동 무음 제거 / 음량 정규화 엔진
+        // =========================================================
+        function processRecordedFloat32(raw, sampleRate) {
+            if (!raw || raw.length < 128) return null;
+
+            // 1) 마이크 초기 클릭 잡음(앞 18ms) 스킵 및 DC 오프셋 제거
+            const skipInitial = Math.min(Math.floor(sampleRate * 0.018), Math.floor(raw.length * 0.15));
+            const trimmed = raw.subarray(skipInitial);
+            if (trimmed.length < 64) return null;
+
+            let mean = 0;
+            for (let i = 0; i < trimmed.length; i++) {
+                mean += trimmed[i];
+            }
+            mean /= trimmed.length;
+
+            const cleaned = new Float32Array(trimmed.length);
+            let maxAbs = 0;
+            for (let i = 0; i < trimmed.length; i++) {
+                const v = trimmed[i] - mean;
+                cleaned[i] = v;
+                const av = Math.abs(v);
+                if (av > maxAbs) maxAbs = av;
+            }
+
+            if (maxAbs < 0.0025) {
+                return null; // 거의 완전 무음
+            }
+
+            // 2) 프레임 단위 RMS 에너지 계산으로 실제 목소리 시작 지점 탐색
+            const frameSize = Math.max(64, Math.floor(sampleRate * 0.01)); // 10ms
+            const frameCount = Math.floor(cleaned.length / frameSize);
+            let peakRms = 0;
+            const rmsArr = new Float32Array(frameCount);
+
+            for (let f = 0; f < frameCount; f++) {
+                let sumSq = 0;
+                const offset = f * frameSize;
+                for (let j = 0; j < frameSize; j++) {
+                    const s = cleaned[offset + j];
+                    sumSq += s * s;
+                }
+                const rms = Math.sqrt(sumSq / frameSize);
+                rmsArr[f] = rms;
+                if (rms > peakRms) peakRms = rms;
+            }
+
+            const startThreshold = Math.max(0.008, peakRms * 0.16);
+            let startFrame = 0;
+            for (let f = 0; f < frameCount; f++) {
+                if (rmsArr[f] >= startThreshold) {
+                    startFrame = Math.max(0, f - 1); // 10ms 여유 프리롤
+                    break;
+                }
+            }
+
+            // 시작 지점이 너무 뒤쪽이라 남은 구간이 짧으면 최소 0.25초는 확보되도록 보정
+            let startIdx = startFrame * frameSize;
+            const minSamples = Math.min(cleaned.length, Math.floor(sampleRate * 0.25));
+            if (cleaned.length - startIdx < minSamples) {
+                startIdx = Math.max(0, cleaned.length - minSamples);
+            }
+
+            const targetLen = Math.min(cleaned.length - startIdx, Math.floor(sampleRate * PLAY_DURATION_SEC));
+            if (targetLen < 64) return null;
+
+            const slice = cleaned.subarray(startIdx, startIdx + targetLen);
+
+            // 3) 선택 구간의 피크 기준 자동 증폭 + 소프트 리미터
+            let slicePeak = 0;
+            for (let i = 0; i < slice.length; i++) {
+                const av = Math.abs(slice[i]);
+                if (av > slicePeak) slicePeak = av;
+            }
+            const gain = slicePeak > 0.0001 ? Math.min(6.5, 0.88 / slicePeak) : 1.0;
+
+            const ctx = ensureAudioContext();
+            if (!ctx) return null;
+            const outBuffer = ctx.createBuffer(1, slice.length, sampleRate);
+            const outData = outBuffer.getChannelData(0);
+
+            const fadeInSamples = Math.min(Math.floor(sampleRate * 0.008), Math.floor(slice.length * 0.2));
+            const fadeOutSamples = Math.min(Math.floor(sampleRate * 0.025), Math.floor(slice.length * 0.25));
+
+            for (let i = 0; i < slice.length; i++) {
+                let v = slice[i] * gain;
+                // 부드러운 tanh 소프트 클리핑으로 소리 찢어짐 방지
+                v = Math.tanh(v * 1.15) * 0.94;
+
+                if (i < fadeInSamples) {
+                    v *= i / fadeInSamples;
+                } else if (i >= slice.length - fadeOutSamples) {
+                    v *= (slice.length - 1 - i) / fadeOutSamples;
+                }
+                outData[i] = v;
+            }
+
+            return outBuffer;
+        }
+
+        function cleanupRecordingResources() {
+            if (recTimerInterval) {
+                clearInterval(recTimerInterval);
+                recTimerInterval = null;
+            }
+            if (recAutoStopTimeout) {
+                clearTimeout(recAutoStopTimeout);
+                recAutoStopTimeout = null;
+            }
+            try {
+                if (recProcessorNode) {
+                    recProcessorNode.onaudioprocess = null;
+                    recProcessorNode.disconnect();
+                }
+            } catch (_) {}
+            try {
+                if (recSourceNode) recSourceNode.disconnect();
+            } catch (_) {}
+            try {
+                if (recKeepAliveGain) recKeepAliveGain.disconnect();
+            } catch (_) {}
+            try {
+                if (recStream) {
+                    recStream.getTracks().forEach((t) => t.stop());
+                }
+            } catch (_) {}
+
+            recProcessorNode = null;
+            recSourceNode = null;
+            recKeepAliveGain = null;
+            recStream = null;
+            micLevelBarEl.style.width = '0%';
+        }
+
+        function updateRecordButtonUI() {
+            const slot = getSlotByKey(selectedSlotKey);
+            const slotName = slot ? slot.name : '선택';
+
+            if (isRecording) {
+                recordBtn.classList.add('is-recording-btn');
+                recordBtnLabelEl.textContent = '녹음 중지';
+            } else if (isRequestingMic) {
+                recordBtn.classList.remove('is-recording-btn');
+                recordBtnLabelEl.textContent = '마이크 연결 중...';
+            } else {
+                recordBtn.classList.remove('is-recording-btn');
+                recordBtnLabelEl.textContent = `${slotName} 1초 녹음`;
+            }
+        }
+
+        async function finalizeRecording(cancelOnly = false) {
+            if (!isRecording) return;
+            isRecording = false;
+
+            const targetSlot = getSlotByKey(recordingSlotKey);
+            const capturedChunks = recChunks.slice();
+            const capturedRate = recSampleRate;
+            const mediaRec = recMediaRecorder;
+            recChunks = [];
+            recMediaRecorder = null;
+
+            // MediaRecorder 폴백 종료 대기용 Promise
+            let mediaBlobPromise = null;
+            if (!cancelOnly && mediaRec && mediaRec.state !== 'inactive') {
+                mediaBlobPromise = new Promise((resolve) => {
+                    let settled = false;
+                    const done = () => {
+                        if (settled) return;
+                        settled = true;
+                        try {
+                            const mime = mediaRec.mimeType || 'audio/webm';
+                            resolve(recMediaChunks.length > 0 ? new Blob(recMediaChunks, { type: mime }) : null);
+                        } catch (_) {
+                            resolve(null);
+                        }
+                    };
+                    mediaRec.onstop = done;
+                    setTimeout(done, 450);
+                    try {
+                        mediaRec.stop();
+                    } catch (_) {
+                        done();
+                    }
+                });
+            } else if (mediaRec && mediaRec.state !== 'inactive') {
+                try { mediaRec.stop(); } catch (_) {}
+            }
+
+            cleanupRecordingResources();
+            setAudioSessionMode('playback');
+
+            if (audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+                audioCtx.resume().catch(() => {});
+            }
+
+            recProgressBarEl.style.width = '0%';
+            recTimerTextEl.textContent = '0.00 / 1.00s';
+            updateRecordButtonUI();
+
+            if (cancelOnly || !targetSlot) {
+                recMediaChunks = [];
+                return;
+            }
+
+            // 1차: 직접 캡처된 PCM 병합 후 처리 (지연 시간 0ms)
+            let savedBuffer = null;
+            if (capturedChunks.length > 0) {
+                let totalLen = 0;
+                for (let i = 0; i < capturedChunks.length; i++) {
+                    totalLen += capturedChunks[i].length;
+                }
+                const merged = new Float32Array(totalLen);
+                let offset = 0;
+                for (let i = 0; i < capturedChunks.length; i++) {
+                    merged.set(capturedChunks[i], offset);
+                    offset += capturedChunks[i].length;
+                }
+                savedBuffer = processRecordedFloat32(merged, capturedRate);
+            }
+
+            // 2차 폴백: PCM이 비었거나 무음일 경우 MediaRecorder 결과 디코딩 시도
+            if (!savedBuffer && mediaBlobPromise) {
+                try {
+                    const blob = await mediaBlobPromise;
+                    if (blob && blob.size > 200) {
+                        const ctx = ensureAudioContext();
+                        if (ctx) {
+                            const ab = await blob.arrayBuffer();
+                            const decoded = await decodeAudioSafe(ctx, ab);
+                            if (decoded && decoded.length > 64) {
+                                const mono = decoded.getChannelData(0);
+                                savedBuffer = processRecordedFloat32(mono, decoded.sampleRate);
+                            }
+                        }
+                    }
+                } catch (err) {
+                    console.warn('MediaRecorder 폴백 디코딩 실패:', err);
+                }
+            }
+            recMediaChunks = [];
+
+            if (savedBuffer) {
+                targetSlot.audioBuffer = savedBuffer;
+                mpPublishSlotSound(targetSlot);
+                renderAllUI();
+                showToast(`🎤 [${targetSlot.name}] 목소리 저장 완료!`, 'success');
+                // 저장 직후 본인 목소리 자동 확인 재생
+                setTimeout(() => {
+                    playSlotPreview(targetSlot);
+                }, 90);
+            } else {
+                showToast('소리가 너무 작거나 녹음되지 않았습니다. 마이크 가까이서 말해보세요.', 'error');
+            }
+        }
+
+        async function startRecordingForSelectedSlot() {
+            if (isMosquitoActivityLocked) return;
+            if (isRecording) {
+                finalizeRecording(false);
+                return;
+            }
+            if (isRequestingMic) return;
+
+            const slot = getSlotByKey(selectedSlotKey);
+            if (!slot) return;
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast('이 브라우저/주소(HTTP)에서는 마이크 녹음을 지원하지 않습니다. HTTPS로 접속해 주세요.', 'error');
+                return;
+            }
+
+            const ctx = ensureAudioContext();
+            if (!ctx) {
+                showToast('오디오 장치를 초기화할 수 없습니다.', 'error');
+                return;
+            }
+
+            isRequestingMic = true;
+            updateRecordButtonUI();
+            setAudioSessionMode('play-and-record');
+
+            try {
+                // 모기 소리·효과음을 지우지 않도록 noiseSuppression / echoCancellation 해제
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: true
+                    }
+                });
+
+                if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+                    await ctx.resume().catch(() => {});
+                }
+
+                recStream = stream;
+                recordingSlotKey = slot.slotKey;
+                recSampleRate = ctx.sampleRate;
+                recChunks = [];
+                recMediaChunks = [];
+
+                // Web Audio PCM 직접 캡처 구성
+                recSourceNode = ctx.createMediaStreamSource(stream);
+                recProcessorNode = ctx.createScriptProcessor(2048, 1, 1);
+                recKeepAliveGain = ctx.createGain();
+                // 완전 0이면 일부 브라우저가 프로세서를 건너뛰므로 초미세 값 사용
+                recKeepAliveGain.gain.value = 0.00001;
+
+                recProcessorNode.onaudioprocess = (ev) => {
+                    if (!isRecording) return;
+                    const input = ev.inputBuffer.getChannelData(0);
+                    const copy = new Float32Array(input.length);
+                    let sumSq = 0;
+                    for (let i = 0; i < input.length; i++) {
+                        const s = input[i];
+                        copy[i] = s;
+                        sumSq += s * s;
+                    }
+                    recChunks.push(copy);
+
+                    const rms = Math.sqrt(sumSq / input.length);
+                    const pct = Math.min(100, Math.round(rms * 380));
+                    micLevelBarEl.style.width = `${pct}%`;
+                };
+
+                recSourceNode.connect(recProcessorNode);
+                recProcessorNode.connect(recKeepAliveGain);
+                recKeepAliveGain.connect(ctx.destination);
+
+                // 모바일 호환 MediaRecorder 이중 안전장치
+                if (typeof MediaRecorder !== 'undefined') {
+                    try {
+                        const mimeCandidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'];
+                        const chosenMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m));
+                        recMediaRecorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+                        recMediaRecorder.ondataavailable = (e) => {
+                            if (e.data && e.data.size > 0) recMediaChunks.push(e.data);
+                        };
+                        recMediaRecorder.start();
+                    } catch (_) {
+                        recMediaRecorder = null;
+                    }
+                }
+
+                isRequestingMic = false;
+                isRecording = true;
+                recStartTime = performance.now();
+                updateRecordButtonUI();
+                showToast(`🎙️ [${slot.name}] 지금 1초 동안 말하세요!`, 'info');
+
+                recTimerInterval = setInterval(() => {
+                    const elapsedMs = Math.min(MAX_RECORD_MS, performance.now() - recStartTime);
+                    const pct = (elapsedMs / MAX_RECORD_MS) * 100;
+                    recProgressBarEl.style.width = `${pct.toFixed(1)}%`;
+                    recTimerTextEl.textContent = `${(elapsedMs / 1000).toFixed(2)} / 1.00s`;
+                }, 30);
+
+                recAutoStopTimeout = setTimeout(() => {
+                    if (isRecording) {
+                        finalizeRecording(false);
+                    }
+                }, MAX_RECORD_MS);
+            } catch (err) {
+                isRequestingMic = false;
+                isRecording = false;
+                cleanupRecordingResources();
+                setAudioSessionMode('playback');
+                updateRecordButtonUI();
+
+                let msg = '마이크를 사용할 수 없습니다.';
+                if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+                    msg = '마이크 권한이 거부되었습니다. 브라우저 주소창에서 마이크를 허용해 주세요.';
+                } else if (err && err.name === 'NotFoundError') {
+                    msg = '연결된 마이크를 찾을 수 없습니다.';
+                } else if (!window.isSecureContext) {
+                    msg = '보안 연결(HTTPS)에서만 마이크 녹음이 가능합니다.';
+                }
+                showToast(msg, 'error');
+            }
+        }
+
+        // =========================================================
+        // 6. 패드 터치 실행 (중복 재생 + 카운트 + 모기 충격파)
+        // =========================================================
+        function spawnPadRipple(padEl, clientX, clientY) {
+            if (!padEl) return;
+            const rect = padEl.getBoundingClientRect();
+            const relX = Number.isFinite(clientX) ? clientX - rect.left : rect.width / 2;
+            const relY = Number.isFinite(clientY) ? clientY - rect.top : rect.height / 2;
+            const size = Math.max(rect.width, rect.height) * 0.45;
+
+            const ripple = document.createElement('span');
+            ripple.className = 'tap-ripple';
+            ripple.style.width = `${size}px`;
+            ripple.style.height = `${size}px`;
+            ripple.style.left = `${relX}px`;
+            ripple.style.top = `${relY}px`;
+            padEl.appendChild(ripple);
+
+            setTimeout(() => {
+                if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
+            }, 430);
+        }
+
+        function triggerSlotTap(slotKey, clientX, clientY, padEl) {
+            const slot = getSlotByKey(slotKey);
+            if (!slot) return;
+
+            // 이름 입력 중 패드 터치 시 가상 키보드 즉시 닫기
+            if (document.activeElement === nameInputEl) {
+                nameInputEl.blur();
+            }
+
+            // 사람 변신 중인 플레이어는 모기소리 잠금 차단
+            if (!slot.isAI && currentTurnSlotKey === slot.slotKey) {
+                safeVibrate(25);
+                showToast(`🧑 [${slot.name}]님은 사람 변신 중이라 모기소리가 잠겨 있습니다!`, 'purple');
+                return;
+            }
+
+            // 소리 0.5초 중첩 재생
+            const buf = slot.audioBuffer || getDefaultMosquitoBuffer(slot);
+            if (buf) {
+                playBufferOverlap(buf, slot.audioBuffer ? 1.08 : 0.96);
+            }
+
+            // 같은 방의 다른 참가자 기기로 소리 이벤트 전송 (온라인 동기화)
+            mpPublishTapEvent(slot.slotKey, !!slot.audioBuffer);
+
+            // 개별 및 전체 카운트 증가
+            slot.count += 1;
+            totalTapCount += 1;
+            recentTapTimestamps.push(performance.now());
+
+            tapCountEl.textContent = String(totalTapCount);
+            if (padEl) {
+                const countBadge = padEl.querySelector('.pad-count-val');
+                if (countBadge) {
+                    countBadge.textContent = `${slot.count}회`;
+                }
+                spawnPadRipple(padEl, clientX, clientY);
+            }
+
+            // 배경 모기 충격파 생성 및 짧은 촉각 진동
+            if (Number.isFinite(clientX) && Number.isFinite(clientY)) {
+                spawnShockwave(clientX, clientY, slot.colorHex);
+            } else if (padEl) {
+                const r = padEl.getBoundingClientRect();
+                spawnShockwave(r.left + r.width / 2, r.top + r.height / 2, slot.colorHex);
+            }
+            safeVibrate(12);
+        }
+
+        // =========================================================
+        // 7. UI 렌더링 (인원, 녹음 탭, 사람 변신 탭, 사운드 패드, 잠금)
+        // =========================================================
+        function renderParticipantControls() {
+            const countButtons = participantCountBarEl.querySelectorAll('.count-pill');
+            countButtons.forEach((btn) => {
+                const val = Number(btn.getAttribute('data-count'));
+                btn.classList.toggle('is-selected', val === participantCount);
+            });
+
+            const totalActive = participantCount + aiCount;
+            const canAddAi = aiCount < MAX_AI_COUNT && totalActive < MAX_TOTAL_SLOTS;
+            addAiBtn.disabled = !canAddAi;
+            addAiBtn.classList.toggle('is-recommended', canAddAi && (participantCount === 2 || participantCount === 3));
+            addAiBtn.textContent = aiCount > 0 ? `🤖 + AI 추가 (${aiCount})` : '🤖 + AI 추가';
+            removeAiBtn.style.display = aiCount > 0 ? 'inline-block' : 'none';
+        }
+
+        function renderRecordSlotChips() {
+            const slots = getActiveSlots();
+            let recordedCount = 0;
+            recordSlotListEl.innerHTML = '';
+
+            slots.forEach((slot) => {
+                if (slot.audioBuffer) recordedCount += 1;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `slot-chip${slot.slotKey === selectedSlotKey ? ' is-selected' : ''}`;
+                btn.setAttribute('data-slot-key', slot.slotKey);
+
+                const dot = document.createElement('span');
+                dot.style.cssText = `width:8px;height:8px;border-radius:9999px;background:${slot.colorHex};flex-shrink:0;`;
+
+                const label = document.createElement('span');
+                label.textContent = slot.name;
+
+                const status = document.createElement('span');
+                status.style.cssText = `font-size:10px;font-weight:900;color:${slot.audioBuffer ? '#6ee7b7' : '#94a3b8'};`;
+                status.textContent = slot.audioBuffer ? '✓' : '기본';
+
+                btn.appendChild(dot);
+                btn.appendChild(label);
+                btn.appendChild(status);
+
+                btn.addEventListener('click', () => {
+                    if (isMosquitoActivityLocked) return;
+                    if (isRecording) finalizeRecording(true);
+                    selectedSlotKey = slot.slotKey;
+                    renderRecordSlotChips();
+                    syncSelectedNameInput();
+                    updateRecordButtonUI();
+                });
+
+                recordSlotListEl.appendChild(btn);
+            });
+
+            tabRecordBadgeEl.textContent = `${recordedCount}/${slots.length}`;
+            const cur = getSlotByKey(selectedSlotKey);
+            selectedSlotHintEl.textContent = cur
+                ? `${cur.name} (${cur.audioBuffer ? '녹음 완료' : '기본음'})`
+                : '';
+        }
+
+        function syncSelectedNameInput() {
+            const cur = getSlotByKey(selectedSlotKey);
+            if (!cur) return;
+            if (document.activeElement !== nameInputEl) {
+                nameInputEl.value = cur.name;
+            }
+            nameInputEl.placeholder = cur.defaultName;
+        }
+
+        function renderTransformPanel() {
+            const humans = getActiveHumanSlots();
+            const transformedSlot = currentTurnSlotKey ? getSlotByKey(currentTurnSlotKey) : null;
+
+            if (transformedSlot) {
+                turnStatusDotEl.style.background = '#c084fc';
+                turnStatusDotEl.style.boxShadow = '0 0 8px rgba(192,132,252,0.85)';
+                turnStatusTextEl.textContent = `현재 사람 변신: ${transformedSlot.name} (모기소리 잠금)`;
+                turnStatusTextEl.style.color = '#f3e8ff';
+                clearTurnBtn.style.display = 'inline-block';
+                tabTransformBadgeEl.textContent = transformedSlot.name;
+            } else {
+                turnStatusDotEl.style.background = '#64748b';
+                turnStatusDotEl.style.boxShadow = 'none';
+                turnStatusTextEl.textContent = '이번에 사람으로 변신할 사람을 눌러 지정하세요';
+                turnStatusTextEl.style.color = '#e2e8f0';
+                clearTurnBtn.style.display = 'none';
+                tabTransformBadgeEl.textContent = '없음';
+            }
+
+            transformSlotListEl.innerHTML = '';
+            humans.forEach((slot) => {
+                const isTransformed = currentTurnSlotKey === slot.slotKey;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `slot-chip${isTransformed ? ' is-transformed' : ''}`;
+
+                const dot = document.createElement('span');
+                dot.style.cssText = `width:8px;height:8px;border-radius:9999px;background:${isTransformed ? '#f3e8ff' : slot.colorHex};flex-shrink:0;`;
+
+                const text = document.createElement('span');
+                text.textContent = isTransformed ? `🧑 ${slot.name} (잠금 중)` : slot.name;
+
+                btn.appendChild(dot);
+                btn.appendChild(text);
+
+                btn.addEventListener('click', () => {
+                    if (isMosquitoActivityLocked) return;
+                    if (currentTurnSlotKey === slot.slotKey) {
+                        currentTurnSlotKey = null;
+                        showToast(`🔓 [${slot.name}] 사람 변신 해제 (모기소리 사용 가능)`, 'info');
+                    } else {
+                        currentTurnSlotKey = slot.slotKey;
+                        showToast(`🧑 [${slot.name}] 사람 변신 지정 · 모기소리 잠금!`, 'purple');
+                    }
+                    renderTransformPanel();
+                    renderPlayGrid();
+                });
+
+                transformSlotListEl.appendChild(btn);
+            });
+        }
+
+        function renderPlayGrid() {
+            const slots = getActiveSlots();
+            const total = Math.max(1, Math.min(MAX_TOTAL_SLOTS, slots.length));
+
+            playGridEl.className = `grid-${total}`;
+            playGridEl.innerHTML = '';
+
+            slots.forEach((slot) => {
+                const isLocked = !slot.isAI && currentTurnSlotKey === slot.slotKey;
+
+                const padBtn = document.createElement('button');
+                padBtn.type = 'button';
+                padBtn.className = `pad-btn ${slot.themeClass}${isLocked ? ' is-turn-locked' : ''}`;
+                padBtn.setAttribute('data-slot-key', slot.slotKey);
+                padBtn.setAttribute('aria-label', isLocked ? `${slot.name} 사람 변신으로 잠금됨` : `${slot.name} 소리 내기 버튼`);
+
+                if (isLocked) {
+                    const watermark = document.createElement('div');
+                    watermark.className = 'pad-lock-watermark';
+                    watermark.innerHTML = `
+                        <svg width="78" height="78" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>`;
+                    padBtn.appendChild(watermark);
+
+                    const cornerLock = document.createElement('div');
+                    cornerLock.className = 'pad-corner-lock';
+                    cornerLock.innerHTML = `
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>`;
+                    padBtn.appendChild(cornerLock);
+                }
+
+                const content = document.createElement('div');
+                content.className = 'pad-content-layer';
+
+                // 상단 상태 배지
+                const statusBadge = document.createElement('span');
+                if (isLocked) {
+                    statusBadge.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:9999px;background:rgba(147,51,234,0.88);border:1px solid #f3e8ff;color:#ffffff;font-size:clamp(10px,1.5vh,12px);font-weight:900;';
+                    statusBadge.textContent = '🔒 사람 변신 · 모기소리 잠금';
+                } else {
+                    const hasVoice = Boolean(slot.audioBuffer);
+                    statusBadge.style.cssText = `padding:2px 9px;border-radius:9999px;background:${hasVoice ? 'rgba(2,6,23,0.42)' : 'rgba(2,6,23,0.28)'};border:1px solid rgba(255,255,255,0.28);color:${hasVoice ? '#fef08a' : '#e2e8f0'};font-size:clamp(10px,1.4vh,11.5px);font-weight:800;`;
+                    statusBadge.textContent = hasVoice ? '🎙️ 내 목소리' : (slot.isAI ? '🤖 AI 기본음' : '🦟 기본음');
+                }
+
+                // 중앙 플레이어 이름
+                const nameEl = document.createElement('div');
+                nameEl.style.cssText = `font-size:clamp(18px,3.2vh,30px);font-weight:900;letter-spacing:-0.02em;line-height:1.15;text-shadow:0 2px 10px rgba(2,6,23,0.48);max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:${isLocked ? '#e9d5ff' : '#ffffff'};`;
+                nameEl.textContent = slot.name;
+
+                // 하단 개별 카운트
+                const countEl = document.createElement('div');
+                countEl.className = 'pad-count-val font-num';
+                countEl.style.cssText = `font-size:clamp(12px,1.8vh,15px);font-weight:800;padding:2px 10px;border-radius:9999px;background:rgba(2,6,23,0.32);color:${isLocked ? '#d8b4fe' : '#f8fafc'};`;
+                countEl.textContent = `${slot.count}회`;
+
+                content.appendChild(statusBadge);
+                content.appendChild(nameEl);
+                content.appendChild(countEl);
+                padBtn.appendChild(content);
+
+                playGridEl.appendChild(padBtn);
+            });
+        }
+
+        function syncTabView() {
+            const isRecordTab = activeControlTab === 'record';
+            tabRecordBtn.classList.toggle('is-active-record', isRecordTab);
+            tabRecordBtn.setAttribute('aria-selected', String(isRecordTab));
+
+            tabTransformBtn.classList.toggle('is-active-transform', !isRecordTab);
+            tabTransformBtn.setAttribute('aria-selected', String(!isRecordTab));
+
+            recordTabPanelEl.style.display = isRecordTab ? 'flex' : 'none';
+            transformTabPanelEl.style.display = isRecordTab ? 'none' : 'flex';
+
+            studioPanelEl.style.display = isStudioOpen ? 'flex' : 'none';
+            toggleStudioLabelEl.textContent = isStudioOpen ? '패드 크게' : '설정 열기';
+        }
+
+        function setMosquitoActivityLock(locked) {
+            if (locked && isRecording) {
+                finalizeRecording(true);
+            }
+
+            if (locked && !isMosquitoActivityLocked) {
+                studioOpenBeforeLock = isStudioOpen;
+                isStudioOpen = false;
+            } else if (!locked && isMosquitoActivityLocked) {
+                isStudioOpen = studioOpenBeforeLock;
+            }
+
+            isMosquitoActivityLocked = locked;
+            appShellEl.classList.toggle('activity-locked', locked);
+            mosquitoActivityBtn.classList.toggle('is-active', locked);
+            mosquitoActivityBtn.setAttribute('aria-pressed', String(locked));
+            mosquitoActivityIconEl.innerHTML = locked ? SVG_LOCK_CLOSED : SVG_LOCK_OPEN;
+            mosquitoActivityStateEl.textContent = locked ? 'ON' : 'OFF';
+            activityFooterHintEl.style.display = locked ? 'inline-flex' : 'none';
+
+            // 잠금 대상 버튼 비활성화 동기화
+            const lockTargets = [openDiagBtn, toggleStudioBtn, tabRecordBtn, tabTransformBtn, resetCountBtn, muteToggleBtn, volumeSliderEl];
+            lockTargets.forEach((el) => {
+                if (el) el.disabled = locked;
+            });
+
+            syncTabView();
+        }
+
+        function renderAllUI() {
+            ensureValidSelection();
+            renderParticipantControls();
+            renderRecordSlotChips();
+            syncSelectedNameInput();
+            updateRecordButtonUI();
+            renderTransformPanel();
+            renderPlayGrid();
+            syncTabView();
+            updateVolumeUI();
+        }
+
+        // =========================================================
+        // 8. 초당 연타 속도(CPS) 실시간 갱신 루프
+        // =========================================================
+        setInterval(() => {
+            const now = performance.now();
+            while (recentTapTimestamps.length > 0 && now - recentTapTimestamps[0] > 1000) {
+                recentTapTimestamps.shift();
+            }
+            cpsValueEl.textContent = recentTapTimestamps.length.toFixed(1);
+        }, 120);
+
+        // =========================================================
+        // 9. 이벤트 리스너 등록
+        // =========================================================
+        // 빨간색 모기활동 ON/OFF 잠금 버튼
+        mosquitoActivityBtn.addEventListener('click', () => {
+            const nextLocked = !isMosquitoActivityLocked;
+            setMosquitoActivityLock(nextLocked);
+            if (nextLocked) {
+                showToast('🔒 모기활동 ON! 아래 소리 패드만 작동합니다.', 'error');
+            } else {
+                showToast('🔓 모기활동 OFF · 모든 설정 잠금이 해제되었습니다.', 'info');
+            }
+        });
+
+        // 패드 크게 / 설정 열기 전환
+        toggleStudioBtn.addEventListener('click', () => {
+            if (isMosquitoActivityLocked) return;
+            isStudioOpen = !isStudioOpen;
+            syncTabView();
+        });
+
+        // 상단 [녹음하기] / [사람 변신] 탭 전환
+        tabRecordBtn.addEventListener('click', () => {
+            if (isMosquitoActivityLocked) return;
+            activeControlTab = 'record';
+            isStudioOpen = true;
+            syncTabView();
+        });
+
+        tabTransformBtn.addEventListener('click', () => {
+            if (isMosquitoActivityLocked) return;
+            if (isRecording) finalizeRecording(true);
+            activeControlTab = 'transform';
+            isStudioOpen = true;
+            syncTabView();
+        });
+
+        // 참여 인원 (1~5명) 선택
+        participantCountBarEl.addEventListener('click', (e) => {
+            if (isMosquitoActivityLocked) return;
+            const btn = e.target.closest('.count-pill');
+            if (!btn) return;
+            const nextCount = Number(btn.getAttribute('data-count'));
+            if (!Number.isFinite(nextCount) || nextCount < 1 || nextCount > 5) return;
+
+            if (isRecording) finalizeRecording(true);
+            participantCount = nextCount;
+            // 총 슬롯이 6칸을 넘지 않도록 AI 수 자동 조정
+            if (participantCount + aiCount > MAX_TOTAL_SLOTS) {
+                aiCount = Math.max(0, MAX_TOTAL_SLOTS - participantCount);
+            }
+            renderAllUI();
+        });
+
+        // AI 추가 / 제거
+        addAiBtn.addEventListener('click', () => {
+            if (isMosquitoActivityLocked) return;
+            if (aiCount >= MAX_AI_COUNT || participantCount + aiCount >= MAX_TOTAL_SLOTS) {
+                showToast('한 화면에 최대 6칸까지 추가할 수 있습니다.', 'info');
+                return;
+            }
+            if (isRecording) finalizeRecording(true);
+            aiCount += 1;
+            const newAi = aiSlots[aiCount - 1];
+            selectedSlotKey = newAi.slotKey;
+            renderAllUI();
+            showToast(`🤖 ${newAi.name} 슬롯이 추가되었습니다!`, 'success');
+        });
+
+        removeAiBtn.addEventListener('click', () => {
+            if (isMosquitoActivityLocked || aiCount <= 0) return;
+            if (isRecording) finalizeRecording(true);
+            aiCount -= 1;
+            renderAllUI();
+            showToast('AI 1명을 제거했습니다.', 'info');
+        });
+
+        // 선택된 플레이어 이름 변경
+        nameInputEl.addEventListener('input', () => {
+            const cur = getSlotByKey(selectedSlotKey);
+            if (!cur) return;
+            const trimmed = nameInputEl.value.trim();
+            cur.name = trimmed.length > 0 ? trimmed : cur.defaultName;
+            renderRecordSlotChips();
+            renderTransformPanel();
+            renderPlayGrid();
+            updateRecordButtonUI();
+        });
+
+        nameInputEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                nameInputEl.blur();
+            }
+        });
+
+        // 1초 녹음 버튼
+        recordBtn.addEventListener('click', () => {
+            startRecordingForSelectedSlot();
+        });
+
+        // 미리듣기 버튼
+        previewSoundBtn.addEventListener('click', () => {
+            if (isMosquitoActivityLocked) return;
+            const cur = getSlotByKey(selectedSlotKey);
+            if (!cur) return;
+            playSlotPreview(cur);
+        });
+
+        // 기본음 되돌리기 버튼
+        resetSoundBtn.addEventListener('click', () => {
+            if (isMosquitoActivityLocked) return;
+            const cur = getSlotByKey(selectedSlotKey);
+            if (!cur) return;
+            cur.audioBuffer = null;
+            mpClearSlotSound(cur.slotKey);
+            renderAllUI();
+            showToast(`[${cur.name}] 기본 모기소리로 되돌렸습니다.`, 'info');
+            playSlotPreview(cur);
+        });
+
+        // 사람 변신 해제 & 순서대로 다음 사람 지정
+        clearTurnBtn.addEventListener('click', () => {
+            if (isMosquitoActivityLocked) return;
+            currentTurnSlotKey = null;
+            renderTransformPanel();
+            renderPlayGrid();
+            showToast('🔓 사람 변신을 해제했습니다.', 'info');
+        });
+
+        nextTurnBtn.addEventListener('click', () => {
+            if (isMosquitoActivityLocked) return;
+            const humans = getActiveHumanSlots();
+            if (humans.length === 0) return;
+
+            const currentIdx = humans.findIndex((s) => s.slotKey === currentTurnSlotKey);
+            const nextSlot = humans[(currentIdx + 1) % humans.length];
+            currentTurnSlotKey = nextSlot.slotKey;
+            renderTransformPanel();
+            renderPlayGrid();
+            showToast(`🧑 [${nextSlot.name}] 사람 변신 지정 · 모기소리 잠금!`, 'purple');
+        });
+
+        // 중앙 사운드 패드 멀티터치 연타 처리 (pointerdown/up/cancel)
+        playGridEl.addEventListener('pointerdown', (e) => {
+            const padEl = e.target.closest('.pad-btn');
+            if (!padEl) return;
+
+            e.preventDefault();
+            ensureAudioContext();
+
+            const slotKey = padEl.getAttribute('data-slot-key');
+            if (!slotKey) return;
+
+            activePointerMap.set(e.pointerId, padEl);
+            if (!padEl.classList.contains('is-turn-locked')) {
+                padEl.classList.add('is-pressed');
+            }
+
+            triggerSlotTap(slotKey, e.clientX, e.clientY, padEl);
+        }, { passive: false });
+
+        function releasePointerVisual(pointerId) {
+            const padEl = activePointerMap.get(pointerId);
+            if (!padEl) return;
+            activePointerMap.delete(pointerId);
+
+            // 같은 패드에 남아있는 다른 손가락이 없을 때만 눌림 해제
+            let stillHeld = false;
+            activePointerMap.forEach((heldEl) => {
+                if (heldEl === padEl) stillHeld = true;
+            });
+            if (!stillHeld) {
+                padEl.classList.remove('is-pressed');
+            }
+        }
+
+        window.addEventListener('pointerup', (e) => releasePointerVisual(e.pointerId));
+        window.addEventListener('pointercancel', (e) => releasePointerVisual(e.pointerId));
+
+        playGridEl.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+        });
+
+        // 카운트 전체 초기화
+        resetCountBtn.addEventListener('click', () => {
+            if (isMosquitoActivityLocked) return;
+            totalTapCount = 0;
+            recentTapTimestamps.length = 0;
+            humanSlots.forEach((s) => { s.count = 0; });
+            aiSlots.forEach((s) => { s.count = 0; });
+            tapCountEl.textContent = '0';
+            cpsValueEl.textContent = '0.0';
+            renderPlayGrid();
+            showToast('모든 터치 카운트를 초기화했습니다.', 'info');
+        });
+
+        // 모기소리 음량 슬라이더 실시간 조절
+        volumeSliderEl.addEventListener('input', () => {
+            if (isMosquitoActivityLocked) return;
+            const val = Number(volumeSliderEl.value);
+            if (!Number.isFinite(val)) return;
+
+            masterVolumePercent = Math.max(0, Math.min(150, val));
+            if (masterVolumePercent > 0) {
+                lastNonZeroVolume = masterVolumePercent;
+                isVolumeMuted = false;
+            } else {
+                isVolumeMuted = true;
+            }
+            applyMasterVolume();
+            updateVolumeUI();
+        });
+
+        // 음소거 토글 버튼
+        muteToggleBtn.addEventListener('click', () => {
+            if (isMosquitoActivityLocked) return;
+            if (isVolumeMuted || masterVolumePercent === 0) {
+                isVolumeMuted = false;
+                if (masterVolumePercent === 0) {
+                    masterVolumePercent = lastNonZeroVolume > 0 ? lastNonZeroVolume : 100;
+                }
+                showToast(`🔊 모기소리 음량 ${masterVolumePercent}%`, 'info');
+            } else {
+                isVolumeMuted = true;
+                showToast('🔇 모기소리가 음소거되었습니다.', 'info');
+            }
+            applyMasterVolume();
+            updateVolumeUI();
+        });
+
+        // =========================================================
+        // 10. 자가 진단(테스트) 모달 로직
+        // =========================================================
+        function stopDiagMic() {
+            if (diagMicAnimId) {
+                cancelAnimationFrame(diagMicAnimId);
+                diagMicAnimId = null;
+            }
+            try {
+                if (diagMicSource) diagMicSource.disconnect();
+            } catch (_) {}
+            try {
+                if (diagMicStream) {
+                    diagMicStream.getTracks().forEach((t) => t.stop());
+                }
+            } catch (_) {}
+            diagMicSource = null;
+            diagMicAnalyser = null;
+            diagMicStream = null;
+            diagMicBarEl.style.width = '0%';
+            diagMicBtn.textContent = '마이크 점검';
+        }
+
+        openDiagBtn.addEventListener('click', () => {
+            if (isMosquitoActivityLocked) return;
+            if (isRecording) finalizeRecording(true);
+            diagModalEl.classList.add('is-open');
+        });
+
+        closeDiagBtn.addEventListener('click', () => {
+            stopDiagMic();
+            diagActiveTouches.clear();
+            diagTouchStatusEl.textContent = '여기에 여러 손가락을 동시에 대보세요 (현재 0개)';
+            diagModalEl.classList.remove('is-open');
+        });
+
+        diagModalEl.addEventListener('click', (e) => {
+            if (e.target === diagModalEl) {
+                stopDiagMic();
+                diagModalEl.classList.remove('is-open');
+            }
+        });
+
+        // 1) 소리 중복 재생 3연타 테스트
+        diagSoundBtn.addEventListener('click', () => {
+            const ctx = ensureAudioContext();
+            if (!ctx) {
+                diagAudioStatusEl.textContent = '❌ 오디오 엔진을 초기화할 수 없습니다.';
+                return;
+            }
+            const slots = getActiveSlots();
+            const testSlots = [slots[0] || humanSlots[0], slots[1] || humanSlots[1], slots[2] || humanSlots[2]];
+            diagAudioStatusEl.textContent = '🔊 3개 소리를 0.12초 간격으로 겹쳐 재생 중...';
+
+            testSlots.forEach((slot, idx) => {
+                setTimeout(() => {
+                    playSlotPreview(slot);
+                    if (idx === testSlots.length - 1) {
+                        diagAudioStatusEl.textContent = '✅ 중복 재생 완료! 소리가 안 들리면 기기 음량을 확인하세요.';
+                    }
+                }, idx * 120);
+            });
+        });
+
+        // 2) 마이크 감도 실시간 점검
+        diagMicBtn.addEventListener('click', async () => {
+            if (diagMicStream) {
+                stopDiagMic();
+                diagMicStatusEl.textContent = '마이크 점검이 종료되었습니다.';
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                diagMicStatusEl.textContent = '❌ HTTPS 환경이 아니거나 마이크 API를 지원하지 않습니다.';
+                return;
+            }
+
+            const ctx = ensureAudioContext();
+            if (!ctx) {
+                diagMicStatusEl.textContent = '❌ 오디오 초기화 실패';
+                return;
+            }
+
+            diagMicBtn.textContent = '연결 중...';
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                diagMicStream = stream;
+                diagMicSource = ctx.createMediaStreamSource(stream);
+                diagMicAnalyser = ctx.createAnalyser();
+                diagMicAnalyser.fftSize = 256;
+                diagMicSource.connect(diagMicAnalyser);
+
+                const dataArr = new Uint8Array(diagMicAnalyser.frequencyBinCount);
+                diagMicBtn.textContent = '점검 중지';
+                diagMicStatusEl.textContent = '✅ 마이크 연결 성공! 소리를 내어 게이지를 확인하세요.';
+
+                const updateMeter = () => {
+                    if (!diagMicAnalyser) return;
+                    diagMicAnalyser.getByteTimeDomainData(dataArr);
+                    let sumSq = 0;
+                    for (let i = 0; i < dataArr.length; i++) {
+                        const norm = (dataArr[i] - 128) / 128;
+                        sumSq += norm * norm;
+                    }
+                    const rms = Math.sqrt(sumSq / dataArr.length);
+                    const pct = Math.min(100, Math.round(rms * 350));
+                    diagMicBarEl.style.width = `${pct}%`;
+                    diagMicAnimId = requestAnimationFrame(updateMeter);
+                };
+                updateMeter();
+            } catch (err) {
+                stopDiagMic();
+                diagMicStatusEl.textContent = err && err.name === 'NotAllowedError'
+                    ? '❌ 마이크 권한이 거부되었습니다.'
+                    : '❌ 마이크 연결 실패 (권한 또는 기기 확인)';
+            }
+        });
+
+        // 3) 멀티터치 동시 인식 테스트
+        diagTouchZoneEl.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            diagActiveTouches.add(e.pointerId);
+            diagTouchStatusEl.textContent = `✅ 동시 인식 손가락: ${diagActiveTouches.size}개`;
+        }, { passive: false });
+
+        function handleDiagTouchEnd(e) {
+            if (!diagActiveTouches.has(e.pointerId)) return;
+            diagActiveTouches.delete(e.pointerId);
+            diagTouchStatusEl.textContent = diagActiveTouches.size > 0
+                ? `✅ 동시 인식 손가락: ${diagActiveTouches.size}개`
+                : '여기에 여러 손가락을 동시에 대보세요 (현재 0개)';
+        }
+        window.addEventListener('pointerup', handleDiagTouchEnd);
+        window.addEventListener('pointercancel', handleDiagTouchEnd);
+
+        // =========================================================
+        // 11. 배경 날아다니는 모기 & 음파 충격파 애니메이션 캔버스
+        // =========================================================
+        const canvas = document.getElementById('mosquitoCanvas');
+        const ctx2d = canvas.getContext('2d');
+        let canvasWidth = window.innerWidth;
+        let canvasHeight = window.innerHeight;
+        const mosquitoes = [];
+        const shockwaves = [];
+        let animStarted = false;
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvasWidth = window.innerWidth;
+            canvasHeight = window.innerHeight;
+            canvas.width = Math.floor(canvasWidth * dpr);
+            canvas.height = Math.floor(canvasHeight * dpr);
+            ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function createMosquito() {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 0.7 + Math.random() * 1.3;
+            return {
+                x: Math.random() * canvasWidth,
+                y: Math.random() * canvasHeight,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                size: 0.72 + Math.random() * 0.55,
+                wingPhase: Math.random() * Math.PI * 2,
+                wingSpeed: 0.42 + Math.random() * 0.25,
+                turnTimer: 30 + Math.random() * 90,
+                panicFrames: 0
+            };
+        }
+
+        function initMosquitoes() {
+            mosquitoes.length = 0;
+            const count = canvasWidth < 500 ? 12 : 18;
+            for (let i = 0; i < count; i++) {
+                mosquitoes.push(createMosquito());
+            }
+        }
+
+        function spawnShockwave(x, y, colorHex) {
+            shockwaves.push({
+                x,
+                y,
+                radius: 14,
+                maxRadius: Math.min(canvasWidth, canvasHeight) * 0.42,
+                alpha: 0.78,
+                color: colorHex || '#38bdf8'
+            });
+
+            // 근처 모기들이 음파에 깜짝 놀라 바깥으로 튕겨 나감
+            for (let i = 0; i < mosquitoes.length; i++) {
+                const m = mosquitoes[i];
+                const dx = m.x - x;
+                const dy = m.y - y;
+                const dist = Math.hypot(dx, dy);
+                if (dist < 220 && dist > 1) {
+                    const push = ((220 - dist) / 220) * 6.5;
+                    m.vx += (dx / dist) * push;
+                    m.vy += (dy / dist) * push;
+                    m.panicFrames = 26;
+                }
+            }
+        }
+
+        function drawMosquito(m) {
+            ctx2d.save();
+            ctx2d.translate(m.x, m.y);
+            const heading = Math.atan2(m.vy, m.vx);
+            ctx2d.rotate(heading);
+            ctx2d.scale(m.size, m.size);
+
+            const wingFlap = Math.sin(m.wingPhase) * 0.65;
+
+            // 반투명 파닥이는 날개 2장
+            ctx2d.fillStyle = m.panicFrames > 0 ? 'rgba(253, 224, 71, 0.55)' : 'rgba(226, 232, 240, 0.34)';
+            ctx2d.save();
+            ctx2d.rotate(-0.6 + wingFlap);
+            ctx2d.beginPath();
+            ctx2d.ellipse(-2, -9, 9, 3.2, -0.25, 0, Math.PI * 2);
+            ctx2d.fill();
+            ctx2d.restore();
+
+            ctx2d.save();
+            ctx2d.rotate(0.6 - wingFlap);
+            ctx2d.beginPath();
+            ctx2d.ellipse(-2, 9, 9, 3.2, 0.25, 0, Math.PI * 2);
+            ctx2d.fill();
+            ctx2d.restore();
+
+            // 가느다란 다리
+            ctx2d.strokeStyle = 'rgba(148, 163, 184, 0.68)';
+            ctx2d.lineWidth = 1;
+            ctx2d.beginPath();
+            ctx2d.moveTo(-2, 1);
+            ctx2d.lineTo(-9, 8);
+            ctx2d.moveTo(-2, -1);
+            ctx2d.lineTo(-9, -8);
+            ctx2d.moveTo(-6, 1);
+            ctx2d.lineTo(-14, 5);
+            ctx2d.stroke();
+
+            // 줄무늬 몸통(배)
+            ctx2d.fillStyle = '#334155';
+            ctx2d.beginPath();
+            ctx2d.ellipse(-6, 0, 7.5, 2.5, 0, 0, Math.PI * 2);
+            ctx2d.fill();
+
+            ctx2d.fillStyle = '#94a3b8';
+            ctx2d.fillRect(-9, -2.1, 1.5, 4.2);
+            ctx2d.fillRect(-5, -2.1, 1.5, 4.2);
+
+            // 가슴 & 머리
+            ctx2d.fillStyle = '#1e293b';
+            ctx2d.beginPath();
+            ctx2d.arc(2.5, 0, 2.7, 0, Math.PI * 2);
+            ctx2d.fill();
+
+            ctx2d.fillStyle = '#f43f5e';
+            ctx2d.beginPath();
+            ctx2d.arc(5.8, 0, 1.7, 0, Math.PI * 2);
+            ctx2d.fill();
+
+            // 긴 주둥이(침)
+            ctx2d.strokeStyle = '#cbd5e1';
+            ctx2d.lineWidth = 1.1;
+            ctx2d.beginPath();
+            ctx2d.moveTo(7.2, 0);
+            ctx2d.lineTo(14.5, 0);
+            ctx2d.stroke();
+
+            ctx2d.restore();
+        }
+
+        function animateCanvas() {
+            ctx2d.clearRect(0, 0, canvasWidth, canvasHeight);
+
+            // 1) 충격파 업데이트 및 그리기
+            for (let i = shockwaves.length - 1; i >= 0; i--) {
+                const sw = shockwaves[i];
+                sw.radius += 7.5;
+                sw.alpha *= 0.92;
+
+                ctx2d.save();
+                ctx2d.beginPath();
+                ctx2d.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+                ctx2d.strokeStyle = sw.color;
+                ctx2d.globalAlpha = Math.max(0, sw.alpha);
+                ctx2d.lineWidth = 3;
+                ctx2d.stroke();
+                ctx2d.restore();
+
+                if (sw.alpha < 0.03 || sw.radius >= sw.maxRadius) {
+                    shockwaves.splice(i, 1);
+                }
+            }
+
+            // 2) 모기 비행 물리 및 그리기
+            for (let i = 0; i < mosquitoes.length; i++) {
+                const m = mosquitoes[i];
+                m.wingPhase += m.panicFrames > 0 ? m.wingSpeed * 1.9 : m.wingSpeed;
+                m.turnTimer -= 1;
+
+                if (m.turnTimer <= 0) {
+                    m.turnTimer = 28 + Math.random() * 85;
+                    const jitter = (Math.random() - 0.5) * 1.4;
+                    const curAngle = Math.atan2(m.vy, m.vx) + jitter;
+                    const targetSpd = 0.85 + Math.random() * 1.45;
+                    m.vx = Math.cos(curAngle) * targetSpd;
+                    m.vy = Math.sin(curAngle) * targetSpd;
+                }
+
+                // 튕겨 나간 후 서서히 정상 비행 속도로 감속
+                if (m.panicFrames > 0) {
+                    m.panicFrames -= 1;
+                    m.vx *= 0.94;
+                    m.vy *= 0.94;
+                }
+
+                // 미세한 상하 흔들림
+                m.x += m.vx;
+                m.y += m.vy + Math.sin(m.wingPhase * 0.25) * 0.35;
+
+                // 화면 경계 부드럽게 순환
+                const pad = 26;
+                if (m.x < -pad) m.x = canvasWidth + pad;
+                if (m.x > canvasWidth + pad) m.x = -pad;
+                if (m.y < -pad) m.y = canvasHeight + pad;
+                if (m.y > canvasHeight + pad) m.y = -pad;
+
+                drawMosquito(m);
+            }
+
+            requestAnimationFrame(animateCanvas);
+        }
+
+        function startApp() {
+            mosquitoActivityIconEl.innerHTML = SVG_LOCK_OPEN;
+            renderAllUI();
+            resizeCanvas();
+            initMosquitoes();
+            if (!animStarted) {
+                animStarted = true;
+                animateCanvas();
+            }
+            initOnlineLayer();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('orientationchange', () => {
+            setTimeout(resizeCanvas, 120);
+        });
+
+        // =========================================================
+        // 12. 온라인 방 · WebRTC 음성 · 사운드 패드 동기화 (추가 레이어)
+        //   Firebase RTDB /mosquito-pad-rooms/{코드}
+        //   - 방 만들기·코드 참가·?room= 자동 참가·카톡/링크 초대(자동 복사)
+        //   - WebRTC 양방향 마이크 (토글 / 눌러 말하기)
+        //   - 같은 방의 다른 기기로 터치(소리) 이벤트·녹음 사운드 실시간 동기화
+        // =========================================================
+        const MP_FB_URL = 'https://suzume-jong-default-rtdb.firebaseio.com';
+        const MP_FB_PATH = 'mosquito-pad-rooms';
+        const MP_WEB_URL = 'https://sk1767ss-design.github.io/2vvs2/games/mosquito-pad/';
+        const MP_ROOM_TTL = 7200000;
+        const MP_HOST_GRACE = 45000;
+        const MP_NAME_KEY = 'mpPadName';
+        const MP_MICMODE_KEY = 'mpPadMicMode';
+        const MP_IS_MINI = (function () {
+            try {
+                const href = String(location.href || '');
+                if (href.indexOf('about:srcdoc') === 0 || location.protocol === 'about:') return true;
+                return false;
+            } catch (e) { return false; }
+        })();
+
+        const MPNet = {
+            isMini: MP_IS_MINI,
+            myId: '',
+            name: '',
+            fb: null,
+            ref: null,
+            active: false,
+            role: null,
+            code: null,
+            hostId: '',
+            members: {},
+            clockOffset: 0,
+            joinedAt: 0,
+            autoJoinTried: false,
+            sounds: {},
+            roomSoundBuffers: {},
+            soundAt: {},
+            remoteTapCount: 0,
+            lastRemoteEvent: null,
+            sigStats: { sent: 0, recv: 0 },
+            audioBlocked: false,
+            blockedCount: 0,
+            onRemotePlay: null,
+            _inited: false,
+            _subs: [],
+            _beatTimer: null,
+            _hostLostTimer: null,
+            _hostWarned: false,
+            _infoAttached: false,
+            _noteTimer: null,
+            v: {
+                on: false, starting: false, stream: null, pttTalking: false, pttHold: false,
+                micMode: 'toggle', pcs: {}, remoteAudio: {}, iceQ: {}, pres: {},
+                presRef: null, sigRef: null, retries: {}, gestureArmed: false, lastError: '', _subs: []
+            }
+        };
+
+        // ---------------------------------------------------------
+        // 유틸
+        // ---------------------------------------------------------
+        function mpUid() {
+            let v = '';
+            try { v = sessionStorage.getItem('mp-uid') || ''; } catch (e) {}
+            if (!v) {
+                v = 'm' + Math.random().toString(36).slice(2, 10);
+                try { sessionStorage.setItem('mp-uid', v); } catch (e) {}
+            }
+            return v;
+        }
+        function mpServerNow() { return Date.now() + (MPNet.clockOffset || 0); }
+        function mpToObj(v) { return (v && typeof v === 'object') ? v : {}; }
+        function mpCode4() {
+            const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let s = '';
+            for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)];
+            return s;
+        }
+        function mpNormCode(raw) { return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); }
+        function mpBaseUrl() { return String(location.href || '').split('?')[0].split('#')[0]; }
+        function mpCleanName(raw) { return String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 10); }
+        function mpLoadName() { try { return localStorage.getItem(MP_NAME_KEY) || ''; } catch (e) { return ''; } }
+        function mpSaveName(n) { try { localStorage.setItem(MP_NAME_KEY, n); } catch (e) {} }
+        function mpLoadMicMode() { try { return localStorage.getItem(MP_MICMODE_KEY) === 'ptt' ? 'ptt' : 'toggle'; } catch (e) { return 'toggle'; } }
+        function mpSaveMicMode(m) { try { localStorage.setItem(MP_MICMODE_KEY, m); } catch (e) {} }
+        function mpEsc(s) {
+            return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function mpSetText(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        }
+        function mpModalNote(text) {
+            const el = document.getElementById('mpModalNote');
+            if (!el) return;
+            el.textContent = text || '';
+            if (MPNet._noteTimer) clearTimeout(MPNet._noteTimer);
+            if (text) MPNet._noteTimer = setTimeout(function () { el.textContent = ''; }, 6000);
+        }
+
+        // ---------------------------------------------------------
+        // 초대 · 클립보드
+        // ---------------------------------------------------------
+        function mpLegacyCopy(text) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text; ta.setAttribute('readonly', '');
+                ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+                document.body.appendChild(ta);
+                ta.select();
+                try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+                const ok = !!(document.execCommand && document.execCommand('copy'));
+                document.body.removeChild(ta);
+                return ok;
+            } catch (e) { return false; }
+        }
+        function mpInviteData(code) {
+            return {
+                code: code,
+                url: mpBaseUrl() + '?room=' + code,
+                title: '모기 사운드 패드 · 모기를 잡자',
+                text: '《모기를 잡자》 모기 소리 패드 같이 해요! 방 코드 ' + code
+            };
+        }
+        function mpCopyInvite(code, quiet) {
+            if (!code) return Promise.resolve(false);
+            const d = mpInviteData(code);
+            const all = d.text + '\n' + d.url;
+            const ok = function () {
+                if (!quiet) {
+                    showToast('초대 링크가 복사되었습니다 — 카톡에 붙여 넣어 보내세요', 'success');
+                    mpModalNote('초대 링크가 복사되었습니다 — 카톡에 붙여 넣어 보내세요');
+                } else {
+                    mpModalNote('초대 링크가 복사되었습니다 (' + d.url + ')');
+                }
+                return true;
+            };
+            const no = function () {
+                mpModalNote('복사가 막혔습니다 — 방 코드 ' + code + ' 를 길게 눌러 복사해 주세요');
+                showToast('방 코드 ' + code + ' 를 길게 눌러 복사해 주세요', 'info');
+                return false;
+            };
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    return navigator.clipboard.writeText(all).then(ok, function () {
+                        return mpLegacyCopy(all) ? ok() : no();
+                    });
+                }
+            } catch (e) {}
+            return Promise.resolve(mpLegacyCopy(all) ? ok() : no());
+        }
+        function mpShareInvite() {
+            if (!MPNet.active || !MPNet.code) {
+                showToast('먼저 방을 만들거나 참가해 주세요', 'info');
+                return;
+            }
+            const d = mpInviteData(MPNet.code);
+            const fallback = function () { mpCopyInvite(MPNet.code, false); };
+            if (navigator.share) {
+                let pr = null;
+                try { pr = navigator.share({ title: d.title, text: d.text, url: d.url }); } catch (e) { pr = null; }
+                if (pr && pr.then) {
+                    pr.then(function () {}, function (err) {
+                        const nm = String((err && err.name) || '');
+                        if (nm === 'AbortError') return;
+                        fallback();
+                    });
+                    return;
+                }
+            }
+            fallback();
+        }
+        function mpCopyWebUrl() {
+            const ok = function () {
+                mpModalNote('웹 주소가 복사되었습니다');
+                showToast('웹 주소가 복사되었습니다', 'success');
+            };
+            const no = function () { mpModalNote('웹 주소: ' + MP_WEB_URL); };
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(MP_WEB_URL).then(ok, function () { mpLegacyCopy(MP_WEB_URL) ? ok() : no(); });
+                    return;
+                }
+            } catch (e) {}
+            mpLegacyCopy(MP_WEB_URL) ? ok() : no();
+        }
+
+        // ---------------------------------------------------------
+        // Firebase 로더 · 서버 시간 · 접속 상태
+        // ---------------------------------------------------------
+        let mpFbLoadPromise = null;
+        function mpAttachInfoListeners(db) {
+            if (MPNet._infoAttached) return;
+            MPNet._infoAttached = true;
+            try {
+                db.ref('.info/serverTimeOffset').on('value', function (s) {
+                    MPNet.clockOffset = Number(s.val() || 0);
+                });
+            } catch (e) {}
+            try {
+                db.ref('.info/connected').on('value', function (s) {
+                    if (!s.val() || !MPNet.active || !MPNet.ref) return;
+                    mpPushPresence();
+                    if (MPNet.v.on && MPNet.v.stream) {
+                        try {
+                            MPNet.ref.child('rtc/presence/' + MPNet.myId).onDisconnect().remove();
+                            MPNet.ref.child('rtc/presence/' + MPNet.myId).set({ mic: true, at: Date.now(), name: MPNet.name || '참가자' });
+                        } catch (e) {}
+                    }
+                });
+            } catch (e) {}
+        }
+        function mpInitFirebase() {
+            if (MPNet.fb) return Promise.resolve(MPNet.fb);
+            if (mpFbLoadPromise) return mpFbLoadPromise;
+            mpFbLoadPromise = new Promise(function (resolve, reject) {
+                let tries = 0;
+                function boot() {
+                    try {
+                        if (!window.firebase.apps.length) window.firebase.initializeApp({ databaseURL: MP_FB_URL });
+                        resolve(window.firebase.database());
+                    } catch (e) { reject(e); }
+                }
+                function load() {
+                    if (window.firebase) return boot();
+                    if (++tries > 2) { reject(new Error('fb_offline')); return; }
+                    const s = document.createElement('script');
+                    s.src = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js';
+                    s.onload = function () {
+                        const s2 = document.createElement('script');
+                        s2.src = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js';
+                        s2.onload = boot;
+                        s2.onerror = function () { reject(new Error('fb_offline')); };
+                        document.head.appendChild(s2);
+                    };
+                    s.onerror = function () { reject(new Error('fb_offline')); };
+                    document.head.appendChild(s);
+                }
+                load();
+            }).then(function (db) {
+                MPNet.fb = db;
+                mpAttachInfoListeners(db);
+                return db;
+            }).catch(function (e) {
+                mpFbLoadPromise = null;
+                throw e;
+            });
+            return mpFbLoadPromise;
+        }
+        function mpPushPresence() {
+            if (!MPNet.active || !MPNet.ref) return;
+            try {
+                MPNet.ref.child('presence/' + MPNet.myId).onDisconnect().set({
+                    online: false, host: MPNet.role === 'host', at: Date.now(), name: MPNet.name || ''
+                });
+                MPNet.ref.child('presence/' + MPNet.myId).set({
+                    online: true, host: MPNet.role === 'host', at: Date.now(), name: MPNet.name || ''
+                });
+            } catch (e) {}
+        }
+
+        // ---------------------------------------------------------
+        // 방 만들기 · 참가 · 나가기
+        // ---------------------------------------------------------
+        MPNet.startBeat = function () {
+            clearInterval(MPNet._beatTimer);
+            MPNet._beatTimer = setInterval(function () {
+                if (!MPNet.active || MPNet.role !== 'host' || !MPNet.ref) return;
+                try { MPNet.ref.child('meta/beat').set(Date.now()); } catch (e) {}
+            }, 3000);
+        };
+
+        MPNet.createRoom = async function (name) {
+            if (MPNet.active) MPNet.leave(true);
+            const db = await mpInitFirebase();
+            let code = mpCode4();
+            for (let i = 0; i < 8; i++) {
+                const snap = await db.ref(MP_FB_PATH + '/' + code + '/meta').once('value');
+                const m = snap.val();
+                if (!m || Date.now() - Number(m.beat || m.at || 0) > MP_ROOM_TTL) break;
+                code = mpCode4();
+            }
+            MPNet.myId = mpUid();
+            MPNet.name = mpCleanName(name) || '방장';
+            MPNet.role = 'host';
+            MPNet.code = code;
+            MPNet.hostId = MPNet.myId;
+            MPNet.active = true;
+            MPNet.ref = db.ref(MP_FB_PATH + '/' + code);
+            try { const off = await db.ref('.info/serverTimeOffset').once('value'); MPNet.clockOffset = Number(off.val() || 0); } catch (e) {}
+            MPNet.joinedAt = mpServerNow();
+            const now = Date.now();
+            await MPNet.ref.set({
+                meta: { host: MPNet.myId, at: now, beat: now, code: code, dead: false },
+                presence: {},
+                events: {},
+                sounds: {}
+            });
+            mpPushPresence();
+            MPNet.startBeat();
+            MPNet.watchRoom();
+            mpPublishLocalSounds();
+            MPNet.startVoiceWatchIfNeeded();
+            MPNet.emit();
+            return code;
+        };
+
+        MPNet.joinRoom = async function (rawCode, name) {
+            if (MPNet.active) MPNet.leave(true);
+            const code = mpNormCode(rawCode);
+            if (code.length < 3) throw new Error('bad_code');
+            const db = await mpInitFirebase();
+            const ref = db.ref(MP_FB_PATH + '/' + code);
+            const snap = await ref.child('meta').once('value');
+            const m = snap.val();
+            if (!m || m.dead) throw new Error('not_found');
+            if (Date.now() - Number(m.beat || m.at || 0) > MP_ROOM_TTL) throw new Error('expired');
+            MPNet.myId = mpUid();
+            MPNet.name = mpCleanName(name) || ('손님' + String(Math.floor(Math.random() * 90) + 10));
+            MPNet.role = 'guest';
+            MPNet.code = code;
+            MPNet.hostId = String(m.host || '');
+            MPNet.active = true;
+            MPNet.ref = ref;
+            try { const off = await db.ref('.info/serverTimeOffset').once('value'); MPNet.clockOffset = Number(off.val() || 0); } catch (e) {}
+            MPNet.joinedAt = mpServerNow();
+            mpPushPresence();
+            MPNet.watchRoom();
+            mpPublishLocalSounds();
+            MPNet.startVoiceWatchIfNeeded();
+            MPNet.emit();
+            return code;
+        };
+
+        MPNet.leave = function (silent) {
+            const was = MPNet.active;
+            const role = MPNet.role;
+            try { mpVoiceStop(true); } catch (e) {}
+            MPNet.active = false;
+            clearInterval(MPNet._beatTimer); MPNet._beatTimer = null;
+            clearTimeout(MPNet._hostLostTimer); MPNet._hostLostTimer = null;
+            MPNet._hostWarned = false;
+            MPNet._subs.forEach(function (r) { try { r.off(); } catch (e) {} });
+            MPNet._subs = [];
+            if (MPNet.ref) {
+                try {
+                    if (role === 'guest') {
+                        MPNet.ref.child('presence/' + MPNet.myId).onDisconnect().cancel();
+                        MPNet.ref.child('presence/' + MPNet.myId).remove();
+                        MPNet.ref.child('rtc/presence/' + MPNet.myId).onDisconnect().cancel();
+                        MPNet.ref.child('rtc/presence/' + MPNet.myId).remove();
+                        MPNet.ref.child('rtc/sig/' + MPNet.myId).remove();
+                    } else if (role === 'host') {
+                        MPNet.ref.child('presence/' + MPNet.myId).onDisconnect().cancel();
+                        MPNet.ref.remove();
+                    }
+                } catch (e) {}
+            }
+            MPNet.ref = null; MPNet.code = null; MPNet.role = null; MPNet.hostId = '';
+            MPNet.members = {}; MPNet.sounds = {}; MPNet.roomSoundBuffers = {}; MPNet.soundAt = {};
+            if (was && !silent) {
+                showToast('방에서 나왔습니다', 'info');
+                mpModalNote('방에서 나왔습니다');
+            }
+            if (!silent) MPNet.emit();
+        };
+
+        MPNet.close = function (msg) {
+            if (!MPNet.active) return;
+            MPNet.leave(true);
+            showToast(msg || '방이 닫혔습니다.', 'error');
+            mpModalNote(msg || '방이 닫혔습니다.');
+            MPNet.emit();
+        };
+
+        MPNet.watchRoom = function () {
+            const ref = MPNet.ref;
+            if (!ref) return;
+            function sub(child, event, cb) {
+                const r = ref.child(child);
+                r.on(event, cb, function () {});
+                MPNet._subs.push(r);
+            }
+            sub('presence', 'value', function (snap) {
+                if (!MPNet.active) return;
+                MPNet.members = mpToObj(snap.val());
+                if (MPNet.role === 'guest') mpCheckHostAlive();
+                MPNet.emit();
+            });
+            sub('meta', 'value', function (snap) {
+                if (!MPNet.active) return;
+                const m = snap.val();
+                if (!m) {
+                    if (MPNet.role === 'guest') MPNet.close('방이 닫혔습니다.');
+                    return;
+                }
+                if (MPNet.role === 'guest' && m.host) MPNet.hostId = String(m.host);
+                mpCheckHostAlive();
+            });
+            sub('events', 'child_added', function (snap) {
+                if (!MPNet.active) return;
+                const ev = snap.val();
+                if (!ev || !ev.from || ev.from === MPNet.myId) return;
+                if (typeof ev.at === 'number' && ev.at < MPNet.joinedAt - 3000) return;
+                mpHandleRemoteTap(ev);
+            });
+            sub('sounds', 'value', function (snap) {
+                if (!MPNet.active) return;
+                const all = mpToObj(snap.val());
+                MPNet.sounds = all;
+                Object.keys(all).forEach(function (slotKey) {
+                    const s = all[slotKey];
+                    if (!s || !s.d) return;
+                    if (MPNet.soundAt[slotKey] === s.at) return;
+                    MPNet.soundAt[slotKey] = s.at;
+                    mpDecodeRoomSound(s).then(function (buf) {
+                        if (!MPNet.active || !buf) return;
+                        const cur = MPNet.sounds[slotKey];
+                        if (cur && cur.at === s.at) MPNet.roomSoundBuffers[slotKey] = buf;
+                    }).catch(function () {});
+                });
+                Object.keys(MPNet.roomSoundBuffers).forEach(function (slotKey) {
+                    if (!all[slotKey]) { delete MPNet.roomSoundBuffers[slotKey]; delete MPNet.soundAt[slotKey]; }
+                });
+            });
+        };
+
+        function mpCheckHostAlive() {
+            if (!MPNet.active || MPNet.role !== 'guest') return;
+            const hp = MPNet.members[MPNet.hostId];
+            const alive = !!(hp && hp.online !== false);
+            if (alive) {
+                if (MPNet._hostLostTimer) { clearTimeout(MPNet._hostLostTimer); MPNet._hostLostTimer = null; }
+                MPNet._hostWarned = false;
+                return;
+            }
+            if (MPNet._hostLostTimer) return;
+            if (!MPNet._hostWarned) {
+                MPNet._hostWarned = true;
+                showToast('방장 연결이 잠시 끊겼습니다 — 45초까지 기다립니다', 'info');
+            }
+            MPNet._hostLostTimer = setTimeout(function () {
+                if (!MPNet.active || MPNet.role !== 'guest') return;
+                MPNet.close('방장과의 연결이 45초 넘게 끊겨 방을 나왔습니다.');
+            }, MP_HOST_GRACE);
+        }
+
+        // ---------------------------------------------------------
+        // 소리 이벤트 동기화 (같은 방의 다른 기기에서 재생)
+        // ---------------------------------------------------------
+        function mpPublishTapEvent(slotKey, hasSound) {
+            if (!MPNet.active || !MPNet.ref) return;
+            try {
+                MPNet.ref.child('events').push({
+                    from: MPNet.myId, slotKey: String(slotKey), h: hasSound ? 1 : 0, at: mpServerNow()
+                });
+            } catch (e) {}
+        }
+
+        function mpHandleRemoteTap(ev) {
+            const slotKey = String(ev.slotKey || '');
+            const slot = getSlotByKey(slotKey);
+            if (!slot) return;
+            let buf = null;
+            let gain = 0.96;
+            if (ev.h && MPNet.roomSoundBuffers[slotKey]) {
+                buf = MPNet.roomSoundBuffers[slotKey];
+                gain = 1.08;
+            } else {
+                buf = getDefaultMosquitoBuffer(slot);
+            }
+            let played = false;
+            if (buf) {
+                const ctx = ensureAudioContext();
+                if (ctx) {
+                    const fire = function () { try { playBufferOverlap(buf, gain); } catch (e) {} };
+                    if (ctx.state === 'running') {
+                        fire();
+                        played = true;
+                    } else {
+                        MPNet.blockedCount = (MPNet.blockedCount || 0) + 1;
+                        MPNet.audioBlocked = true;
+                        try {
+                            ctx.resume().then(function () {
+                                if (ctx.state === 'running') {
+                                    MPNet.audioBlocked = false;
+                                    fire();
+                                }
+                            }).catch(function () {});
+                        } catch (e) {}
+                    }
+                }
+            }
+            mpFlashRemotePad(slotKey);
+            MPNet.remoteTapCount = (MPNet.remoteTapCount || 0) + 1;
+            MPNet.lastRemoteEvent = { slotKey: slotKey, h: !!ev.h, played: played, at: ev.at };
+            if (typeof MPNet.onRemotePlay === 'function') {
+                try { MPNet.onRemotePlay({ slotKey: slotKey, h: !!ev.h, played: played, at: ev.at }); } catch (e) {}
+            }
+        }
+
+        function mpFlashRemotePad(slotKey) {
+            try {
+                const padEl = playGridEl.querySelector('.pad-btn[data-slot-key="' + slotKey + '"]');
+                if (!padEl) return;
+                padEl.classList.add('is-pressed');
+                setTimeout(function () { padEl.classList.remove('is-pressed'); }, 120);
+                spawnPadRipple(padEl);
+            } catch (e) {}
+        }
+
+        function mpB64ToBytes(b64) {
+            const bin = atob(String(b64 || ''));
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return bytes;
+        }
+        function mpBytesToB64(bytes) {
+            let binary = '';
+            const CH = 0x8000;
+            for (let i = 0; i < bytes.length; i += CH) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(bytes.length, i + CH)));
+            }
+            return btoa(binary);
+        }
+        // 녹음된 AudioBuffer를 16kHz 모노 16bit PCM(base64)으로 압축 — 0.5초 ≈ 21KB
+        function mpEncodeRoomSound(buffer) {
+            try {
+                const ch = buffer.getChannelData(0);
+                const srcRate = buffer.sampleRate || 44100;
+                const dstRate = 16000;
+                const n = Math.max(1, Math.floor(ch.length * dstRate / srcRate));
+                const out = new Int16Array(n);
+                for (let i = 0; i < n; i++) {
+                    const pos = i * srcRate / dstRate;
+                    const i0 = Math.floor(pos);
+                    const frac = pos - i0;
+                    const a = ch[i0] || 0;
+                    const b = ch[Math.min(ch.length - 1, i0 + 1)] || 0;
+                    let v = a + (b - a) * frac;
+                    if (v > 1) v = 1; else if (v < -1) v = -1;
+                    out[i] = Math.round(v * 32767);
+                }
+                const bytes = new Uint8Array(out.buffer);
+                return { d: mpBytesToB64(bytes), r: dstRate };
+            } catch (e) { return null; }
+        }
+        function mpDecodeRoomSound(s) {
+            return new Promise(function (resolve) {
+                try {
+                    const ctx = ensureAudioContext();
+                    if (!ctx || !s || !s.d) { resolve(null); return; }
+                    const bytes = mpB64ToBytes(s.d);
+                    const n = Math.floor(bytes.byteLength / 2);
+                    if (n < 16) { resolve(null); return; }
+                    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+                    const f32 = new Float32Array(n);
+                    for (let i = 0; i < n; i++) f32[i] = dv.getInt16(i * 2, true) / 32768;
+                    const rate = Math.max(8000, Math.min(48000, Number(s.r) || 16000));
+                    const buf = ctx.createBuffer(1, n, rate);
+                    buf.getChannelData(0).set(f32);
+                    resolve(buf);
+                } catch (e) { resolve(null); }
+            });
+        }
+        function mpPublishSlotSound(slot) {
+            if (!MPNet.active || !MPNet.ref || !slot || !slot.audioBuffer) return;
+            const enc = mpEncodeRoomSound(slot.audioBuffer);
+            if (!enc) return;
+            try {
+                MPNet.ref.child('sounds/' + slot.slotKey).set({
+                    d: enc.d, r: enc.r, at: mpServerNow(),
+                    name: String(slot.name || '').slice(0, 12), by: MPNet.myId
+                });
+            } catch (e) {}
+        }
+        function mpClearSlotSound(slotKey) {
+            if (!MPNet.active || !MPNet.ref) return;
+            try { MPNet.ref.child('sounds/' + slotKey).remove(); } catch (e) {}
+        }
+        function mpPublishLocalSounds() {
+            if (!MPNet.active || !MPNet.ref) return;
+            getActiveSlots().forEach(function (slot) { if (slot.audioBuffer) mpPublishSlotSound(slot); });
+        }
+
+        // ---------------------------------------------------------
+        // WebRTC 음성 (시그널링: /mosquito-pad-rooms/{코드}/rtc/)
+        // ---------------------------------------------------------
+        function mpVoiceSupported() {
+            return !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+        }
+
+        function mpEmit() { try { mpRenderOnlineUI(); } catch (e) {} }
+        MPNet.emit = mpEmit;
+
+        MPNet.startVoiceWatchIfNeeded = function () {
+            if (MPNet.active && MPNet.ref) mpWatchRtc();
+        };
+
+        function mpWatchRtc() {
+            const v = MPNet.v, ref = MPNet.ref;
+            if (!ref) return;
+            if (v.presRef && v.sigRef) return;
+            try {
+                v.presRef = ref.child('rtc/presence');
+                v.presRef.on('value', function (snap) {
+                    v.pres = mpToObj(snap.val());
+                    Object.keys(v.pcs).forEach(function (id) {
+                        const pr = v.pres[id];
+                        if (!pr || !pr.mic) mpVoiceDrop(id, false);
+                    });
+                    if (v.on && v.stream) {
+                        Object.keys(v.pres).forEach(function (id) {
+                            if (id === MPNet.myId || !v.pres[id] || !v.pres[id].mic || v.pcs[id]) return;
+                            if (String(MPNet.myId) < String(id)) mpVoiceCall(id);
+                        });
+                    }
+                    mpEmit();
+                });
+                v.sigRef = ref.child('rtc/sig/' + MPNet.myId);
+                v.sigRef.on('child_added', function (snap) {
+                    const m = snap.val();
+                    try { snap.ref.remove(); } catch (e) {}
+                    if (!m || !m.from || m.from === MPNet.myId) return;
+                    MPNet.sigStats.recv += 1;
+                    if (m.k === 'offer') mpVoiceOnOffer(m).catch(function () {});
+                    else if (m.k === 'answer') mpVoiceOnAnswer(m).catch(function () {});
+                    else if (m.k === 'ice') mpVoiceOnIce(m);
+                    else if (m.k === 'need') { if (v.on && v.stream && v.pres[m.from]) mpVoiceCall(m.from); }
+                });
+                v._subs = [v.presRef, v.sigRef];
+            } catch (e) {}
+        }
+        function mpUnwatchRtc() {
+            const v = MPNet.v;
+            (v._subs || []).forEach(function (r) { try { r.off(); } catch (e) {} });
+            v._subs = [];
+            v.presRef = null; v.sigRef = null;
+        }
+        function mpRtcSend(to, payload) {
+            if (!MPNet.ref || !to) return;
+            const body = Object.assign({ from: MPNet.myId, at: Date.now() }, payload);
+            try { MPNet.ref.child('rtc/sig/' + to).push(body); MPNet.sigStats.sent += 1; } catch (e) {}
+        }
+        function mpVoiceNewPc(peer) {
+            const v = MPNet.v;
+            if (v.pcs[peer]) { try { v.pcs[peer].close(); } catch (e) {} delete v.pcs[peer]; }
+            const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
+            const pc = new RTCPeerConnection(ICE);
+            v.pcs[peer] = pc;
+            pc.onicecandidate = function (e) {
+                if (!e.candidate) return;
+                let c = null;
+                try {
+                    c = e.candidate.toJSON ? e.candidate.toJSON() : { candidate: e.candidate.candidate, sdpMid: e.candidate.sdpMid, sdpMLineIndex: e.candidate.sdpMLineIndex };
+                } catch (err) {}
+                if (c) mpRtcSend(peer, { k: 'ice', c: c });
+            };
+            pc.ontrack = function (e) {
+                let stream = (e.streams && e.streams[0]) || null;
+                try { if (!stream) stream = new MediaStream([e.track]); } catch (err) {}
+                if (stream) mpVoiceAttachAudio(peer, stream);
+            };
+            pc.onconnectionstatechange = function () {
+                if (v.pcs[peer] !== pc) return;
+                if (pc.connectionState === 'connected' || pc.connectionState === 'completed') { v.retries[peer] = 0; mpEmit(); return; }
+                if (pc.connectionState === 'failed') { mpVoiceRetry(peer); return; }
+                mpEmit();
+            };
+            pc.oniceconnectionstatechange = function () {
+                if (v.pcs[peer] !== pc) return;
+                if (pc.iceConnectionState === 'failed') mpVoiceRetry(peer);
+            };
+            if (v.stream) {
+                try { v.stream.getTracks().forEach(function (t) { pc.addTrack(t, v.stream); }); } catch (e) {}
+            }
+            return pc;
+        }
+        function mpVoiceAttachAudio(peer, stream) {
+            const v = MPNet.v;
+            let el = v.remoteAudio[peer];
+            if (!el) {
+                el = document.createElement('audio');
+                el.autoplay = true; el.playsInline = true; el.setAttribute('playsinline', '');
+                el.dataset.voicePeer = peer;
+                el.style.display = 'none';
+                document.body.appendChild(el);
+                v.remoteAudio[peer] = el;
+            }
+            try { el.srcObject = stream; } catch (e) {}
+            try { const pr = el.play(); if (pr && pr.catch) pr.catch(function () { mpArmAudioGesture(); }); } catch (e) {}
+            mpArmAudioGesture();
+        }
+        function mpArmAudioGesture() {
+            const v = MPNet.v;
+            if (v.gestureArmed) return;
+            v.gestureArmed = true;
+            const go = function () {
+                try {
+                    document.removeEventListener('touchstart', go, true);
+                    document.removeEventListener('click', go, true);
+                    document.removeEventListener('pointerdown', go, true);
+                } catch (e) {}
+                v.gestureArmed = false;
+                mpVoiceRetryPlay();
+            };
+            try {
+                document.addEventListener('touchstart', go, true);
+                document.addEventListener('click', go, true);
+                document.addEventListener('pointerdown', go, true);
+            } catch (e) {}
+        }
+        function mpVoiceRetryPlay() {
+            const v = MPNet.v;
+            let n = 0;
+            Object.keys(v.remoteAudio || {}).forEach(function (id) {
+                const el = v.remoteAudio[id];
+                if (!el || !el.srcObject) return;
+                try { const pr = el.play(); if (pr && pr.catch) pr.catch(function () {}); n++; } catch (e) {}
+            });
+            return n;
+        }
+        function mpVoiceRetry(peer) {
+            const v = MPNet.v;
+            if (!v.on || !v.stream) { mpVoiceDrop(peer, true); return; }
+            const n = (v.retries[peer] = (v.retries[peer] || 0) + 1);
+            mpVoiceDrop(peer, false);
+            mpEmit();
+            if (n > 4) { showToast('음성 연결이 끊겼습니다 — 마이크를 껐다 켜 주세요', 'error'); return; }
+            showToast('음성 연결이 끊겨 다시 잇는 중… (' + n + '/4)', 'info');
+            const wait = Math.min(8000, 1200 * n);
+            setTimeout(function () {
+                if (!MPNet.v.on || !MPNet.v.stream) return;
+                if (v.retries[peer] !== n) return;
+                const pr = v.pres[peer];
+                if (!pr || !pr.mic) return;
+                if (String(MPNet.myId) < String(peer)) mpVoiceCall(peer);
+                else { try { MPNet.ref.child('rtc/sig/' + peer).push({ from: MPNet.myId, at: Date.now(), k: 'need' }); } catch (e) {} }
+            }, wait);
+        }
+        function mpVoiceDrop(peer, notify) {
+            const v = MPNet.v;
+            const pc = v.pcs[peer];
+            if (pc) {
+                try { pc.onicecandidate = null; pc.ontrack = null; pc.onconnectionstatechange = null; pc.close(); } catch (e) {}
+                delete v.pcs[peer];
+            }
+            if (v.iceQ) delete v.iceQ[peer];
+            const el = v.remoteAudio[peer];
+            if (el) { try { el.srcObject = null; el.remove(); } catch (e) {} delete v.remoteAudio[peer]; }
+            if (notify) mpEmit();
+        }
+        async function mpVoiceCall(peer) {
+            const v = MPNet.v;
+            if (!v.on || !v.stream) return;
+            const pc = mpVoiceNewPc(peer);
+            try {
+                const off = await pc.createOffer();
+                await pc.setLocalDescription(off);
+                mpRtcSend(peer, { k: 'offer', sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
+            } catch (e) { mpVoiceDrop(peer, false); }
+            mpEmit();
+        }
+        async function mpVoiceOnOffer(m) {
+            const v = MPNet.v;
+            if (!m.sdp || !m.from) return;
+            if (!v.on || !v.stream) return;
+            const from = m.from;
+            const pc = mpVoiceNewPc(from);
+            try {
+                await pc.setRemoteDescription(new RTCSessionDescription(m.sdp));
+                mpVoiceFlushIce(from);
+                const ans = await pc.createAnswer();
+                await pc.setLocalDescription(ans);
+                mpRtcSend(from, { k: 'answer', sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
+            } catch (e) { mpVoiceDrop(from, false); }
+            mpEmit();
+        }
+        async function mpVoiceOnAnswer(m) {
+            const v = MPNet.v;
+            const pc = v.pcs[m.from];
+            if (!pc || !m.sdp) return;
+            try { await pc.setRemoteDescription(new RTCSessionDescription(m.sdp)); mpVoiceFlushIce(m.from); } catch (e) {}
+            mpEmit();
+        }
+        function mpVoiceOnIce(m) {
+            const v = MPNet.v;
+            if (!m.from || !m.c) return;
+            const pc = v.pcs[m.from];
+            if (!pc) { v.iceQ[m.from] = (v.iceQ[m.from] || []).concat([m.c]).slice(-30); return; }
+            if (pc.remoteDescription && pc.remoteDescription.type) {
+                try { pc.addIceCandidate(new RTCIceCandidate(m.c)).catch(function () {}); } catch (e) {}
+            } else {
+                v.iceQ[m.from] = (v.iceQ[m.from] || []).concat([m.c]).slice(-30);
+            }
+        }
+        function mpVoiceFlushIce(peer) {
+            const v = MPNet.v;
+            const q = v.iceQ[peer] || [];
+            delete v.iceQ[peer];
+            const pc = v.pcs[peer];
+            if (!pc) return;
+            q.forEach(function (c) { try { pc.addIceCandidate(new RTCIceCandidate(c)).catch(function () {}); } catch (e) {} });
+        }
+
+        MPNet.voiceStart = async function () {
+            const v = MPNet.v;
+            if (MP_IS_MINI) {
+                v.lastError = '피클 앱(미니앱)에서는 마이크를 쓸 수 없어요 — 웹 주소에서 열어 주세요.';
+                showToast('마이크는 웹(크롬)에서 열면 사용할 수 있습니다', 'info');
+                mpEmit();
+                return false;
+            }
+            if (!MPNet.active || !MPNet.ref) {
+                showToast('먼저 방을 만들거나 참가해 주세요', 'info');
+                mpOpenOnlineModal();
+                return false;
+            }
+            if (v.on) return true;
+            if (v.starting) return false;
+            if (!window.isSecureContext) {
+                v.lastError = 'HTTPS(보안 연결)에서만 마이크를 사용할 수 있어요 — 지금 주소는 HTTP예요.';
+                showToast('HTTPS 주소에서만 마이크를 쓸 수 있습니다', 'error');
+                mpEmit();
+                return false;
+            }
+            if (!mpVoiceSupported()) {
+                v.lastError = '이 브라우저에서는 마이크를 지원하지 않아요.';
+                showToast('이 브라우저에서는 마이크를 사용할 수 없습니다', 'error');
+                mpEmit();
+                return false;
+            }
+            v.starting = true; v.lastError = '';
+            mpEmit();
+            try {
+                let stream = null;
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({
+                        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+                        video: false
+                    });
+                } catch (e1) {
+                    const en1 = String((e1 && (e1.name || e1.message)) || '');
+                    if (!/Overconstrained|NotSupported|TypeError/i.test(en1)) throw e1;
+                    stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                }
+                if (!MPNet.active || !MPNet.ref) {
+                    try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+                    v.starting = false; mpEmit();
+                    return false;
+                }
+                v.starting = false; v.stream = stream; v.on = true;
+                const enable = (v.micMode === 'toggle') || !!v.pttHold;
+                v.pttTalking = (v.micMode === 'ptt') && !!v.pttHold;
+                stream.getAudioTracks().forEach(function (t) {
+                    t.enabled = enable;
+                    t.onended = function () { if (MPNet.v.stream === stream) mpVoiceStop(false); };
+                });
+                mpWatchRtc();
+                try { MPNet.ref.child('rtc/presence/' + MPNet.myId).onDisconnect().remove(); } catch (e) {}
+                try { await MPNet.ref.child('rtc/presence/' + MPNet.myId).set({ mic: true, at: Date.now(), name: MPNet.name || '참가자' }); } catch (e) {}
+                const targets = Object.keys(v.pres || {}).filter(function (id) {
+                    return id !== MPNet.myId && v.pres[id] && v.pres[id].mic;
+                });
+                for (let i = 0; i < targets.length; i++) await mpVoiceCall(targets[i]);
+                mpVoiceRetryPlay();
+                mpArmAudioGesture();
+                mpEmit();
+                if (targets.length) showToast('마이크를 켰습니다 — 음성 연결을 시작합니다', 'success');
+                else showToast('마이크를 켰습니다 — 상대가 켜면 자동으로 연결됩니다', 'info');
+                return true;
+            } catch (e) {
+                v.starting = false; v.on = false;
+                if (v.stream) { try { v.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (er) {} v.stream = null; }
+                const en = String((e && (e.name || e.message)) || '');
+                let msg = '마이크를 켜지 못했습니다 — 권한을 허용해 주세요';
+                if (/NotAllowed|Permission|Security/i.test(en)) msg = '마이크 권한이 거부되었습니다 — 브라우저 주소창의 마이크 아이콘에서 허용으로 바꿔 주세요';
+                else if (/NotFound|Devices/i.test(en)) msg = '사용할 수 있는 마이크가 없습니다';
+                else if (/NotReadable|TrackStart/i.test(en)) msg = '다른 앱이 마이크를 쓰고 있어요 — 잠시 후 다시 시도해 주세요';
+                v.lastError = msg;
+                showToast(msg, 'error');
+                mpEmit();
+                return false;
+            }
+        };
+
+        function mpVoiceStop(silent) {
+            const v = MPNet.v;
+            const was = v.on;
+            v.on = false; v.starting = false; v.pttTalking = false; v.pttHold = false;
+            Object.keys(v.pcs).forEach(function (id) { mpVoiceDrop(id, false); });
+            if (v.stream) { try { v.stream.getTracks().forEach(function (t) { t.onended = null; t.stop(); }); } catch (e) {} v.stream = null; }
+            mpUnwatchRtc();
+            try {
+                if (MPNet.ref) {
+                    MPNet.ref.child('rtc/presence/' + MPNet.myId).onDisconnect().cancel();
+                    MPNet.ref.child('rtc/presence/' + MPNet.myId).remove();
+                    MPNet.ref.child('rtc/sig/' + MPNet.myId).remove();
+                }
+            } catch (e) {}
+            v.pres = {}; v.iceQ = {}; v.retries = {}; v.lastError = '';
+            if (was && !silent) {
+                showToast('마이크를 껐습니다', 'info');
+                mpModalNote('마이크를 껐습니다');
+            }
+            mpEmit();
+        }
+        MPNet.voiceStop = mpVoiceStop;
+
+        MPNet.voiceToggle = async function () {
+            const v = MPNet.v;
+            if (v.on) { mpVoiceStop(false); return; }
+            await MPNet.voiceStart();
+        };
+
+        function mpPttApply(talking) {
+            const v = MPNet.v;
+            v.pttTalking = !!talking;
+            if (v.stream) {
+                v.stream.getAudioTracks().forEach(function (t) { t.enabled = !!talking; });
+            }
+            mpEmit();
+        }
+        MPNet.pttDown = function () {
+            const v = MPNet.v;
+            if (MP_IS_MINI) { mpOpenOnlineModal(); return; }
+            if (!MPNet.active) {
+                showToast('먼저 방을 만들거나 참가해 주세요', 'info');
+                mpOpenOnlineModal();
+                return;
+            }
+            v.pttHold = true;
+            if (!v.on) {
+                MPNet.voiceStart().then(function (ok) {
+                    if (!ok) return;
+                    if (v.pttHold && v.micMode === 'ptt') mpPttApply(true);
+                });
+                return;
+            }
+            if (v.micMode === 'ptt') mpPttApply(true);
+        };
+        MPNet.pttUp = function () {
+            const v = MPNet.v;
+            v.pttHold = false;
+            if (v.on && v.micMode === 'ptt') mpPttApply(false);
+        };
+        MPNet.setMicMode = function (mode) {
+            const v = MPNet.v;
+            v.micMode = (mode === 'ptt') ? 'ptt' : 'toggle';
+            mpSaveMicMode(v.micMode);
+            if (v.stream) {
+                if (v.micMode === 'ptt') {
+                    v.pttTalking = false;
+                    v.pttHold = false;
+                    v.stream.getAudioTracks().forEach(function (t) { t.enabled = false; });
+                } else {
+                    v.pttTalking = false;
+                    v.stream.getAudioTracks().forEach(function (t) { t.enabled = true; });
+                }
+            }
+            showToast(v.micMode === 'ptt'
+                ? '✋ 눌러 말하기 모드 — 마이크 버튼을 꾹 누르는 동안 말합니다'
+                : '🎙️ 토글 모드 — 마이크 버튼을 눌러 켜고 끕니다', 'info');
+            mpEmit();
+        };
+
+        // ---------------------------------------------------------
+        // UI 렌더링
+        // ---------------------------------------------------------
+        function mpVoiceInfo() {
+            const v = MPNet.v;
+            const names = {};
+            Object.keys(MPNet.members || {}).forEach(function (id) {
+                if (MPNet.members[id] && MPNet.members[id].name) names[id] = MPNet.members[id].name;
+            });
+            Object.keys(v.pres || {}).forEach(function (id) {
+                if (v.pres[id] && v.pres[id].name) names[id] = v.pres[id].name;
+            });
+            const ids = {};
+            Object.keys(v.pres || {}).forEach(function (id) {
+                if (id !== MPNet.myId && v.pres[id] && v.pres[id].mic) ids[id] = true;
+            });
+            Object.keys(v.pcs || {}).forEach(function (id) { if (id !== MPNet.myId) ids[id] = true; });
+            const peers = Object.keys(ids).map(function (id) {
+                const pc = v.pcs[id];
+                let st = pc ? (pc.connectionState || pc.iceConnectionState || 'new') : 'new';
+                if (st === 'completed') st = 'connected';
+                return { id: id, name: names[id] || '참가자', state: st, mic: !!(v.pres[id] && v.pres[id].mic) };
+            });
+            return {
+                supported: mpVoiceSupported(), isMini: MP_IS_MINI, active: !!MPNet.active,
+                on: !!v.on, starting: !!v.starting, micMode: v.micMode, talking: !!v.pttTalking,
+                secure: !!window.isSecureContext, peers: peers, lastError: v.lastError || ''
+            };
+        }
+
+        function mpVoiceStatusText(info) {
+            if (info.isMini) return '피클 앱(미니앱) 안에서는 마이크를 쓸 수 없어요 — 웹 주소에서 열어 주세요';
+            if (!info.active) return '방에 참가하면 마이크(음성 통화)를 켤 수 있어요';
+            if (!info.secure) return '지금 주소는 HTTPS가 아니어서 마이크를 쓸 수 없어요 — https:// 주소로 열어 주세요';
+            if (!info.supported) return '이 브라우저에서는 마이크를 지원하지 않아요';
+            if (info.starting) return '⏳ 마이크 권한을 확인하는 중…';
+            if (info.lastError) return '⚠️ ' + info.lastError;
+            if (!info.on) return '마이크 꺼짐 — 켜면 같은 방 사람끼리 음성으로 통화합니다';
+            const conn = info.peers.filter(function (p) { return p.state === 'connected'; }).length;
+            const want = info.peers.filter(function (p) { return p.mic; }).length;
+            const list = info.peers.map(function (p) {
+                const st = p.state === 'connected' ? '연결됨' : (p.state === 'failed' ? '연결 실패' : (p.state === 'disconnected' ? '끊김' : '연결 중…'));
+                return p.name + ' ' + st;
+            });
+            const head = info.micMode === 'ptt'
+                ? (info.talking ? '🎙️ 말하는 중 (눌러 말하기)' : '✋ 눌러 말하기 — 마이크 버튼을 꾹 누르는 동안 말합니다')
+                : '🎙️ 마이크 켜짐';
+            if (!info.peers.length) return head + ' · 상대 마이크를 기다리는 중';
+            return head + ' · 연결 ' + conn + '/' + Math.max(want, info.peers.length) + (list.length ? ' · ' + list.join(', ') : '');
+        }
+
+        function mpRenderOnlineUI() {
+            const info = mpVoiceInfo();
+            const active = !!MPNet.active;
+            const bar = document.getElementById('mpOnlineBar');
+            if (!bar) return;
+            bar.classList.toggle('is-online', active);
+            mpSetText('mpObLabel', active ? ('방 ' + MPNet.code) : '오프라인');
+            const inv = document.getElementById('mpObInviteBtn');
+            if (inv) inv.hidden = !active;
+            const modeBtn = document.getElementById('mpObModeBtn');
+            if (modeBtn) {
+                modeBtn.hidden = !active;
+                modeBtn.textContent = info.micMode === 'ptt' ? '✋ 꾹눌' : '🎙️ 토글';
+                modeBtn.classList.toggle('is-ptt', info.micMode === 'ptt');
+            }
+            const micBtn = document.getElementById('mpObMicBtn');
+            if (micBtn) {
+                micBtn.classList.toggle('is-mic-on', info.on && info.micMode === 'toggle');
+                micBtn.classList.toggle('is-mic-ptt', info.on && info.micMode === 'ptt' && !info.talking);
+                micBtn.classList.toggle('is-mic-talk', info.on && info.micMode === 'ptt' && info.talking);
+                micBtn.classList.toggle('is-mic-offline', !active || info.isMini);
+                let txt = '🎤 마이크';
+                if (info.isMini) txt = '🎤 웹 전용';
+                else if (info.starting) txt = '⏳ 권한…';
+                else if (info.on && info.micMode === 'toggle') txt = '🎙️ 켜짐';
+                else if (info.on && info.micMode === 'ptt') txt = info.talking ? '🎙️ 말하는 중' : '✋ 꾹 눌러 말하기';
+                mpSetText('mpObMicLabel', txt);
+                micBtn.title = mpVoiceStatusText(info);
+                const conn = info.peers.filter(function (p) { return p.state === 'connected'; }).length;
+                const badge = document.getElementById('mpObMicCount');
+                if (badge) {
+                    badge.hidden = !(info.on && conn > 0);
+                    badge.textContent = String(conn);
+                }
+            }
+            const modal = document.getElementById('mpOnlineModal');
+            if (!modal) return;
+            const miniNotice = document.getElementById('mpMiniNotice');
+            const offBox = document.getElementById('mpOfflineBox');
+            const onBox = document.getElementById('mpOnlineBox');
+            if (miniNotice) miniNotice.hidden = !MP_IS_MINI;
+            if (offBox) offBox.hidden = active || MP_IS_MINI;
+            if (onBox) onBox.hidden = !active || MP_IS_MINI;
+            if (active) {
+                mpSetText('mpCodeBig', MPNet.code || '----');
+                const ids = Object.keys(MPNet.members || {}).filter(function (id) {
+                    const m = MPNet.members[id];
+                    return m && (m.online !== false || id === MPNet.myId);
+                });
+                if (ids.indexOf(MPNet.myId) < 0) ids.unshift(MPNet.myId);
+                ids.sort(function (a, b) {
+                    if (a === MPNet.myId) return -1;
+                    if (b === MPNet.myId) return 1;
+                    return 0;
+                });
+                let html = '';
+                ids.forEach(function (id) {
+                    const m = MPNet.members[id] || {};
+                    const isHost = (id === MPNet.hostId) || !!m.host;
+                    const nm = String(m.name || (id === MPNet.myId ? (MPNet.name || '나') : '참가자')).slice(0, 12);
+                    const micOn = !!(MPNet.v.pres[id] && MPNet.v.pres[id].mic);
+                    const off = id !== MPNet.myId && m.online === false;
+                    html += '<span class="mp-member' + (off ? ' is-off' : '') + '"><span class="mp-member-dot"></span>'
+                        + mpEsc(nm) + (id === MPNet.myId ? ' <em>(나)</em>' : '')
+                        + (isHost ? ' <b>방장</b>' : '')
+                        + (micOn ? ' <span class="mp-member-mic">🎙️</span>' : '') + '</span>';
+                });
+                const listEl = document.getElementById('mpMemberList');
+                if (listEl) listEl.innerHTML = html;
+                mpSetText('mpMemberCount', String(ids.length));
+                mpSetText('mpVoiceStatus', mpVoiceStatusText(info));
+                const tg = document.getElementById('mpMicModeToggle');
+                const pt = document.getElementById('mpMicModePtt');
+                if (tg) tg.classList.toggle('is-on', info.micMode === 'toggle');
+                if (pt) pt.classList.toggle('is-on', info.micMode === 'ptt');
+                const stopBtn = document.getElementById('mpMicStopBtn');
+                const onBtn = document.getElementById('mpMicOnBtn');
+                if (stopBtn) stopBtn.hidden = !info.on;
+                if (onBtn) {
+                    onBtn.hidden = info.on;
+                    onBtn.disabled = !info.supported || !info.secure;
+                    onBtn.textContent = info.micMode === 'ptt' ? '🎤 마이크 연결' : '🎤 마이크 켜기';
+                }
+            }
+            const audioHint = document.getElementById('mpAudioHint');
+            if (audioHint) {
+                const suspended = audioCtx && audioCtx.state !== 'running';
+                audioHint.hidden = !(active && suspended);
+            }
+        }
+
+        function mpOpenOnlineModal() {
+            const modal = document.getElementById('mpOnlineModal');
+            if (!modal) return;
+            modal.classList.add('is-open');
+            mpRenderOnlineUI();
+        }
+        function mpCloseOnlineModal() {
+            const modal = document.getElementById('mpOnlineModal');
+            if (modal) modal.classList.remove('is-open');
+        }
+
+        // ---------------------------------------------------------
+        // 방 만들기 · 참가 흐름
+        // ---------------------------------------------------------
+        async function mpDoCreate() {
+            if (MP_IS_MINI) { mpOpenOnlineModal(); return; }
+            const nameInp = document.getElementById('mpNameInput');
+            const name = mpCleanName(nameInp ? nameInp.value : '');
+            mpSaveName(name);
+            mpModalNote('방을 만드는 중…');
+            try {
+                ensureAudioContext();
+                const code = await MPNet.createRoom(name);
+                showToast('방 ' + code + ' 생성! 초대 링크를 복사했습니다', 'success');
+                mpCopyInvite(code, true);
+                mpRenderOnlineUI();
+            } catch (e) {
+                mpModalNote('방을 만들지 못했어요 — 인터넷 연결을 확인해 주세요');
+                showToast('방을 만들지 못했습니다 — 인터넷 연결을 확인해 주세요', 'error');
+            }
+        }
+
+        async function mpDoJoin(codeArg) {
+            if (MP_IS_MINI) { mpOpenOnlineModal(); return; }
+            const nameInp = document.getElementById('mpNameInput');
+            const codeInp = document.getElementById('mpCodeInput');
+            const raw = codeArg || (codeInp ? codeInp.value : '');
+            const code = mpNormCode(raw);
+            if (code.length < 3) {
+                showToast('방 코드를 입력해 주세요', 'error');
+                mpModalNote('방 코드를 입력해 주세요 (영문·숫자 4자리)');
+                if (codeInp) codeInp.focus();
+                return;
+            }
+            const name = mpCleanName(nameInp ? nameInp.value : '');
+            mpSaveName(name);
+            mpModalNote('방 ' + code + ' 에 참가하는 중…');
+            try {
+                ensureAudioContext();
+                const joined = await MPNet.joinRoom(code, name);
+                showToast('방 ' + joined + ' 에 참가했습니다!', 'success');
+                mpModalNote('방 ' + joined + ' 에 참가했습니다.');
+                mpRenderOnlineUI();
+            } catch (e) {
+                const em = String((e && e.message) || '');
+                let msg = '참가하지 못했어요 — 인터넷 연결을 확인해 주세요';
+                if (em === 'not_found' || em === 'expired') msg = '방을 찾지 못했어요 — 코드를 확인해 주세요';
+                else if (em === 'bad_code') msg = '방 코드가 올바르지 않아요';
+                else if (em === 'fb_offline') msg = '온라인 서버에 연결하지 못했어요 — 인터넷 연결을 확인해 주세요';
+                showToast(msg, 'error');
+                mpModalNote(msg);
+            }
+        }
+
+        function mpCheckUrlRoom() {
+            try {
+                if (MP_IS_MINI) return;
+                const params = new URLSearchParams(location.search || '');
+                const room = mpNormCode(params.get('room') || '');
+                if (room && /^[A-Z0-9]{3,8}$/.test(room)) {
+                    const inp = document.getElementById('mpCodeInput');
+                    if (inp) inp.value = room;
+                    mpOpenOnlineModal();
+                    if (!MPNet.active && !MPNet.autoJoinTried) {
+                        MPNet.autoJoinTried = true;
+                        setTimeout(function () { mpDoJoin(room); }, 250);
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // ---------------------------------------------------------
+        // 초기화 (이벤트 연결)
+        // ---------------------------------------------------------
+        function initOnlineLayer() {
+            if (MPNet._inited) return;
+            MPNet._inited = true;
+            MPNet.myId = mpUid();
+            MPNet.v.micMode = mpLoadMicMode();
+            const nameInp = document.getElementById('mpNameInput');
+            if (nameInp) nameInp.value = mpLoadName();
+
+            const openBtn = document.getElementById('mpOnlineOpenBtn');
+            const invBtn = document.getElementById('mpObInviteBtn');
+            const modeBtn = document.getElementById('mpObModeBtn');
+            const micBtn = document.getElementById('mpObMicBtn');
+            const modal = document.getElementById('mpOnlineModal');
+            const closeBtn = document.getElementById('mpModalCloseBtn');
+
+            if (openBtn) openBtn.addEventListener('click', function () { mpOpenOnlineModal(); });
+            if (invBtn) invBtn.addEventListener('click', function () { mpShareInvite(); });
+            if (modeBtn) modeBtn.addEventListener('click', function () {
+                MPNet.setMicMode(MPNet.v.micMode === 'ptt' ? 'toggle' : 'ptt');
+            });
+            if (micBtn) {
+                micBtn.addEventListener('click', function () {
+                    if (MPNet.v.micMode === 'ptt') return;
+                    if (MP_IS_MINI) { mpOpenOnlineModal(); return; }
+                    if (!MPNet.active) {
+                        showToast('먼저 방을 만들거나 참가해 주세요', 'info');
+                        mpOpenOnlineModal();
+                        return;
+                    }
+                    MPNet.voiceToggle();
+                });
+                micBtn.addEventListener('pointerdown', function (e) {
+                    if (MPNet.v.micMode !== 'ptt') return;
+                    try { e.preventDefault(); } catch (er) {}
+                    MPNet.pttDown();
+                });
+                const up = function () { if (MPNet.v.micMode === 'ptt') MPNet.pttUp(); };
+                micBtn.addEventListener('pointerup', up);
+                micBtn.addEventListener('pointercancel', up);
+                micBtn.addEventListener('pointerleave', function () { if (MPNet.v.pttHold) MPNet.pttUp(); });
+                micBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+                micBtn.addEventListener('keydown', function (e) {
+                    if (MPNet.v.micMode === 'ptt' && (e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+                        e.preventDefault(); MPNet.pttDown();
+                    }
+                });
+                micBtn.addEventListener('keyup', function (e) {
+                    if (MPNet.v.micMode === 'ptt' && (e.key === ' ' || e.key === 'Enter')) {
+                        e.preventDefault(); MPNet.pttUp();
+                    }
+                });
+            }
+
+            if (closeBtn) closeBtn.addEventListener('click', mpCloseOnlineModal);
+            if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) mpCloseOnlineModal(); });
+
+            const bind = function (id, ev, fn) {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener(ev, fn);
+            };
+            bind('mpCreateBtn', 'click', function () { mpDoCreate(); });
+            bind('mpJoinBtn', 'click', function () { mpDoJoin(null); });
+            bind('mpCopyCodeBtn', 'click', function () { if (MPNet.code) mpCopyInvite(MPNet.code, false); });
+            bind('mpCodeBig', 'click', function () { if (MPNet.code) mpCopyInvite(MPNet.code, false); });
+            bind('mpShareBtn', 'click', function () { mpShareInvite(); });
+            bind('mpLeaveBtn', 'click', function () { if (MPNet.active) MPNet.leave(false); });
+            bind('mpMicModeToggle', 'click', function () { MPNet.setMicMode('toggle'); });
+            bind('mpMicModePtt', 'click', function () { MPNet.setMicMode('ptt'); });
+            bind('mpMicStopBtn', 'click', function () { mpVoiceStop(false); });
+            bind('mpMicOnBtn', 'click', function () { MPNet.voiceStart(); });
+            bind('mpCopyWebBtn', 'click', function () { mpCopyWebUrl(); });
+
+            const codeInp = document.getElementById('mpCodeInput');
+            if (codeInp) {
+                codeInp.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter') { e.preventDefault(); mpDoJoin(null); }
+                });
+                codeInp.addEventListener('input', function () {
+                    codeInp.value = mpNormCode(codeInp.value);
+                });
+            }
+
+            // 어떤 터치/클릭에도 AudioContext를 깨워 둔다 (자동재생 정책 대응)
+            document.addEventListener('pointerdown', function () {
+                try {
+                    ensureAudioContext();
+                    mpRenderOnlineUI();
+                } catch (e) {}
+            }, true);
+
+            mpRenderOnlineUI();
+            mpCheckUrlRoom();
+        }
+
+        window.MPPad = MPNet;
+
+        // onload 및 이미 로드 완료된 환경 모두 안전하게 초기화
+        window.onload = startApp;
+        if (document.readyState === 'complete') {
+            startApp();
+        }
+    </script>
+</body>
+</html>
