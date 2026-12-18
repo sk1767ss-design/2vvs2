@@ -125,6 +125,25 @@
             box-shadow: 0 3px 12px rgba(147, 51, 234, 0.38);
         }
 
+        /* 모기의 습격 탭 활성 버튼 (실전 플레이 · 빨간 테마) */
+        .mode-tab-btn.is-active-raid {
+            background: linear-gradient(90deg, rgba(239, 68, 68, 0.5), rgba(220, 38, 38, 0.4));
+            border-color: rgba(252, 165, 165, 0.85);
+            color: #ffffff;
+            box-shadow: 0 3px 12px rgba(239, 68, 68, 0.36);
+        }
+
+        #modeTabBar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px;
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(100, 116, 139, 0.42);
+            min-width: 0;
+        }
+
         /* 상단 타이틀 옆 빨간색 모기활동 ON/OFF 잠금 버튼 */
         .mosquito-activity-btn {
             display: inline-flex;
@@ -315,6 +334,35 @@
             flex-direction: column;
         }
 
+        /* 모기의 습격 탭에서 누를 모기 패드가 하나도 없을 때의 안내 */
+        #raidEmptyMsg {
+            flex: 1 1 0;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 18px;
+            border-radius: 18px;
+            border: 1.5px dashed rgba(148, 163, 184, 0.5);
+            background: rgba(15, 23, 42, 0.62);
+            text-align: center;
+        }
+        #raidEmptyMsg[hidden] { display: none !important; }
+        #raidEmptyMsg .raid-empty-title {
+            font-size: 15px;
+            font-weight: 900;
+            color: #fecaca;
+        }
+        #raidEmptyMsg .raid-empty-desc {
+            font-size: 12px;
+            line-height: 1.55;
+            font-weight: 700;
+            color: #94a3b8;
+            word-break: keep-all;
+        }
+
         #playGrid {
             flex: 1 1 0;
             min-height: 0;
@@ -389,6 +437,75 @@
             }
         }
 
+        /* 모기의 습격 탭: '사람 변신' 패드를 뺀 실제 모기 패드 수(1~6) 기준 레이아웃 */
+        #playGrid.raid-grid-1 {
+            grid-template-columns: 1fr;
+            grid-template-rows: 1fr;
+        }
+        #playGrid.raid-grid-2 {
+            grid-template-columns: 1fr;
+            grid-template-rows: 1fr 1fr;
+        }
+        #playGrid.raid-grid-3 {
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+        }
+        #playGrid.raid-grid-3 .pad-btn.raid-idx-1 {
+            grid-column: span 2;
+        }
+        #playGrid.raid-grid-4 {
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+        }
+        #playGrid.raid-grid-5 {
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr 1fr;
+        }
+        #playGrid.raid-grid-5 .pad-btn.raid-idx-1 {
+            grid-column: span 2;
+        }
+        #playGrid.raid-grid-6 {
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr 1fr;
+        }
+
+        /* 가로 화면(태블릿/휴대폰 눕힘) — 모기의 습격 탭도 같은 규칙으로 재배치 */
+        @media (orientation: landscape) and (min-width: 560px) {
+            #playGrid.raid-grid-2 {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: 1fr;
+            }
+            #playGrid.raid-grid-3 {
+                grid-template-columns: 1fr 1fr 1fr;
+                grid-template-rows: 1fr;
+            }
+            #playGrid.raid-grid-3 .pad-btn.raid-idx-1 {
+                grid-column: span 1;
+            }
+            #playGrid.raid-grid-5 {
+                grid-template-columns: repeat(6, 1fr);
+                grid-template-rows: 1fr 1fr;
+            }
+            #playGrid.raid-grid-5 .pad-btn.raid-idx-1,
+            #playGrid.raid-grid-5 .pad-btn.raid-idx-2,
+            #playGrid.raid-grid-5 .pad-btn.raid-idx-3 {
+                grid-column: span 2;
+            }
+            #playGrid.raid-grid-5 .pad-btn.raid-idx-4,
+            #playGrid.raid-grid-5 .pad-btn.raid-idx-5 {
+                grid-column: span 3;
+            }
+            #playGrid.raid-grid-6 {
+                grid-template-columns: 1fr 1fr 1fr;
+                grid-template-rows: 1fr 1fr;
+            }
+        }
+
+        /* 모기의 습격 탭에서 사람 변신으로 잠긴 패드는 완전히 숨김 (자리도 차지하지 않음) */
+        .pad-btn.is-raid-hidden {
+            display: none !important;
+        }
+
         /* 패드 기본 스타일 (폴백 파란색 포함) */
         .pad-btn {
             position: relative;
@@ -428,6 +545,35 @@
             .mode-tab-btn {
                 padding: 7px 6px;
                 font-size: 12px;
+            }
+        }
+
+        /* 상단 탭 3개(녹음하기 · 사람 변신 · 모기의 습격)가 좁은 화면에서도 한 줄에 들어가도록 압축 */
+        @media (max-width: 560px) {
+            #modeTabBar {
+                gap: 4px;
+                padding: 3px;
+            }
+            .mode-tab-btn {
+                padding: 7px 4px;
+                font-size: 11px;
+                gap: 3px;
+                min-width: 0;
+            }
+            .mode-tab-btn .clown-inline {
+                gap: 2px;
+            }
+            .mode-tab-btn .clown-inline .clown-face {
+                width: 13px;
+                height: 13px;
+            }
+            #tabRecordBadge, #tabTransformBadge {
+                font-size: 9px !important;
+                padding: 1px 4px !important;
+                max-width: 42px !important;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
         }
 
@@ -1227,7 +1373,7 @@
 
             <!-- 상단 2줄: [🎤 녹음하기] / [🧑 사람 변신] 탭 바 -->
             <div class="tab-bar-wrap">
-                <div id="modeTabBar" class="lockable-ui" role="tablist" aria-label="기능 탭 선택" style="display:flex;align-items:center;gap:6px;padding:4px;border-radius:16px;background:rgba(15,23,42,0.9);border:1px solid rgba(100,116,139,0.42);">
+                <div id="modeTabBar" class="lockable-ui" role="tablist" aria-label="기능 탭 선택">
                     <button id="tabRecordBtn" type="button" role="tab" aria-selected="true" class="mode-tab-btn is-active-record">
                         <span>🎤 녹음하기</span>
                         <span id="tabRecordBadge" class="font-num" style="font-size:10px;padding:2px 7px;border-radius:9999px;background:rgba(2,6,23,0.5);color:#7dd3fc;">0/3</span>
@@ -1235,6 +1381,9 @@
                     <button id="tabTransformBtn" type="button" role="tab" aria-selected="false" class="mode-tab-btn">
                         <span class="clown-inline"><img class="clown-face" data-clown="male" alt="" aria-hidden="true"><span>사람 변신</span><img class="clown-face" data-clown="female" alt="" aria-hidden="true"></span>
                         <span id="tabTransformBadge" style="font-size:10px;padding:2px 7px;border-radius:9999px;background:rgba(2,6,23,0.5);color:#d8b4fe;max-width:78px;overflow:hidden;text-overflow:ellipsis;">없음</span>
+                    </button>
+                    <button id="tabRaidBtn" type="button" role="tab" aria-selected="false" class="mode-tab-btn" title="모기 소리 패드만 화면 가득 크게 보는 실전 플레이 화면">
+                        <span>🦟 모기의 습격</span>
                     </button>
                 </div>
                 <!-- 모기활동 잠금 시 탭 위 선명한 자물쇠 안내 -->
@@ -1337,10 +1486,14 @@
         <!-- [2. 중앙 순수 터치 사운드 패드 영역] -->
         <main id="padStage" aria-label="플레이어 모기소리 연타 패드">
             <div id="playGrid" class="grid-3"></div>
+            <div id="raidEmptyMsg" hidden>
+                <div class="raid-empty-title">🦟 지금은 누를 모기 패드가 없습니다</div>
+                <div class="raid-empty-desc">사람 변신 중인 플레이어를 해제하거나 인원을 다시 정하면 이곳에 모기 패드가 나타납니다.</div>
+            </div>
         </main>
 
         <!-- [3. 하단 대시보드] 전체 카운트 + 초당 연타(CPS) + 모기소리 음량 조절 -->
-        <footer class="glass-panel" style="padding:8px 12px;display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+        <footer id="padFooter" class="glass-panel" style="padding:8px 12px;display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;">
                 <div style="display:flex;align-items:center;gap:14px;min-width:0;">
                     <div style="display:flex;align-items:baseline;gap:5px;">
@@ -1542,10 +1695,11 @@
         let aiCount = 0;                      // 추가된 AI 수 (0~3)
         let selectedSlotKey = 'human-0';      // 현재 녹음/이름 수정 대상 슬롯 키
         let currentTurnSlotKey = null;        // 현재 사람으로 변신한 슬롯 키 (해당 사람 소리 잠금)
-        let activeControlTab = 'record';      // 'record' | 'transform'
+        let activeControlTab = 'record';      // 'record' | 'transform' | 'raid'
         let isStudioOpen = true;              // 상단 설정 패널 열림 여부
         let isMosquitoActivityLocked = false; // 모기활동 잠금 모드 (소리 패드 외 전체 잠금)
         let studioOpenBeforeLock = true;      // 잠금 해제 시 복원할 패널 상태
+        let tabBeforeLock = null;             // 잠금 전 활성 탭 (해제 시 복귀용)
 
         let totalTapCount = 0;
         const recentTapTimestamps = [];       // 최근 1초 연타 속도 계산용
@@ -1606,10 +1760,13 @@
 
         const tabRecordBtn = document.getElementById('tabRecordBtn');
         const tabTransformBtn = document.getElementById('tabTransformBtn');
+        const tabRaidBtn = document.getElementById('tabRaidBtn');
         const tabRecordBadgeEl = document.getElementById('tabRecordBadge');
         const tabTransformBadgeEl = document.getElementById('tabTransformBadge');
 
         const studioPanelEl = document.getElementById('studioPanel');
+        const padFooterEl = document.getElementById('padFooter');
+        const raidEmptyEl = document.getElementById('raidEmptyMsg');
         const recordTabPanelEl = document.getElementById('recordTabPanel');
         const transformTabPanelEl = document.getElementById('transformTabPanel');
 
@@ -2754,18 +2911,46 @@
         function renderPlayGrid() {
             const slots = getActiveSlots();
             const total = Math.max(1, Math.min(MAX_TOTAL_SLOTS, slots.length));
+            const isRaidView = activeControlTab === 'raid';
 
-            playGridEl.className = `grid-${total}`;
+            // 모기의 습격 탭에서는 '사람 변신'으로 잠긴(=사람 역할) 패드를 아예 숨기고,
+            // 실제로 남아 있는 모기 패드 수(1~6)에 맞춰 그리드 칸을 다시 나눈다.
+            const visibleCount = isRaidView
+                ? slots.filter((slot) => slot.isAI || currentTurnSlotKey !== slot.slotKey).length
+                : total;
+
+            if (isRaidView) {
+                playGridEl.className = visibleCount > 0 ? `raid-grid-${visibleCount}` : 'raid-grid-0';
+                playGridEl.style.display = visibleCount > 0 ? '' : 'none';
+                raidEmptyEl.hidden = visibleCount > 0;
+            } else {
+                playGridEl.className = `grid-${total}`;
+                playGridEl.style.display = '';
+                raidEmptyEl.hidden = true;
+            }
             playGridEl.innerHTML = '';
 
+            let raidIdx = 0;
             slots.forEach((slot) => {
                 const isLocked = !slot.isAI && currentTurnSlotKey === slot.slotKey;
+                const hiddenInRaid = isRaidView && isLocked;
 
                 const padBtn = document.createElement('button');
                 padBtn.type = 'button';
                 padBtn.className = `pad-btn ${slot.themeClass}${isLocked ? ' is-turn-locked' : ''}`;
                 padBtn.setAttribute('data-slot-key', slot.slotKey);
                 padBtn.setAttribute('aria-label', isLocked ? `${slot.name} 사람 변신으로 잠금됨` : `${slot.name} 소리 내기 버튼`);
+
+                if (hiddenInRaid) {
+                    // 사람 변신으로 잠긴 패드는 모기의 습격 탭에서 완전히 숨김 (빈 칸도 남기지 않음)
+                    padBtn.classList.add('is-raid-hidden');
+                    padBtn.style.display = 'none';
+                    padBtn.tabIndex = -1;
+                    padBtn.setAttribute('aria-hidden', 'true');
+                } else if (isRaidView) {
+                    raidIdx += 1;
+                    padBtn.classList.add(`raid-idx-${raidIdx}`);
+                }
 
                 if (isLocked) {
                     const watermark = document.createElement('div');
@@ -2827,17 +3012,31 @@
 
         function syncTabView() {
             const isRecordTab = activeControlTab === 'record';
+            const isTransformTab = activeControlTab === 'transform';
+            const isRaidTab = activeControlTab === 'raid';
+
             tabRecordBtn.classList.toggle('is-active-record', isRecordTab);
             tabRecordBtn.setAttribute('aria-selected', String(isRecordTab));
 
-            tabTransformBtn.classList.toggle('is-active-transform', !isRecordTab);
-            tabTransformBtn.setAttribute('aria-selected', String(!isRecordTab));
+            tabTransformBtn.classList.toggle('is-active-transform', isTransformTab);
+            tabTransformBtn.setAttribute('aria-selected', String(isTransformTab));
+
+            tabRaidBtn.classList.toggle('is-active-raid', isRaidTab);
+            tabRaidBtn.setAttribute('aria-selected', String(isRaidTab));
 
             recordTabPanelEl.style.display = isRecordTab ? 'flex' : 'none';
-            transformTabPanelEl.style.display = isRecordTab ? 'none' : 'flex';
+            transformTabPanelEl.style.display = isTransformTab ? 'flex' : 'none';
 
-            studioPanelEl.style.display = isStudioOpen ? 'flex' : 'none';
-            toggleStudioLabelEl.textContent = isStudioOpen ? '패드 크게' : '설정 열기';
+            // 모기의 습격 탭에서는 녹음 패널·하단 대시보드(볼륨/카운트) 등 부가 UI를 모두 숨기고 패드만 남긴다
+            studioPanelEl.style.display = (!isRaidTab && isStudioOpen) ? 'flex' : 'none';
+            if (padFooterEl) padFooterEl.style.display = isRaidTab ? 'none' : 'flex';
+            appShellEl.classList.toggle('raid-mode', isRaidTab);
+
+            if (isRaidTab) {
+                toggleStudioLabelEl.textContent = '설정 열기';
+            } else {
+                toggleStudioLabelEl.textContent = isStudioOpen ? '패드 크게' : '설정 열기';
+            }
         }
 
         function setMosquitoActivityLock(locked) {
@@ -2847,9 +3046,15 @@
 
             if (locked && !isMosquitoActivityLocked) {
                 studioOpenBeforeLock = isStudioOpen;
+                tabBeforeLock = activeControlTab;
                 isStudioOpen = false;
+                // 모기활동 ON → 실전 플레이 전용 '🦟 모기의 습격' 탭으로 자동 전환
+                activeControlTab = 'raid';
             } else if (!locked && isMosquitoActivityLocked) {
                 isStudioOpen = studioOpenBeforeLock;
+                // 모기활동 OFF → 잠금 전에 보던 탭으로 복귀 (잠금 전이 습격 탭이었으면 그대로 유지)
+                activeControlTab = tabBeforeLock || 'record';
+                tabBeforeLock = null;
             }
 
             isMosquitoActivityLocked = locked;
@@ -2861,12 +3066,13 @@
             activityFooterHintEl.style.display = locked ? 'inline-flex' : 'none';
 
             // 잠금 대상 버튼 비활성화 동기화
-            const lockTargets = [openDiagBtn, toggleStudioBtn, tabRecordBtn, tabTransformBtn, resetCountBtn, muteToggleBtn, volumeSliderEl, slotVolumeSliderEl];
+            const lockTargets = [openDiagBtn, toggleStudioBtn, tabRecordBtn, tabTransformBtn, tabRaidBtn, resetCountBtn, muteToggleBtn, volumeSliderEl, slotVolumeSliderEl];
             lockTargets.forEach((el) => {
                 if (el) el.disabled = locked;
             });
 
             syncTabView();
+            renderPlayGrid();
         }
 
         function renderAllUI() {
@@ -2910,16 +3116,24 @@
         // 패드 크게 / 설정 열기 전환
         toggleStudioBtn.addEventListener('click', () => {
             if (isMosquitoActivityLocked) return;
-            isStudioOpen = !isStudioOpen;
+            if (activeControlTab === 'raid') {
+                // 모기의 습격 탭에서는 설정(녹음하기) 탭으로 돌아가며 설정 패널을 연다
+                activeControlTab = 'record';
+                isStudioOpen = true;
+            } else {
+                isStudioOpen = !isStudioOpen;
+            }
             syncTabView();
+            renderPlayGrid();
         });
 
-        // 상단 [녹음하기] / [사람 변신] 탭 전환
+        // 상단 [녹음하기] / [사람 변신] / [모기의 습격] 탭 전환
         tabRecordBtn.addEventListener('click', () => {
             if (isMosquitoActivityLocked) return;
             activeControlTab = 'record';
             isStudioOpen = true;
             syncTabView();
+            renderPlayGrid();
         });
 
         tabTransformBtn.addEventListener('click', () => {
@@ -2928,6 +3142,15 @@
             activeControlTab = 'transform';
             isStudioOpen = true;
             syncTabView();
+            renderPlayGrid();
+        });
+
+        tabRaidBtn.addEventListener('click', () => {
+            if (isMosquitoActivityLocked) return;
+            cancelActiveRecording();
+            activeControlTab = 'raid';
+            syncTabView();
+            renderPlayGrid();
         });
 
         // 참여 인원 (1~5명) 선택
