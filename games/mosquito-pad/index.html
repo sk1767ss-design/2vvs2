@@ -2292,6 +2292,18 @@
             }
         }
 
+        // 미니앱(앱 내 srcdoc iframe)·앱 웹뷰 안인지 판별 — 마이크 안내 문구를 구분하기 위함
+        function isAppWebViewEnv() {
+            try {
+                if (typeof MP_IS_MINI !== 'undefined' && MP_IS_MINI) return true;
+            } catch (e) {}
+            try {
+                const href = String(location.href || '');
+                if (href.indexOf('about:srcdoc') === 0 || location.protocol === 'about:') return true;
+            } catch (e) {}
+            return false;
+        }
+
         async function startRecordingForSelectedSlot() {
             if (isMosquitoActivityLocked) return;
             if (isRecording) {
@@ -2304,7 +2316,11 @@
             if (!slot) return;
 
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                showToast('이 브라우저/주소(HTTP)에서는 마이크 녹음을 지원하지 않습니다. HTTPS로 접속해 주세요.', 'error');
+                if (isAppWebViewEnv()) {
+                    showToast('앱(미니앱) 화면에서는 마이크 녹음을 사용할 수 없습니다. 브라우저에서 열어 주세요.', 'error');
+                } else {
+                    showToast('이 브라우저/주소(HTTP)에서는 마이크 녹음을 지원하지 않습니다. HTTPS로 접속해 주세요.', 'error');
+                }
                 return;
             }
 
@@ -2320,13 +2336,26 @@
 
             try {
                 // 모기 소리·효과음을 지우지 않도록 noiseSuppression / echoCancellation 해제
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    audio: {
-                        echoCancellation: false,
-                        noiseSuppression: false,
-                        autoGainControl: true
+                // 일부 기기·웹뷰는 이 오디오 제약을 지원하지 않으므로(OverconstrainedError/NotSupportedError/TypeError 등)
+                // 실패하면 제약 없는 { audio: true }로 한 번 더 시도한다 (mpVoice와 동일한 폴백)
+                let stream;
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({
+                        audio: {
+                            echoCancellation: false,
+                            noiseSuppression: false,
+                            autoGainControl: true
+                        }
+                    });
+                } catch (e1) {
+                    const en1 = String((e1 && (e1.name || e1.message)) || '');
+                    if (/NotAllowed|Permission|NotFound|Security/i.test(en1)) throw e1;
+                    try {
+                        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    } catch (e2) {
+                        throw e2 || e1;
                     }
-                });
+                }
 
                 if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
                     await ctx.resume().catch(() => {});
@@ -2408,11 +2437,17 @@
 
                 let msg = '마이크를 사용할 수 없습니다.';
                 if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
-                    msg = '마이크 권한이 거부되었습니다. 브라우저 주소창에서 마이크를 허용해 주세요.';
+                    msg = isAppWebViewEnv()
+                        ? '마이크 권한이 거부되었습니다. 앱 설정에서 마이크를 허용하거나 브라우저에서 열어 주세요.'
+                        : '마이크 권한이 거부되었습니다. 브라우저 주소창에서 마이크를 허용해 주세요.';
                 } else if (err && err.name === 'NotFoundError') {
                     msg = '연결된 마이크를 찾을 수 없습니다.';
+                } else if (err && err.name === 'NotReadableError') {
+                    msg = '다른 앱이 마이크를 사용 중입니다. 잠시 후 다시 시도해 주세요.';
                 } else if (!window.isSecureContext) {
                     msg = '보안 연결(HTTPS)에서만 마이크 녹음이 가능합니다.';
+                } else if (isAppWebViewEnv()) {
+                    msg = '앱 화면에서는 마이크 녹음을 사용할 수 없습니다. 브라우저에서 열어 주세요.';
                 }
                 showToast(msg, 'error');
             }
@@ -3080,7 +3115,9 @@
             }
 
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                diagMicStatusEl.textContent = '❌ HTTPS 환경이 아니거나 마이크 API를 지원하지 않습니다.';
+                diagMicStatusEl.textContent = isAppWebViewEnv()
+                    ? '❌ 앱(미니앱) 화면에서는 마이크 API를 사용할 수 없습니다. 브라우저에서 열어 주세요.'
+                    : '❌ HTTPS 환경이 아니거나 마이크 API를 지원하지 않습니다.';
                 return;
             }
 
