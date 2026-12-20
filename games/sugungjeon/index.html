@@ -1213,6 +1213,147 @@ animation:talBubble var(--dur,3s) linear var(--d,0s) infinite;will-change:transf
 .sr-btns .btn.ghost{flex:0 0 84px}
 #srStart:disabled{opacity:.5}
 
+/* ══════════════════════════════════════════════════════════════
+   v14: ①⑥ 홈 개편 ② 로비·재시작 확인 모달 ③ 목표 승수 라이브 변경
+        ④ 라운드/항쟁전 칩 → 이번 반란 바 안 ⑤ 상성 원 → 네 꼭지점 + 카드 최대 확대
+   ══════════════════════════════════════════════════════════════ */
+/* ── ⑤ 상성 동그라미: 가운데 → 카드 테이블 네 꼭지점 ── */
+.chart-corner{position:absolute;z-index:2;width:0;height:0;cursor:zoom-in;-webkit-tap-highlight-color:transparent;display:grid;place-items:center;border-radius:50%;transition:transform .15s}
+.chart-corner:active{transform:scale(.93)}
+.chart-corner:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.chart-corner .yg-chart{display:block;width:100%;height:100%;border-radius:50%;filter:drop-shadow(0 0 8px rgba(255,214,110,.6)) drop-shadow(0 3px 6px rgba(0,0,0,.65))}
+.chart-corner .yg-chart svg{display:block;width:100%;height:100%}
+.trick-cross.poly{z-index:4}
+
+/* ── ④ 라운드·항쟁전 칩을 #evbar 안으로 ── */
+#evbar > .phase-bar{width:auto;padding:0;flex:none}
+#evbar .phase-bar .pb{white-space:nowrap;flex:none}
+#evbar .phase-bar .pb-revtag{display:none}
+@media (max-width:767.98px){
+  #evbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"mini k chips deck" "mini name chips deck" "mini rule rule deck" "rt rt rt rt";align-items:center;column-gap:4px;row-gap:1px;padding:3px 5px 3px 4px}
+  #evbar .evx{display:contents}
+  #evbar #evMini{grid-area:mini;align-self:center}
+  #evbar #evK{grid-area:k;font-size:7px;line-height:1.1;display:block}
+  #evbar #evName{grid-area:name;font-size:11px;line-height:1.2}
+  #evbar #evRule{grid-area:rule;font-size:8.2px;line-height:1.25}
+  #evbar > .phase-bar{grid-area:chips;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:center;gap:1px;width:auto;padding:0}
+  #evbar .phase-bar .pb{font-size:9px;padding:1px 7px;line-height:1.35;justify-content:center}
+  #evbar #evDeck{grid-area:deck;align-self:center}
+  #evbar > .round-track{grid-area:rt;order:0;width:auto;max-width:100%;justify-content:center}
+}
+@media (min-width:768px) and (min-height:480px){
+  #evbar > .phase-bar{flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:center;gap:2px;align-self:center}
+  #evbar .phase-bar .pb{font-size:clamp(10px,.82vw,12px);padding:0 9px;line-height:1.45}
+}
+
+/* ── ② 확인 모달 · ③ 승수 변경 모달 ── */
+.sheet.paper .btn.ghost{color:#3a2c1e;border-color:#b89a68;background:#ead9b6}
+#home .seat-map .sm-cap{display:none}
+#cfmOv .sheet{max-width:400px}
+.cfm-msg{font-size:13px;line-height:1.6;color:#3a2c1e;margin:4px 0 12px;word-break:keep-all}
+.cfm-msg b{color:#8f1d15}
+#srOv .sheet{max-width:420px}
+#srOv .tgt-box{background:#fff6e2;border:1px solid #d6a737;border-radius:10px;padding:8px 10px;display:block}
+#srOv .tgt-lbl{color:#8f1d15;font-size:14px}
+#srOv .tgt-value{color:#8f1d15;font-size:16px}
+#srOv .tgt-sub{color:#6b5a45;font-size:11px}
+#srOv .tgt-ticks{color:#7a6a55;font-size:10.5px}
+#srOv .tgt-ctl input[type=range]{height:30px}
+
+/* ── ①⑥ 홈 개편 ── */
+#home .home-head{padding:8px 2px 4px;align-items:center}
+#home .home-brand{min-width:0}
+#home .logo{font-size:46px;line-height:.95}
+#home .tagline{font-size:11px;letter-spacing:.1em;margin-top:1px}
+#home .home-sub{font-size:11.5px;line-height:1.55;margin:2px 2px 8px;color:#e6d5b3}
+#home .home-sub .sub-extra{color:#c2ad85}
+#home .profile-card{padding:6px 9px;border-radius:12px;gap:8px}
+#home .prof-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#home .yg-name-prev{margin:0}
+#home .yg-tag.big{font-size:16px;padding:2px 10px 5px;border-radius:9px;border-width:1.2px;background-size:12px 5px,auto}
+#home .yg-name-row{gap:5px;font-size:10.5px;flex:1;min-width:0}
+#home .yg-name-row input{height:32px;font-size:14px;padding:0 8px;border-radius:8px;flex:1;max-width:none;min-width:0}
+#home .yg-name-row b{font-size:13px}
+.home-points{display:none}
+#home .mode-tabs{margin:8px 0 6px}
+#home .wrap.home-top{display:flex;flex-direction:column}
+#home .home-left,#home .home-right{display:contents}
+#home .home-head{order:1}
+#home .home-sub{order:2}
+#home .profile-card{order:3}
+#home .flag-editor{order:4}
+#home .mode-tabs{order:6}
+#home #soloPane,#home #onlinePane{order:7}
+#home .home-foot{order:8}
+#home .home-note{order:9}
+.setup-card{display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,rgba(24,52,76,.94),rgba(9,22,33,.95));border:1.5px solid rgba(224,176,67,.58);border-radius:14px;padding:8px 9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 18px rgba(0,0,0,.32)}
+.setup-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.setup-lbl{font-family:var(--font-title);font-size:12px;font-weight:700;color:#ffe2a8;white-space:nowrap;letter-spacing:.02em}
+.setup-row .seg{flex:1;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:11px}
+.setup-row .seg button{padding:0 2px;min-height:36px;font-size:11.5px;text-align:center}
+.tgt-box{background:rgba(0,0,0,.28);border:1.5px solid rgba(224,176,67,.45);border-radius:11px;padding:6px 9px 5px}
+.tgt-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.tgt-lbl{font-family:var(--font-title);font-size:12.5px;font-weight:700;color:#ffe2a8;white-space:nowrap}
+.tgt-value{font-family:var(--font-title);font-size:15px;color:#ffd77a;white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.tgt-ctl{display:flex;flex-direction:column;align-items:stretch;gap:0;margin-top:1px}
+.tgt-ctl input[type=range]{width:100%;height:28px;accent-color:#e0b043;cursor:pointer;margin:0}
+.tgt-ctl input[type=range]:disabled{opacity:.5;cursor:default}
+.tgt-ticks{display:flex;justify-content:space-between;padding:0 7px;margin-top:-4px;font-size:9px;color:#b39a70;line-height:1}
+.tgt-sub{display:block;font-size:10px;color:#c9b08a;line-height:1.3;margin-top:3px}
+.start-main{min-height:52px;font-size:18px;letter-spacing:.02em;background:linear-gradient(180deg,#e2453a,#9d2018);border-color:var(--gold2);box-shadow:0 4px 0 #0d3451,0 8px 20px rgba(0,0,0,.35)}
+#home #startSoloBtn,#home #createBtn{width:100%}
+#home .row2 .btn{flex:1 1 0}
+#home .row2 .btn.start-main{flex:1.6 1 0;min-height:48px;font-size:17px}
+#home .mode-note{font-size:10.5px;line-height:1.45;color:#b9a98a;margin:0 2px}
+#home .seat-map{max-width:242px}
+#home .room-code-box{padding:7px 10px;gap:3px}
+#home .room-code{font-size:42px}
+#home .lobby-setup{gap:5px}
+#home .lobby-status{margin:0}
+#home .online-box{gap:8px}
+@media (min-width:1024px) and (min-height:480px){
+  #home .home-head,#home .home-sub,#home .profile-card,#home .flag-editor,#home .mode-tabs,#home #soloPane,#home #onlinePane,#home .home-foot,#home .home-note{order:0}
+  #home .wrap.home-top{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);column-gap:52px;align-items:start;padding-top:8px}
+  #home .home-head{grid-column:1 / -1}
+  #home .home-left{grid-column:1;display:flex;flex-direction:column;min-width:0}
+  #home .home-right{grid-column:2;display:flex;flex-direction:column;gap:8px;min-width:0}
+  #home .home-right>.mode-tabs{align-self:stretch;width:100%}
+  #home .home-points{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+  .home-points span{display:flex;align-items:center;gap:8px;font-size:13px;color:#e6d5b3;background:rgba(0,0,0,.2);border:1px solid var(--line2);border-radius:10px;padding:7px 11px}
+  .home-points b{color:#ffd77a;font-family:var(--font-title);white-space:nowrap}
+  #home .home-foot{margin-top:12px;justify-content:flex-start}
+  #home .home-note{text-align:left;margin-top:6px}
+  #home .home-left .home-sub{margin:4px 2px 12px}
+  #home .home-head{padding:8px 2px 4px}
+  #home .logo{font-size:66px}
+  #home .tagline{font-size:13px}
+  #home .home-sub{font-size:14px;line-height:1.65;margin:4px 2px 12px}
+  #home .profile-card{padding:9px 12px;border-radius:14px}
+  #home .yg-tag.big{font-size:22px;padding:3px 13px 7px;border-radius:11px}
+  #home .yg-name-row{font-size:12.5px;gap:7px}
+  #home .yg-name-row input{height:40px;font-size:16px;border-radius:10px}
+  #home .yg-name-row b{font-size:16px}
+  #home .mode-tabs{margin:0 0 8px}
+  #home .mode-tabs button{min-height:48px;font-size:17px}
+  #home .setup-card{padding:12px 14px;gap:9px;border-radius:16px}
+  #home .setup-lbl{font-size:15px}
+  #home .setup-row .seg button{min-height:42px;font-size:14.5px;padding:0 6px}
+  #home .tgt-box{padding:8px 12px 7px}
+  #home .tgt-lbl{font-size:15px}
+  #home .tgt-value{font-size:19px}
+  #home .tgt-ctl input[type=range]{height:32px}
+  #home .tgt-ticks{font-size:11px}
+  #home .tgt-sub{font-size:12px}
+  #home #startSoloBtn,#home #createBtn{min-height:58px;font-size:21px}
+  #home .mode-note{font-size:12.5px;line-height:1.5}
+  #home .seat-map{max-width:270px}
+  #home .chk{font-size:14px;min-height:32px}
+  #home .chk input{width:19px;height:19px}
+  #home .lobby-status{font-size:13px}
+  #home .room-code{font-size:54px}
+  #home .note-line{font-size:12.5px}
+}
+
 </style>
 </head>
 <body>
@@ -1221,24 +1362,27 @@ animation:talBubble var(--dur,3s) linear var(--d,0s) infinite;will-change:transf
   <div class="saek"></div>
   <div class="wrap home-top">
     <div class="home-head">
-      <div>
+      <div class="home-brand">
         <div class="logo"><small class="logo-yg">水宮殿</small>수궁전</div>
         <div class="tagline">뒤집힌 옥좌 · 조선 바닷속 신분 트릭테이킹</div>
       </div>
       <button class="icon-btn" id="homeVolBtn" type="button" aria-label="소리 음량">🔊</button>
     </div>
-    <p class="home-sub">조선의 바닷속에도 신분이 있었다. 벼슬을 등에 업은 자들의 횡포가 깊어지자 수궁 곳곳에서 반란의 물결이 인다. 새우 노비부터 용왕까지 일곱 신분을 움직여 <b>서로 다른 네 신분</b>을 먼저 손에 넣고, 뒤집힌 옥좌의 주인이 되세요. 매 라운드 뒤집히는 <b>반란 카드</b>가 그 판에서 가장 센 신분을 정합니다.</p>
 
-    <div class="profile-card">
-      <span id="homeFlag" hidden></span><button id="homeFlagEdit" type="button" hidden></button>
-      <div class="profile-info">
-        <div class="yg-name-prev"><span class="yg-tag big" id="homeName">우리 용궁</span></div>
-        <label class="yg-name-row"><span>내 용궁 이름</span><input id="ygName" type="text" maxlength="8" placeholder="예: 미국" autocomplete="off"><b>용궁</b></label>
-        <div class="pr-sub">이름만 적으면 뒤에 '용궁'이 붙어요 · 바다는 넓어서 용궁도 여러 곳이랍니다</div>
+    <div class="home-left">
+      <p class="home-sub">서로 다른 네 신분을 먼저 손에 넣는 자가 <b>뒤집힌 옥좌</b>의 주인! <span class="sub-extra">새우 노비부터 용왕까지 일곱 신분 · 매 라운드 <b>반란 카드</b>가 가장 센 신분을 정합니다.</span></p>
+
+      <div class="profile-card">
+        <span id="homeFlag" hidden></span><button id="homeFlagEdit" type="button" hidden></button>
+        <div class="profile-info">
+          <div class="prof-row">
+            <div class="yg-name-prev"><span class="yg-tag big" id="homeName">우리 용궁</span></div>
+            <label class="yg-name-row"><span>이름</span><input id="ygName" type="text" maxlength="8" placeholder="예: 미국" autocomplete="off"><b>용궁</b></label>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div class="flag-editor" id="flagEditor" hidden style="display:none!important">
+<div class="flag-editor" id="flagEditor" hidden style="display:none!important">
       <div class="flag-preview" id="flagPreview"></div>
       <div class="field-row"><span>나라 이름</span><input id="flagName" type="text" maxlength="10" placeholder="예: 조선" autocomplete="off"></div>
       <div class="fl-sec">
@@ -1285,88 +1429,113 @@ animation:talBubble var(--dur,3s) linear var(--d,0s) infinite;will-change:transf
       </div>
     </div>
 
-    <div class="mode-tabs" id="modeTabs">
-      <button type="button" data-tab="solo" class="on">혼자 · AI 대전</button>
-      <button type="button" data-tab="online">온라인 대전</button>
+      <div class="home-points" aria-hidden="true">
+        <span><b>🎴 승리</b> 서로 다른 신분 4개를 먼저 모으기</span>
+        <span><b>⚡ 반란</b> 이번 라운드는 반란 신분이 최강</span>
+        <span><b>✂️ 대결</b> 같은 신분끼리는 칼·붓·엽전 상성</span>
+      </div>
+
+      <div class="home-foot">
+        <button class="linkbtn" id="homeRulesBtn" type="button">📖 게임 규칙 보기</button>
+      </div>
+      <p class="home-note">이름표는 바다 물결로 꾸며져 자리와 결과에 그대로 나타납니다</p>
     </div>
 
-    <div id="soloPane" class="pane">
-      <div class="opt-row"><span>인원</span>
-        <div class="seg" id="segN">
-          <button type="button" data-v="2">2인+더미</button>
-          <button type="button" data-v="3">3인</button>
-          <button type="button" data-v="4" class="on">4인</button>
-          <button type="button" data-v="5">5인</button>
-        </div>
-      </div>
-      <div class="opt-row target-row"><span>목표 승수</span>
-        <div class="tgt-ctl">
-          <input type="range" id="soloTarget" min="1" max="5" step="1" value="1" aria-label="목표 승수">
-          <div class="tgt-val"><b id="soloTargetTxt">목표: 1판(단판)</b><small id="soloTargetSub">한 판을 이긴 용궁이 최종 승리</small></div>
-        </div>
-      </div>
-      <p class="mode-note" id="modeNote"></p>
-      <div id="soloSeatMap" aria-label="자리 순서 미리보기"></div>
-      <button class="btn big-btn" id="startSoloBtn" type="button">판을 연다</button>
-      <p class="note-line">나머지 자리는 동해·서해·남해·북해 용궁 AI가 앉습니다.</p>
-    </div>
-
-    <div id="onlinePane" class="pane hidden">
-      <div id="onlineStart" class="online-box">
-        <button class="btn big-btn" id="createBtn" type="button">방 만들기</button>
-        <div class="join-row">
-          <input id="codeInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="친구에게 받은 방 코드" aria-label="방 코드">
-          <button class="btn ghost" id="joinBtn" type="button">참가</button>
-        </div>
-        <p class="note-line">방을 만들면 나오는 코드를 친구에게 알려 주세요. 친구가 자기 폰에서 같은 코드로 들어오면 함께 겨룹니다. 빈자리는 AI로 채울 수 있습니다.</p>
+    <div class="home-right">
+      <div class="mode-tabs" id="modeTabs">
+        <button type="button" data-tab="solo" class="on">혼자 · AI 대전</button>
+        <button type="button" data-tab="online">온라인 대전</button>
       </div>
 
-      <div id="roomPanel" class="online-box hidden">
-        <div class="room-code-box">
-          <span class="rc-label">방 코드</span>
-          <b class="room-code" id="roomCode">-</b>
-          <button class="btn small" id="shareBtn" type="button">💬 카톡/링크로 초대</button>
-          <div class="invite-url" id="inviteUrl"></div>
-        </div>
-
-        <div id="lobbySeatMap" aria-label="자리 순서"></div>
-        <div class="seat-grid" id="lobbySeats"></div>
-
-        <div class="voice-row" id="voiceRow">
-          <button class="mini-btn" id="lobbyMicBtn" type="button">🎤 마이크 켜기</button>
-          <span class="voice-state" id="lobbyVoiceState">음성 채팅 꺼짐</span>
-        </div>
-
-        <div class="lobby-opts" id="lobbyOpts">
-          <label class="chk"><input type="checkbox" id="optAI" checked> 빈자리는 AI로 채워 시작</label>
-          <div class="opt-row room-n target-row"><span>목표 승수</span>
-            <div class="tgt-ctl">
-              <input type="range" id="roomTarget" min="1" max="5" step="1" value="1" aria-label="목표 승수">
-              <div class="tgt-val"><b id="roomTargetTxt">목표: 1판(단판)</b><small id="roomTargetSub">한 판을 이긴 용궁이 최종 승리</small></div>
-            </div>
-          </div>
-          <div class="opt-row room-n"><span>인원</span>
-            <div class="seg" id="segRoomN">
-              <button type="button" data-v="2">2인</button>
+      <div id="soloPane" class="pane">
+        <div class="setup-card" aria-label="혼자 대전 설정">
+          <div class="setup-row">
+            <span class="setup-lbl">인원</span>
+            <div class="seg" id="segN">
+              <button type="button" data-v="2">2인+더미</button>
               <button type="button" data-v="3">3인</button>
               <button type="button" data-v="4" class="on">4인</button>
               <button type="button" data-v="5">5인</button>
             </div>
           </div>
+          <div class="tgt-box" id="soloTargetBox">
+            <div class="tgt-head"><span class="tgt-lbl">목표 승수</span><b class="tgt-value" id="soloTargetTxt">목표: 1판(단판)</b></div>
+            <div class="tgt-ctl">
+              <input type="range" id="soloTarget" min="1" max="5" step="1" value="1" aria-label="목표 승수">
+              <div class="tgt-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+            </div>
+            <small class="tgt-sub" id="soloTargetSub">한 판을 이긴 용궁이 최종 승리</small>
+          </div>
+        </div>
+        <button class="btn big-btn start-main" id="startSoloBtn" type="button">혼자하기</button>
+        <p class="mode-note" id="modeNote"></p>
+        <div id="soloSeatMap" aria-label="자리 순서 미리보기"></div>
+        <p class="note-line">나머지 자리는 동해·서해·남해·북해 용궁 AI가 앉습니다.</p>
+      </div>
+
+      <div id="onlinePane" class="pane hidden">
+        <div id="onlineStart" class="online-box">
+          <div class="tgt-box" id="onlineTargetBox">
+            <div class="tgt-head"><span class="tgt-lbl">목표 승수</span><b class="tgt-value" id="onlineTargetTxt">목표: 1판(단판)</b></div>
+            <div class="tgt-ctl">
+              <input type="range" id="onlineTarget" min="1" max="5" step="1" value="1" aria-label="목표 승수">
+              <div class="tgt-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+            </div>
+            <small class="tgt-sub" id="onlineTargetSub">한 판을 이긴 용궁이 최종 승리</small>
+          </div>
+          <button class="btn big-btn start-main" id="createBtn" type="button">방 만들기</button>
+          <div class="join-row">
+            <input id="codeInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="친구에게 받은 방 코드" aria-label="방 코드">
+            <button class="btn ghost" id="joinBtn" type="button">참가</button>
+          </div>
+          <p class="note-line">방을 만들면 나오는 코드를 친구에게 알려 주세요. 친구가 자기 폰에서 같은 코드로 들어오면 함께 겨룹니다. 빈자리는 AI로 채울 수 있습니다.</p>
         </div>
 
-        <div class="row2">
-          <button class="btn" id="startOnlineBtn" type="button">게임 시작</button>
-          <button class="btn ghost" id="leaveRoomBtn" type="button">방 나가기</button>
+        <div id="roomPanel" class="online-box hidden">
+          <div class="room-code-box">
+            <span class="rc-label">방 코드</span>
+            <b class="room-code" id="roomCode">-</b>
+            <button class="btn small" id="shareBtn" type="button">💬 카톡/링크로 초대</button>
+            <div class="invite-url" id="inviteUrl"></div>
+          </div>
+
+          <div class="setup-card lobby-setup" id="lobbyOpts">
+            <div class="setup-row">
+              <span class="setup-lbl">인원</span>
+              <div class="seg" id="segRoomN">
+                <button type="button" data-v="2">2인</button>
+                <button type="button" data-v="3">3인</button>
+                <button type="button" data-v="4" class="on">4인</button>
+                <button type="button" data-v="5">5인</button>
+              </div>
+            </div>
+            <label class="chk"><input type="checkbox" id="optAI" checked> 빈자리는 AI로 채워 시작</label>
+            <div class="tgt-box" id="roomTargetBox">
+              <div class="tgt-head"><span class="tgt-lbl">목표 승수</span><b class="tgt-value" id="roomTargetTxt">목표: 1판(단판)</b></div>
+              <div class="tgt-ctl">
+                <input type="range" id="roomTarget" min="1" max="5" step="1" value="1" aria-label="목표 승수">
+                <div class="tgt-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+              </div>
+              <small class="tgt-sub" id="roomTargetSub">한 판을 이긴 용궁이 최종 승리</small>
+            </div>
+          </div>
+
+          <div class="row2">
+            <button class="btn start-main" id="startOnlineBtn" type="button">게임 시작</button>
+            <button class="btn ghost" id="leaveRoomBtn" type="button">방 나가기</button>
+          </div>
+          <p class="lobby-status" id="lobbyStatus">친구를 기다리는 중…</p>
+
+          <div id="lobbySeatMap" aria-label="자리 순서" hidden></div>
+          <div class="seat-grid" id="lobbySeats"></div>
+
+          <div class="voice-row" id="voiceRow">
+            <button class="mini-btn" id="lobbyMicBtn" type="button">🎤 마이크 켜기</button>
+            <span class="voice-state" id="lobbyVoiceState">음성 채팅 꺼짐</span>
+          </div>
         </div>
-        <p class="lobby-status" id="lobbyStatus">친구를 기다리는 중…</p>
       </div>
     </div>
-
-    <div class="home-foot">
-      <button class="linkbtn" id="homeRulesBtn" type="button">📖 게임 규칙 보기</button>
-    </div>
-    <p class="home-note">이름표는 바다 물결로 꾸며져 자리와 결과에 그대로 나타납니다</p>
   </div>
   <div class="saek" style="margin-top:auto"></div>
 </section>
@@ -1382,7 +1551,7 @@ animation:talBubble var(--dur,3s) linear var(--d,0s) infinite;will-change:transf
     <button class="ibtn" id="btnScore" type="button" aria-label="라운드별 점수표" title="점수표">📊</button>
     <button class="ibtn" id="btnMic" type="button" aria-label="음성 채팅 마이크" title="음성 채팅"><span class="mic-ico">🎤</span><b class="vbadge" id="micBadge" hidden>0</b></button>
     <button class="ibtn" id="btnVol" type="button" aria-label="소리 음량" title="음량">🔊</button>
-    <button class="ibtn" id="btnScoreRestart" type="button" aria-label="목표 승수 바꾸고 다시 시작" title="승수·재시작">승수</button>
+    <button class="ibtn" id="btnScoreRestart" type="button" aria-label="목표 승수 변경" title="목표 승수 변경">승수</button>
     <button class="ibtn" id="btnRestart" type="button" aria-label="이 판 다시 시작" title="재시작">재시작</button>
     <button class="ibtn" id="btnLobby" type="button" aria-label="로비로 나가기" title="로비로 나가기">로비</button>
     <button class="ibtn" id="btnFull" type="button" aria-label="전체 화면" title="전체 화면">⛶</button>
@@ -1400,9 +1569,9 @@ animation:talBubble var(--dur,3s) linear var(--d,0s) infinite;will-change:transf
           <div class="ev-name" id="evName">반란 대기</div>
           <div class="ev-rule" id="evRule">신분을 고르면 반란 카드가 뒤집힙니다</div>
         </div>
+        <div class="phase-bar" id="phaseBar" aria-live="polite"><span class="pb pb-r" id="pbRound">제 1라운드 · 반란</span><span class="pb pb-t" id="pbTrick">항쟁전 준비</span></div>
         <div class="ev-deck" id="evDeck"><div class="stk" id="evStk"></div>반란 더미</div>
       </div>
-      <div class="phase-bar" id="phaseBar" aria-live="polite"><span class="pb pb-r" id="pbRound">제 1라운드 · 반란</span><span class="pb pb-t" id="pbTrick">항쟁전 준비</span></div>
       <div class="tal-badge" id="talBadge" aria-live="polite"></div>
       <div class="round-track" id="roundTrack" aria-label="라운드 진행 토큰"></div>
       <div class="trick-cross n4" id="trickRow"></div>
@@ -1434,19 +1603,35 @@ animation:talBubble var(--dur,3s) linear var(--d,0s) infinite;will-change:transf
   </div>
 </section>
 
-<!-- ══════════ v13 최종: 승수 변경 · 재시작 (같은 방에서 바로) ══════════ -->
-<div class="ov" id="srOv" role="dialog" aria-modal="true" aria-label="목표 승수·재시작">
+<!-- ══════════ v14: 목표 승수 실시간 변경 (재시작 없음 · 점수 유지) ══════════ -->
+<div class="ov" id="srOv" role="dialog" aria-modal="true" aria-label="목표 승수 변경">
   <div class="sheet paper" style="max-width:420px">
-    <div class="sheet-head"><b>승수 변경 · 재시작</b><button class="xbtn" type="button" data-close="srOv" aria-label="닫기">✕</button></div>
-    <p class="sr-lead" id="srLead">같은 방 · 같은 참가자 그대로 목표 승수를 바꿔 새 판을 시작합니다.</p>
-    <div class="tgt-ctl sr-ctl">
-      <input type="range" id="srTarget" min="1" max="5" step="1" value="1" aria-label="목표 승수">
-      <div class="tgt-val"><b id="srTargetTxt">목표: 1판(단판)</b><small id="srTargetSub">한 판을 이긴 용궁이 최종 승리</small></div>
+    <div class="sheet-head"><b>목표 승수 변경</b><button class="xbtn" type="button" data-close="srOv" aria-label="닫기">✕</button></div>
+    <p class="sr-lead" id="srLead">지금 진행 중인 판은 그대로 두고 목표 승수만 바꿉니다. 점수·라운드·패는 초기화되지 않습니다.</p>
+    <div class="tgt-box sr-ctl" id="srBox">
+      <div class="tgt-head"><span class="tgt-lbl">목표 승수</span><b class="tgt-value" id="srTargetTxt">목표: 1판(단판)</b></div>
+      <div class="tgt-ctl">
+        <input type="range" id="srTarget" min="1" max="5" step="1" value="1" aria-label="목표 승수">
+        <div class="tgt-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+      </div>
+      <small class="tgt-sub" id="srTargetSub">한 판을 이긴 용궁이 최종 승리</small>
     </div>
     <p class="sr-note" id="srNote"></p>
     <div class="sr-btns">
-      <button class="btn" id="srStart" type="button">이 설정으로 다시 시작</button>
+      <button class="btn" id="srStart" type="button">목표 승수 적용</button>
       <button class="btn ghost" id="srCancel" type="button" data-close="srOv">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ v14: 확인 모달 (로비 · 재시작 실수 방지) ══════════ -->
+<div class="ov" id="cfmOv" role="dialog" aria-modal="true" aria-label="확인">
+  <div class="sheet paper" style="max-width:400px">
+    <div class="sheet-head"><b id="cfmTitle">확인</b><button class="xbtn" type="button" id="cfmX" aria-label="닫기">✕</button></div>
+    <p class="cfm-msg" id="cfmMsg"></p>
+    <div class="sr-btns">
+      <button class="btn" id="cfmOk" type="button">확인</button>
+      <button class="btn ghost" id="cfmCancel" type="button">취소</button>
     </div>
   </div>
 </div>
@@ -3021,6 +3206,7 @@ function ygModeOk(m) { return 'secret'; }
 function targetWins(v) { return Math.max(1, Math.min(5, Math.floor(Number(v) || 1))); }
 function targetLabel(n) { n = targetWins(n); return n === 1 ? '목표: 1판(단판)' : `목표: ${n}승 먼저${n === 2 ? '(다전제)' : ''}`; }
 function targetSub(n) { n = targetWins(n); return n === 1 ? '한 판을 이긴 용궁이 최종 승리' : `먼저 ${n}승을 거둔 용궁이 최종 승리`; }
+function ygModeShort(n) { const per = secretTokPerJob(n), rev = talRevStart(n); return `정규 《수궁전》 · 반란 토큰 신분당 ${per}개(총 ${per * 7}개) · ${rev}라운드부터 탈극노비(서열 역전)`; }
 function ygSecret() { return true; }
 function ygModeNote(m, n) {
 if (m === 'secret') { const per = secretTokPerJob(n), rev = talRevStart(n); return `정규 《수궁전》 — 신분마다 반란 토큰 ${per}개(총 ${per * 7}개)를 엽전 주머니에 넣고 진행합니다. 라운드(반란) 공개 때는 주머니에서 토큰 1장이 무작위로 자동 공개되고(공유 풀 -1), 항쟁전(트릭)을 딸 때마다 승리한 본인이 주머니에서 꺼낸 토큰 2장을 앞면으로 보며 원하는 1장을 직접 골라 내 비밀 토큰으로 가집니다(나만 보기, 고르지 않은 1장은 주머니로 복귀). ${rev}라운드부터 奪戟奴婢(탈극노비) — 서열이 완전히 뒤집힙니다(1 새우 최강 > … > 7 용왕 최약, 반란 신분은 그대로 최강). 승리 조건(4신분)에는 들어가지 않습니다.`; }
@@ -3244,7 +3430,7 @@ host: !!s.host, ai: !!s.ai
 const st = L.settings && typeof L.settings === 'object' ? L.settings : {};
 return {
 code: String(L.code || ''), hostId: String(L.hostId || ''), rev: Number(L.rev || 0),
-settings: { tokOn: st.tokOn !== false, fillAI: st.fillAI !== false, size: roomSize(st), mode: ygModeOk(st.mode) },
+settings: { tokOn: st.tokOn !== false, fillAI: st.fillAI !== false, size: roomSize(st), mode: ygModeOk(st.mode), target: targetWins(st.target) },
 seats
 };
 }
@@ -4159,7 +4345,7 @@ h += `<div class="sm-node p-${n.pos} ${n.me ? 'me' : ''} ${(!s && !n.dummy) ? 'e
 `<div class="sm-chip">${n.dummy ? '' : `<span class="sm-ord">${n.no}</span>`}${n.dummy ? '' : (s ? flagHTML(s.flag, 16) : '')}<span class="sm-nm">${esc(nm)}</span></div>` +
 `<div class="sm-pos">${esc(n.label)}</div></div>`;
 });
-h += `<div class="sm-cap">실제 게임 자리와 같은 배치 — <b>아래=나 · 왼쪽=다음 차례 · 위=맞은편 · 오른쪽=마지막</b> · 순서는 시계 방향</div></div>`;
+h += `<div class="sm-cap"><b>아래=나</b> → 왼쪽 → 위 → 오른쪽 · 시계 방향</div></div>`;
 return h;
 }
 function lobbySeatNodes(L, myId) {
@@ -4210,7 +4396,8 @@ $$('#segN button').forEach(b => b.classList.toggle('on', Number(b.dataset.v) ===
 V.soloTarget = targetWins(V.soloTarget);
 { const st = $('#soloTarget'); if (st) st.value = V.soloTarget; }
 { const tt = $('#soloTargetTxt'), ts = $('#soloTargetSub'); if (tt) tt.textContent = targetLabel(V.soloTarget); if (ts) ts.textContent = targetSub(V.soloTarget); }
-{ const mn = $('#modeNote'); if (mn) mn.textContent = ygModeNote('secret', V.soloN); }
+{ const ot = $('#onlineTarget'); if (ot) ot.value = V.soloTarget; const ott = $('#onlineTargetTxt'), ots = $('#onlineTargetSub'); if (ott) ott.textContent = targetLabel(V.soloTarget); if (ots) ots.textContent = targetSub(V.soloTarget); }
+{ const mn = $('#modeNote'); if (mn) mn.textContent = ygModeShort(V.soloN); }
 { const sm = $('#soloSeatMap'); if (sm) sm.innerHTML = soloSeatMapHTML(V.soloN); }
 renderLobby();
 }
@@ -4256,7 +4443,7 @@ if (optAI) { optAI.checked = L.settings.fillAI; optAI.disabled = !host; }
 L.settings.target = targetWins(L.settings.target);
 { const rt = $('#roomTarget'); if (rt) { rt.value = L.settings.target; rt.disabled = !host; } const tt = $('#roomTargetTxt'), ts = $('#roomTargetSub'); if (tt) tt.textContent = targetLabel(L.settings.target); if (ts) ts.textContent = targetSub(L.settings.target); }
 $$('#segRoomN button').forEach(b => { b.classList.toggle('on', Number(b.dataset.v) === size); b.disabled = !host; });
-{ const lsm = $('#lobbySeatMap'); if (lsm) lsm.innerHTML = lobbySeatMapHTML(L, myId); }
+{ const lsm = $('#lobbySeatMap'); if (lsm) { lsm.hidden = true; lsm.innerHTML = ''; } }
 const mySeat = L.seats.findIndex((x, ii) => ii < size && x && x.pid === myId);
 let html = '';
 L.seats.forEach((s, i) => {
@@ -4714,7 +4901,7 @@ if (row.className !== rowCls) row.className = rowCls;
 const rowSig = n + ':' + myIdx;
 if (row._slotSig !== rowSig) {
 row._slotSig = rowSig;
-row.innerHTML = Array.from({ length: n }, (_, k) => `<div class="tslot" data-k="${k}"></div>`).join('') + '<div class="tslot-ev" id="trickEv" role="button" tabindex="0" aria-label="이번 반란 카드 다시 보기"></div>';
+row.innerHTML = Array.from({ length: n }, (_, k) => `<div class="tslot" data-k="${k}"></div>`).join('') + ['tl', 'tr', 'bl', 'br'].map(q => `<div class="chart-corner cc-${q}" data-cc="${q}" role="button" tabindex="0" aria-label="칼·붓·엽전 상성 — 눌러서 크게 보기"><div class="yg-chart">${ygChartSVG()}</div></div>`).join('');
 }
 for (let k = 0; k < n; k++) {
 const el = row.children[k]; if (!el) continue;
@@ -4736,8 +4923,6 @@ if (el.className !== c2) el.className = c2;
 el.dataset.p = p;
 setHTML(el, `<div class="tslot-box ${played ? 'fresh' : ''}">${played ? '<i class="ygb"></i>' : ''}${box}${showLead ? senHTML(false) : ''}<span class="tslot-tag"><span class="mini">${flagOrDummyHTML(P, 12)}</span><b>${esc(p === myIdx && !V.spec ? '나' : P.name)}</b></span></div>`);
 }
-const evEl = $('#trickEv');
-if (evEl && !evEl.querySelector('.yg-chart')) { setHTML(evEl, `<div class="yg-chart">${ygChartSVG()}</div><span class="ev-cap">상성 · 눌러서 크게</span>`); evEl.setAttribute('aria-label', '칼·붓·엽전 상성 크게 보기'); }
 /* 진행 안내 */
 const tl = $('#turnLine');
 tl.className = 'turnline';
@@ -4971,46 +5156,51 @@ const ang = Array.from({ length: 4 }, (_, j) => Math.PI / 2 + Math.PI / 4 + j * 
 const P = ang.map(a => [cx + Math.sign(Math.round(Math.cos(a) * 1e6)) * dx, cy + Math.sign(Math.round(Math.sin(a) * 1e6)) * dy]);
 return Object.assign(best, { mode: 'grid', cx, cy, P, ang, rx: best.r, ry: best.r });
 }
-/* 2·3·5인: 판 가득 + 가운데 상성 원 (원이 들어갈 길을 세로/가로 중 카드가 더 커지는 쪽으로) */
 const YG_BAND = 11;
+/* v14 ⑤: 상성 원을 테이블 네 꼭지점으로 보내고, 가운데 빈 자리를 내려놓는 카드 전용으로 — 카드 최대 확대
+   가족: stack(위·아래 세로 배치 + 좌우 가운데) · row4(4인 가로 4열) · row5(5인 위 두 장 + 좌우 가운데) · stack5(5인 3줄) */
 function ygLayoutN(W, H, n) {
-const k = 88 / 63, two = ygTwo(n), g = 5;
-const role = j => { if (!two) return j; if (j === 0) return 0; const P = PUB.players[(MYIDX + j) % n]; return P && P.dummy ? 2 : 1; };
-/* 원 중심(0,0) 기준 카드 중심. R = 원(상성+화살표 고리) 반지름 */
-let tf;
-if (two) tf = (c, h, R) => [[0, R + h / 2], [0, -(R + h / 2)], [Math.max(c + g, R + c / 2), 0]];
-else if (n === 3) tf = (c, h, R) => [[0, Math.max(R + h / 2, h + g)], [-(R + c / 2), 0], [R + c / 2, 0]];
-else if (n === 4) tf = (c, h, R) => { const sx = Math.max(c + g, R + c / 2); return [[0, R + h / 2], [-sx, 0], [0, -(R + h / 2)], [sx, 0]]; };
-else if (n === 5) tf = (c, h, R) => {
-const ty = -(R + h / 2), tx = c / 2 + g / 2, lx = R + c / 2;
-const ly = (lx - c / 2 < tx + c / 2) ? -R + g + h / 2 : 0;
-const my = (c / 2 > R) ? Math.max(R + h / 2, ly + h + g) : R + h / 2;
-return [[0, my], [-lx, ly], [-tx, ty], [tx, ty], [lx, ly]];
+const k = 88 / 63, two = ygTwo(n), g = 2, band = 2, M = 1, gapB = 2, cx = W / 2, cy = H / 2;
+const ang = Array.from({ length: n }, (_, j) => ygTrickAng(j, n));
+const Bmin = Math.min(64, Math.round(Math.min(W, H) * 0.19));
+const cTop = Math.min(220, Math.floor(W / 2), Math.floor((H - 2 * band) / k));
+const fams = n === 4 ? ['stack', 'row4'] : (n === 5 ? ['row5', 'stack5'] : ['stack']);
+const build = (c, fam) => {
+const h = c * k;
+const xL4 = Math.max(band + c / 2, cx - c - g), xR4 = Math.min(W - band - c / 2, cx + c + g);
+const xL5 = Math.max(band + c / 2, cx - 1.5 * c - 1.5 * g), xR5 = Math.min(W - band - c / 2, cx + 1.5 * c + 1.5 * g);
+if (fam === 'row4') { const dx = (c + g) / 2; return [[cx + dx, H - band - h / 2], [cx - dx - c - g, cy], [cx - dx, band + h / 2], [cx + dx + c + g, cy]]; }
+if (fam === 'stack5') { const xl = band + c / 2, xr = W - band - c / 2; return [[cx, H - band - h / 2], [xl, band + 1.5 * h + g], [cx - c / 2 - g / 2, band + h / 2], [cx + c / 2 + g / 2, band + h / 2], [xr, band + 1.5 * h + g]]; }
+if (n === 4) return [[cx, H - band - h / 2], [xL4, cy], [cx, band + h / 2], [xR4, cy]];
+if (n === 5) return [[cx, H - band - h / 2], [xL5, cy], [cx - c / 2 - g / 2, band + h / 2], [cx + c / 2 + g / 2, band + h / 2], [xR5, cy]];
+if (n === 3 && two) return [[cx, H - band - h / 2], [cx, band + h / 2], [xR4, cy]];
+if (n === 3) return [[cx, H - band - h / 2], [xL4, cy], [xR4, cy]];
+if (n === 2) return [[cx, H - band - h / 2], [cx, band + h / 2]];
+return null;
 };
-else return null;
-const tryLay = (c, R) => {
-const h = c * k, Q = tf(c, h, R);
-let x0 = -R, x1 = R, y0 = -R, y1 = R;
-for (const [x, y] of Q) { x0 = Math.min(x0, x - c / 2); x1 = Math.max(x1, x + c / 2); y0 = Math.min(y0, y - h / 2); y1 = Math.max(y1, y + h / 2); }
-if (x1 - x0 > W - 2 * YG_BAND - 2 || y1 - y0 > H - 2 * YG_BAND - 2) return null;
-for (let a = 0; a < Q.length; a++) {
-const [x, y] = Q[a], nx = Math.max(x - c / 2, Math.min(0, x + c / 2)), ny = Math.max(y - h / 2, Math.min(0, y + h / 2));
-if (Math.hypot(nx, ny) < R - 0.5) return null;
-for (let b = a + 1; b < Q.length; b++) if (Math.abs(x - Q[b][0]) < c + 3 && Math.abs(y - Q[b][1]) < h + 3) return null;
-}
-const cx = W / 2 - (x0 + x1) / 2, cy = H / 2 - (y0 + y1) / 2;
-const P = Array.from({ length: n }, (_, j) => { const q = Q[role(j)]; return [cx + q[0], cy + q[1]]; });
-const ang = P.map(([x, y]) => Math.atan2(y - cy, x - cx));
-const r = R, D = Math.round(Math.min(2 * R - 6, 300));
-return { mode: 'grid', c, h, m: D, r, cx, cy, P, ang, rx: r, ry: r, R };
+const evalC = (c, fam, minB) => {
+if (c < 24) return null;
+const h = c * k, P = build(c, fam);
+if (!P || P.length !== n) return null;
+const R = P.map(([x, y]) => [x - c / 2, y - h / 2, x + c / 2, y + h / 2]);
+for (const r of R) if (r[0] < band - 0.01 || r[1] < band - 0.01 || r[2] > W - band + 0.01 || r[3] > H - band + 0.01) return null;
+for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { const A = R[a], B = R[b]; if (A[0] < B[2] + g - 0.01 && B[0] < A[2] + g - 0.01 && A[1] < B[3] + g - 0.01 && B[1] < A[3] + g - 0.01) return null; }
+let Bmax = Math.min(W / 2 - 2 * M - gapB, H / 2 - 2 * M - gapB);
+for (const r of R) Bmax = Math.min(Bmax, Math.max(r[0], r[1]) - M - 1, Math.max(W - r[2], r[1]) - M - 1, Math.max(r[0], H - r[3]) - M - 1, Math.max(W - r[2], H - r[3]) - M - 1);
+if (Bmax < minB) return null;
+const cc = Math.floor(Math.min(Bmax, Math.min(W, H) * 0.5 - 2));
+if (cc < 12) return null;
+return { mode: 'grid', c, h, m: cc, cc, cx, cy, P, ang, rx: cx, ry: cy, fam };
+};
+const search = fam => {
+let best = null;
+for (let c = cTop; c >= 28; c -= 1) { const r = evalC(c, fam, Bmin); if (r && (!best || (r.c + r.cc) > (best.c + best.cc))) best = r; }
+if (!best) for (let c = cTop; c >= 24 && !best; c -= 1) best = evalC(c, fam, 8);
+return best;
 };
 let best = null;
-for (let c = Math.min(220, Math.floor(W / 2)); c >= 30 && !best; c -= 1) {
-const Rmin = 0.37 * c + 3, Rs = n === 5 ? [Rmin, c / 2 + 1] : [Rmin];
-for (const R of Rs) { best = tryLay(c, R); if (best) break; }
-}
-/* 카드 크기는 그대로, 남는 자리만큼 가운데 상성 원을 키운다 */
-if (best) for (let R = best.R + 1; R <= best.c * 0.95; R += 1) { const t = tryLay(best.c, R); if (!t) break; best = t; }
+const score = r => r.c + r.cc;
+for (const fam of fams) { const r = search(fam); if (r && (!best || score(r) > score(best))) best = r; }
 return best;
 }
 /* 가운데 상성 원: 칼 → 붓 → 엽전 → 칼 (이기는 쪽에서 지는 쪽으로 화살표) */
@@ -5053,7 +5243,7 @@ if (!live) { sv.innerHTML = ''; tr.classList.remove('on'); return; }
 const A = ar.getBoundingClientRect(), X = cr.getBoundingClientRect(), gr = g.getBoundingClientRect();
 const ox = X.left - A.left, oy = X.top - A.top;
 sv.setAttribute('viewBox', `0 0 ${A.width} ${A.height}`);
-const { cx, cy, rx, ry, c, h, m, P, ang } = L;
+const { cx, cy, rx, ry, c, h, m, P, ang, cc } = L;
 // 진행 방향: 자리 k → k+1 이 플레이 순서
 let sum = 0;
 for (let j = 0; j < n; j++) { let d = ang[(j + 1) % n] - ang[j]; while (d <= -Math.PI) d += 2 * Math.PI; while (d > Math.PI) d -= 2 * Math.PI; if (Math.abs(Math.abs(d) - Math.PI) > 1e-6) sum += d; }
@@ -5065,13 +5255,23 @@ const played = new Set((PUB.trickCards || []).map(t => t && (typeof t.p === 'num
 const tcs = cr.querySelectorAll('.tslot'); tcs.forEach((el, j) => { if (el.querySelector('.card')) played.add((MYIDX + j) % n); });
 let out = '';
 if (grid) {
-const Wc = X.width, Hc = X.height, bh = YG_BAND / 2, x0 = bh, y0 = bh, x1 = Wc - bh, y1 = Hc - bh, w = x1 - x0, hh = y1 - y0, Lp = 2 * (w + hh);
-const at = u => { u = ((u % Lp) + Lp) % Lp; if (u < w) return [x0 + u, y0]; u -= w; if (u < hh) return [x1, y0 + u]; u -= hh; if (u < w) return [x1 - u, y1]; u -= w; return [x0, y1 - u]; };
-const uOf = a => { const dx = Math.cos(a), dy = Math.sin(a); let t = Infinity;
-if (dx > 1e-9) t = Math.min(t, (x1 - cx) / dx); if (dx < -1e-9) t = Math.min(t, (x0 - cx) / dx);
-if (dy > 1e-9) t = Math.min(t, (y1 - cy) / dy); if (dy < -1e-9) t = Math.min(t, (y0 - cy) / dy);
-const px = cx + dx * t, py = cy + dy * t;
-if (Math.abs(py - y0) < 0.5) return px - x0; if (Math.abs(px - x1) < 0.5) return w + (py - y0); if (Math.abs(py - y1) < 0.5) return w + hh + (x1 - px); return 2 * w + hh + (y1 - py); };
+const Wc = X.width, Hc = X.height, bh = YG_BAND / 2, x0 = bh, y0 = bh, x1 = Wc - bh, y1 = Hc - bh, w = x1 - x0, hh = y1 - y0;
+const Rc = Math.max(2, Math.min((cc || 0) + 5, w / 2 - 2, hh / 2 - 2));
+const rw = w - 2 * Rc, rh = hh - 2 * Rc, qa = Math.PI * 0.5 * Rc, Lp = 2 * rw + 2 * rh + 4 * qa;
+const at = u => { u = ((u % Lp) + Lp) % Lp;
+if (u < rw) return [x0 + Rc + u, y0]; u -= rw;
+if (u < qa) { const a = -Math.PI / 2 + u / Rc; return [x1 - Rc + Rc * Math.cos(a), y0 + Rc + Rc * Math.sin(a)]; } u -= qa;
+if (u < rh) return [x1, y0 + Rc + u]; u -= rh;
+if (u < qa) { const a = u / Rc; return [x1 - Rc + Rc * Math.cos(a), y1 - Rc + Rc * Math.sin(a)]; } u -= qa;
+if (u < rw) return [x1 - Rc - u, y1]; u -= rw;
+if (u < qa) { const a = Math.PI / 2 + u / Rc; return [x0 + Rc + Rc * Math.cos(a), y1 - Rc + Rc * Math.sin(a)]; } u -= qa;
+if (u < rh) return [x0, y1 - Rc - u]; u -= rh;
+const a = Math.PI + u / Rc; return [x0 + Rc + Rc * Math.cos(a), y0 + Rc + Rc * Math.sin(a)]; };
+const uOf = a => { const dx = Math.cos(a), dy = Math.sin(a), N = 72; let pu = 0, p0 = at(0), ps = ((p0[0] - cx) * dx + (p0[1] - cy) * dy >= 0) ? 1 : -1;
+for (let i = 1; i <= N; i++) { const u = Lp * i / N, qq = at(u), sg = ((qq[0] - cx) * dx + (qq[1] - cy) * dy >= 0) ? 1 : -1;
+if (sg !== ps) { let lo = pu, hi = u; for (let k = 0; k < 22; k++) { const mid = (lo + hi) / 2, pm = at(mid), sm = ((pm[0] - cx) * dx + (pm[1] - cy) * dy >= 0) ? 1 : -1; if (sm === ps) lo = mid; else hi = mid; } return (lo + hi) / 2; }
+pu = u; ps = sg; }
+return 0; };
 const U = ang.map(uOf), gap = 16;
 for (let j = 0; j < n; j++) {
 let u0 = U[j], u1 = U[(j + 1) % n];
@@ -5160,21 +5360,21 @@ const W = cross.clientWidth, H = cross.clientHeight, k = 88 / 63;
 if (!W || !H) return 56;
 const ang = Array.from({ length: n }, (_, j) => ygTrickAng(j, n));
 let pick = ygLayoutN(W, H, n);
+if (!pick) {
 for (let c = Math.min(wide ? 220 : 132, Math.floor(W / 2) - 2); c >= 30 && !pick; c -= 2) {
-const h = c * k, m = Math.round(Math.max(44, Math.min(c * 0.9, 150))), rx = W / 2 - c / 2 - 2, ry = H / 2 - h / 2 - 2;
+const h = c * k, rx = W / 2 - c / 2 - 2, ry = H / 2 - h / 2 - 2;
 if (rx < 10 || ry < 10) continue;
 const cx = W / 2, cy = H / 2, P = ang.map(a => [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
 let ok = true;
-for (let a = 0; a < n && ok; a++) {
-if (Math.abs(P[a][0] - cx) < (c + m) / 2 + 2 && Math.abs(P[a][1] - cy) < (h + m) / 2 + 2) ok = false;
-for (let b = a + 1; b < n && ok; b++) if (Math.abs(P[a][0] - P[b][0]) < c + 4 && Math.abs(P[a][1] - P[b][1]) < h + 4) ok = false;
+for (let a = 0; a < n && ok; a++) for (let b = a + 1; b < n && ok; b++) if (Math.abs(P[a][0] - P[b][0]) < c + 4 && Math.abs(P[a][1] - P[b][1]) < h + 4) ok = false;
+if (ok) { pick = { c, h, m: 0, cc: 0, rx, ry, cx, cy, P, ang }; break; }
 }
-if (ok) { pick = { c, h, m, rx, ry, cx, cy, P, ang }; break; }
 }
-if (!pick) { const c = 30, h = c * k; pick = { c, h, m: 30, rx: W / 2 - 17, ry: H / 2 - 23, cx: W / 2, cy: H / 2, ang }; pick.P = ang.map(a => [pick.cx + pick.rx * Math.cos(a), pick.cy + pick.ry * Math.sin(a)]); }
+if (!pick) { const c = 30, h = c * k; pick = { c, h, m: 0, cc: 0, rx: W / 2 - 17, ry: H / 2 - 23, cx: W / 2, cy: H / 2, ang }; pick.P = ang.map(a => [pick.cx + pick.rx * Math.cos(a), pick.cy + pick.ry * Math.sin(a)]); }
 for (let j = 0; j < n; j++) { const el = cross.children[j]; if (!el) continue; el.style.left = Math.round(pick.P[j][0] - pick.c / 2) + 'px'; el.style.top = Math.round(pick.P[j][1] - pick.h / 2) + 'px'; }
-const ev = $('#trickEv'); if (ev) { ev.style.left = Math.round(pick.cx - pick.m / 2) + 'px'; ev.style.top = Math.round(pick.cy - pick.m / 2) + 'px'; }
-g.style.setProperty('--senC', pick.m + 'px');
+{ const cc = pick.cc || 0; const ccs = cross.querySelectorAll('.chart-corner');
+for (const el of ccs) { const q = el.dataset.cc; const lx = (q === 'tl' || q === 'bl') ? 1 : W - 1 - cc; const ly = (q === 'tl' || q === 'tr') ? 1 : H - 1 - cc; el.style.width = cc + 'px'; el.style.height = cc + 'px'; el.style.left = Math.round(lx) + 'px'; el.style.top = Math.round(ly) + 'px'; el.style.display = cc > 8 ? '' : 'none'; } }
+g.style.setProperty('--senC', (pick.cc || 0) + 'px');
 cross.classList.toggle('grid4', pick.mode === 'grid');
 V._poly = pick;
 return pick.c;
@@ -5716,42 +5916,66 @@ scheduleSentTimeout();
 }
 renderGame();
 }
-/* ── 재시작 · 로비로 나가기 (플레이 화면 상단) ── */
+/* ── 재시작 · 로비로 나가기 (플레이 화면 상단) — v14: 확인 모달 + 목표 승수 라이브 변경 ── */
 let _lobbyArmed = 0;
-/* v13 최종: 승수 변경 · 재시작 — 로비로 나가지 않고 같은 방·같은 참가자 그대로 목표 승수(1~5승 먼저)를 바꿔 새 판 시작 */
-function srCurrentTarget() { return targetWins((G && G.match && G.match.target) || (Net.lobby && Net.lobby.settings && Net.lobby.settings.target) || 1); }
+function srMatchObj() { return (G && (G.match || (G.over && G.over.match))) || null; }
+function srCurrentTarget() { return targetWins((G && G.match && G.match.target) || (G.over && G.over.match && G.over.match.target) || (Net.lobby && Net.lobby.settings && Net.lobby.settings.target) || 1); }
 function srIsGuest() { return !!(V.online && Net.active && Net.role !== 'host'); }
+function srMaxWins() { const M = srMatchObj(); const w = (M && M.wins) || {}; return Object.keys(w).reduce((m, k) => Math.max(m, Number(w[k]) || 0), 0); }
+function srMinTarget() { return Math.max(1, Math.min(5, srMaxWins() + 1)); }
+function updateSrBtn() {
+const sl = $('#srTarget'), st = $('#srStart'); if (!st) return;
+const v = targetWins(sl ? sl.value : 1);
+st.textContent = srIsGuest() ? '방장만 변경 가능' : (v === 1 ? '단판(1판) 목표로 변경' : `목표 ${v}승 먼저로 변경`);
+}
+/* v14 ③: 목표 승수 실시간 변경 — 현재 판·점수·라운드·패는 그대로 두고 targetWins만 바꾼다 */
 function openScoreRestart() {
-const tg = srCurrentTarget();
-const sl = $('#srTarget'); if (sl) { sl.value = tg; sl.disabled = srIsGuest(); }
-const tt = $('#srTargetTxt'), ts = $('#srTargetSub'); if (tt) tt.textContent = targetLabel(tg); if (ts) ts.textContent = targetSub(tg);
+const tg = srCurrentTarget(), minT = srMinTarget(), mx = srMaxWins();
+const sl = $('#srTarget');
+if (sl) { sl.min = minT; sl.value = Math.max(tg, minT); sl.disabled = srIsGuest(); }
+const cur = sl ? targetWins(sl.value) : tg;
+const tt = $('#srTargetTxt'), ts = $('#srTargetSub'); if (tt) tt.textContent = targetLabel(cur); if (ts) ts.textContent = targetSub(cur);
 const note = $('#srNote'), lead = $('#srLead'), st = $('#srStart');
 if (srIsGuest()) {
 if (note) note.textContent = `방장만 목표 승수를 바꿀 수 있습니다 · 현재 목표 ${tg}승 먼저`;
 if (st) st.disabled = true;
-if (lead) lead.textContent = '호스트가 [승수]를 눌러 다시 시작하면 같은 방에서 새 판이 바로 시작됩니다.';
+if (lead) lead.textContent = '호스트가 [승수]를 눌러 목표 승수를 바꾸면 이 화면에도 바로 반영됩니다. 점수와 진행은 그대로입니다.';
 } else {
-if (note) note.textContent = V.online ? '같은 방 · 같은 참가자 그대로 — 스코어를 초기화하고 새 판을 시작합니다. 게스트는 튕기지 않고 바로 새 판으로 넘어갑니다.' : '같은 자리로 새 판을 시작합니다. (스코어 초기화)';
 if (st) st.disabled = false;
-if (lead) lead.textContent = '같은 방 · 같은 참가자 그대로 목표 승수를 바꿔 새 판을 시작합니다.';
+if (lead) lead.textContent = '지금 진행 중인 판은 그대로 두고 목표 승수만 바꿉니다. 점수·라운드·패는 초기화되지 않습니다.';
+if (note) note.textContent = mx >= 1 ? `이미 ${mx}승을 거둔 용궁이 있습니다 — 목표는 ${minT}승 이상으로 고를 수 있고, 다음 판 승리부터 새 목표가 적용됩니다.` : '현재 판이 끝나고 승수를 세면 새 목표로 최종 우승을 가립니다. (전원 0승)';
 }
+updateSrBtn();
 const ov = $('#srOv'); if (ov) ov.classList.add('on');
 }
+function setTargetLive(nv) {
+nv = targetWins(nv);
+if (!G) return nv;
+const mx = srMaxWins();
+if (nv < Math.min(5, mx + 1)) nv = Math.min(5, mx + 1);
+if (G.match) G.match.target = nv;
+if (G.over && G.over.match) { G.over.match.target = nv; if (mx < nv) G.over.match.champion = null; }
+if (V.lastSetup && V.lastSetup.opts && V.lastSetup.opts.match) V.lastSetup.opts.match.target = nv;
+if (V.online && Net.active && Net.role === 'host') { try { Net.hostSetSetting('target', nv); } catch (e) {} }
+if (isLocalHost()) { emit(); } else { renderGame(); }
+if ($('#endOv').classList.contains('on')) { PUB = buildPublic(); renderEnd(true); }
+return nv;
+}
 function applyScoreRestart() {
-if (srIsGuest()) { toast('방장만 새 판을 시작할 수 있습니다'); return; }
+if (srIsGuest()) { toast('방장만 목표 승수를 바꿀 수 있습니다'); return; }
 if (!G) { toast('아직 판이 열리지 않았습니다'); return; }
-const nv = targetWins($('#srTarget') ? $('#srTarget').value : srCurrentTarget());
-const M = (G.over && G.over.match) || G.match || null;
-const all = (M && M.all && M.all.length) ? M.all : G.players.filter(function (P) { return !P.dummy; }).map(function (P) { return { pid: P.pid, name: P.name, flag: P.flag, ai: !!P.ai, human: !!P.human, host: !!P.host }; });
-const specs = all.map(function (x) { return Object.assign({}, x); });
-if (V.online && Net.active) { try { Net.hostSetSetting('target', nv); } catch (e) {} }
+const minT = srMinTarget();
+let nv = targetWins($('#srTarget') ? $('#srTarget').value : srCurrentTarget());
+if (nv < minT) nv = minT;
 { const ov = $('#srOv'); if (ov) ov.classList.remove('on'); }
-startGameWithSpecs(specs, { tokOn: true, online: !!V.online, match: ygNewMatch(nv, specs) });
-toast(nv > 1 ? `목표 ${nv}승 먼저 · 같은 방에서 새 판을 시작했습니다` : '같은 방에서 새 판을 시작했습니다', 2200);
+const cur = setTargetLive(nv);
+toast(cur === 1 ? '목표를 단판(1판)으로 바꿨습니다 — 현재 판은 그대로 진행합니다' : `목표를 ${cur}승 먼저로 바꿨습니다 — 현재 판은 그대로 진행합니다`, 2600);
+sTick();
 }
 function restartGame() {
 if (V.online && Net.active && Net.role !== 'host') { toast('방장만 새 판을 시작할 수 있습니다'); return; }
 if (!G) { toast('아직 판이 열리지 않았습니다'); return; }
+const tg = srCurrentTarget();
 if (V.online && Net.active) {
 const M = (G.over && G.over.match) || G.match || null;
 const out = new Set(((M && M.out) || []).map(function (o) { return o.pid; }));
@@ -5760,31 +5984,48 @@ return { pid: P.pid, name: P.name, flag: P.flag, ai: !!P.ai, human: !!P.human, h
 });
 let specs = all.filter(function (x) { return !out.has(x.pid); }).map(function (x) { return Object.assign({}, x); });
 if (specs.length < 2) specs = all.map(function (x) { return Object.assign({}, x); });
-startGameWithSpecs(specs, { tokOn: G.tokOn, online: true, match: ygNewMatch(ygModeOk(M && M.mode), specs) });
-toast('새 판을 시작했습니다', 2000);
+startGameWithSpecs(specs, { tokOn: G.tokOn, online: true, match: ygNewMatch(tg, specs) });
+toast(tg > 1 ? `같은 방에서 1판부터 다시 시작했습니다 (목표 ${tg}승 먼저)` : '같은 방에서 1판부터 다시 시작했습니다', 2200);
 return;
 }
-/* 혼자 대전: 같은 인원·설정으로 바로 다시 */
+/* 혼자 대전: 같은 인원·설정으로 1판부터 다시 */
 const base = V.lastSetup ? V.lastSetup.specs : null;
 if (!base || !base.length) { leaveGameToHome(); return; }
 const specs = base.map(function (x) { return Object.assign({}, x); });
 const prev = (V.lastSetup && V.lastSetup.opts) || {};
-const mode = ygModeOk((prev.match && prev.match.mode) || V.soloMode || 'one');
-const opts = { tokOn: prev.tokOn !== false, online: false, match: ygNewMatch(mode, specs) };
+const opts = { tokOn: prev.tokOn !== false, online: false, match: ygNewMatch(tg, specs) };
 V.lastSetup = { specs: specs.map(function (x) { return Object.assign({}, x); }), opts: Object.assign({}, opts) };
 startGameWithSpecs(specs, opts);
-toast('새 판을 시작했습니다', 2000);
+toast(tg > 1 ? `1판부터 다시 시작했습니다 (목표 ${tg}승 먼저)` : '1판부터 다시 시작했습니다', 2200);
+}
+/* v14 ②: 실수 방지 확인 모달 */
+function openConfirm(title, msg, okText, onOk) {
+const t = $('#cfmTitle'), m = $('#cfmMsg'), b = $('#cfmOk');
+if (t) t.textContent = title || '확인'; if (m) m.innerHTML = msg || ''; if (b) b.textContent = okText || '확인';
+V._cfmCb = (typeof onOk === 'function') ? onOk : null;
+const ov = $('#cfmOv'); if (ov) ov.classList.add('on');
+}
+function closeConfirm(ok) {
+const ov = $('#cfmOv'); if (ov) ov.classList.remove('on');
+const cb = V._cfmCb; V._cfmCb = null;
+if (ok && cb) { try { cb(); } catch (e) {} }
+sTick();
+}
+function askGoLobby() {
+const online = V.online && Net.active;
+let msg = '지금 판을 그만두고 처음 화면으로 돌아갑니다.';
+if (online && Net.role === 'host') msg = '방장이 나가면 <b>방이 닫히고</b> 참가자 모두 나가게 됩니다. 처음 화면으로 돌아갑니다.';
+else if (online) msg = '이 방에서 나가 처음 화면으로 돌아갑니다.';
+openConfirm('로비로 나가시겠습니까?', msg, '나가기', goLobby);
+}
+function askRestartGame() {
+if (V.online && Net.active && Net.role !== 'host') { toast('방장만 새 판을 시작할 수 있습니다'); return; }
+if (!G) { toast('아직 판이 열리지 않았습니다'); return; }
+const tg = srCurrentTarget();
+openConfirm('현재 판을 처음부터 다시 시작하시겠습니까?', `같은 자리·같은 인원으로 <b>1판부터</b> 새로 시작합니다.${tg > 1 ? ` (목표 ${tg}승 먼저 유지)` : ''} 지금 판의 진행은 사라집니다.`, '재시작', restartGame);
 }
 function goLobby() {
 $('#endOv').classList.remove('on');
-const online = V.online && Net.active;
-if (!online) { leaveGameToHome(); return; }
-const guests = Net.lobby ? Net.lobby.seats.filter(function (x) { return x && !x.ai && !x.host; }).length : 0;
-if (Net.role === 'host' && guests > 0 && Date.now() - _lobbyArmed > 3500) {
-_lobbyArmed = Date.now();
-toast('방장이 나가면 방이 닫힙니다 — 한 번 더 누르면 나갑니다', 3200);
-return;
-}
 _lobbyArmed = 0;
 leaveGameToHome();
 }
@@ -5820,6 +6061,10 @@ V.soloTarget = targetWins(e.target.value);
 { const tt = $('#soloTargetTxt'), ts = $('#soloTargetSub'); if (tt) tt.textContent = targetLabel(V.soloTarget); if (ts) ts.textContent = targetSub(V.soloTarget); }
 renderHome(); sTick();
 });
+$('#onlineTarget').addEventListener('input', e => {
+V.soloTarget = targetWins(e.target.value);
+renderHome(); sTick();
+});
 $('#roomTarget').addEventListener('input', e => {
 if (!(Net.active && Net.role === 'host')) return;
 const v = targetWins(e.target.value);
@@ -5845,7 +6090,7 @@ const btn = $('#createBtn');
 btn.disabled = true;
 try {
 SND.ensure();
-const code = await Net.createRoom(PROFILE, { tokOn: true, fillAI: true, size: 4 });
+const code = await Net.createRoom(PROFILE, { tokOn: true, fillAI: true, size: 4, target: targetWins(V.soloTarget) });
 V.tab = 'online';
 renderHome();
 /* 만든 직후 초대 링크를 클립보드에 넣어 둔다 — 카톡에 바로 붙여 넣을 수 있게 */
@@ -5890,11 +6135,14 @@ renderHome();
 $('#startOnlineBtn').addEventListener('click', startOnlineGame);
 /* 게임 상단·모달 */
 $('#btnScoreRestart').addEventListener('click', openScoreRestart);
-$('#srTarget').addEventListener('input', e => { const v = targetWins(e.target.value); const tt = $('#srTargetTxt'), ts = $('#srTargetSub'); if (tt) tt.textContent = targetLabel(v); if (ts) ts.textContent = targetSub(v); sTick(); });
+$('#srTarget').addEventListener('input', e => { const v = targetWins(e.target.value); const tt = $('#srTargetTxt'), ts = $('#srTargetSub'); if (tt) tt.textContent = targetLabel(v); if (ts) ts.textContent = targetSub(v); updateSrBtn(); sTick(); });
 $('#srStart').addEventListener('click', applyScoreRestart);
 $('#srCancel').addEventListener('click', () => { const ov = $('#srOv'); if (ov) ov.classList.remove('on'); sTick(); });
-$('#btnRestart').addEventListener('click', restartGame);
-$('#btnLobby').addEventListener('click', goLobby);
+$('#btnRestart').addEventListener('click', askRestartGame);
+$('#btnLobby').addEventListener('click', askGoLobby);
+$('#cfmOk').addEventListener('click', () => closeConfirm(true));
+$('#cfmCancel').addEventListener('click', () => closeConfirm(false));
+$('#cfmX').addEventListener('click', () => closeConfirm(false));
 /* 전체 화면 토글(데스크톱): 상단 바 ⛶ 버튼 */
 (() => {
 const bf = $('#btnFull'); if (!bf) return;
@@ -5916,7 +6164,8 @@ $('#lobbyMicBtn').addEventListener('click', () => { Net.voiceToggle(); });
 $('#btnLast').addEventListener('click', openLast);
 $('#btnGuide').addEventListener('click', () => openGuide('rank'));
 $('#btnScore').addEventListener('click', () => openGuide('score'));
-document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#trickEv')) openSenZoom(); });
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.chart-corner')) openSenZoom(); });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.chart-corner')) { e.preventDefault(); openSenZoom(); } });
 $('#evMini').addEventListener('click', () => {
 if (PUB && PUB.ev && !$('#revealOv').classList.contains('on')) showReveal({ job: PUB.ev, round: PUB.round });
 });
@@ -5925,7 +6174,7 @@ $('#guideTabs').addEventListener('click', e => {
 const b = e.target.closest('button[data-gtab]'); if (!b) return;
 V.guideTab = b.dataset.gtab; renderGuide(); sTick();
 });
-$('#guideLeaveBtn').addEventListener('click', () => { $('#guideOv').classList.remove('on'); leaveGameToHome(); });
+$('#guideLeaveBtn').addEventListener('click', () => { $('#guideOv').classList.remove('on'); askGoLobby(); });
 document.addEventListener('click', e => {
 const c = e.target.closest('[data-close]');
 if (c) { const el = document.getElementById(c.dataset.close); if (el) el.classList.remove('on'); sTick(); }
