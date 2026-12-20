@@ -1736,7 +1736,7 @@ animation:talBubble var(--dur,3s) linear var(--d,0s) infinite;will-change:transf
     <div class="tal-main" id="talMain">계속된 항쟁전 끝에<br>새우노비가 항쟁전을<br>승리로 이끌었다!</div>
     <div class="tal-quote">“뒤집힌 용왕의 옥좌를 밟고 섰으니, 오늘부터 이 바다의 법도는 거꾸로다!”</div>
     <div class="tal-story" id="talStory">지속된 반란으로 흔들리던 수궁. 노비 항쟁전에 승리한 새우가 마침내 뒤집어진 용왕의 왕좌에 올라 당당히 선다.</div>
-    <div class="tal-rule">서열 완전 역전 — <b>1 새우(최강)</b> &gt; 2 고등어 &gt; 3 복어 &gt; 4 자라 &gt; 5 꽃게 &gt; 6 문어 &gt; <b>7 용왕(최약)</b><br>반란 신분은 그대로 가장 세고, 나머지 서열이 거꾸로 뒤집힌다 · 3인 4R~ · 4인 5R~ · 5인 6R~</div>
+    <div class="tal-rule">서열 완전 역전 — <b>1 새우(최강)</b> &gt; 2 고등어 &gt; 3 복어 &gt; 4 자라 &gt; 5 꽃게 &gt; 6 문어 &gt; <b>7 용왕(최약)</b><br>반란 신분은 그대로 가장 세고, 나머지 서열이 게임 끝까지 거꾸로 뒤집힌다 · 3인 4R~ · 4인 5R~ · 5인 6R~</div>
     <button type="button" class="tal-ok" id="talOkBtn">확인 — 항쟁전 시작</button>
     <div class="tal-tip">카드나 화면을 눌러야 계속됩니다</div>
     <div class="tal-tip">화면을 누르면 닫힙니다</div>
@@ -2511,8 +2511,8 @@ function pow(c) { if (!G) return c.r; if (G.ev && c.r === G.ev) return 100; retu
 function totalCards(P) { return P.tro.reduce((a, t) => a + 1 + (t.under || 0), 0); }
 const lowJ = P => P.won.size ? Math.min(...P.won) : 99;
 const lowT = P => P.tro.filter(t => t.c.r === lowJ(P)).length;
-/* v13 #11: 승부가 나지 않았을 때 — ① 항쟁전(트릭)을 가장 많이 이긴 사람 ② 가장 낮은 신분 번호의 앞면 카드를 가진 사람 ③ 그 신분으로 이긴 항쟁전 수가 많은 사람 */
-const rankCmp = (a, b) => ((b.tro ? b.tro.length : 0) - (a.tro ? a.tro.length : 0)) || (lowJ(a) - lowJ(b)) || (lowT(b) - lowT(a));
+/* v15 (정규 룰북 v6 통일): 승부가 나지 않았을 때 — ① 이긴 신분 수가 많은 사람 ② 이긴 신분 중 가장 낮은 신분 번호가 더 낮은 사람 ③ 그 신분으로 딴 항쟁전(트릭) 수가 많은 사람 ④ 대결 카드 */
+const rankCmp = (a, b) => (((b.won && b.won.size) || 0) - ((a.won && a.won.size) || 0)) || (lowJ(a) - lowJ(b)) || (lowT(b) - lowT(a));
 function createEngine(specs, opts) {
 pending.clear(); flashSeq = 0;
 const players = specs.map((s, i) => ({
@@ -2853,13 +2853,26 @@ if (P && !P.dummy) return p;
 }
 return lead;
 }
-/* 엽전 주머니(정규 《수궁전》 전용): 남은 공유 풀에서 뒷면 토큰 2장(1장만 남으면 1장)을 뽑아 chooser가 1장을 직접 고른다.
+/* 엽전 주머니(정규 《수궁전》 전용): 남은 공유 풀에서 뒷면 토큰 2장을 뽑아 chooser가 1장을 직접 고른다.
+   v15 (정규 룰북 v6 9쪽): 주머니에 토큰이 1장만 남았을 때는 선택 모달 없이 그 1장을 바로 비밀 토큰으로 가져간다.
    고른 토큰만 풀에서 빠지고, 고르지 않은 토큰은 주머니(공유 풀)로 그대로 돌아간다. */
 async function pouchDraw(id, mode, chooser) {
 if (!G || !G.tok) return 0;
 const pool = [];
 for (let r = 1; r <= 7; r++) for (let k = 0; k < Math.max(0, G.tok[r] || 0); k++) pool.push(r);
 if (!pool.length) return 0;
+if (pool.length === 1) {
+/* v15: 주머니 잔여 1장 예외 — 선택 없이 바로 비밀 획득 */
+const only = pool[0];
+G.tok[only] = Math.max(0, (G.tok[only] || 0) - 1);
+G.pouch = null; G._pouchCands = null;
+emit();
+try { sndPouch(); } catch (e) {}
+try { sndPick(); } catch (e) {}
+await sleep(700);
+if (!G || G.gid !== id) return 0;
+return only;
+}
 shuffle(pool);
 const cands = pool.slice(0, Math.min(2, pool.length));
 G.pouch = { id: ++flashSeq, mode, chooser, count: cands.length, pick: null, round: G.round, trick: G.trick, submitted: {} };
@@ -3154,13 +3167,15 @@ else { W.piles[w.c.r] = { c: topC, n: trick.length }; W.order.push(w.c.r); }
 W.won.add(w.c.r);
 }
 if (!W.dummy && ygSecret() && pouchPool() > 0) {
-/* 엽전 주머니: 승리한 본인 화면에만 2장 중 1장 직접 고르기 — 고른 1장은 내 비밀 토큰, 나머지 1장은 주머니로 복귀 */
+/* 엽전 주머니: 승리한 본인 화면에만 2장 중 1장 직접 고르기 — 고른 1장은 내 비밀 토큰, 나머지 1장은 주머니로 복귀
+   v15: 주머니에 1장만 남았으면 선택 모달 없이 그 1장을 바로 비밀 획득 */
+const lastOne = pouchPool() === 1;
 const got = await pouchDraw(id, 'trick', w.p);
 if (!G || G.gid !== id) return;
 G.pouch = null; G._pouchCands = null; emit();
 if (got) {
 W.sec = W.sec || []; W.sec.push(got);
-setFlash('gain', `${jo(W.name, '이', '가')} 엽전 주머니에서 비밀 토큰을 하나 꺼냈다`, `가진 비밀 토큰 ${W.sec.length}개 — 나만 보기`, w.p);
+setFlash('gain', `${jo(W.name, '이', '가')} 엽전 주머니에서 비밀 토큰을 하나 꺼냈다`, lastOne ? `주머니에 남은 마지막 1장 — 선택 없이 바로 획득 · 가진 비밀 토큰 ${W.sec.length}개` : `가진 비밀 토큰 ${W.sec.length}개 — 나만 보기`, w.p);
 await sleep(1050);
 if (!G || G.gid !== id) return;
 }
@@ -3191,13 +3206,13 @@ const tied = ps.filter(x => rankCmp(x.P, ps[0].P) === 0);
 let w = ps[0].i;
 const P0 = ps[0].P;
 G.phase = 'resolve'; G.turn = -1;
-setFlash('banner', '패가 다 떨어졌다', '항쟁전 승수 → 가장 낮은 신분의 앞면 카드 → 그 신분 항쟁전 수로 판정');
+setFlash('banner', '패가 다 떨어졌다', '이긴 신분 수 → 가장 낮은 신분 번호 → 그 신분 항쟁전 수로 판정');
 await sleep(1250);
 if (!G || G.gid !== id) return;
 if (tied.length > 1) {
 setFlash('banner', '완전 동점!', `${tied.map(x => x.P.name).join(', ')} — 칼·붓·엽전으로 가린다`);
 await sleep(1250);
-w = await liveDuel(tied.map(x => x.i), id, `가장 낮은 신분 ${P0.won.size ? R[lowJ(P0)].name : '없음'}까지 똑같다! 마지막은 칼·붓·엽전 승부.`, { r: 0, s: null });
+w = await liveDuel(tied.map(x => x.i), id, `이긴 신분 수 · 가장 낮은 신분 ${P0.won.size ? R[lowJ(P0)].name : '없음'} · 그 신분 항쟁전 수까지 똑같다! 마지막은 대결 카드 승부.`, { r: 0, s: null });
 if (!G || G.gid !== id) return;
 }
 await finishGame(w, true, id);
@@ -3206,10 +3221,10 @@ function ygModeOk(m) { return 'secret'; }
 function targetWins(v) { return Math.max(1, Math.min(5, Math.floor(Number(v) || 1))); }
 function targetLabel(n) { n = targetWins(n); return n === 1 ? '목표: 1판(단판)' : `목표: ${n}승 먼저${n === 2 ? '(다전제)' : ''}`; }
 function targetSub(n) { n = targetWins(n); return n === 1 ? '한 판을 이긴 용궁이 최종 승리' : `먼저 ${n}승을 거둔 용궁이 최종 승리`; }
-function ygModeShort(n) { const per = secretTokPerJob(n), rev = talRevStart(n); return `정규 《수궁전》 · 반란 토큰 신분당 ${per}개(총 ${per * 7}개) · ${rev}라운드부터 탈극노비(서열 역전)`; }
+function ygModeShort(n) { const per = secretTokPerJob(n), rev = talRevStart(n); return `정규 《수궁전》 · 반란 토큰 신분당 ${per}개(총 ${per * 7}개) · ${rev}라운드부터 탈극노비(게임 끝까지 서열 역전)`; }
 function ygSecret() { return true; }
 function ygModeNote(m, n) {
-if (m === 'secret') { const per = secretTokPerJob(n), rev = talRevStart(n); return `정규 《수궁전》 — 신분마다 반란 토큰 ${per}개(총 ${per * 7}개)를 엽전 주머니에 넣고 진행합니다. 라운드(반란) 공개 때는 주머니에서 토큰 1장이 무작위로 자동 공개되고(공유 풀 -1), 항쟁전(트릭)을 딸 때마다 승리한 본인이 주머니에서 꺼낸 토큰 2장을 앞면으로 보며 원하는 1장을 직접 골라 내 비밀 토큰으로 가집니다(나만 보기, 고르지 않은 1장은 주머니로 복귀). ${rev}라운드부터 奪戟奴婢(탈극노비) — 서열이 완전히 뒤집힙니다(1 새우 최강 > … > 7 용왕 최약, 반란 신분은 그대로 최강). 승리 조건(4신분)에는 들어가지 않습니다.`; }
+if (m === 'secret') { const per = secretTokPerJob(n), rev = talRevStart(n); return `정규 《수궁전》 — 신분마다 반란 토큰 ${per}개(총 ${per * 7}개)를 엽전 주머니에 넣고 진행합니다. 라운드(반란) 공개 때는 주머니에서 토큰 1장이 무작위로 자동 공개되고(공유 풀 -1), 항쟁전(트릭)을 딸 때마다 승리한 본인이 주머니에서 꺼낸 토큰 2장을 앞면으로 보며 원하는 1장을 직접 골라 내 비밀 토큰으로 가집니다(나만 보기, 고르지 않은 1장은 주머니로 복귀). ${rev}라운드부터 게임이 끝날 때까지 奪戟奴婢(탈극노비) — 서열이 완전히 뒤집힙니다(1 새우 최강 > … > 7 용왕 최약, 반란 신분은 그대로 최강). 주머니에 토큰이 1장만 남으면 선택 없이 그 1장을 바로 비밀 토큰으로 가집니다. 승리 조건(4신분)에는 들어가지 않습니다.`; }
 if (m === 'best2') return '판을 이어서 하고, 먼저 2번 이긴 용궁이 최종 우승해요.';
 if (m === 'surv') return n >= 4 ? `판마다 꼴등 1명 탈락(관전) — ${n}명 → … → 3명 판의 우승자가 최종 우승해요.` : '서바이벌은 4~5인에서 탈락이 생겨요. 3인 이하는 한 판 승부와 같아요.';
 return '한 판을 하고 1등이 우승해요.';
@@ -3238,7 +3253,7 @@ cur = e.c.s; isX = false;
 }
 return isX;
 }
-/* 꼴등 판정: 판정 순서를 거꾸로 — 신분 수 적음 → 가장 낮은 신분이 더 높음 → 그 신분 트릭 수 적음 → 대결 */
+/* 꼴등 판정: 판정 순서를 거꾸로 — 이긴 신분 수 적음 → 가장 낮은 신분 번호가 더 높음 → 그 신분 항쟁전 수 적음 → 대결 */
 async function ygPickLast(w, id) {
 const ps = G.players.map((P, i) => ({ P, i })).filter(x => !x.P.dummy && x.i !== w);
 if (!ps.length) return null;
@@ -3246,7 +3261,7 @@ const worse = (a, b) => rankCmp(b.P, a.P);
 ps.sort(worse);
 const tied = ps.filter(x => rankCmp(x.P, ps[0].P) === 0);
 const L0 = ps[0].P;
-let why = (L0.tro && L0.tro.length) ? `항쟁전 ${L0.tro.length}승 · 가장 낮은 신분 ${L0.won.size ? R[lowJ(L0)].name : '없음'}` : '이긴 항쟁전 없음';
+let why = (L0.won && L0.won.size) ? `이긴 신분 ${L0.won.size}개 · 가장 낮은 신분 ${R[lowJ(L0)].name} · 그 신분 항쟁전 ${lowT(L0)}승` : '이긴 신분 없음';
 if (tied.length === 1) return { i: ps[0].i, why };
 setFlash('banner', '꼴등 동점!', `${tied.map(x => x.P.name).join(', ')} — 칼·붓·엽전으로 꼴등을 가린다`);
 await sleep(1300);
@@ -5593,7 +5608,7 @@ if (rb && rb.id !== V.lastRoundBannerId) {
 V.lastRoundBannerId = rb.id;
 const rev = !!(PUB.match && PUB.match.mode === 'secret' && rb.round >= talRevStart(PUB.real));
 $('#roundOvT').textContent = `제 ${rb.round}라운드 · 반란`;
-$('#roundOvS').textContent = rev ? `奪戟奴婢(탈극노비) — ${talRevStart(PUB.real)}라운드부터 서열이 뒤집힌다!` : '항쟁전 3번으로 이번 라운드의 신분을 가른다';
+$('#roundOvS').textContent = rev ? `奪戟奴婢(탈극노비) — ${talRevStart(PUB.real)}라운드부터 게임 끝까지 서열이 뒤집힌다!` : '항쟁전 3번으로 이번 라운드의 신분을 가른다';
 ov.classList.toggle('rev', rev);
 ov.classList.remove('on'); void ov.offsetWidth; ov.classList.add('on');
 try { sndRound(); } catch (e) {}
@@ -5751,15 +5766,15 @@ const c = JC[r];
 h += `<div class="rung">${faceTok(r, 26)}<b style="background:${c[0]};color:${c[1]}">${r}</b>${R[r].name} <small>${R[r].job}${r === 7 ? ' · 평소 가장 높음' : (r === 1 ? ' · 가장 낮음' : '')}</small></div>`;
 }
 h += '</div>';
-h += `<p><b>반란 신분이 있으면 그 신분이 무조건 맨 위</b>입니다. 반란 신분 > 용왕 > 문어 > 꽃게 > 자라 > 복어 > 고등어 > 새우.아무도 반란 신분 카드를 안 들고 왔으면 평소대로 용왕이 가장 셉니다. 2인 게임에서는 <b>토끼 더미가 반란 신분을 뒤집으면</b> 그 카드가 가장 셉니다.</p>`;
-h += `<p><b>奪戟奴婢(탈극노비)</b> <small>(정규 《수궁전》)</small> — 이 라운드부터 서열이 완전히 뒤집힙니다. <b>1 새우가 최강</b>, 7 용왕이 최약입니다: 1 새우 &gt; 2 고등어 &gt; 3 복어 &gt; 4 자라 &gt; 5 꽃게 &gt; 6 문어 &gt; 7 용왕. 반란 신분은 그대로 가장 셉니다. 발동 라운드는 인원마다 다릅니다 — <b>3인(이하) 4라운드부터 · 4인 5라운드부터 · 5인 6라운드부터</b> (라운드 표시가 빨간색으로 바뀝니다).</p>`;
+h += `<p><b>반란 신분이 있으면 그 신분이 무조건 맨 위</b>입니다. 반란 신분 > 용왕 > 문어 > 꽃게 > 자라 > 복어 > 고등어 > 새우. 아무도 반란 신분 카드를 안 들고 왔으면 평소대로 용왕이 가장 셉니다(탈극노비 발동 중에는 1 새우가 가장 셉니다). 2인 게임에서는 <b>토끼 더미가 반란 신분을 뒤집으면</b> 그 카드가 가장 셉니다.</p>`;
+h += `<p><b>奪戟奴婢(탈극노비)</b> <small>(정규 《수궁전》)</small> — 이 라운드부터 <b>게임이 끝날 때까지</b> 서열이 완전히 뒤집힙니다. <b>1 새우가 최강</b>, 7 용왕이 최약입니다: 1 새우 &gt; 2 고등어 &gt; 3 복어 &gt; 4 자라 &gt; 5 꽃게 &gt; 6 문어 &gt; 7 용왕. 반란 신분은 그대로 가장 셉니다. 발동 라운드는 인원마다 다릅니다 — <b>3인(이하) 4라운드부터 · 4인 5라운드부터 · 5인 6라운드부터</b> (라운드 표시가 빨간색으로 바뀌며, 한 번 발동하면 게임 끝까지 계속 적용됩니다).</p>`;
 h += `<h3>무늬 족보 (같은 신분끼리)</h3><div class="suit-show">` +
 SUITS.map(k => `<div class="suit-col">${cardHTML({ r: 3, s: k }, 'noev', 0)}<b>${SU[k].name}</b><span>${jo(SU[k].name, '이', '가')} ${jo(SU[BEAT[k]].name, '을', '를')} ${SU[k].vb}</span></div>`).join('') +
-`</div><p>무늬까지 같거나 최강 신분에 <b>칼·붓·엽전 세 가지가 모두</b> 나오면, 해당 인원 전원이 <b>칼·붓·엽전 승부</b> 카드를 몰래 골라 동시에 뒤집습니다. 모두 같은 패거나 세 가지가 다 나오면 다시, 두 가지만 나오면 이긴 문양만 남아 1명이 될 때까지 겨룹니다.</p>`;
+`</div><p><b>같은 최고 신분이 2명 이상</b>이면 낸 카드의 그림 상성으로 진 카드를 <b>먼저 탈락</b>시킵니다(예: 칼·칼·붓 → 붓 즉시 탈락). <b>그림까지 같거나 3종 그림(칼·붓·엽전)이 모두 나와</b> 승부가 안 난 생존자들만 <b>칼·붓·엽전 승부</b> 카드를 몰래 골라 동시에 뒤집습니다. 상성에서 진 사람은 탈락하고 한 명만 남을 때까지 반복하며, 대결에서도 3종이 다 나오거나 모두 같으면 무승부로 다시 고릅니다.</p>`;
 h += `<h3>반란 카드 7종 · 얼굴 토큰</h3><p>반란 공개·첫 반란 신분 컷인·하극상 컷인은 PnP <b>반란 카드</b> 그림으로 열립니다. 반란 카드 7장은 모두 정면을 바라보는 초상에 붉은 <b>叛亂</b> 글씨와 <b>下剋上</b> 낙관이 찍혀 있습니다. 라운드 진행 토큰에는 신분 얼굴 토큰이 쓰입니다.</p><div class="face-row">` +
 [1, 2, 3, 4, 5, 6, 7].map(r => `<span class="face-item">${faceTok(r, 26)}${R[r].name}</span>`).join('') + `</div>`;
-h += `<h3>이기는 법</h3><ul><li>서로 다른 신분 <b>4개</b>로 먼저 항쟁전(트릭)을 따면 즉시 승리.</li><li>신분을 다 꺼내고 패까지 떨어지면 ① <b>항쟁전을 가장 많이 이긴 사람</b> ② 같으면, <b>가장 낮은 신분 번호의 앞면 카드를 가진 사람</b> ③ 같으면, <b>그 신분으로 이긴 항쟁전 수가 많은 사람</b> ④ 칼·붓·엽전 승부 순으로 승자를 정합니다. 1등만 가리고 2등부터는 순위가 없습니다.</li></ul>`;
-h += `<h3>정규 《수궁전》 놀이 방식</h3><ul><li><b>목표 승수(슬라이더)</b> — 홈·대기실에서 <b>1판(단판) ~ 5승 먼저</b>를 고릅니다. 먼저 목표 승수를 거둔 용궁이 최종 우승하며, 2승 먼저부터는 다전제(판마다 점수 누적)입니다.</li><li><b>라운드 · 토큰</b> — 엽전 주머니의 반란 토큰은 <b>3인·4인·5인 모두 신분마다 3개(총 21개)</b>. 라운드(반란) 공개 때는 주머니에서 토큰 1장이 무작위로 자동 공개되고(공유 풀 -1), 항쟁전(트릭)을 딸 때마다 승리한 본인이 주머니에서 꺼낸 토큰 2장을 앞면으로 보며 원하는 1장을 직접 골라 내 비밀 토큰으로 가진다(나만 보기, 고르지 않은 1장은 주머니로 복귀, 남에게는 뒷면·개수만). <b>奪戟奴婢(탈극노비)</b> — 3인(이하) 4라운드부터 · 4인 5라운드부터 · 5인 6라운드부터 서열이 완전히 뒤집혀 1 새우가 최강이 된다. 승리 조건(4신분)에는 들어가지 않는다.</li></ul>`;
+h += `<h3>이기는 법</h3><ul><li>서로 다른 신분 <b>4개</b>로 먼저 항쟁전(트릭)을 따면 즉시 승리.</li><li>신분을 다 꺼내고 패까지 떨어지면 ① <b>이긴 신분 수가 많은 사람</b> ② 같으면, <b>이긴 신분 중 가장 낮은 신분 번호가 더 낮은 사람</b> ③ 같으면, <b>그 신분으로 딴 항쟁전 수가 많은 사람</b> ④ 대결 카드 승부 순으로 승자를 정합니다. 1등만 가리고 2등부터는 순위가 없습니다.</li></ul>`;
+h += `<h3>정규 《수궁전》 놀이 방식</h3><ul><li><b>목표 승수(슬라이더)</b> — 홈·대기실에서 <b>1판(단판) ~ 5승 먼저</b>를 고릅니다. 먼저 목표 승수를 거둔 용궁이 최종 우승하며, 2승 먼저부터는 다전제(판마다 점수 누적)입니다.</li><li><b>라운드 · 토큰</b> — 엽전 주머니의 반란 토큰은 <b>3인·4인·5인 모두 신분마다 3개(총 21개)</b>. 라운드(반란) 공개 때는 주머니에서 토큰 1장이 무작위로 자동 공개되고(공유 풀 -1), 항쟁전(트릭)을 딸 때마다 승리한 본인이 주머니에서 꺼낸 토큰 2장을 앞면으로 보며 원하는 1장을 직접 골라 내 비밀 토큰으로 가진다(나만 보기, 고르지 않은 1장은 주머니로 복귀, 남에게는 뒷면·개수만). <b>주머니에 1장만 남으면</b> 선택 없이 그 1장을 바로 비밀 토큰으로 가진다. <b>奪戟奴婢(탈극노비)</b> — 3인(이하) 4라운드부터 · 4인 5라운드부터 · 5인 6라운드부터 발동해 <b>게임이 끝날 때까지</b> 서열이 완전히 뒤집혀 1 새우가 최강이 된다(21개 소진 후에도 발동 중이면 역전 서열). 승리 조건(4신분)에는 들어가지 않는다.</li></ul>`;
 body.innerHTML = h;
 } else if (tab === 'ev') {
 let h = '<h3>반란 7종</h3><p>매 라운드 반란 카드 한 장이 뒤집힙니다. 그 신분 카드가 이번 라운드에서 무조건 가장 셉니다.</p>';
@@ -5774,7 +5789,7 @@ const secDen = (PUB.match && PUB.match.mode === 'secret') ? secretTokPerJob(PUB.
 return `<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 6px 1px 2px;border-radius:999px;background:#f4ead2;border:1px solid ${c[0]}66">${faceTok(r, 20)}${R[r].sh} ${used}/${secDen}</span>`;
 }).join('') + '</div>';
 } else {
-h += '<p style="margin-top:6px">반란 토큰을 켜면 신분마다 2번까지만 나옵니다.</p>';
+h += '<p style="margin-top:6px">반란 토큰은 신분마다 3개(총 21개)이며, 라운드 공개 때 주머니에서 무작위로 1장을 공개합니다.</p>';
 }
 body.innerHTML = h;
 } else if (tab === 'score') {
@@ -5799,9 +5814,9 @@ h += `<tr><td class="rd">진행 중</td>` + cols.map(P =>
 }
 h += '</tbody></table></div>';
 const lowJPub = P => (P.won && P.won.length) ? Math.min(...P.won) : 99;
-const sorted = cols.slice().sort((a, b) => ((b.troWins || 0) - (a.troWins || 0)) || (lowJPub(a) - lowJPub(b)) || ((b.lowT || 0) - (a.lowT || 0)));
+const sorted = cols.slice().sort((a, b) => (((b.won && b.won.length) || 0) - ((a.won && a.won.length) || 0)) || (lowJPub(a) - lowJPub(b)) || ((b.lowT || 0) - (a.lowT || 0)));
 h += '<h3>현재 순위</h3><ul class="score-list">' + sorted.map(P =>
-`<li>${flagOrDummyHTML(P, 22)}<b>${esc(P.name)}</b><span>신분 ${P.won.length}/4${P.won.length ? ' (' + P.won.map(r => R[r].name).join('·') + ')' : ''} · 항쟁전 ${P.troWins || 0}승 · 패 ${P.handCount}장</span></li>`).join('') + '</ul>';
+`<li>${flagOrDummyHTML(P, 22)}<b>${esc(P.name)}</b><span>신분 ${P.won.length}/4${P.won.length ? ' (' + P.won.map(r => R[r].name).join('·') + ')' : ''} · 항쟁전 ${P.troWins || 0}승 · 최저신분 항쟁전 ${P.lowT || 0}승 · 패 ${P.handCount}장</span></li>`).join('') + '</ul>';
 if (PUB.evLog && PUB.evLog.length) {
 h += '<h3 style="margin-top:8px">지난 반란</h3><p style="font-size:11px">' + PUB.evLog.map(e => `${e.round}R ${faceTok(e.r, 18)}${R[e.r].sh}`).join(' · ') + '</p>';
 }
@@ -5811,12 +5826,12 @@ body.innerHTML = h;
 body.innerHTML =
 '<h3>수궁전 규칙</h3><ol>' +
 '<li>각자 일곱 신분(새우 노비·고등어 백성·복어 사또·자라 암행어사·꽃게 장군·문어 영의정·용왕 임금) 카드를 가진 개인 덱에서, 반란을 모르는 채로 <b>신분 3개</b>를 몰래 골라 그 9장(신분마다 칼·붓·엽전)을 듭니다.</li>' +
-'<li><b>라운드(반란) — 반란 공개</b> — 반란 카드를 뒤집으면 그 신분이 무조건 가장 셉니다. 아무도 그 신분을 안 들고 왔으면 평소대로 용왕이 가장 셉니다. 반란 토큰을 켜면 신분마다 2번까지만 나옵니다.</li>' +
+'<li><b>라운드(반란) — 반란 공개</b> — 반란 카드를 뒤집으면 그 신분이 무조건 가장 셉니다. 아무도 그 신분을 안 들고 왔으면 평소대로 용왕이 가장 셉니다. 반란 토큰은 신분마다 3개(총 21개)이며, 라운드 공개 때 주머니에서 무작위로 1장을 공개합니다.</li>' +
 '<li><b>한 라운드(반란) = 반란 1번 + 항쟁전(트릭) 3번.</b> 라운드가 끝나면 아직 꺼내지 않은 신분 1개를 골라 그 신분 3장을 통째로 가져와 9장으로 채웁니다.</li>' +
-'<li><b>항쟁전(트릭)</b> — 선부터 차례로 1장씩, 아무 카드나 냅니다. 가장 센 카드가 항쟁전을 가져갑니다. 세기: 반란 신분 &gt; 용왕 &gt; 문어 &gt; 꽃게 &gt; 자라 &gt; 복어 &gt; 고등어 &gt; 새우.</li>' +
-'<li><b>같은 신분끼리</b> 붙으면 카드 왼쪽 위 무늬로 승부 — 칼은 붓을 벤다 · 붓은 엽전을 고발한다 · 엽전은 칼을 매수한다. 무늬까지 같거나 <b>칼·붓·엽전 세 가지가 모두</b> 나오면 해당 인원 전원이 칼·붓·엽전 승부 카드를 몰래 골라 동시에 뒤집습니다(모두 같거나 3종류면 다시, 2종류면 이긴 문양만 남고 1명이 될 때까지).</li>' +
+'<li><b>항쟁전(트릭)</b> — 선부터 차례로 1장씩, 아무 카드나 냅니다. 가장 센 카드가 항쟁전을 가져갑니다. 세기: 반란 신분 &gt; 용왕 &gt; 문어 &gt; 꽃게 &gt; 자라 &gt; 복어 &gt; 고등어 &gt; 새우. 3인 4라운드·4인 5라운드·5인 6라운드부터는 <b>奪戟奴婢(탈극노비)</b>가 발동해 <b>게임이 끝날 때까지</b> 1 새우 &gt; 2 고등어 &gt; 3 복어 &gt; 4 자라 &gt; 5 꽃게 &gt; 6 문어 &gt; 7 용왕 순으로 역전됩니다(반란 신분은 그대로 최강).</li>' +
+'<li><b>같은 신분끼리</b> 붙으면 카드 왼쪽 위 무늬로 승부 — 칼은 붓을 벤다 · 붓은 엽전을 고발한다 · 엽전은 칼을 매수한다. 같은 최고 신분이 2명 이상이면 낸 카드의 그림 상성으로 진 카드를 <b>먼저 탈락</b>시키고(예: 칼·칼·붓 → 붓 즉시 탈락), 무늬까지 같거나 <b>칼·붓·엽전 세 가지가 모두</b> 나와 승부가 안 난 생존자들만 칼·붓·엽전 승부 카드를 몰래 골라 동시에 뒤집습니다(모두 같거나 3종류면 다시, 한 명만 남을 때까지).</li>' +
 '<li>이긴 사람은 항쟁전의 카드를 모두 가져가 <b>본인이 낸 승리 카드</b>를 자기 앞 신분 더미 맨 위에 앞면으로 펼칩니다(신분마다 더미 1개). 상대가 낸 카드는 맨 위에 올리지 않습니다. 같은 신분으로 또 이기면 본인이 이번에 낸 카드로 맨 위를 바꿉니다. 이긴 사람이 다음 항쟁전의 선이 되고, 라운드의 첫 선은 라운드마다 돌아갑니다.</li>' +
-'<li><b>서로 다른 신분 4개로 먼저 이긴 사람이 승리.</b> 남은 신분을 다 꺼내고 패까지 떨어지면 ① 항쟁전을 가장 많이 이긴 사람 ② 같으면, 가장 낮은 신분 번호의 앞면 카드를 가진 사람 ③ 같으면, 그 신분으로 이긴 항쟁전 수가 많은 사람 ④ 칼·붓·엽전 승부 순으로 승자를 정합니다.</li>' +
+'<li><b>서로 다른 신분 4개로 먼저 이긴 사람이 승리.</b> 남은 신분을 다 꺼내고 패까지 떨어지면 ① 이긴 신분 수가 많은 사람 ② 같으면, 이긴 신분 중 가장 낮은 신분 번호가 더 낮은 사람 ③ 같으면, 그 신분으로 딴 항쟁전 수가 많은 사람 ④ 대결 카드 승부 순으로 승자를 정합니다.</li>' +
 '</ol>' +
 '<p><b>2인 전용 룰</b> — 육지에서 온 <b>토끼 더미</b>(21장)가 세 번째 자리에 앉습니다. 차례 순서·선 돌아가기는 사람과 똑같고, 더미 차례엔 맨 위 카드를 뒤집어 냅니다. 더미가 트릭을 따면 그 카드는 모두 버려지고 누구도 신분을 얻지 못합니다. 더미와 같은 신분이 붙으면 더미는 칼·붓·엽전 카드 3장을 섞어 1장을 뒤집습니다.</p>' +
 '<p>한 번 꺼낸 신분은 다시 채울 수 없습니다. 이미 이긴 신분으로 또 이겨도 카드는 가져가지만 신분 수는 늘지 않습니다.</p>';
