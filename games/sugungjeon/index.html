@@ -1198,6 +1198,21 @@ animation:talBubble var(--dur,3s) linear var(--d,0s) infinite;will-change:transf
 .tgt-ctl input[type=range]{height:30px}
 }
 
+/* ══════════════════════════════════════════════════════════════
+   v13 최종: 승수 변경 · 재시작 모달
+   ══════════════════════════════════════════════════════════════ */
+#btnScoreRestart{font-size:11px;padding:0 7px;min-width:34px;letter-spacing:-.02em;color:#ffe2a8}
+.sr-lead{font-size:12.5px;line-height:1.5;color:#3a2c1e;margin:2px 0 10px;word-break:keep-all}
+.sr-ctl{background:#fff6e2;border:1px solid #d6a737;border-radius:10px;padding:8px 10px;gap:10px}
+.sr-ctl input[type=range]{height:30px}
+.sr-ctl .tgt-val b{color:#8f1d15;font-size:14px}
+.sr-ctl .tgt-val small{color:#6b5a45;font-size:10.5px}
+.sr-note{font-size:11px;line-height:1.45;color:#6b5a45;margin:8px 0 0;word-break:keep-all}
+.sr-btns{display:flex;gap:8px;margin-top:10px}
+.sr-btns .btn{flex:1;min-height:44px;font-size:14.5px}
+.sr-btns .btn.ghost{flex:0 0 84px}
+#srStart:disabled{opacity:.5}
+
 </style>
 </head>
 <body>
@@ -1367,6 +1382,7 @@ animation:talBubble var(--dur,3s) linear var(--d,0s) infinite;will-change:transf
     <button class="ibtn" id="btnScore" type="button" aria-label="라운드별 점수표" title="점수표">📊</button>
     <button class="ibtn" id="btnMic" type="button" aria-label="음성 채팅 마이크" title="음성 채팅"><span class="mic-ico">🎤</span><b class="vbadge" id="micBadge" hidden>0</b></button>
     <button class="ibtn" id="btnVol" type="button" aria-label="소리 음량" title="음량">🔊</button>
+    <button class="ibtn" id="btnScoreRestart" type="button" aria-label="목표 승수 바꾸고 다시 시작" title="승수·재시작">승수</button>
     <button class="ibtn" id="btnRestart" type="button" aria-label="이 판 다시 시작" title="재시작">재시작</button>
     <button class="ibtn" id="btnLobby" type="button" aria-label="로비로 나가기" title="로비로 나가기">로비</button>
     <button class="ibtn" id="btnFull" type="button" aria-label="전체 화면" title="전체 화면">⛶</button>
@@ -1417,6 +1433,23 @@ animation:talBubble var(--dur,3s) linear var(--d,0s) infinite;will-change:transf
     </section>
   </div>
 </section>
+
+<!-- ══════════ v13 최종: 승수 변경 · 재시작 (같은 방에서 바로) ══════════ -->
+<div class="ov" id="srOv" role="dialog" aria-modal="true" aria-label="목표 승수·재시작">
+  <div class="sheet paper" style="max-width:420px">
+    <div class="sheet-head"><b>승수 변경 · 재시작</b><button class="xbtn" type="button" data-close="srOv" aria-label="닫기">✕</button></div>
+    <p class="sr-lead" id="srLead">같은 방 · 같은 참가자 그대로 목표 승수를 바꿔 새 판을 시작합니다.</p>
+    <div class="tgt-ctl sr-ctl">
+      <input type="range" id="srTarget" min="1" max="5" step="1" value="1" aria-label="목표 승수">
+      <div class="tgt-val"><b id="srTargetTxt">목표: 1판(단판)</b><small id="srTargetSub">한 판을 이긴 용궁이 최종 승리</small></div>
+    </div>
+    <p class="sr-note" id="srNote"></p>
+    <div class="sr-btns">
+      <button class="btn" id="srStart" type="button">이 설정으로 다시 시작</button>
+      <button class="btn ghost" id="srCancel" type="button" data-close="srOv">취소</button>
+    </div>
+  </div>
+</div>
 
 <!-- ══════════ 안내(서열·반란·점수표·규칙) ══════════ -->
 <div class="ov" id="guideOv" role="dialog" aria-modal="true" aria-label="수궁전 안내">
@@ -2415,20 +2448,33 @@ return s + Math.random() * 1.1;
 return av.slice().sort((a, b) => val(b) - val(a)).slice(0, n).sort((a, b) => a - b);
 }
 function aiOne(p, trick) {
-/* v13 전략 AI:
-   · 선 — 아직 못 딴 새 신분 중 가장 센 카드(반란·역전 반영). 충분히 세거나 4번째 신분·상대 3신분이면 그 카드로 선점, 아니면 버리는 패(이미 이긴 신분 → 약한 카드)
-   · 팔로우 — 이길 수 있으면 '가장 싼 승리 카드(새 신분 우선)'로 이긴다: 마지막 차례·높은 카드(pow≥5)·내 4번째 신분·상대 승리 직전(3신분 새 신분)이면 반드시 막고, 그 밖엔 새 신분 승리 55% 확률
-   · 동률(같은 신분)이면 상대 모든 최강 카드의 문양을 이기는 문양(칼>붓>엽전>칼)으로
-   · 이길 수 없으면 이미 이긴 신분의 약한 카드부터 버려 새 신분·반란 카드를 아낀다 */
+/* v13 전략 AI (사람처럼 수단·방법을 가리지 않는 승부사):
+   · 반드시 이길 때 — 내 4번째 새 신분 / 상대가 3신분으로 이기는 중이면 가장 싼 승리 카드로 확실히 막는다
+   · 일부러 지는 플레이 — 이미 이긴 신분(중복)이라 이길 실익이 없거나, 이기면 비싼 카드를 써야 하거나, 선을 넘겨 다음 트릭을 후공으로 받는 게 이득이면
+     일부러 지는 카드를 내서 패를 아끼고 선마커를 넘긴다
+   · 탈극노비 역전 라운드 직전에는 미래 최강 카드(1 새우·2 고등어)를 절대 낭비하지 않고, 역전에서 약해질 높은 신분(6·7)부터 버린다
+   · 동률이면 상대 모든 최강 카드의 문양을 이기는 문양(칼>붓>엽전>칼)으로 */
 const P = G.players[p];
 if (!P || !P.hand || !P.hand.length) return null;
 const Hh = P.hand.slice().sort((a, b) => pow(a) - pow(b));
 const useful = c => !P.won.has(c.r);
-const dump = () => Hh.find(c => P.won.has(c.r) && c.r !== G.ev) || Hh.find(c => c.r !== G.ev) || Hh[0];
+const revSoon = !!(G && G.match && G.match.mode === 'secret' && G.round < talRevStart(G.real) && (G.round + 1) >= talRevStart(G.real));
+const dump = () => {
+let pool = Hh.filter(c => c.r !== G.ev);
+if (!pool.length) pool = Hh;
+if (revSoon) {
+/* 역전 직전: 1 새우·2 고등어는 미래 최강 — 아껴 두고 3 이상(특히 6·7)부터 버린다 */
+const keepHigh = pool.filter(c => c.r >= 3);
+if (keepHigh.length) pool = keepHigh;
+else return pool.slice().sort((a, b) => (b.r - a.r))[0];
+}
+return pool.find(c => P.won.has(c.r)) || pool[0];
+};
 if (!trick.length) {
 const st = Hh.filter(c => useful(c));
 const hi = st.length ? st[st.length - 1] : null;
 const opp3 = G.players.some((O, i) => i !== p && !O.dummy && O.won.size >= 3);
+if (revSoon && hi && hi.r <= 2 && !opp3 && P.won.size < 3) return dump(); /* 역전 직전 1·2는 선으로도 쓰지 않는다 */
 if (hi && (pow(hi) >= 5 || P.won.size >= 3 || opp3)) return hi;
 return dump();
 }
@@ -2437,13 +2483,16 @@ const oppT = aiOppThreat(trick, p);
 const win = Hh.filter(c => pow(c) > best);
 if (win.length) {
 const w = win.find(useful) || win[0];
-if (last || pow(w) >= 5 || oppT >= 1000 || P.won.size >= 3 || (useful(w) && Math.random() < 0.55)) return w;
+if (oppT >= 1000 || P.won.size >= 3) return w;            /* 반드시 막거나 이겨야 할 때 */
+if (revSoon && w.r <= 2) { /* 역전 직전 1·2 승리 카드 아끼기 — 일부러 진다 */ }
+else if (!last && !useful(w) && pow(w) >= 5 && Math.random() < 0.65) { /* 중복 신분에 비싼 카드 소모 회피 — 선을 넘기고 후공 카운터 */ }
+else if (last || pow(w) >= 5 || (useful(w) && Math.random() < 0.55)) return w;
 }
 const ties = Hh.filter(c => pow(c) === best);
 if (ties.length) {
 const top = trick.filter(e => pow(e.c) === best);
 const t = ties.find(c => top.every(e => beats(c.s, e.c.s)));
-if (t && (last || P.won.size >= 3 || oppT >= 1000 || Math.random() < 0.6)) return t;
+if (t && !(revSoon && t.r <= 2 && oppT < 1000 && P.won.size < 3) && (last || P.won.size >= 3 || oppT >= 1000 || Math.random() < 0.6)) return t;
 }
 return dump();
 }
@@ -2487,8 +2536,11 @@ if (P && P.won.size >= 3 && !won(r)) s += 7;
 /* 비밀 토큰: 내 손에 있는 신분은 풀에 남겨 반란 확률을 지키고, 내가 못 쓰는 신분은 빼앗는다 */
 const hc = handCnt(r);
 s += hc > 0 ? (-6 * hc) : 3;
-if (!won(r) && hc === 0) s += 1;
-if (G && G.round + 1 >= talRevStart(G.real)) s += (8 - r) * 0.2;
+if (!won(r) && hc === 0) s += 2;
+/* 아직 안 나온(공개되지 않은) 신분·상황에 맞는 가치: 역전임박/역전이면 낮은 신분, 아니면 높은 신분 */
+const _rv = !!(G && (G.round >= talRevStart(G.real) || (G.round + 1) >= talRevStart(G.real)));
+s += _rv ? (8 - r) * 0.6 : r * 0.3;
+if (G && (G.evLog || []).some(e => e.r === r)) s += 0.8;
 }
 s += Math.random() * 0.5;
 if (s > bs) { bs = s; best = i; }
@@ -5666,6 +5718,37 @@ renderGame();
 }
 /* ── 재시작 · 로비로 나가기 (플레이 화면 상단) ── */
 let _lobbyArmed = 0;
+/* v13 최종: 승수 변경 · 재시작 — 로비로 나가지 않고 같은 방·같은 참가자 그대로 목표 승수(1~5승 먼저)를 바꿔 새 판 시작 */
+function srCurrentTarget() { return targetWins((G && G.match && G.match.target) || (Net.lobby && Net.lobby.settings && Net.lobby.settings.target) || 1); }
+function srIsGuest() { return !!(V.online && Net.active && Net.role !== 'host'); }
+function openScoreRestart() {
+const tg = srCurrentTarget();
+const sl = $('#srTarget'); if (sl) { sl.value = tg; sl.disabled = srIsGuest(); }
+const tt = $('#srTargetTxt'), ts = $('#srTargetSub'); if (tt) tt.textContent = targetLabel(tg); if (ts) ts.textContent = targetSub(tg);
+const note = $('#srNote'), lead = $('#srLead'), st = $('#srStart');
+if (srIsGuest()) {
+if (note) note.textContent = `방장만 목표 승수를 바꿀 수 있습니다 · 현재 목표 ${tg}승 먼저`;
+if (st) st.disabled = true;
+if (lead) lead.textContent = '호스트가 [승수]를 눌러 다시 시작하면 같은 방에서 새 판이 바로 시작됩니다.';
+} else {
+if (note) note.textContent = V.online ? '같은 방 · 같은 참가자 그대로 — 스코어를 초기화하고 새 판을 시작합니다. 게스트는 튕기지 않고 바로 새 판으로 넘어갑니다.' : '같은 자리로 새 판을 시작합니다. (스코어 초기화)';
+if (st) st.disabled = false;
+if (lead) lead.textContent = '같은 방 · 같은 참가자 그대로 목표 승수를 바꿔 새 판을 시작합니다.';
+}
+const ov = $('#srOv'); if (ov) ov.classList.add('on');
+}
+function applyScoreRestart() {
+if (srIsGuest()) { toast('방장만 새 판을 시작할 수 있습니다'); return; }
+if (!G) { toast('아직 판이 열리지 않았습니다'); return; }
+const nv = targetWins($('#srTarget') ? $('#srTarget').value : srCurrentTarget());
+const M = (G.over && G.over.match) || G.match || null;
+const all = (M && M.all && M.all.length) ? M.all : G.players.filter(function (P) { return !P.dummy; }).map(function (P) { return { pid: P.pid, name: P.name, flag: P.flag, ai: !!P.ai, human: !!P.human, host: !!P.host }; });
+const specs = all.map(function (x) { return Object.assign({}, x); });
+if (V.online && Net.active) { try { Net.hostSetSetting('target', nv); } catch (e) {} }
+{ const ov = $('#srOv'); if (ov) ov.classList.remove('on'); }
+startGameWithSpecs(specs, { tokOn: true, online: !!V.online, match: ygNewMatch(nv, specs) });
+toast(nv > 1 ? `목표 ${nv}승 먼저 · 같은 방에서 새 판을 시작했습니다` : '같은 방에서 새 판을 시작했습니다', 2200);
+}
 function restartGame() {
 if (V.online && Net.active && Net.role !== 'host') { toast('방장만 새 판을 시작할 수 있습니다'); return; }
 if (!G) { toast('아직 판이 열리지 않았습니다'); return; }
@@ -5806,6 +5889,10 @@ renderHome();
 });
 $('#startOnlineBtn').addEventListener('click', startOnlineGame);
 /* 게임 상단·모달 */
+$('#btnScoreRestart').addEventListener('click', openScoreRestart);
+$('#srTarget').addEventListener('input', e => { const v = targetWins(e.target.value); const tt = $('#srTargetTxt'), ts = $('#srTargetSub'); if (tt) tt.textContent = targetLabel(v); if (ts) ts.textContent = targetSub(v); sTick(); });
+$('#srStart').addEventListener('click', applyScoreRestart);
+$('#srCancel').addEventListener('click', () => { const ov = $('#srOv'); if (ov) ov.classList.remove('on'); sTick(); });
 $('#btnRestart').addEventListener('click', restartGame);
 $('#btnLobby').addEventListener('click', goLobby);
 /* 전체 화면 토글(데스크톱): 상단 바 ⛶ 버튼 */
