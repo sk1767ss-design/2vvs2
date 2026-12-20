@@ -2279,9 +2279,9 @@ let PRIV = null;
 let MYIDX = 0;
 let pubSeq = 0;
 /* 奪戟奴婢(탈극노비) — 비밀 반란 / 테스트 모드 전용: 서열 완전 역전(1 새우 최강 > … > 7 용왕 최약). 반란(ev) 신분은 그대로 가장 세다.
-   v13: 인원별 발동 라운드 — 3인 이하 4R~ · 4인 5R~ · 5인 6R~  /  인원별 반란 토큰 — 3인 이하 신분당 2개(총 14개) · 4인 5인 신분당 3개(총 21개) */
+   v13: 인원별 발동 라운드 — 3인 이하 4R~ · 4인 5R~ · 5인 6R~  /  반란 토큰 — 3인·4인·5인 모두 신분당 3개(총 21개) */
 function talRevStart(realPlayers) { const r = Number(realPlayers) || 4; return r >= 5 ? 6 : (r === 4 ? 5 : 4); }
-function secretTokPerJob(realPlayers) { const r = Number(realPlayers) || 4; return r >= 4 ? 3 : 2; }
+function secretTokPerJob(realPlayers) { return 3; /* v13 최종: 3인·4인·5인 모두 신분마다 3개(총 21개) 통일 */ }
 function ygTalgeukRound() { return !!(G && G.match && G.match.mode === 'secret' && G.round >= talRevStart(G.real)); }
 function ygTalgeukPub() { return !!(PUB && PUB.match && PUB.match.mode === 'secret' && PUB.round >= talRevStart(PUB.real)); }
 function pow(c) { if (!G) return c.r; if (G.ev && c.r === G.ev) return 100; return ygTalgeukRound() ? 8 - c.r : c.r; }
@@ -2653,8 +2653,8 @@ if (!G || G.gid !== id) return false;
 let ev = 0;
 const secretMode = ygSecret();
 if (secretMode) {
-/* 비밀 반란 / 테스트: 엽전 주머니에서 2장 중 1장 직접 고르기. 0장이면 주머니 없이 서열 진행(1~7 무작위 공개) */
-if (pouchPool() >= 1) ev = await pouchDraw(id, 'round', roundPouchChooser());
+/* v13 최종: 라운드(반란) 공개는 모달 없이 주머니에서 무조건 랜덤 1장 자동 공개(공유 풀 -1). 0장이면 1~7 무작위 공개 */
+if (pouchPool() >= 1) { const pool = []; for (let rr = 1; rr <= 7; rr++) for (let kk = 0; kk < Math.max(0, G.tok[rr] || 0); kk++) pool.push(rr); ev = pool[rnd(pool.length)]; G.tok[ev] = Math.max(0, (G.tok[ev] || 0) - 1); }
 else ev = 1 + rnd(7);
 } else if (!G.tokOn) ev = 1 + rnd(7);
 else {
@@ -2963,7 +2963,7 @@ await finishGame(w, true, id);
 function ygModeOk(m) { return m === 'best2' || m === 'surv' || m === 'secret' ? m : 'one'; }
 function ygSecret() { return !!(typeof G !== 'undefined' && G && G.match && G.match.mode === 'secret'); }
 function ygModeNote(m, n) {
-if (m === 'secret') { const per = secretTokPerJob(n), rev = talRevStart(n); return `비밀 반란 / 테스트 — 이 판(${n}인)은 신분마다 반란 토큰 ${per}개(총 ${per * 7}개)를 엽전 주머니에 넣고 진행합니다. 라운드 공개 때 선이 주머니에서 뒤집힌 토큰 2장 중 1장을 직접 골라 이번 라운드 반란으로 공개하고(고르지 않은 1장은 주머니로 복귀), 항쟁전(트릭)을 딸 때마다 승리한 본인이 주머니에서 2장 중 1장을 직접 골라 내 비밀 토큰으로 가집니다(나만 보기). ${rev}라운드부터 奪戟奴婢(탈극노비) — 서열이 완전히 뒤집힙니다(1 새우 최강 > … > 7 용왕 최약, 반란 신분은 그대로 최강). 승리 조건(4신분)에는 들어가지 않습니다.`; }
+if (m === 'secret') { const per = secretTokPerJob(n), rev = talRevStart(n); return `비밀 반란 / 테스트 — 신분마다 반란 토큰 ${per}개(총 ${per * 7}개)를 엽전 주머니에 넣고 진행합니다. 라운드(반란) 공개 때는 주머니에서 토큰 1장이 무작위로 자동 공개되고(공유 풀 -1), 항쟁전(트릭)을 딸 때마다 승리한 본인이 주머니에서 꺼낸 토큰 2장을 앞면으로 보며 원하는 1장을 직접 골라 내 비밀 토큰으로 가집니다(나만 보기, 고르지 않은 1장은 주머니로 복귀). ${rev}라운드부터 奪戟奴婢(탈극노비) — 서열이 완전히 뒤집힙니다(1 새우 최강 > … > 7 용왕 최약, 반란 신분은 그대로 최강). 승리 조건(4신분)에는 들어가지 않습니다.`; }
 if (m === 'best2') return '판을 이어서 하고, 먼저 2번 이긴 용궁이 최종 우승해요.';
 if (m === 'surv') return n >= 4 ? `판마다 꼴등 1명 탈락(관전) — ${n}명 → … → 3명 판의 우승자가 최종 우승해요.` : '서바이벌은 4~5인에서 탈락이 생겨요. 3인 이하는 한 판 승부와 같아요.';
 return '한 판을 하고 1등이 우승해요.';
@@ -5401,15 +5401,16 @@ const picked = mp.pick != null ? mp.pick : null;
 const locked = picked != null || V.sentKind === 'pouch' || !!mp.submitted;
 $('#pouchTitle').textContent = po.mode === 'round' ? '엽전 주머니 — 이번 라운드 반란 토큰' : '엽전 주머니 — 비밀 반란 토큰';
 $('#pouchSub').textContent = po.mode === 'round'
-? (cands.length > 1 ? '주머니에서 뒤집힌 토큰 2장을 꺼냈다. 1장을 눌러 고르면 이번 라운드 반란이 되고, 고르지 않은 1장은 다시 주머니로 돌아간다.' : '주머니에 남은 마지막 토큰 1장이다. 눌러서 꺼내면 이번 라운드 반란이 된다.')
-: (cands.length > 1 ? '주머니에서 뒤집힌 토큰 2장을 꺼냈다. 1장을 눌러 고르면 내 비밀 토큰이 되고, 고르지 않은 1장은 다시 주머니로 돌아간다.' : '주머니에 남은 마지막 토큰 1장이다. 눌러서 꺼내면 내 비밀 토큰이 된다.');
+? '라운드 반란은 주머니에서 무작위로 자동 공개된다.'
+: (cands.length > 1 ? '주머니에서 토큰 2장을 꺼냈다. 두 장 모두 앞면 — 원하는 1장을 눌러 내 비밀 토큰으로 가져가고, 나머지 1장은 주머니로 돌아간다.' : '주머니에 남은 마지막 토큰 1장이다. 눌러서 꺼내면 내 비밀 토큰이 된다.');
 $('#pouchToks').innerHTML = cands.map((r, i) => {
 let cls = 'pouch-tok';
 const isPicked = picked === i;
-const faceNow = isPicked || (picked == null && !locked && V.pouchSel === i);
+/* v13 최종: 트릭 승리 2택1 — 승리한 본인(PRIV) 화면에만 두 후보 모두 앞면 공개 후 원하는 1장을 직접 클릭 (상대 PUB에는 노출 안 함) */
+const faceNow = isPicked || (picked == null && !locked);
 if (picked != null) cls += isPicked ? ' picked face' : ' dim';
 if (faceNow) {
-return `<button type="button" class="${cls}" data-pi="${i}" disabled><img src="${artFace(r)}" alt="${R[r].name} 토큰" draggable="false"><span class="pt-tag">${r} · ${R[r].name}</span></button>`;
+return `<button type="button" class="${cls}" data-pi="${i}" ${(picked != null || locked) ? 'disabled' : ''}><img src="${artFace(r)}" alt="${R[r].name} 토큰" draggable="false"><span class="pt-tag">${r} · ${R[r].name}</span></button>`;
 }
 return `<button type="button" class="${cls}" data-pi="${i}" ${locked ? 'disabled' : ''}><img src="${ART_TOKBACK}" alt="뒷면 토큰" draggable="false"><span class="pt-tag">${locked ? '고르는 중…' : '터치해서 고르기'}</span></button>`;
 }).join('');
@@ -5516,7 +5517,7 @@ SUITS.map(k => `<div class="suit-col">${cardHTML({ r: 3, s: k }, 'noev', 0)}<b>$
 h += `<h3>반란 카드 7종 · 얼굴 토큰</h3><p>반란 공개·첫 반란 신분 컷인·하극상 컷인은 PnP <b>반란 카드</b> 그림으로 열립니다. 반란 카드 7장은 모두 정면을 바라보는 초상에 붉은 <b>叛亂</b> 글씨와 <b>下剋上</b> 낙관이 찍혀 있습니다. 라운드 진행 토큰에는 신분 얼굴 토큰이 쓰입니다.</p><div class="face-row">` +
 [1, 2, 3, 4, 5, 6, 7].map(r => `<span class="face-item">${faceTok(r, 26)}${R[r].name}</span>`).join('') + `</div>`;
 h += `<h3>이기는 법</h3><ul><li>서로 다른 신분 <b>4개</b>로 먼저 항쟁전(트릭)을 따면 즉시 승리.</li><li>신분을 다 꺼내고 패까지 떨어지면 ① <b>항쟁전을 가장 많이 이긴 사람</b> ② 같으면, <b>가장 낮은 신분 번호의 앞면 카드를 가진 사람</b> ③ 같으면, <b>그 신분으로 이긴 항쟁전 수가 많은 사람</b> ④ 칼·붓·엽전 승부 순으로 승자를 정합니다. 1등만 가리고 2등부터는 순위가 없습니다.</li></ul>`;
-h += `<h3>놀이 방식</h3><ul><li><b>한 판</b> — 한 판의 1등이 우승.</li><li><b>2승 먼저</b> — 판을 이어서 하고, 먼저 2번 이긴 용궁이 최종 우승.</li><li><b>서바이벌</b>(4~5인) — 판마다 꼴등 1명이 탈락해 관전. 남은 인원으로 판이 바뀌고(5→4→3), 3명 판의 우승자가 최종 우승. 꼴등은 판정 순서를 거꾸로 — 신분 수가 적고, 가장 낮은 신분이 더 높고, 그 신분 트릭 수가 적은 용궁. 그래도 같으면 칼·붓·엽전 승부에서 진 쪽.</li><li><b>비밀 반란 / 테스트</b> — 엽전 주머니의 반란 토큰은 <b>3인 이하 신분마다 2개(총 14개) · 4인 5인 신분마다 3개(총 21개)</b>. 라운드(반란) 공개 때 선이 주머니에서 뒤집힌 토큰 2장 중 1장을 직접 골라 이번 라운드 반란이 되고(고르지 않은 1장은 주머니로 복귀), 항쟁전(트릭)을 딸 때마다 승리한 본인이 주머니에서 2장 중 1장을 직접 골라 내 비밀 토큰으로 가진다(가져간 사람만 앞면, 남에게는 뒷면·개수만). <b>奪戟奴婢(탈극노비)</b> — 3인(이하) 4라운드부터 · 4인 5라운드부터 · 5인 6라운드부터 서열이 완전히 뒤집혀 1 새우가 최강이 된다. 승리 조건(4신분)에는 들어가지 않는다.</li></ul>`;
+h += `<h3>놀이 방식</h3><ul><li><b>한 판</b> — 한 판의 1등이 우승.</li><li><b>2승 먼저</b> — 판을 이어서 하고, 먼저 2번 이긴 용궁이 최종 우승.</li><li><b>서바이벌</b>(4~5인) — 판마다 꼴등 1명이 탈락해 관전. 남은 인원으로 판이 바뀌고(5→4→3), 3명 판의 우승자가 최종 우승. 꼴등은 판정 순서를 거꾸로 — 신분 수가 적고, 가장 낮은 신분이 더 높고, 그 신분 트릭 수가 적은 용궁. 그래도 같으면 칼·붓·엽전 승부에서 진 쪽.</li><li><b>비밀 반란 / 테스트</b> — 엽전 주머니의 반란 토큰은 <b>3인·4인·5인 모두 신분마다 3개(총 21개)</b>. 라운드(반란) 공개 때는 주머니에서 토큰 1장이 무작위로 자동 공개되고(공유 풀 -1), 항쟁전(트릭)을 딸 때마다 승리한 본인이 주머니에서 꺼낸 토큰 2장을 앞면으로 보며 원하는 1장을 직접 골라 내 비밀 토큰으로 가진다(나만 보기, 고르지 않은 1장은 주머니로 복귀, 남에게는 뒷면·개수만). <b>奪戟奴婢(탈극노비)</b> — 3인(이하) 4라운드부터 · 4인 5라운드부터 · 5인 6라운드부터 서열이 완전히 뒤집혀 1 새우가 최강이 된다. 승리 조건(4신분)에는 들어가지 않는다.</li></ul>`;
 body.innerHTML = h;
 } else if (tab === 'ev') {
 let h = '<h3>반란 7종</h3><p>매 라운드 반란 카드 한 장이 뒤집힙니다. 그 신분 카드가 이번 라운드에서 무조건 가장 셉니다.</p>';
