@@ -1354,6 +1354,54 @@ animation:talBubble var(--dur,3s) linear var(--d,0s) infinite;will-change:transf
 }
 
 </style>
+
+<style id="sg17-v17-css">
+/* ══════════════════════════════════════════════════════════════
+   v17 확정안 — ① 상단 반란 바(설명 줄 숨김·반란 카드/더미 확대)
+                ② 4꼭지점 소형 상성 원(43px 이하 라벨 숨김)
+                ③ 3·4·5인 밀집 카드 배치  ④ 先 마커 카드 안쪽 우하단(이름표 위)
+   ══════════════════════════════════════════════════════════════ */
+#evbar #evRule,#arena .ev-rule{display:none!important}
+/* 先 마커: 카드 왼쪽 밖 → 카드 안쪽 우하단(이름표 위) */
+#trickRow.trick-cross.poly .tslot .sen{left:auto;right:3px;top:auto;bottom:calc(20px + var(--tcw,70px)*.03);--sz:clamp(18px,calc(var(--tcw,70px)*.28),30px)}
+/* 43px 이하 소형 상성 원: 뭉개지는 벤다/고발/매수 글자 숨김 · 화살표만 선명하게 */
+#trickRow .chart-corner.sm .yg-lbl{display:none}
+#trickRow .chart-corner.sm .yg-arr{stroke-width:5.6}
+#trickRow .chart-corner.sm .yg-mid{opacity:.92}
+/* 좁은 카드(5인 등)에서도 이름표가 잘리지 않게 살짝만 넓히고 글씨를 카드 폭에 맞춰 미세 조정(카드 간격 2px 안쪽) */
+#trickRow .tslot-tag{max-width:102%;padding:0 4px 0 1px;font-size:clamp(8px,calc(var(--tcw,70px)*.15),9.5px)}
+/* ── 모바일(#evbar): A2 확정 가안 — 반란 카드·더미 최대 확대 ── */
+@media (max-width:767.98px){
+  #arena .evbar#evbar{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);
+    grid-template-areas:"mini text chips deck" "rt rt rt rt";
+    align-items:center;
+    column-gap:3px;row-gap:3px;
+    padding:2px 3px;
+  }
+  #evbar .evx{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px;min-width:0;grid-area:text}
+  #evbar #evK{display:block;font-size:7px;line-height:1.1}
+  #evbar #evName{font-size:11px;line-height:1.2}
+  #evbar #evRule{display:none!important}
+  #evbar #evMini{grid-area:mini;align-self:center;justify-self:center;width:100%;display:flex;justify-content:center}
+  #evbar #evMini .card{width:100%;border-radius:2.5px}
+  #evbar > .phase-bar{grid-area:chips;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:center;gap:1px;width:auto;padding:0}
+  #evbar .phase-bar .pb{font-size:clamp(8.2px,2.3vw,9px);padding:1px 5px;line-height:1.35;justify-content:center}
+  #arena #evbar #evDeck{grid-area:deck;align-self:center;width:100%;max-width:100%;overflow:visible;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:clamp(6.4px,1.65vw,7.5px);line-height:1.3;white-space:nowrap}
+  #arena #evbar #evDeck #evStk{width:100%;border-radius:3px}
+  #evbar > .round-track{grid-area:rt;order:0;width:auto;max-width:100%;justify-content:center}
+}
+/* ── PC: 설명 줄 없이 더 큰 반란 카드·더미 (트릭 영역 높이를 해치지 않는 선) ── */
+@media (min-width:768px) and (min-height:480px){
+  #arena .evbar{padding:4px 12px 4px 5px;gap:10px}
+  #arena .evbar #evMini .card{width:clamp(36px,3.15vw,46px)}
+  #arena .evbar #evStk{width:clamp(36px,3.15vw,46px)}
+  #arena .evbar .ev-deck{font-size:10px;gap:2px}
+  #arena .evbar .ev-k{font-size:12px}
+  #arena .ev-rule{display:none!important}
+}
+</style>
 </head>
 <body>
 <!-- ══════════ 홈(입장·대기실) ══════════ -->
@@ -4824,7 +4872,7 @@ $('#tableBody').dataset.n = n;
 /* 이번 반란 바 */
 if (PUB.ev) {
 setHTML($('#evMini'), cardHTML({ r: PUB.ev }, 'noev', 0));
-$('#evK').textContent = '이번 반란 · 눌러서 다시 보기';
+$('#evK').textContent = '이번 반란';
 $('#evName').textContent = R[PUB.ev].ev;
 $('#evRule').textContent = `${jo(R[PUB.ev].name, '이', '가')} 무조건 가장 세다`;
 } else {
@@ -5130,46 +5178,46 @@ const YG_BAND = 11;
 /* v14 ⑤: 상성 원을 테이블 네 꼭지점으로 보내고, 가운데 빈 자리를 내려놓는 카드 전용으로 — 카드 최대 확대
    가족: stack(위·아래 세로 배치 + 좌우 가운데) · row4(4인 가로 4열) · row5(5인 위 두 장 + 좌우 가운데) · stack5(5인 3줄) */
 function ygLayoutN(W, H, n) {
-const k = 88 / 63, g = 2, band = 2, M = 1, gapB = 2, cx = W / 2, cy = H / 2;
+const k = 88 / 63, g = 2, band = 1, cx = W / 2, cy = H / 2;
 const ang = Array.from({ length: n }, (_, j) => ygTrickAng(j, n));
-const Bmin = Math.min(64, Math.round(Math.min(W, H) * 0.19));
-const cTop = Math.min(220, Math.floor(W / 2), Math.floor((H - 2 * band) / k));
-const fams = n === 4 ? ['stack', 'row4'] : (n === 5 ? ['row5', 'stack5'] : ['stack']);
-const build = (c, fam) => {
-const h = c * k;
-const xL4 = Math.max(band + c / 2, cx - c - g), xR4 = Math.min(W - band - c / 2, cx + c + g);
-const xL5 = Math.max(band + c / 2, cx - 1.5 * c - 1.5 * g), xR5 = Math.min(W - band - c / 2, cx + 1.5 * c + 1.5 * g);
+const dsk = !!(window.matchMedia && matchMedia('(min-width:768px) and (min-height:480px)').matches);
+/* v17 ②: 꼭지점 상성 원 — 모바일 34~42px, PC는 카드 폭의 50%(≤55%) */
+const ccOf = c => dsk ? Math.max(28, Math.min(96, Math.round(c * 0.5))) : Math.max(34, Math.min(42, Math.round(c * 0.5)));
+const cornerRects = cc => [[1, 1, 1 + cc, 1 + cc], [W - 1 - cc, 1, W - 1, 1 + cc], [1, H - 1 - cc, 1 + cc, H - 1], [W - 1 - cc, H - 1 - cc, W - 1, H - 1]];
+/* 3·4·5인 모두 가운데로 오밀조밀 — 인원별 밀집 배치 후보 */
+const build = (fam, c, h, cc) => {
+if (fam === 'cross4') return [[cx, cy + g / 2 + h / 2], [cx - c - g, cy], [cx, cy - g / 2 - h / 2], [cx + c + g, cy]];
 if (fam === 'row4') { const dx = (c + g) / 2; return [[cx + dx, H - band - h / 2], [cx - dx - c - g, cy], [cx - dx, band + h / 2], [cx + dx + c + g, cy]]; }
-if (fam === 'stack5') { const xl = band + c / 2, xr = W - band - c / 2; return [[cx, H - band - h / 2], [xl, band + 1.5 * h + g], [cx - c / 2 - g / 2, band + h / 2], [cx + c / 2 + g / 2, band + h / 2], [xr, band + 1.5 * h + g]]; }
-if (n === 4) return [[cx, H - band - h / 2], [xL4, cy], [cx, band + h / 2], [xR4, cy]];
-if (n === 5) return [[cx, H - band - h / 2], [xL5, cy], [cx - c / 2 - g / 2, band + h / 2], [cx + c / 2 + g / 2, band + h / 2], [xR5, cy]];
-if (n === 3) return [[cx, H - band - h / 2], [xL4, cy], [xR4, cy]];
+if (fam === 'tri3a') return [[cx, H - band - h / 2], [cx - (c + g) / 2, band + h / 2], [cx + (c + g) / 2, band + h / 2]];
+if (fam === 'tri3b') return [[cx, H - band - h / 2], [cx - (c + g) / 2, band + cc + h / 2], [cx + (c + g) / 2, band + cc + h / 2]];
+if (fam === 'tri3c') return [[cx, cy + (h + g) / 2], [cx - (c + g) / 2, cy - (h + g) / 2], [cx + (c + g) / 2, cy - (h + g) / 2]];
+if (fam === 'row3') return [[cx, cy], [cx - c - g, cy], [cx + c + g, cy]];
+if (fam === 'stack5') return [[cx, H - band - h / 2], [band + c / 2, band + 1.5 * h + g], [cx - (c + g) / 2, band + h / 2], [cx + (c + g) / 2, band + h / 2], [W - band - c / 2, band + 1.5 * h + g]];
+if (fam === 'row5') { const xL5 = Math.max(band + c / 2, cx - 1.5 * c - 1.5 * g), xR5 = Math.min(W - band - c / 2, cx + 1.5 * c + 1.5 * g);
+return [[cx, H - band - h / 2], [xL5, cy], [cx - c / 2 - g / 2, band + h / 2], [cx + c / 2 + g / 2, band + h / 2], [xR5, cy]]; }
+if (fam === 'row5c') return [[cx, cy], [cx - 2 * (c + g), cy], [cx - (c + g), cy], [cx + (c + g), cy], [cx + 2 * (c + g), cy]];
 return null;
 };
-const evalC = (c, fam, minB) => {
+const evalC = (fam, c) => {
 if (c < 24) return null;
-const h = c * k, P = build(c, fam);
+const h = c * k, cc = ccOf(c);
+if (cc < 8 || cc * 2 > W - 2 || cc * 2 > H - 2) return null;
+const P = build(fam, c, h, cc);
 if (!P || P.length !== n) return null;
 const R = P.map(([x, y]) => [x - c / 2, y - h / 2, x + c / 2, y + h / 2]);
 for (const r of R) if (r[0] < band - 0.01 || r[1] < band - 0.01 || r[2] > W - band + 0.01 || r[3] > H - band + 0.01) return null;
-for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { const A = R[a], B = R[b]; if (A[0] < B[2] + g - 0.01 && B[0] < A[2] + g - 0.01 && A[1] < B[3] + g - 0.01 && B[1] < A[3] + g - 0.01) return null; }
-let Bmax = Math.min(W / 2 - 2 * M - gapB, H / 2 - 2 * M - gapB);
-for (const r of R) Bmax = Math.min(Bmax, Math.max(r[0], r[1]) - M - 1, Math.max(W - r[2], r[1]) - M - 1, Math.max(r[0], H - r[3]) - M - 1, Math.max(W - r[2], H - r[3]) - M - 1);
-if (Bmax < minB) return null;
-const cc = Math.floor(Math.min(Bmax, Math.min(W, H) * 0.5 - 2));
-if (cc < 12) return null;
+for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
+const A = R[a], B = R[b];
+if (A[0] < B[2] + g - 0.01 && B[0] < A[2] + g - 0.01 && A[1] < B[3] + g - 0.01 && B[1] < A[3] + g - 0.01) return null;
+}
+const CR = cornerRects(cc);
+for (const r of R) for (const q of CR) if (r[0] < q[2] - 0.01 && q[0] < r[2] - 0.01 && r[1] < q[3] - 0.01 && q[1] < r[3] - 0.01) return null;
 return { mode: 'grid', c, h, m: cc, cc, cx, cy, P, ang, rx: cx, ry: cy, fam };
 };
-const search = fam => {
-let best = null;
-for (let c = cTop; c >= 28; c -= 1) { const r = evalC(c, fam, Bmin); if (r && (!best || (r.c + r.cc) > (best.c + best.cc))) best = r; }
-if (!best) for (let c = cTop; c >= 24 && !best; c -= 1) best = evalC(c, fam, 8);
-return best;
-};
-let best = null;
-const score = r => r.c + r.cc;
-for (const fam of fams) { const r = search(fam); if (r && (!best || score(r) > score(best))) best = r; }
-return best;
+const fams = n === 5 ? ['stack5', 'row5', 'row5c'] : n === 4 ? ['cross4', 'row4'] : ['tri3b', 'tri3a', 'tri3c', 'row3'];
+const cTop = Math.min(240, Math.floor(W - 2 * band), Math.floor((H - 2 * band) / k));
+for (let c = cTop; c >= 24; c--) for (const fam of fams) { const r = evalC(fam, c); if (r) return r; }
+return null;
 }
 /* 가운데 상성 원: 칼 → 붓 → 엽전 → 칼 (이기는 쪽에서 지는 쪽으로 화살표) */
 function ygChartSVG() {
@@ -5181,10 +5229,10 @@ const img = k => { const [x, y] = pt(V[k], rr); return `<image href="${ART_SUIT[
 return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="ygAh" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a81e17"/></marker>` +
 `<radialGradient id="ygBg" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#efe0bb"/></radialGradient></defs>` +
 `<circle cx="50" cy="50" r="48.5" fill="url(#ygBg)" stroke="#d6a737" stroke-width="3"/><circle cx="50" cy="50" r="44.5" fill="none" stroke="#a81e17" stroke-width=".9" opacity=".7"/>` +
-`<g fill="none" stroke="#a81e17" stroke-width="4.2" stroke-linecap="round" marker-end="url(#ygAh)"><path d="${arc(V.R, V.S)}"/><path d="${arc(V.S, V.P)}"/><path d="${arc(V.P - 360 + 360, V.R + 360)}"/></g>` +
+`<g class="yg-arr" fill="none" stroke="#a81e17" stroke-width="4.2" stroke-linecap="round" marker-end="url(#ygAh)"><path d="${arc(V.R, V.S)}"/><path d="${arc(V.S, V.P)}"/><path d="${arc(V.P - 360 + 360, V.R + 360)}"/></g>` +
 img('R') + img('S') + img('P') +
-`<circle cx="50" cy="${C[1]}" r="8.5" fill="#a81e17" stroke="#f3d27a" stroke-width="1.2"/><text x="50" y="${C[1] + 3.6}" font-size="10" font-weight="800" fill="#fff3d6" text-anchor="middle" font-family="serif">先</text>` +
-`<g font-family="var(--font-title),serif" font-weight="800" font-size="12" fill="#6e1410" text-anchor="middle">${lab(V.R, V.S, '벤다')}${lab(V.S, V.P, '고발')}${lab(V.P, V.R + 360, '매수')}</g></svg>`;
+`<circle class="yg-mid" cx="50" cy="${C[1]}" r="8.5" fill="#a81e17" stroke="#f3d27a" stroke-width="1.2"/><text x="50" y="${C[1] + 3.6}" font-size="10" font-weight="800" fill="#fff3d6" text-anchor="middle" font-family="serif">先</text>` +
+`<g class="yg-lbl" font-family="var(--font-title),serif" font-weight="800" font-size="12" fill="#6e1410" text-anchor="middle">${lab(V.R, V.S, '벤다')}${lab(V.S, V.P, '고발')}${lab(V.P, V.R + 360, '매수')}</g></svg>`;
 }
 /* 낸 카드 자리 각도(화면 좌표, 아래=나). 자리 배치와 같은 방향으로 돈다 */
 function ygTrickAng(k, n) {
@@ -5338,7 +5386,7 @@ if (ok) { pick = { c, h, m: 0, cc: 0, rx, ry, cx, cy, P, ang }; break; }
 if (!pick) { const c = 30, h = c * k; pick = { c, h, m: 0, cc: 0, rx: W / 2 - 17, ry: H / 2 - 23, cx: W / 2, cy: H / 2, ang }; pick.P = ang.map(a => [pick.cx + pick.rx * Math.cos(a), pick.cy + pick.ry * Math.sin(a)]); }
 for (let j = 0; j < n; j++) { const el = cross.children[j]; if (!el) continue; el.style.left = Math.round(pick.P[j][0] - pick.c / 2) + 'px'; el.style.top = Math.round(pick.P[j][1] - pick.h / 2) + 'px'; }
 { const cc = pick.cc || 0; const ccs = cross.querySelectorAll('.chart-corner');
-for (const el of ccs) { const q = el.dataset.cc; const lx = (q === 'tl' || q === 'bl') ? 1 : W - 1 - cc; const ly = (q === 'tl' || q === 'tr') ? 1 : H - 1 - cc; el.style.width = cc + 'px'; el.style.height = cc + 'px'; el.style.left = Math.round(lx) + 'px'; el.style.top = Math.round(ly) + 'px'; el.style.display = cc > 8 ? '' : 'none'; } }
+for (const el of ccs) { const q = el.dataset.cc; const lx = (q === 'tl' || q === 'bl') ? 1 : W - 1 - cc; const ly = (q === 'tl' || q === 'tr') ? 1 : H - 1 - cc; el.style.width = cc + 'px'; el.style.height = cc + 'px'; el.style.left = Math.round(lx) + 'px'; el.style.top = Math.round(ly) + 'px'; el.style.display = cc > 8 ? '' : 'none'; el.classList.toggle('sm', cc <= 43); } }
 g.style.setProperty('--senC', (pick.cc || 0) + 'px');
 cross.classList.toggle('grid4', pick.mode === 'grid');
 V._poly = pick;
@@ -5357,6 +5405,20 @@ tcw = calc();
 g.style.setProperty('--tcw', tcw + 'px');
 requestAnimationFrame(() => { placeSenMk(); drawFlow(); });
 }
+/* v17 ③: 반란 제목 길이·글꼴·회전 등으로 #evbar/트릭 영역 높이가 바뀌면 항상 최종 높이 기준으로 다시 배치한다 */
+(function(){
+if (window.__sg17Refit) return; window.__sg17Refit = true;
+let raf = 0;
+const refit = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; try { if (V.screen === 'game' && PUB) fitGame(); } catch (e) {} }); };
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(refit);
+  const tr = document.getElementById('trickRow'), eb = document.getElementById('evbar');
+  if (tr) ro.observe(tr); if (eb) ro.observe(eb);
+}
+window.addEventListener('resize', refit);
+window.addEventListener('orientationchange', refit);
+if (document.fonts && document.fonts.ready) { try { document.fonts.ready.then(refit); } catch (e) {} }
+})();
 function syncReveal() {
 const rv = PUB && PUB.reveal;
 if (rv && rv.id !== V.lastRevealId) { V.lastRevealId = rv.id; showReveal(rv); }
