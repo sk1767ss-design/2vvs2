@@ -1402,6 +1402,132 @@ animation:talBubble var(--dur,3s) linear var(--d,0s) infinite;will-change:transf
   #arena .ev-rule{display:none!important}
 }
 </style>
+
+<style id="sg18-v18-css">
+/* ══════════════════════════════════════════════════════════════
+   v18 — ① 모든 화면 A2 십자 고정(JS) ② #evbar 반란 카드·더미 폭(--evw)
+          ≤ 중앙 트릭 카드 × 0.62 ③ 모바일 반란 바 컴팩트 2행(카드가 양옆 세로 걸침)
+          ④ 짧은 폰·짧은 PC에서 세로 공간을 중앙 카드에 양보
+   ══════════════════════════════════════════════════════════════ */
+#game{--evw:36px}
+/* ── 모바일(≤767.98px): 반란 카드·더미는 양옆에 세로로 걸치고, 가운데 제목·칩 + 라운드 트랙 ── */
+@media (max-width:767.98px){
+  #arena .evbar#evbar{
+    display:grid;
+    grid-template-columns:var(--evw,36px) minmax(0,1fr) auto var(--evw,36px);
+    grid-template-areas:"mini text chips deck" "mini rt rt deck";
+    align-items:center;
+    column-gap:3px;row-gap:2px;
+    padding:2px 3px;
+  }
+  #evbar .evx{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px;min-width:0;grid-area:text;align-self:center}
+  #evbar #evK{display:block;font-size:7px;line-height:1.1}
+  #evbar #evName{font-size:clamp(9.6px,2.55vw,11px);line-height:1.2}
+  #evbar #evRule{display:none!important}
+  #evbar #evMini{grid-area:mini;align-self:center;justify-self:center;width:var(--evw,36px);max-width:100%;display:flex;justify-content:center}
+  #evbar #evMini .card{width:var(--evw,36px);border-radius:2.5px}
+  #evbar > .phase-bar{grid-area:chips;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:center;gap:1px;width:auto;padding:0;align-self:center}
+  #evbar .phase-bar .pb{font-size:clamp(7.8px,2.05vw,9px);padding:1px 4px;line-height:1.3;justify-content:center}
+  #arena #evbar #evDeck{grid-area:deck;align-self:center;justify-self:center;width:var(--evw,36px);max-width:100%;overflow:visible;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:clamp(6px,1.5vw,7px);line-height:1.25;white-space:nowrap}
+  #arena #evbar #evDeck #evStk{width:var(--evw,36px);border-radius:3px}
+  #evbar > .round-track{grid-area:rt;order:0;width:auto;max-width:100%;justify-content:center;align-self:center;
+    --rt:clamp(14px,4.1vw,22px);gap:2px;padding:0 3px;margin:0;
+    background:rgba(0,0,0,.34);border:1px solid var(--line2);box-shadow:none;border-radius:999px}
+  #evbar > .round-track .rtok{border-width:1.5px}
+  #evbar > .round-track .rtok .rn{min-width:calc(var(--rt,16px)*.54);height:calc(var(--rt,16px)*.54);font-size:calc(var(--rt,16px)*.36)}
+}
+/* ── 아주 좁은 폰(≤380px): 반란 바 글자를 조금 더 줄여 반란 카드 자리를 확보 ── */
+@media (max-width:380px){
+  #arena .evbar#evbar{column-gap:2px}
+  #evbar #evName{font-size:8.8px}
+  #evbar .phase-bar .pb{font-size:7.2px;padding:1px 3px}
+  #arena #evbar #evDeck{font-size:6px}
+}
+/* ── PC(≥768px & ≥480px): --evw로 반란 카드·더미 폭 통일 ── */
+@media (min-width:768px) and (min-height:480px){
+  #arena .evbar #evMini .card{width:var(--evw,42px)}
+  #arena .evbar #evStk{width:var(--evw,42px)}
+  #arena .evbar .ev-deck{font-size:9.5px;gap:1px}
+}
+/* ── 768~1023px(작은 태블릿·폴드 펼침): 반란 바를 2줄로(제목 아래 라운드 트랙) ── */
+@media (min-width:768px) and (max-width:1023.98px) and (min-height:480px){
+  #arena .evbar{padding:4px 10px 4px 5px;gap:8px}
+  #arena .evbar .evx{flex-direction:column;align-items:flex-start;justify-content:center;flex-wrap:nowrap;gap:1px;min-width:0}
+  #arena .evbar .evx .ev-k{font-size:10px}
+  #arena .evbar .evx .ev-name{font-size:15px}
+  #arena .evbar .evx .round-track{--rt:clamp(14px,1.9vw,19px);gap:2px;margin:0;justify-content:flex-start}
+  #arena .evbar .phase-bar{flex-direction:column;align-items:stretch;gap:1px}
+  #arena .evbar .phase-bar .pb{font-size:10px;padding:0 6px;justify-content:center}
+}
+/* ── 짧은 폰(인앱 브라우저 412×580~720, 390×700, 360×640): 세로 공간을 중앙 카드에 몰아준다 ── */
+#game.sg-shortm .gtop{min-height:28px;padding:1px 4px;gap:3px}
+#game.sg-shortm .glogo{font-size:17px}
+#game.sg-shortm .gtop .ibtn{width:27px;height:27px;font-size:12.5px;border-radius:8px}
+#game.sg-shortm .gmeta{flex-wrap:nowrap;font-size:9px;gap:2px}
+#game.sg-shortm #gmeta.secret-mode{flex-wrap:nowrap}
+#game.sg-shortm #gmeta.secret-mode .match-chip{display:none}
+#game.sg-shortm .gtok{width:17px;height:17px;font-size:9px}
+#game.sg-shortm .table-body{gap:2px;padding:2px 3px 0}
+#game.sg-shortm .seat{padding:2px 4px 3px;gap:1px}
+#game.sg-shortm .seat-h{gap:4px;padding:2px 4px}
+#game.sg-shortm .seat-tk b{font-size:15px}
+#game.sg-shortm .seat-meta{font-size:8px}
+#game.sg-shortm .me-panel{padding:2px 3px calc(1px + env(safe-area-inset-bottom,0px))}
+#game.sg-shortm .me-head{gap:4px}
+#game.sg-shortm .me-info{flex-direction:row;align-items:center;gap:5px;flex-wrap:nowrap;overflow:hidden}
+#game.sg-shortm .me-id{flex:none}
+#game.sg-shortm .me-nm{font-size:11px}
+#game.sg-shortm .me-trk{font-size:9.5px;gap:3px;min-width:0;overflow:hidden}
+#game.sg-shortm .me-trk b{font-size:14px}
+#game.sg-shortm .me-sec{padding:1px 2px;gap:4px;font-size:10px}
+#game.sg-shortm .me-sec .ms-lbl b{font-size:16px}
+#game.sg-shortm .me-sec .ms-none,#game.sg-shortm .me-sec .ms-left{font-size:9px}
+#game.sg-shortm .me-sec .ms-tok img{width:34px;height:34px}
+#game.sg-shortm #hand{padding:5px 0 0;gap:2px 2px}
+#game.sg-shortm .hand-note{font-size:9px}
+#game.sg-shortm .act-row{min-height:26px}
+#game.sg-shortm .act-row .btn{min-height:26px;font-size:11.5px;padding:0 8px}
+#game.sg-shortm #hint{font-size:9.5px}
+#game.sg-shortm #arena .turnline{min-height:16px;line-height:16px;font-size:10px}
+#game.sg-shortm .table-center{gap:2px}
+/* ── 짧은 PC 창(1024×768·1280×720·1440×900 등): 내 판·좌석을 컴팩트하게 ── */
+@media (min-width:768px) and (min-height:480px){
+  #game.sg-shortp .gtop{min-height:44px;padding:3px 12px;gap:6px}
+  #game.sg-shortp .glogo{font-size:26px;margin-right:4px}
+  #game.sg-shortp .gtop .ibtn{width:38px;height:38px;font-size:17px;border-radius:10px}
+  #game.sg-shortp #btnScoreRestart,#game.sg-shortp #btnRestart,#game.sg-shortp #btnLobby{width:auto;min-width:38px;padding:0 8px;font-size:13px;white-space:nowrap}
+  #game.sg-shortp .gmeta{font-size:14px;gap:6px}
+  #game.sg-shortp .gmeta .gtok,#game.sg-shortp .gtok{width:26px;height:26px;font-size:12px}
+  #game.sg-shortp .table-body{gap:5px;padding:5px 14px 0;min-height:380px}
+  #game.sg-shortp .seat{padding:4px 8px 5px;gap:3px;border-radius:12px}
+  #game.sg-shortp .seat-h{gap:12px;padding:3px 14px}
+  #game.sg-shortp .seat-h .seat-sec img,#game.sg-shortp .seat-t .seat-sec img{width:30px;height:30px}
+  #game.sg-shortp .seat-h .seat-sec b,#game.sg-shortp .seat-t .seat-sec b{font-size:17px}
+  #game.sg-shortp .seat-nm b{font-size:13px;padding:1px 8px 4px}
+  #game.sg-shortp .seat-tk{font-size:11px}
+  #game.sg-shortp .seat-tk b{font-size:20px}
+  #game.sg-shortp .seat-t .seat-tk b{font-size:18px}
+  #game.sg-shortp .seat-meta{font-size:10px}
+  #game.sg-shortp .seat-state{font-size:10px;padding:1px 6px}
+  #game.sg-shortp #arena .evbar{padding:3px 10px 3px 4px;gap:10px;border-radius:11px}
+  #game.sg-shortp #arena .evbar .ev-k{font-size:11px}
+  #game.sg-shortp #arena .evbar .ev-name{font-size:clamp(15px,1.5vw,20px)}
+  #game.sg-shortp #evbar .evx .round-track{--rt:clamp(17px,1.5vw,22px);gap:3px}
+  #game.sg-shortp #arena .turnline{min-height:22px;line-height:22px;font-size:clamp(12px,1.1vw,16px)}
+  #game.sg-shortp #mePanel{padding:4px 16px calc(4px + env(safe-area-inset-bottom,0px));row-gap:2px;column-gap:16px}
+  #game.sg-shortp .me-head{gap:2px}
+  #game.sg-shortp .me-nm{font-size:14px}
+  #game.sg-shortp .me-trk{font-size:11px;gap:4px}
+  #game.sg-shortp .me-trk b{font-size:18px}
+  #game.sg-shortp .me-sec{gap:5px;font-size:10.5px;padding:1px 2px}
+  #game.sg-shortp .me-sec .ms-lbl b{font-size:16px}
+  #game.sg-shortp .me-sec .ms-tok img{width:42px;height:42px}
+  #game.sg-shortp .me-sec .ms-none,#game.sg-shortp .me-sec .ms-left{font-size:10px}
+  #game.sg-shortp #hand{padding:4px 0 0}
+  #game.sg-shortp .act-row .btn{min-height:38px;font-size:14px}
+  #game.sg-shortp #hint{font-size:12px}
+}
+</style>
 </head>
 <body>
 <!-- ══════════ 홈(입장·대기실) ══════════ -->
@@ -5182,7 +5308,7 @@ const k = 88 / 63, g = 2, band = 1, cx = W / 2, cy = H / 2;
 const ang = Array.from({ length: n }, (_, j) => ygTrickAng(j, n));
 const dsk = !!(window.matchMedia && matchMedia('(min-width:768px) and (min-height:480px)').matches);
 /* v17 ②: 꼭지점 상성 원 — 모바일 34~42px, PC는 카드 폭의 50%(≤55%) */
-const ccOf = c => dsk ? Math.max(28, Math.min(96, Math.round(c * 0.5))) : Math.max(34, Math.min(42, Math.round(c * 0.5)));
+const ccOf = c => dsk ? Math.max(24, Math.min(44, Math.round(c * 0.28))) : ((window.innerWidth || 390) <= 380 ? 30 : 34);
 const cornerRects = cc => [[1, 1, 1 + cc, 1 + cc], [W - 1 - cc, 1, W - 1, 1 + cc], [1, H - 1 - cc, 1 + cc, H - 1], [W - 1 - cc, H - 1 - cc, W - 1, H - 1]];
 /* 3·4·5인 모두 가운데로 오밀조밀 — 인원별 밀집 배치 후보 */
 const build = (fam, c, h, cc) => {
@@ -5214,7 +5340,8 @@ const CR = cornerRects(cc);
 for (const r of R) for (const q of CR) if (r[0] < q[2] - 0.01 && q[0] < r[2] - 0.01 && r[1] < q[3] - 0.01 && q[1] < r[3] - 0.01) return null;
 return { mode: 'grid', c, h, m: cc, cc, cx, cy, P, ang, rx: cx, ry: cy, fam };
 };
-const fams = n === 5 ? ['stack5', 'row5', 'row5c'] : n === 4 ? ['cross4', 'row4'] : ['tri3b', 'tri3a', 'tri3c', 'row3'];
+/* v18: 어떤 화면이든 4인=A2 십자(cross4)·5인=A2 5장(stack5)·3인=삼각형 고정 — 가로 1줄(row4/row3/row5) 폴백 금지 */
+const fams = n === 5 ? ['stack5'] : n === 4 ? ['cross4'] : ['tri3b', 'tri3a', 'tri3c'];
 const cTop = Math.min(240, Math.floor(W - 2 * band), Math.floor((H - 2 * band) / k));
 for (let c = cTop; c >= 24; c--) for (const fam of fams) { const r = evalC(fam, c); if (r) return r; }
 return null;
@@ -5343,36 +5470,59 @@ const vw = Math.max(300, g.clientWidth || Math.min(window.innerWidth || 390, 520
 const vh = window.innerHeight || 844;
 const n = (PUB && PUB.n) || 4;
 const tight = vh < 760, wide = vw >= 768;
+/* v18: 화면 높이별 컴팩트 모드 — 짧은 폰(인앱 브라우저)·짧은 PC 창에서 세로 공간을 중앙 #trickRow에 양보 */
+const dskM = !!(window.matchMedia && matchMedia('(min-width:768px) and (min-height:480px)').matches);
+const shortM = !dskM && vh <= 800;
+const shortP = dskM && vh <= 960;
+g.classList.toggle('sg-shortm', shortM);
+g.classList.toggle('sg-shortp', shortP);
 /* v13 #4: 휴대폰(390×844)에서 좌·우 플레이어 개인판 가로 폭을 조금 줄여 중앙 맵을 더 넓힌다 */
 const sideW = Math.round(Math.min(wide ? 230 : 150, Math.max(wide ? 150 : 58, vw * (wide ? 0.14 : (vw >= 560 ? 0.165 : 0.186)))));
 g.style.setProperty('--sideW', sideW + 'px');
-g.style.setProperty('--pcwH', Math.round(Math.max(34, Math.min(wide ? 84 : (tight ? 50 : 72), (vw - 150) / 4.25, vh * (wide ? 0.072 : 0.068)))) + 'px');
+g.style.setProperty('--pcwH', Math.round(Math.max(34, Math.min(wide ? (shortP ? Math.min(84, vh * 0.064) : 84) : (shortM ? 48 : (tight ? 50 : 72)), (vw - 150) / 4.25, vh * (wide ? (shortP ? 0.064 : 0.072) : (shortM ? 0.056 : 0.068))))) + 'px');
 const pcwTroom = wide ? (vw >= 1024 ? ((vw - 9) / 2 - 270) / 4 : ((vw - 9) / 2 - 22) / 4) : ((vw - 9) / 2 - 22) / 4;
-g.style.setProperty('--pcwT', Math.round(Math.max(28, Math.min(wide ? 78 : (tight ? 42 : 64), pcwTroom, vh * (wide ? 0.068 : 0.056)))) + 'px');
-g.style.setProperty('--pcwMe', Math.round(Math.max(34, Math.min(wide ? 72 : (tight ? 46 : 66), wide ? vw * 0.04 : vw * 0.132, vh * (wide ? 0.06 : 0.064)))) + 'px');
+g.style.setProperty('--pcwT', Math.round(Math.max(28, Math.min(wide ? 78 : (tight ? 42 : 64), pcwTroom, vh * (wide ? (shortP ? 0.056 : 0.068) : 0.056)))) + 'px');
+g.style.setProperty('--pcwMe', Math.round(Math.max(shortM ? 26 : (shortP ? 24 : 34), Math.min(wide ? 72 : (shortM ? 44 : (tight ? 46 : 66)), wide ? vw * 0.04 : vw * 0.132, vh * (wide ? (shortP ? 0.045 : 0.06) : (shortM ? 0.046 : 0.064))))) + 'px');
 g.style.setProperty('--senS', Math.round(Math.max(26, Math.min(wide ? 44 : 38, vw * 0.085))) + 'px');
 if (!arena.clientWidth || !arena.clientHeight) return;
 const hand = $('#hand');
 let hcw = parseInt((hand && hand.style.getPropertyValue('--hcw')) || '0', 10) || 0;
+const hcw0 = hcw;
 const sideFit = () => {
 /* 좌우 자리: 머리(이름·트릭·신분) 약 46px + 딴 더미 4장을 세로로 겹친 높이(3×0.557+1.397 = 3.07장) */
 const h = arena.clientHeight;
-const pcwV = Math.floor(Math.max(26, Math.min(sideW - 10, wide ? 150 : 110, (h - (wide ? 76 : 50)) / 3.07)));
+const pcwV = Math.floor(Math.max(26, Math.min(sideW - 10, wide ? 150 : 110, (h - (wide ? 56 : 44)) / 3.07)));
 g.style.setProperty('--pcwV', pcwV + 'px');
 };
-/* 트릭 십자: 세 줄(위 / 왼·오른 / 나)과 두 줄(왼·위·오른 / 나) 중 카드가 더 커지는 쪽 */
+/* 트릭 배치: v18 — 모든 화면에서 4인=A2 십자 / 5인=A2 5장 / 3인=삼각형 고정 */
 const calc = () => {
-{ const rt = $('#roundTrack'), ex = document.querySelector('#evbar .evx'), eb = $('#evbar'), tr = $('#trickRow');
 const dsk = !!(window.matchMedia && matchMedia('(min-width:768px) and (min-height:480px)').matches);
+{ const rt = $('#roundTrack'), ex = document.querySelector('#evbar .evx'), eb = $('#evbar'), tr = $('#trickRow');
 if (rt && ex && eb && tr) {
-/* v13 #10 A안: 라운드 표시를 상단 '이번 반란' 바(#evbar) 안에 통합 — 모바일은 바 아래 전체 폭 한 줄, PC는 설명란 옆 */
+/* v13 #10 A안: 라운드 표시를 상단 '이번 반란' 바(#evbar) 안에 통합 — 모바일은 바 안 아래 줄, PC는 설명란 옆 */
 if (dsk) { if (rt.parentNode !== ex) ex.appendChild(rt); }
 else if (rt.parentNode !== eb) eb.appendChild(rt);
 } }
-const W = cross.clientWidth, H = cross.clientHeight, k = 88 / 63;
-if (!W || !H) return 56;
+cross.style.width = '';
+const W0 = cross.clientWidth, H = cross.clientHeight, k = 88 / 63;
+if (!W0 || !H) return 56;
 const ang = Array.from({ length: n }, (_, j) => ygTrickAng(j, n));
+let W = W0;
 let pick = ygLayoutN(W, H, n);
+/* v18: PC(넓은 화면)에서도 트릭 영역 폭을 카드 무리에 맞춰 좁혀 상성 원·흐름선이 카드 곁에 오게 한다 */
+if (pick && dsk) {
+for (let it = 0; it < 4; it++) {
+const cc = pick.cc || 0;
+const want = n === 5 ? Math.round(pick.c * 3.83) : n === 4 ? Math.round(3 * pick.c + 2 * cc + 8) : Math.round(2 * pick.c + 2 * cc + 8);
+const W2 = Math.max(pick.c + 4, Math.min(W0, want));
+if (Math.abs(W2 - W) < 1) break;
+W = W2;
+const p2 = ygLayoutN(W, H, n);
+if (!p2) break;
+pick = p2;
+}
+cross.style.width = W + 'px';
+}
 if (!pick) {
 for (let c = Math.min(wide ? 220 : 132, Math.floor(W / 2) - 2); c >= 30 && !pick; c -= 2) {
 const h = c * k, rx = W / 2 - c / 2 - 2, ry = H / 2 - h / 2 - 2;
@@ -5393,11 +5543,34 @@ V._poly = pick;
 return pick.c;
 };
 sideFit();
+/* v18: 반란 카드·더미 폭(--evw) — 중앙 내려놓는 카드가 주인공(트릭 카드의 0.62 이하, 상성 원보다는 크게) */
+const evMaxH = dskM ? Math.round(Math.max(30, Math.min(68, vh * 0.058))) : Math.round(Math.max(28, Math.min(46, vh * 0.062)));
+let evw = evMaxH;
+const setEvw = (w) => { g.style.setProperty('--evw', Math.max(20, Math.round(w)) + 'px'); };
+setEvw(evw);
 let tcw = calc();
-/* 높이가 빠듯하면 손패 카드를 조금 줄여 중앙 트릭 카드와 균형을 맞춘다 */
-for (let i = 0; i < 4 && hcw && hcw - tcw > 10; i++) {
-hcw = Math.round((hcw + Math.max(48, tcw + 10)) / 2);
-hand.style.setProperty('--hcw', hcw + 'px');
+const nmEl = $('#evName'), pbEl = document.querySelector('#evbar .phase-bar'), ebEl = $('#evbar');
+let capW = Infinity;
+if (!dskM && nmEl && pbEl && ebEl) {
+const inner = ebEl.clientWidth - 2 - 6;
+const gapX = parseFloat(getComputedStyle(ebEl).columnGap) || 3;
+capW = Math.floor((inner - nmEl.scrollWidth - pbEl.offsetWidth - 3 * gapX - 4) / 2);
+}
+for (let it = 0; it < 14; it++) {
+let moved = false;
+const cc = (V._poly && V._poly.cc) || 0;
+/* 반란 카드·더미 폭: 트릭 카드의 0.62 이하 + 화면 높이 상한 + (모바일) 제목·칩과 안 겹치는 폭 */
+let wantEv = Math.min(evMaxH, Math.round(tcw * 0.62), Math.max(22, capW));
+if (wantEv < cc + 4) wantEv = Math.max(wantEv, Math.min(Math.round(tcw * 0.72), cc + 4, Math.max(22, capW)));
+wantEv = Math.max(22, Math.min(evMaxH, wantEv));
+if (wantEv !== evw) { evw = wantEv; setEvw(evw); moved = true; }
+/* 손패 카드: 짧은 화면에서는 트릭 카드보다 확실히 작게 줄여 중앙에 세로 공간을 몰아준다 */
+if (hcw && hcw0) {
+const cap = shortM ? Math.max(42, tcw - 12) : (shortP ? Math.max(52, Math.round(vh * 0.088)) : Math.max(42, tcw + 10));
+const wantH = Math.min(hcw, hcw0, cap);
+if (wantH < hcw) { hcw = Math.round((hcw + wantH) / 2); hand.style.setProperty('--hcw', hcw + 'px'); moved = true; }
+}
+if (!moved) break;
 void hand.offsetHeight;
 sideFit();
 tcw = calc();
@@ -5418,6 +5591,15 @@ if (window.ResizeObserver) {
 window.addEventListener('resize', refit);
 window.addEventListener('orientationchange', refit);
 if (document.fonts && document.fonts.ready) { try { document.fonts.ready.then(refit); } catch (e) {} }
+/* v18: 반란 제목(#evName)·칩 문구가 바뀌어도 항상 재배치 */
+const nmObs = document.getElementById('evName'), pbObs = document.getElementById('pbRound');
+if (window.MutationObserver) {
+  try {
+    const mo = new MutationObserver(refit);
+    if (nmObs) mo.observe(nmObs, { childList: true, characterData: true, subtree: true });
+    if (pbObs) mo.observe(pbObs, { childList: true, characterData: true, subtree: true });
+  } catch (e) {}
+}
 })();
 function syncReveal() {
 const rv = PUB && PUB.reveal;
