@@ -2249,12 +2249,14 @@ body.fxbusy .yg-sea *,body.fxbusy #talSea i,body.fxbusy .seat.turn::after,body.f
   <div class="vol-row"><span>🔊 소리 설정</span><button class="mini-btn" id="muteBtn" type="button" aria-pressed="false">소리 끄기</button></div>
   <label class="vol-slider">효과음 <input id="vS" type="range" min="0" max="100" step="1" value="80"><b id="vSVal">80%</b></label>
   <label class="vol-slider">배경음 <input id="vM" type="range" min="0" max="100" step="1" value="50"><b id="vMVal">50%</b></label>
+  <small style="display:block;opacity:.7;font-size:10.5px">악기 소리: FluidR3 GM SoundFont (CC BY 3.0)</small>
   <div class="fx-row"><span>🌊 연출</span><div class="seg" id="segFx"><button type="button" data-fx="2">최대</button><button type="button" data-fx="1">보통</button><button type="button" data-fx="0">약하게</button></div></div>
 </div>
 
 <div id="fxAlert" aria-live="polite"><b></b></div>
 <div id="banner" aria-live="polite"><div class="b1"></div><div class="b2"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="sugung_bgm.js"></script>
 <script>
 /* ---------- 공통 유틸 ---------- */
 const $ = s => document.querySelector(s);
@@ -2864,70 +2866,15 @@ P$('boom', { t: 0.86, v: 1 }); P$('bukL', { t: 0.86, v: 1, rev: 0.45 }); P$('jin
 function sndCut() { if (!au()) return; duck(0.35, 1.0); P$('whoosh', { v: 0.6, r: 1.3 }); P$('bukL', { t: 0.16, v: 0.95, rev: 0.4 }); P$('kkO', { t: 0.17, v: 0.35 }); P$('bukM', { t: 0.4, v: 0.6 }); P$('splash', { t: 0.16, v: 0.4 }); }
 function sHeart() { if (!au()) return; P$('heart', { v: 0.75, rev: 0.12 }); }
 function jobSfx(r) { try { sndRevolt(Number(r)); } catch (e) {} }
-/* ══════════ 배경음 — 판이 흐를수록 장단이 바뀐다: 대기(느린 산조) → 굿거리 → 자진모리 → 탈극노비(휘모리) ══════════
-   음계는 계면조(레·파·솔·라·도). [칸, 음, (길이칸)] */
-const BGM = {
-calm: { st: 0.40, n: 12, ga: [[[0, 50], [2, 57], [4, 62], [7, 65], [9, 62]], [[0, 43], [2, 55], [4, 62], [7, 67], [10, 65]], [[0, 45], [2, 57], [4, 60], [6, 65], [7, 69], [9, 67]], [[0, 50], [3, 57], [5, 62], [8, 57]]], dae: [[[0, 69, 8], [9, 72, 3]], [[0, 74, 5], [5, 72, 2], [7, 69, 5]], [[0, 67, 4], [4, 69, 2], [6, 65, 6]], [[0, 62, 8]], [], [], [], []] },
-gut: { st: 0.235, n: 12, ga: [[[0, 50], [0, 62], [3, 57], [5, 60], [6, 62], [9, 65], [11, 62]], [[0, 55], [0, 67], [3, 65], [5, 62], [6, 48], [6, 60], [8, 62], [9, 57]], [[0, 53], [0, 57], [2, 60], [3, 62], [6, 65], [8, 67], [9, 45], [9, 69], [11, 67]], [[0, 45], [0, 65], [2, 62], [3, 60], [5, 57], [6, 50], [6, 62]]], dae: [[], [], [], [], [[0, 69, 6], [6, 72, 3], [9, 69, 3]], [[0, 67, 9], [9, 65, 3]], [[0, 65, 4], [4, 62, 2], [6, 69, 6]], [[0, 67, 3], [3, 65, 3], [6, 62, 6]]] },
-jajin: { st: 0.178, n: 12, ga: [[[0, 50], [2, 62], [3, 57], [5, 62], [6, 65], [7, 62], [8, 57], [9, 60], [11, 57]], [[0, 50], [2, 62], [3, 57], [5, 62], [6, 67], [7, 65], [8, 62], [9, 65], [11, 62]], [[0, 55], [2, 67], [3, 62], [5, 67], [6, 69], [7, 67], [8, 65], [9, 67], [11, 65]], [[0, 45], [2, 57], [3, 60], [5, 62], [6, 65], [7, 62], [8, 60], [9, 57], [11, 60]]], dae: [[], [], [], [], [[0, 69, 6], [6, 72, 3], [9, 74, 3]], [[0, 72, 3], [3, 69, 6], [9, 67, 3]], [[0, 69, 3], [3, 67, 3], [6, 65, 3], [9, 62, 3]], [[0, 65, 3], [3, 62, 9]]] },
-hwi: { st: 0.112, n: 16, ga: [[[0, 50], [2, 50], [3, 62], [4, 50], [6, 60], [7, 62], [8, 53], [10, 50], [11, 65], [12, 62], [14, 60], [15, 57]], [[0, 55], [2, 55], [3, 67], [4, 55], [6, 65], [7, 67], [8, 57], [10, 55], [11, 69], [12, 67], [14, 65], [15, 62]], [[0, 50], [2, 50], [3, 62], [4, 50], [6, 60], [7, 62], [8, 53], [10, 50], [11, 65], [12, 62], [14, 60], [15, 57]], [[0, 45], [2, 57], [3, 57], [4, 60], [6, 60], [7, 62], [8, 65], [10, 65], [11, 67], [12, 69], [14, 72], [15, 69]]], tp: [[], [], [], [], [[0, 74, 6], [6, 72, 2], [8, 69, 8]], [[0, 67, 4], [4, 69, 4], [8, 72, 4], [12, 69, 4]], [[0, 74, 4], [4, 77, 4], [8, 74, 4], [12, 72, 4]], [[0, 69, 3], [3, 67, 3], [6, 65, 2], [8, 62, 8]]] }
-};
-function bgmMood() {
-/* v21: 수극용왕은 처음부터 굿거리(85박), 탈극노비는 자진모리(112박) — 속도는 도중에 바뀌지 않는다 */
-try {
-if (V.screen !== 'game' || !PUB) return { k: 'calm', hot: 0 };
-if (PUB.phase === 'over') return { k: 'calm', hot: 0, soft: 1 };
-let hot = 0; const w = winGoal(PUB.real); PUB.players.forEach(P => { if (P.won.length >= w - 1) hot = 1; });
-if (typeof ygTalgeukPub === 'function' && ygTalgeukPub()) return { k: 'jajin', hot };
-const e = (PUB.evLog || []).find(x => x.round === PUB.round); return { k: 'gut', hot, calm: e && !(e.r >= 1 && e.r <= 7) ? 1 : 0 };
-} catch (e) { return { k: 'calm', hot: 0 }; }
-}
-/* 한 칸 연주 (시험용으로 밖에서도 부를 수 있게 분리) */
-/* v23: 수극용왕 음악만 지나가는 부드러운 길 — 귀를 찌르는 높은 소리를 깎는다 */
-function softBus() { const mg = SND.musicGain; try { if (!mg) return mg; if (SND.softG && SND.softG.context === mg.context && SND._softTo === mg) return SND.softG; const c = mg.context, h = c.createBiquadFilter(), l = c.createBiquadFilter(); h.type = 'highshelf'; h.frequency.value = 1500; h.gain.value = -9; l.type = 'lowpass'; l.frequency.value = 4800; l.Q.value = 0.5; h.connect(l); l.connect(mg); SND.softG = h; SND._softTo = mg; return h; } catch (e) { return mg; } }
-function bgmStep(m, bar, s, t) {
-const gut = m.k === 'gut', dn = gut ? -5 : 0, X = BGM[m.k], bus = gut ? softBus() : SND.musicGain, st = X.st, o = (v, extra) => Object.assign({ at: t, bus, v }, extra || {}), hum = () => 0.88 + Math.random() * 0.2;
-const G4 = X.ga[bar % X.ga.length]; for (const x of G4) if (x[0] === s) gaN(x[1] + dn, o((x[1] < 56 ? 0.5 : 0.42) * hum() * (m.k === 'calm' ? 1.5 : 1.15), { pan: (x[1] - 60) * 0.018, rev: 0.4, bend: m.k !== 'hwi' && Math.random() < 0.14 ? 0.944 : 0 }));
-if (X.dae) for (const x of X.dae[bar % X.dae.length]) if (x[0] === s) daeN(x[1] + dn, x[2] * st * 0.98, o(m.k === 'calm' ? 0.5 : gut ? 0.32 : 0.38, { pan: 0.2 }));
-if (X.tp) for (const x of X.tp[bar % X.tp.length]) if (x[0] === s) tpN(x[1], x[2] * st * 0.98, o(0.22, { pan: 0.15 }));
-const q = m.calm ? 0.5 : 1;
-if (m.k === 'gut' || m.k === 'jajin') {
-const f = m.k === 'jajin' ? 1.15 : 1;
-if (s === 0) { P$('kung', o(0.6 * q * f, { pan: -0.15, rev: 0.3 })); P$('deok', o(0.26 * q * f, { pan: 0.2 })); if (!m.calm) P$('bukL', o(m.k === 'jajin' ? 0.5 : 0.34, { rev: 0.35 })); }
-if (m.k === 'gut') { if (s === 2 || s === 8) { P$('deok', o(0.13 * q, { pan: 0.2 })); P$('deok', o(0.24 * q, { t: 0.055, pan: 0.2 })); } if (s === 3 || s === 6 || s === 9) P$('kung', o((s === 6 ? 0.5 : 0.4) * q, { pan: -0.15 })); if (s === 4 || s === 10) [0, 0.5, 1, 1.5].forEach((d, i) => P$('deok', o((0.13 - i * 0.02) * q, { t: d * st, pan: 0.2, r: 1.05 }))); }
-else { if (s === 3) P$('kung', o(0.5 * q, { pan: -0.15 })); if (s === 6) { P$('kung', o(0.52 * q, { pan: -0.15 })); P$('bukM', o(0.36 * q)); } if (s === 7 || s === 10) P$('deok', o(0.32 * q, { pan: 0.2 })); if (s === 8) P$('kung', o(0.34 * q, { pan: -0.15 })); if (s % 3 === 0 && bar % 4 === 3 && !m.calm) P$('kkM', o(0.13, { pan: 0.35 })); }
-if (s === 0 && bar % 8 === 0) P$('jing', o(0.2, { len: 4, rel: 2, rev: 0.4 }));
-}
-if (m.k === 'hwi') {
-if (s === 0 || s === 6 || s === 12) P$('bukL', o(s ? 0.42 : 0.62, { rev: 0.3 })); if (s === 3 || s === 10) P$('bukM', o(0.36));
-if (s === 0 || s === 8) P$('kung', o(0.5, { pan: -0.15 })); if (s === 4 || s === 6 || s === 10 || s === 14) P$('deok', o(0.32, { pan: 0.2 }));
-if (s === 0) P$('kkO', o(0.17, { pan: 0.35, len: 0.6 })); if (s === 4 || s === 6 || s === 8 || s === 12 || s === 14) P$('kkM', o(0.15, { pan: 0.35 })); if (s === 0 && bar % 4 === 0) P$('jing', o(0.28, { r: 0.9, len: 4, rel: 2 }));
-}
-if (m.hot) { if (s === 0 || (X.n === 12 && s === 6) || (X.n === 16 && s === 8)) P$('heart', o(0.42, { rev: 0.05 })); if (m.k !== 'calm' && s % 2 === 1) gaN((gut ? 57 : 74) + (bar % 2 ? 3 : 0), o(0.09, { rev: 0.5, len: 0.4 })); }
-if (m.k === 'calm' && s === 0 && bar % 4 === 0) pyN(74, o(0.14));
-}
+/* 새 배경음악(v24): 평소에는 굿거리, 탈극노비가 되면 자진모리로 뒤집힌다 (sugung_bgm.js의 BGMP) */
+function bgmUrgent() { try { return V.screen === 'game' && !!PUB && PUB.phase !== 'over' && typeof ygTalgeukPub === 'function' && ygTalgeukPub(); } catch (e) { return false; } }
 function bgmStart() {
 SND.bgmWanted = true; const a = SND.ensure(); if (!a) return;
-if (!SND.musicGain) { SND.musicGain = a.createGain(); SND.duckG = a.createGain(); SND.musicGain.connect(SND.duckG); SND.duckG.connect(SND.comp || a.destination); try { const cv = a.createConvolver(); cv.buffer = SND.hall(a, 1.7, 3.2); const mg = a.createGain(); mg.gain.value = 0.3; SND.duckG.connect(cv); cv.connect(mg); mg.connect(SND.comp || a.destination); } catch (e) {} }
-SND.apply();
-if (!SND.deep) { const d = P$('deep', { bus: SND.musicGain, v: 0.55, loop: true, rev: 0, in: 2.5 }); SND.deep = d; }
-if (SND.bgmI) return;
-let next = a.currentTime + 0.2, step = 0, bar = 0, mood = bgmMood();
-SND.bgmI = setInterval(function () {
-if (!SND.ctx || !SND.musicGain || !SND.bgmWanted) return; const c = SND.ctx;
-if (SND.muted || SND.mvol <= 0 || document.hidden || c.state !== 'running') { next = c.currentTime + 0.2; return; }
-if (next < c.currentTime - 0.5) next = c.currentTime + 0.1;
-while (next < c.currentTime + 0.4) {
-if (step === 0) { const m = bgmMood(); if (m.k !== mood.k) bar = 0; mood = m; }
-try { bgmStep(mood, bar, step, next); } catch (e) {}
-next += BGM[mood.k].st; if (++step >= BGM[mood.k].n) { step = 0; bar++; }
+if (!SND.musicGain) { SND.musicGain = a.createGain(); SND.duckG = a.createGain(); SND.musicGain.connect(SND.duckG); SND.duckG.connect(SND.comp || a.destination); SND.bgmG = a.createGain(); SND.bgmG.gain.value = 2.1; SND.bgmG.connect(SND.musicGain); }
+SND.apply(); BGMP.mood(bgmUrgent()); BGMP.start(a, SND.bgmG);
+if (!SND.bgmI) SND.bgmI = setInterval(function () { BGMP.mood(bgmUrgent()); }, 250);
 }
-}, 90);
-}
-function bgmStop() {
-SND.bgmWanted = false; SND.apply(); if (SND.bgmI) { clearInterval(SND.bgmI); SND.bgmI = 0; }
-try { SND.deep && SND.deep.stop(); } catch (e) {} SND.deep = null;
-}
+function bgmStop() { SND.bgmWanted = false; BGMP.stop(); SND.apply(); if (SND.bgmI) { clearInterval(SND.bgmI); SND.bgmI = 0; } }
 /* ---------- 게임 엔진 (방장·로컬 권위) ---------- */
 let G = null;
 let pending = new Map();
