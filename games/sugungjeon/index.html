@@ -1962,7 +1962,7 @@ body.fxbusy .yg-sea *,body.fxbusy #talSea i,body.fxbusy .seat.turn::after,body.f
           <div class="hm-card">
             <div class="hm-h"><b>친구 방에 들어가기</b><small>받은 방 코드를 넣어 주세요</small></div>
             <div class="join-row">
-              <input id="codeInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="방 코드" aria-label="방 코드">
+              <input id="codeInput" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="4자리 숫자 코드" aria-label="방 코드">
               <button class="btn ghost" id="pasteBtn" type="button">붙여넣기</button>
               <button class="btn" id="joinBtn" type="button">참가</button>
             </div>
@@ -3784,11 +3784,10 @@ try { if (!sameTab) window.name = (window.name || '') + '|sgtab'; } catch (e) {}
 return v;
 }
 function code4() {
-const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = '';
-for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)];
-return s;
+return String(Math.floor(Math.random() * 10000)).padStart(4, '0');
 }
-function normCode(raw) { return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); }
+function normCode(raw) { return String(raw == null ? '' : raw).trim(); }
+function validCode(c) { return /^\d{4}$/.test(String(c || '')); }
 function parseVal(v) {
 if (v == null || v === '') return null;
 if (typeof v === 'string') { try { return JSON.parse(v); } catch (e) { return null; } }
@@ -3943,7 +3942,7 @@ this.myId = uid();
 const code = normCode(rawCode);
 const pf = { name: String((profile && profile.name) || '손님').slice(0, 10), flag: normalizeFlag(profile && profile.flag) };
 this._profile = pf;
-if (code.length < 3) throw new Error('bad_code');
+if (!validCode(code)) throw new Error('bad_code');
 if (isMini) {
 const r = await api('POST', 'api/relay/join', { game: 'sugungjeon', code, clientId: this.myId, name: pf.name });
 const d = (r && r.data) || {};
@@ -4028,6 +4027,15 @@ self.ref.child('presence/' + self.myId).set({ online: true, host: true, at: Date
 }, 3000);
 },
 /* ── Firebase 참가자 ── */
+_drawNow() {
+clearTimeout(this._drawT); this._drawT = null;
+if (this.active && this.role === 'guest' && this.onState) this.onState(this._pub, this._priv);
+},
+_drawSoon() {
+if (this._drawT) return;
+const self = this;
+this._drawT = setTimeout(function () { self._drawNow(); }, 30);
+},
 watchFbGuest() {
 const self = this, ref = this.ref;
 if (!ref) return;
@@ -4037,11 +4045,11 @@ if (L && self.active && self.role === 'guest') { self.lobby = L; self.emitLobby(
 });
 ref.child('state').on('value', function (snap) {
 const s = parseVal(snap.val());
-if (s && s.gid && self.active) { self._pub = s; if (self.onState) self.onState(self._pub, self._priv); }
+if (s && s.gid && self.active) { if (self._drawT) self._drawNow(); self._pub = s; self._drawSoon(); }
 });
 ref.child('priv/' + self.myId).on('value', function (snap) {
 const p = parseVal(snap.val());
-if (p && self.active) { self._priv = p; if (self.onState) self.onState(self._pub, self._priv); }
+if (p && self.active) { self._priv = p; self._drawSoon(); }
 });
 ref.child('presence').on('value', function (snap) {
 if (!self.active || self.role !== 'guest' || !self.lobby) return;
@@ -4321,12 +4329,9 @@ if (!this.active || this.role !== 'host') return;
 if (this.kind === 'fb') {
 if (!this.ref) return;
 const self = this;
-const payload = JSON.stringify(pub);
-this.sendChain = this.sendChain.then(function () { return self.ref.child('state').set(payload); }).catch(function () {});
-Object.keys(privByPid || {}).forEach(function (pid) {
-const pv = JSON.stringify(privByPid[pid]);
-self.sendChain = self.sendChain.then(function () { return self.ref.child('priv/' + pid).set(pv); }).catch(function () {});
-});
+const up = { state: JSON.stringify(pub) };
+Object.keys(privByPid || {}).forEach(function (pid) { up['priv/' + pid] = JSON.stringify(privByPid[pid]); });
+try { self.ref.update(up).catch(function () {}); } catch (e) {}
 } else if (this.kind === 'relay') {
 const self = this;
 const map = privByPid || {};
@@ -4685,9 +4690,13 @@ if (cb) cb(msg || '방이 닫혔습니다.');
 };
 global.HGNet = Net;
 global.HG_IS_MINI = isMini;
+global.sgNormCode = normCode;
+global.sgValidCode = validCode;
 })(typeof window !== 'undefined' ? window : globalThis);
 /* ---------- 화면·조작 (UI) ---------- */
 const Net = window.HGNet;
+const normCode = window.sgNormCode;
+const validCode = window.sgValidCode;
 const PROFILE_KEY = 'sgProfile';
 function defaultProfile() {
 return { name: '우리', flag: normalizeFlag(DEFAULT_FLAG) };
@@ -6225,7 +6234,7 @@ const mn = $('#modeNote'); if (mn) mn.textContent = `서로 다른 신분 ${winG
 function bindV21() {
 const y = $('#senYes'), n = $('#senNo'); if (y) y.addEventListener('click', () => chooseSen(true)); if (n) n.addEventListener('click', () => chooseSen(false));
 const cp = $('#copyCodeBtn'); if (cp) cp.addEventListener('click', async () => { const c = $('#roomCode').textContent || ''; let ok = false; try { await navigator.clipboard.writeText(c); ok = true; } catch (e) { try { const r = document.createRange(); r.selectNodeContents($('#roomCode')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); ok = document.execCommand('copy'); } catch (x) {} } toast(ok ? `방 코드 ${c}를 복사했습니다` : '코드를 길게 눌러 복사해 주세요', 2200); });
-const ps = $('#pasteBtn'); if (ps) ps.addEventListener('click', async () => { const inp = $('#codeInput'); try { const t = await navigator.clipboard.readText(); const m = String(t || '').match(/room=([A-Za-z0-9]+)/) || String(t || '').match(/코드\s*([A-Za-z0-9]{3,8})/) || String(t || '').trim().match(/^([A-Za-z0-9]{3,8})$/); if (m) { inp.value = m[1].toUpperCase(); toast('방 코드를 붙여 넣었습니다', 1800); } else toast('복사한 내용에 방 코드가 없습니다', 2200); } catch (e) { inp.focus(); toast('입력 칸을 길게 눌러 붙여 넣어 주세요', 2400); } });
+const ps = $('#pasteBtn'); if (ps) ps.addEventListener('click', async () => { const inp = $('#codeInput'); try { const t = await navigator.clipboard.readText(); const m = String(t || '').match(/room=([A-Za-z0-9]+)/) || String(t || '').match(/코드\s*([A-Za-z0-9]{1,8})/) || String(t || '').trim().match(/^([A-Za-z0-9]{1,8})$/); if (m && validCode(m[1])) { inp.value = m[1]; toast('방 코드를 붙여 넣었습니다', 1800); } else if (m) toast('4자리 숫자 코드를 입력해 주세요.', 2200); else toast('복사한 내용에 방 코드가 없습니다', 2200); } catch (e) { inp.focus(); toast('입력 칸을 길게 눌러 붙여 넣어 주세요', 2400); } });
 const yn = $('#ygName'); if (yn) yn.addEventListener('focus', () => { try { yn.select(); } catch (e) {} });
 }
 
@@ -7121,13 +7130,13 @@ function errText(e) {
 const m = String((e && e.message) || e || '');
 if (m === 'not_found') return '그런 방이 없습니다';
 if (m === 'full') return '방이 가득 찼습니다';
-if (m === 'bad_code') return '방 코드를 확인해 주세요';
+if (m === 'bad_code') return '4자리 숫자 코드를 입력해 주세요.';
 if (m === 'fb_offline') return '인터넷 연결을 확인해 주세요';
 return m || '알 수 없는 오류';
 }
 async function doJoinRoom(raw, auto) {
-const code = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-if (!code) { toast('방 코드를 입력해 주세요'); return; }
+const code = normCode(raw);
+if (!validCode(code)) { toast('4자리 숫자 코드를 입력해 주세요.'); return; }
 if (Net.active) return;
 try {
 if (!auto) SND.ensure();
@@ -7288,15 +7297,19 @@ function checkUrlRoom() {
 try {
 if (window.HG_IS_MINI) return;
 const params = new URLSearchParams(location.search || '');
-const room = (params.get('room') || '').trim().toUpperCase();
-if (room && /^[A-Z0-9]{3,8}$/.test(room)) {
+const room = (params.get('room') || '').trim();
+if (!room) return;
 V.tab = 'online';
+if (validCode(room)) {
 const inp = $('#codeInput'); if (inp) inp.value = room;
 renderHome();
 if (!V.autoJoinTried && !Net.active) {
 V.autoJoinTried = true;
 setTimeout(() => { doJoinRoom(room, true); }, 180);
 }
+} else {
+renderHome();
+toast('4자리 숫자 코드를 입력해 주세요.', 3000);
 }
 } catch (e) {}
 }
