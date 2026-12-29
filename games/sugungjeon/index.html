@@ -1870,6 +1870,115 @@ body.fxon #talOv .tal-rule{font-size:clamp(12.5px,2.2vw,18px);background:rgba(20
 #talSea i.baked{filter:none}
 body.fxbusy .yg-sea *,body.fxbusy #talSea i,body.fxbusy .seat.turn::after,body.fxbusy .yg-turnring::before,body.fxbusy .yg-turnring::after,body.fxbusy #ygFlow *{animation-play-state:paused!important}
 </style>
+<style id="sg27-v27-css">
+/* ══════════ v27: 온라인 편의 (재접속 · 연결 상태 · 빠른 재시작 · 말풍선 채팅) ══════════ */
+.conn-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7cf29a;box-shadow:0 0 0 2px rgba(124,242,154,.22);flex:none}
+.conn-dot.recon{background:#ffd166;box-shadow:0 0 6px rgba(255,209,102,.85);animation:sg27Blink .9s ease-in-out infinite}
+.conn-dot.off{background:#ff6b5e;box-shadow:0 0 6px rgba(255,107,94,.85)}
+@keyframes sg27Blink{50%{opacity:.3}}
+#gCodeBadge{order:-1;flex:none;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 6px;border-radius:999px;border:1px solid rgba(224,176,67,.55);background:rgba(224,176,67,.14);color:#ffe2a8;font:700 10px/1 var(--font-body);letter-spacing:.03em;cursor:pointer;white-space:nowrap}
+#gCodeBadge b{font-weight:700;font-family:var(--font-body)}
+#gCodeBadge:active{background:rgba(224,176,67,.32)}
+#lobbyConn{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid rgba(224,176,67,.4);background:rgba(0,0,0,.25);font:700 9.5px/1.5 var(--font-body);color:#f6e7c8;vertical-align:middle}
+#lobbyConn.recon{color:#ffe08a;border-color:rgba(255,209,102,.6)}
+#lobbyConn.off{color:#ffb1a8;border-color:rgba(255,107,94,.6)}
+#lobbyConn.recon .conn-dot{background:#ffd166}
+#lobbyConn.off .conn-dot{background:#ff6b5e}
+#lobbyConn b{font-weight:700}
+/* 채팅: 화면을 밀거나 줄이지 않는 fixed 반투명 레이어 */
+#chatRoot{position:fixed;inset:0;z-index:88;pointer-events:none;display:none}
+#chatRoot.on{display:block}
+#chatFab{position:absolute;right:2px;bottom:20px;z-index:6;pointer-events:auto;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(224,176,67,.6);background:rgba(8,24,38,.42);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);color:#ffe2a8;font-size:17px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:.86;cursor:pointer}
+#chatFab[hidden]{display:none}
+#chatFab:active{background:rgba(224,176,67,.3)}
+#chatFab.home{position:fixed;right:10px;top:calc(84px + env(safe-area-inset-top,0px));bottom:auto;width:44px;height:44px;font-size:20px}
+#chatFab .cbadge{position:absolute;right:-3px;top:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#e0453a;color:#fff;font:700 9.5px/17px var(--font-body);box-shadow:0 0 0 2px rgba(6,16,24,.85);text-align:center}
+#chatFab .cbadge[hidden]{display:none}
+#chatPanel{position:fixed;pointer-events:auto;top:calc(40px + env(safe-area-inset-top,0px));right:6px;width:min(268px,calc(100vw - 12px));max-height:min(46vh,380px);display:none;flex-direction:column;border-radius:14px;border:1px solid rgba(224,176,67,.55);background:rgba(6,18,28,.72);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);box-shadow:0 10px 28px rgba(0,0,0,.5);overflow:hidden;color:#f6ead0}
+#chatPanel.on{display:flex}
+#chatHead{display:flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border-bottom:1px solid rgba(224,176,67,.25);font-family:var(--font-title);font-size:12px;color:#ffe2a8}
+#chatHead b{flex:1}
+#chatClose{width:30px;height:30px;flex:none;border-radius:8px;border:1px solid rgba(224,176,67,.3);background:rgba(255,255,255,.06);color:#ffe2a8;font-size:13px;line-height:1;padding:0;cursor:pointer}
+#chatChips{display:flex;flex-wrap:wrap;gap:4px;padding:6px 7px 4px}
+.chip{min-height:28px;padding:0 8px;border-radius:999px;border:1px solid rgba(224,176,67,.5);background:rgba(224,176,67,.12);color:#ffe9c2;font:600 11px/1.2 var(--font-body);cursor:pointer;white-space:nowrap}
+.chip:active{background:rgba(224,176,67,.34)}
+#chatList{flex:1 1 auto;min-height:44px;max-height:150px;overflow-y:auto;padding:2px 8px 4px;display:flex;flex-direction:column;gap:3px;font-size:11.5px;line-height:1.35}
+.chat-empty{color:#b9a98a;font-size:10.5px;text-align:center;padding:6px 0}
+.cmsg{max-width:92%;padding:3px 7px 4px;border-radius:9px;background:rgba(255,255,255,.08);align-self:flex-start;word-break:break-word}
+.cmsg b{display:block;font-size:9.5px;color:#ffd77a;font-weight:700;margin-bottom:1px}
+.cmsg.me{align-self:flex-end;background:rgba(224,176,67,.22)}
+.cmsg.me b{color:#ffe9c2;text-align:right}
+#chatForm{display:flex;gap:4px;padding:5px 6px 6px;border-top:1px solid rgba(224,176,67,.22)}
+#chatInput{flex:1;min-width:0;height:32px;border-radius:9px;border:1px solid rgba(224,176,67,.45);background:rgba(4,12,19,.72);color:#fff3dc;font-size:12px;padding:0 9px;outline:none}
+#chatInput:focus{border-color:var(--gold2)}
+#chatSend{height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--gold);background:linear-gradient(180deg,#e0b043,#b8842a);color:#102030;font:700 11.5px/1 var(--font-body);cursor:pointer;flex:none}
+/* 말풍선 토스트 (채팅창이 닫혀 있어도 3초 표시) */
+#chatBubbles{position:fixed;left:50%;top:calc(40px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:89;display:flex;flex-direction:column;align-items:center;gap:4px;width:min(330px,calc(100vw - 20px));pointer-events:none}
+.cbubble{max-width:100%;padding:5px 12px 6px;border-radius:14px;background:rgba(6,18,28,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(224,176,67,.55);color:#fff3d8;font-size:12px;line-height:1.35;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.4);animation:sg27BubIn .2s ease both;word-break:break-word}
+.cbubble b{color:#ffd77a;font-weight:700;margin-right:4px}
+.cbubble.out{opacity:0;transition:opacity .35s}
+@keyframes sg27BubIn{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
+/* 빠른 재시작: 경기 종료 화면 · 게임 중 상단 메뉴 · 방장 요청 바 */
+#endQuick{width:100%;margin-top:10px;min-height:42px;font-size:14px}
+#endQuick[hidden]{display:none}
+#rqBar{position:fixed;left:50%;top:calc(38px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:92;display:none;align-items:center;gap:6px;width:min(360px,calc(100vw - 14px));padding:6px 8px 6px 12px;border-radius:12px;border:1px solid var(--gold2);background:rgba(6,18,28,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff1d6;font-size:11.5px;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+#rqBar.on{display:flex}
+#rqBar span{flex:1;min-width:0;line-height:1.3}
+#rqBar .rq-ok{height:30px;padding:0 10px;border-radius:9px;border:1px solid var(--gold);background:linear-gradient(180deg,#ffe7a0,#e0b043);color:#10202e;font:700 11.5px/1 var(--font-body);cursor:pointer;flex:none}
+#rqBar .rq-x{width:30px;height:30px;border-radius:8px;border:1px solid rgba(224,176,67,.35);background:rgba(255,255,255,.06);color:#ffe2a8;font-size:12px;padding:0;cursor:pointer;flex:none}
+/* 이전 방 복귀 배너 */
+#rejoinBar{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:93;display:none;align-items:center;gap:6px;width:min(372px,calc(100vw - 14px));padding:7px 8px 7px 12px;border-radius:13px;border:1px solid var(--gold);background:rgba(7,20,31,.94);box-shadow:0 8px 22px rgba(0,0,0,.5);color:#fff1d6;font-size:12px}
+#rejoinBar.on{display:flex}
+#rejoinBar span{flex:1;min-width:0;line-height:1.3}
+#rejoinBar .rj-go{height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--gold);background:linear-gradient(180deg,#ffe7a0,#e0b043);color:#10202e;font:700 12px/1 var(--font-body);cursor:pointer;flex:none}
+#rejoinBar .rj-x{width:34px;height:34px;border-radius:9px;border:1px solid rgba(224,176,67,.35);background:rgba(255,255,255,.06);color:#ffe2a8;font-size:13px;padding:0;cursor:pointer;flex:none}
+/* 게임 상단 메뉴: 온라인일 때만 빠른 재시작 버튼 표시 */
+#btnQuickRestart{display:none}
+#game.sg27-online #btnQuickRestart{display:grid}
+#btnQuickRestart{width:auto;min-width:26px;padding:0 4px;font-family:var(--font-title);font-size:10.5px;font-weight:700;letter-spacing:-.2px;color:#ffe2a8}
+#btnQuickRestart .qr-t{display:none}
+#btnQuickRestart .qr-ico{display:inline}
+@media (max-width:480px){
+  #game.sg27-online .gtop{gap:2px;padding:2px 4px}
+  #game.sg27-online .gtop .ibtn{width:27px;height:27px;font-size:12.5px;border-radius:8px}
+  #game.sg27-online .glogo{font-size:18px;margin-right:0}
+  #game.sg27-online #btnScoreRestart{width:auto;font-size:10px;padding:0 4px;min-width:24px}
+  #game.sg27-online #btnRestart,#game.sg27-online #btnLobby,#game.sg27-online #btnQuickRestart{width:auto;min-width:22px;padding:0 3px;font-size:10px;letter-spacing:-.3px;white-space:nowrap}
+  #game.sg27-online #btnQuickRestart .qr-ico{display:none}
+  #game.sg27-online #btnQuickRestart .qr-t{display:inline}
+  #game.sg27-online #gmeta > .gtok,#game.sg27-online #gmeta > .gtx,#game.sg27-online #gmeta > .match-chip{display:none}
+  #gCodeBadge{height:21px;padding:0 5px;gap:3px;font-size:9.5px}
+}
+@media (max-width:380px){
+  #game.sg27-online .gtop{gap:1px;padding:1px 3px}
+  #game.sg27-online .gtop .ibtn{width:24px;height:24px;font-size:11.5px;border-radius:7px}
+  #game.sg27-online .glogo{font-size:16px}
+  #game.sg27-online #btnScoreRestart{font-size:9px;padding:0 3px;min-width:20px}
+  #game.sg27-online #btnRestart,#game.sg27-online #btnLobby,#game.sg27-online #btnQuickRestart{font-size:9px;padding:0 2px;min-width:18px;letter-spacing:-.4px}
+  #gCodeBadge{height:20px;padding:0 4px;gap:2px;font-size:9px}
+}
+@media (max-width:335px){
+  #game.sg27-online #btnQuickRestart .qr-t{display:none}
+  #game.sg27-online #btnQuickRestart .qr-ico{display:inline}
+}
+@media (min-width:768px) and (min-height:480px){
+  #game #btnQuickRestart{min-width:44px;padding:0 14px;font-size:16px;letter-spacing:0}
+  #game #btnQuickRestart .qr-ico{display:none}
+  #game #btnQuickRestart .qr-t{display:inline}
+  #gCodeBadge{height:30px;padding:0 10px;font-size:14px;gap:6px}
+  .conn-dot{width:11px;height:11px}
+  #chatPanel{top:calc(64px + env(safe-area-inset-top,0px));right:14px;width:330px;max-height:min(56vh,520px)}
+  #chatFab{width:44px;height:44px;font-size:20px}
+  #chatList{max-height:240px;font-size:13px}
+  .chip{font-size:13px;min-height:34px}
+  #chatInput{height:38px;font-size:14px}
+  #chatSend{height:38px;font-size:13px}
+  #chatBubbles{top:calc(64px + env(safe-area-inset-top,0px))}
+  #rqBar{top:calc(60px + env(safe-area-inset-top,0px));font-size:15px}
+  #endQuick{font-size:17px;min-height:50px}
+}
+
+</style>
 </head>
 <body>
 <!-- ══════════ 홈(입장·대기실) ══════════ -->
@@ -1973,7 +2082,7 @@ body.fxbusy .yg-sea *,body.fxbusy #talSea i,body.fxbusy .seat.turn::after,body.f
         <div id="roomPanel" class="hidden">
           <div class="hm-card room-code-box">
             <span class="rc-label">방 코드</span>
-            <b class="room-code" id="roomCode">-</b>
+            <b class="room-code" id="roomCode">-</b><span id="lobbyConn" class="conn-chip" aria-live="polite"><i class="conn-dot"></i><b>연결됨</b></span>
             <div class="hm-btns"><button class="btn small" id="shareBtn" type="button">💬 친구 초대하기</button><button class="btn small ghost" id="copyCodeBtn" type="button">코드 복사</button></div>
             <div class="invite-url" id="inviteUrl"></div>
           </div>
@@ -2017,6 +2126,7 @@ body.fxbusy .yg-sea *,body.fxbusy #talSea i,body.fxbusy .seat.turn::after,body.f
     <button class="ibtn" id="btnVol" type="button" aria-label="소리 음량" title="음량">🔊</button>
     <button class="ibtn" id="btnScoreRestart" type="button" aria-label="목표 승수 변경" title="목표 승수 변경">승수</button>
     <button class="ibtn" id="btnRestart" type="button" aria-label="이 판 다시 시작" title="재시작">재시작</button>
+    <button class="ibtn" id="btnQuickRestart" type="button" aria-label="빠른 재시작" title="빠른 재시작"><span class="qr-ico">⚡</span><span class="qr-t">빠른재시작</span></button>
     <button class="ibtn" id="btnLobby" type="button" aria-label="로비로 나가기" title="로비로 나가기">로비</button>
     <button class="ibtn" id="btnFull" type="button" aria-label="전체 화면" title="전체 화면">⛶</button>
   </div>
@@ -2237,6 +2347,7 @@ body.fxbusy .yg-sea *,body.fxbusy #talSea i,body.fxbusy .seat.turn::after,body.f
     <div class="end-kicker">새 왕조</div>
     <h2 id="endTitle">-</h2>
     <div id="endList"></div>
+    <button class="btn ghost" id="endQuick" type="button" hidden>⚡ 빠른 재시작</button>
     <div class="row2">
       <button class="btn" id="endAgain" type="button">한 판 더</button>
       <button class="btn ghost" id="endHome" type="button" style="color:#1d1512">처음으로</button>
@@ -2255,6 +2366,30 @@ body.fxbusy .yg-sea *,body.fxbusy #talSea i,body.fxbusy .seat.turn::after,body.f
 
 <div id="fxAlert" aria-live="polite"><b></b></div>
 <div id="banner" aria-live="polite"><div class="b1"></div><div class="b2"></div></div>
+<!-- ══════════ v27: 온라인 말풍선 채팅 · 이전 방 복귀 배너 · 빠른 재시작 요청 ══════════ -->
+<div id="chatRoot">
+  <button id="chatFab" type="button" aria-label="채팅 열기" title="채팅" hidden>💬<span class="cbadge" id="chatBadge" hidden>0</span></button>
+  <div id="chatPanel" role="dialog" aria-label="채팅">
+    <div id="chatHead"><b>채팅</b><button id="chatClose" type="button" aria-label="채팅 닫기">✕</button></div>
+    <div id="chatChips" aria-label="빠른 말풍선"></div>
+    <div id="chatList"></div>
+    <form id="chatForm" autocomplete="off">
+      <input id="chatInput" type="text" maxlength="80" placeholder="메시지 입력…" aria-label="메시지 입력" enterkeyhint="send">
+      <button id="chatSend" type="submit">전송</button>
+    </form>
+  </div>
+  <div id="chatBubbles" aria-live="polite"></div>
+</div>
+<div id="rejoinBar" role="status">
+  <span id="rejoinTxt"></span>
+  <button id="rejoinGo" class="rj-go" type="button">바로 복귀</button>
+  <button id="rejoinX" class="rj-x" type="button" aria-label="복귀 배너 닫기">✕</button>
+</div>
+<div id="rqBar" role="status">
+  <span id="rqTxt"></span>
+  <button id="rqOk" class="rq-ok" type="button">수락</button>
+  <button id="rqX" class="rq-x" type="button" aria-label="요청 닫기">✕</button>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="sugung_bgm.js"></script>
 <script>
@@ -7329,6 +7464,563 @@ try { fxBoot(); bindV21(); homeV21(); } catch (e) {}
 checkUrlRoom();
 }
 boot();
+</script>
+<script id="sg27-v27-js">
+/* ══════════ v27: 온라인 편의 — 재접속 · 연결 상태 · 빠른 재시작 · 말풍선 채팅 ══════════ */
+(function () {
+'use strict';
+var FBROOT = 'https://suzume-jong-default-rtdb.firebaseio.com';
+var FBPATH = 'sugungjeon-rooms';
+var LAST_KEY = 'sgLastRoom';
+var CHIPS = ['난 사문 없어', '난 이번 반란 없어', '난 패가 없어', '잠깐만요', '시작해요', '좋은 수!', '수고하셨습니다'];
+function Q(s, r) { return (r || document).querySelector(s); }
+
+/* ── 1. 최근 방 저장 (localStorage) ─────────────────────────── */
+function loadLast() {
+try {
+const o = JSON.parse(localStorage.getItem(LAST_KEY) || 'null');
+if (o && typeof o === 'object' && /^\d{4}$/.test(String(o.code || '')) && o.pid) return o;
+} catch (e) {}
+return null;
+}
+function saveLast(patch) {
+var cur = loadLast() || {};
+var o = Object.assign(cur, patch || {});
+o.ts = Date.now();
+try { localStorage.setItem(LAST_KEY, JSON.stringify(o)); } catch (e) {}
+return o;
+}
+function clearLast() {
+try { localStorage.removeItem(LAST_KEY); } catch (e) {}
+hideRejoinBar();
+}
+
+/* ── 2. 연결 상태 (.info/connected) ─────────────────────────── */
+var connRef = null, connOn = null, connEver = false, connState = 'on', connSt = null;
+function attachConn() {
+if (connRef || !Net || !Net.fb) return;
+try {
+connRef = Net.fb.ref('.info/connected');
+connRef.on('value', function (s) { setConn(!!s.val()); });
+} catch (e) {}
+}
+function setConn(on) {
+var prev = connOn; connOn = on;
+if (on) {
+clearTimeout(connSt); connSt = null;
+connState = 'on';
+connEver = true;
+if (prev === false && connEver) onReconnect();
+} else {
+connState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'off' : 'recon';
+clearTimeout(connSt);
+connSt = setTimeout(function () { if (connOn === false) { connState = 'off'; paintConn(); } }, 8000);
+}
+paintConn();
+}
+function onReconnect() {
+if (!Net.active) return;
+try {
+var nm = String((PROFILE && PROFILE.name) || '나').slice(0, 10);
+if (Net.role === 'guest' && Net.ref) {
+Net.ref.child('presence/' + Net.myId).set({ online: true, host: false, at: Date.now(), name: nm });
+Net.ref.child('hello/' + Net.myId).set({ name: nm, flag: PROFILE && PROFILE.flag, at: Date.now() });
+} else if (Net.role === 'host' && Net.ref) {
+Net.ref.child('meta/beat').set(Date.now());
+Net.ref.child('presence/' + Net.myId).set({ online: true, host: true, at: Date.now(), name: nm });
+if (G) { try { emit(); } catch (e) {} }
+}
+} catch (e) {}
+toast('연결이 복구되었습니다 — 판을 다시 맞춥니다', 2200);
+}
+function paintConn() {
+var dot = Q('#gCodeBadge .conn-dot');
+var cls = connState === 'on' ? '' : (connState === 'recon' ? 'recon' : 'off');
+var label = connState === 'on' ? '연결됨' : (connState === 'recon' ? '재연결 중…' : '연결 끊김');
+if (dot) { dot.className = 'conn-dot ' + cls; }
+var chip = Q('#lobbyConn');
+if (chip) { chip.className = cls; var b = chip.querySelector('b'); if (b) b.textContent = label; var cd = chip.querySelector('.conn-dot'); if (cd) cd.className = 'conn-dot ' + cls; }
+var fab = Q('#chatFab'); /* nothing */
+if (Q('#gCodeBadge')) { var gb = Q('#gCodeBadge'); gb.title = '방 코드 복사 · ' + label; gb.setAttribute('aria-label', '방 코드 복사 · ' + label); }
+}
+window.addEventListener('online', function () { if (connOn === false) { connState = 'recon'; paintConn(); } });
+window.addEventListener('offline', function () { connState = 'off'; paintConn(); });
+
+/* ── 3. 방 코드 배지 · 복사 ─────────────────────────────────── */
+function copyText(t) {
+t = String(t);
+try {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return legacyCopy(t); });
+}
+} catch (e) {}
+return Promise.resolve(legacyCopy(t));
+}
+function copyRoomCode() {
+var code = String((Net && Net.code) || '');
+if (!/^\d{4}$/.test(code)) return;
+Promise.resolve(copyText(code)).then(function (ok) {
+toast(ok ? ('방 코드 ' + code + ' 복사됨') : ('방 코드 ' + code + ' — 길게 눌러 복사해 주세요'), 2200);
+});
+}
+function ensureCodeBadge(on) {
+var gm = Q('#gmeta'); if (!gm) return;
+var b = Q('#gCodeBadge');
+if (!on) { if (b) b.remove(); return; }
+if (!b || b.parentNode !== gm) {
+b = document.createElement('button');
+b.id = 'gCodeBadge'; b.type = 'button';
+b.innerHTML = '<i class="conn-dot"></i><b></b>';
+b.addEventListener('click', function (ev) { ev.stopPropagation(); copyRoomCode(); });
+gm.appendChild(b);
+}
+b.querySelector('b').textContent = String(Net.code || '');
+paintConn();
+}
+function rebindLobbyCopy() {
+var rc = Q('#roomCode');
+if (rc && !rc.dataset.sg27) {
+var c = rc.cloneNode(true); c.dataset.sg27 = '1'; c.style.cursor = 'pointer'; c.title = '방 코드 복사';
+c.addEventListener('click', copyRoomCode);
+rc.parentNode.replaceChild(c, rc);
+}
+var cb = Q('#copyCodeBtn');
+if (cb && !cb.dataset.sg27) {
+var d = cb.cloneNode(true); d.dataset.sg27 = '1';
+d.addEventListener('click', copyRoomCode);
+cb.parentNode.replaceChild(d, cb);
+}
+}
+
+/* ── 4. 이전 방 복귀 배너 · 재입장 ──────────────────────────── */
+var rejoinTimer = null, rejoinBusy = false;
+function hideRejoinBar() { var bar = Q('#rejoinBar'); if (bar) bar.classList.remove('on'); }
+function showRejoinBar(saved) {
+var bar = Q('#rejoinBar'), txt = Q('#rejoinTxt');
+if (!bar || Net.active || V.screen !== 'home') return;
+try { if (/[?&]room=/.test(location.search || '')) return; } catch (e) {}
+if (txt) txt.textContent = '이전 방(' + saved.code + ')으로 바로 복귀할까요?';
+bar.classList.add('on');
+}
+function scheduleRejoinCheck() {
+clearTimeout(rejoinTimer);
+rejoinTimer = setTimeout(function () {
+if (Net.active || V.screen !== 'home') return;
+var saved = loadLast(); if (!saved) return;
+if (Date.now() - Number(saved.ts || 0) > 2 * 3600 * 1000) { clearLast(); return; }
+if (saved.dismissed && Date.now() - Number(saved.dismissed) < 5 * 60 * 1000) return;
+try {
+fetch(FBROOT + '/' + FBPATH + '/' + saved.code + '/meta.json', { cache: 'no-store' })
+.then(function (r) { return r.json(); })
+.then(function (m) {
+if (!m || m.dead || Date.now() - Number(m.beat || m.at || 0) > 7200000) { clearLast(); return; }
+showRejoinBar(saved);
+}).catch(function () {});
+} catch (e) {}
+}, 900);
+}
+async function resumeHost(code, saved) {
+var ref = Net.fb.ref(FBPATH + '/' + code);
+Net.leave(true);
+Net.myId = String(saved.pid);
+Net.kind = 'fb'; Net.role = 'host'; Net.code = code; Net.active = true; Net.ref = ref; Net.lobby = null;
+try { sessionStorage.setItem('sg-uid', String(saved.pid)); } catch (e) {}
+try { window.name = (window.name || '').replace(/\|sgtab/g, '') + '|sgtab'; } catch (e) {}
+try { ref.child('presence/' + Net.myId).onDisconnect().set({ online: false, host: true, at: Date.now() }); } catch (e) {}
+try { ref.child('presence/' + Net.myId).set({ online: true, host: true, at: Date.now(), name: (PROFILE && PROFILE.name) || '나' }); } catch (e) {}
+try { Net._watchRtc(); } catch (e) {}
+Net.watchFbHost();
+Net.startFbBeat();
+attachConn();
+var inProg = false;
+try {
+var st = await ref.child('state').once('value');
+var s = st.val();
+if (s) { var o = (typeof s === 'string') ? JSON.parse(s) : s; inProg = !!(o && o.gid && !o.over); }
+} catch (e) {}
+V.tab = 'online';
+showScreen('home');
+renderHome();
+toast(inProg ? '방을 다시 열었습니다 — 진행 중이던 판은 이어 갈 수 없어 [게임 시작]으로 새 판을 열어 주세요' : '이전 방(' + code + ') 방장으로 돌아왔습니다', 3600);
+saveLast({ code: code, pid: Net.myId, role: 'host' });
+onLobbyChanged();
+return true;
+}
+async function rejoinSaved() {
+var saved = loadLast(); if (!saved || rejoinBusy) return false;
+rejoinBusy = true; hideRejoinBar();
+try {
+await Net.initFirebase();
+var db = Net.fb, code = String(saved.code);
+var snap = await db.ref(FBPATH + '/' + code + '/meta').once('value');
+var m = snap.val();
+if (!m || m.dead || Date.now() - Number(m.beat || m.at || 0) > 7200000) throw new Error('not_found');
+if (String(m.host) === String(saved.pid) && String(saved.role) === 'host') {
+await resumeHost(code, saved);
+} else {
+try { sessionStorage.setItem('sg-uid', String(saved.pid)); } catch (e) {}
+try { window.name = (window.name || '').replace(/\|sgtab/g, '') + '|sgtab'; } catch (e) {}
+await Net.joinRoom(code, PROFILE);
+V.tab = 'online';
+renderHome();
+toast('이전 방(' + code + ')에 다시 들어갔습니다', 2400);
+onLobbyChanged();
+}
+try { sTick(); } catch (e) {}
+return true;
+} catch (e) {
+var m2 = String((e && e.message) || '');
+toast('이전 방에 다시 들어가지 못했습니다 — ' + errText(e), 3000);
+if (m2 === 'not_found') clearLast();
+return false;
+} finally { rejoinBusy = false; }
+}
+
+/* ── 5. 말풍선 채팅 ─────────────────────────────────────────── */
+var chatRef = null, chatCode = null, chatSeen = {}, chatBooted = false, chatMsgs = [];
+var chatOpen = false, unread = 0, chatTrimBusy = false;
+function chatAvailable() { return !!(Net && Net.active && Net.kind === 'fb' && Net.code && Net.ref); }
+function paintBadge() {
+var b = Q('#chatBadge'); if (!b) return;
+if (unread > 0) { b.hidden = false; b.textContent = unread > 9 ? '9+' : String(unread); }
+else { b.hidden = true; b.textContent = '0'; }
+}
+function chatMsgEl(m) {
+var mine = String(m.from) === String(Net.myId);
+var el = document.createElement('div'); el.className = 'cmsg' + (mine ? ' me' : '');
+var b = document.createElement('b'); b.textContent = mine ? '나' : String(m.name || '손님');
+var t = document.createElement('span'); t.textContent = String(m.text || '');
+el.appendChild(b); el.appendChild(t);
+return el;
+}
+function renderChatList() {
+var list = Q('#chatList'); if (!list) return;
+list.innerHTML = '';
+if (!chatMsgs.length) {
+var e = document.createElement('div'); e.className = 'chat-empty'; e.textContent = '아직 말이 없습니다 — 빠른 말풍선을 눌러 보세요';
+list.appendChild(e); return;
+}
+chatMsgs.forEach(function (m) { list.appendChild(chatMsgEl(m)); });
+list.scrollTop = list.scrollHeight;
+}
+function showBubble(m) {
+var box = Q('#chatBubbles'); if (!box) return;
+while (box.children.length >= 3) box.removeChild(box.firstChild);
+var el = document.createElement('div'); el.className = 'cbubble';
+var b = document.createElement('b'); b.textContent = String(m.name || '손님');
+el.appendChild(b); el.appendChild(document.createTextNode(String(m.text || '')));
+box.appendChild(el);
+setTimeout(function () { el.classList.add('out'); setTimeout(function () { try { el.remove(); } catch (e) {} }, 380); }, 3000);
+}
+function onChatChild(ch) {
+var key = ch.key; if (!key || chatSeen[key]) return; chatSeen[key] = 1;
+var raw = ch.val() || {};
+var m = { key: key, from: raw.from, name: String(raw.name || '손님').slice(0, 10), text: String(raw.t || '').slice(0, 80), kind: raw.k || 'm', at: Number(raw.at || Date.now()) };
+chatMsgs.push(m);
+if (chatMsgs.length > 40) chatMsgs = chatMsgs.slice(-40);
+var list = Q('#chatList');
+if (list) {
+var emp = list.querySelector('.chat-empty'); if (emp) emp.remove();
+list.appendChild(chatMsgEl(m));
+if (chatOpen) list.scrollTop = list.scrollHeight;
+}
+if (chatBooted && String(m.from) !== String(Net.myId) && (Date.now() - m.at < 6000)) {
+if (!chatOpen) { unread++; paintBadge(); showBubble(m); }
+}
+}
+function detachChat() {
+if (chatRef) { try { chatRef.off(); } catch (e) {} }
+chatRef = null; chatCode = null; chatSeen = {}; chatBooted = false; chatMsgs = [];
+renderChatList();
+closeChatPanel();
+unread = 0; paintBadge();
+var bub = Q('#chatBubbles'); if (bub) bub.innerHTML = '';
+}
+function attachChat() {
+if (!chatAvailable()) return;
+var code = String(Net.code);
+if (chatRef && chatCode === code) return;
+detachChat();
+chatCode = code; chatSeen = {}; chatBooted = false;
+try {
+chatRef = Net.ref.child('chat');
+var myRef = chatRef;
+myRef.limitToLast(30).once('value').then(function (snap) {
+if (chatCode !== code) return;
+snap.forEach(function (ch) { var k = ch.key; chatSeen[k] = 1; var v = ch.val() || {}; chatMsgs.push({ key: k, from: v.from, name: String(v.name || '손님').slice(0, 10), text: String(v.t || '').slice(0, 80), kind: v.k || 'm', at: Number(v.at || 0) }); });
+if (chatMsgs.length > 40) chatMsgs = chatMsgs.slice(-40);
+renderChatList();
+chatBooted = true;
+try { myRef.limitToLast(30).on('child_added', onChatChild); } catch (e) {}
+}).catch(function () {});
+} catch (e) {}
+}
+function pruneChat(ref) {
+if (chatTrimBusy) return;
+chatTrimBusy = true;
+try {
+ref.once('value').then(function (snap) {
+var keys = []; snap.forEach(function (ch) { keys.push(ch.key); });
+if (keys.length <= 30) { chatTrimBusy = false; return; }
+keys.sort();
+var del = {}; keys.slice(0, keys.length - 30).forEach(function (k) { del[k] = null; });
+ref.update(del).then(function () { chatTrimBusy = false; }, function () { chatTrimBusy = false; });
+}, function () { chatTrimBusy = false; });
+} catch (e) { chatTrimBusy = false; }
+}
+function sendChat(text, kind) {
+var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim().slice(0, 80);
+if (!t || !chatAvailable()) return false;
+var nm = '';
+try {
+if (G && G.players) { var me = G.players.find(function (P) { return P.pid === Net.myId; }); if (me && me.name) nm = me.name; }
+if (!nm && Net.lobby && Net.lobby.seats) { var s = Net.lobby.seats.find(function (x) { return x && x.pid === Net.myId; }); if (s && s.name) nm = s.name; }
+} catch (e) {}
+if (!nm) nm = (Net.role === 'host' ? '방장' : ((PROFILE && PROFILE.name) || '나'));
+var msg = { from: Net.myId, name: String(nm).slice(0, 10), t: t, k: kind || 'm', at: Date.now() };
+try {
+var ref = Net.ref.child('chat');
+var key = ref.push().key;
+ref.child(key).set(msg).then(function () { pruneChat(ref); }, function () {});
+return true;
+} catch (e) { return false; }
+}
+function openChatPanel() {
+if (!chatAvailable()) return;
+chatOpen = true;
+var p = Q('#chatPanel'); if (p) p.classList.add('on');
+unread = 0; paintBadge();
+var list = Q('#chatList'); if (list) list.scrollTop = list.scrollHeight;
+}
+function closeChatPanel() {
+chatOpen = false;
+var p = Q('#chatPanel'); if (p) p.classList.remove('on');
+try { var inp = Q('#chatInput'); if (inp && document.activeElement === inp) inp.blur(); } catch (e) {}
+}
+function toggleChatPanel() { if (chatOpen) closeChatPanel(); else openChatPanel(); }
+
+/* ── 6. 빠른 재시작 ─────────────────────────────────────────── */
+var rqSentAt = 0, rqPid = null, rqTimer = null;
+function hideRqBar() { var bar = Q('#rqBar'); if (bar) bar.classList.remove('on'); rqPid = null; clearTimeout(rqTimer); }
+function requestQuickRestart() {
+if (!(V.online && Net.active && Net.kind === 'fb')) return;
+if (!(PUB && PUB.gid)) { toast('아직 판이 열리지 않았습니다', 2000); return; }
+if (Net.role === 'host') { quickRestartNow(); return; }
+var now = Date.now();
+if (now - rqSentAt < 4000) { toast('방장에게 이미 요청했습니다 — 잠시만 기다려 주세요', 2000); return; }
+rqSentAt = now;
+Net.sendAction('rqrestart', {});
+toast('방장에게 빠른 재시작을 요청했습니다', 2200);
+}
+function quickRestartNow() {
+if (!(V.online && Net.active && Net.kind === 'fb')) return;
+if (Net.role !== 'host') { requestQuickRestart(); return; }
+if (!G) { toast('아직 판이 열리지 않았습니다', 2000); return; }
+hideRqBar();
+restartGame();
+}
+function quickRestartFromEnd() {
+quickRestartNow();
+}
+function onRestartRequest(pid) {
+if (Net.role !== 'host') return;
+if (!G) { toast('참가자가 빠른 재시작을 요청했습니다 (지금은 진행 중인 판이 없습니다)', 2600); return; }
+var seat = Net.lobby && Net.lobby.seats ? Net.lobby.seats.find(function (s) { return s && s.pid === pid; }) : null;
+var nm = (seat && seat.name) || '참가자';
+rqPid = pid;
+var bar = Q('#rqBar'), txt = Q('#rqTxt');
+if (txt) txt.textContent = nm + ' 용궁이 빠른 재시작을 요청했습니다';
+if (bar) bar.classList.add('on');
+clearTimeout(rqTimer); rqTimer = setTimeout(hideRqBar, 15000);
+}
+
+/* ── 7. 화면 동기화 ─────────────────────────────────────────── */
+function syncV27UI() {
+var inGameOnline = !!(V.screen === 'game' && V.online && Net.active && Net.kind === 'fb' && Net.code);
+var inLobbyOnline = !!(V.screen === 'home' && Net.active && Net.kind === 'fb' && Net.code);
+var game = Q('#game'); if (game) game.classList.toggle('sg27-online', inGameOnline);
+var root = Q('#chatRoot'), fab = Q('#chatFab');
+var avail = inGameOnline || inLobbyOnline;
+if (root) root.classList.toggle('on', avail);
+if (fab) {
+fab.hidden = !avail;
+if (avail && inGameOnline) {
+var ar = Q('#arena');
+fab.classList.remove('home');
+if (ar && fab.parentNode !== ar) ar.appendChild(fab);
+} else {
+fab.classList.add('home');
+if (root && fab.parentNode !== root) root.appendChild(fab);
+}
+}
+if (!avail) closeChatPanel();
+ensureCodeBadge(inGameOnline);
+if (!inLobbyOnline) hideRejoinBar();
+paintConn();
+var eq = Q('#endQuick');
+if (eq) {
+var on = !!(V.online && Net.active && PUB && PUB.over);
+eq.hidden = !on;
+}
+}
+function onLobbyChanged() {
+if (Net.active && Net.lobby && Net.lobby.seats) {
+var idx = Net.lobby.seats.findIndex(function (s) { return s && s.pid === Net.myId; });
+if (idx >= 0) {
+var sv = loadLast();
+if (!sv || String(sv.code) !== String(Net.code) || String(sv.pid) !== String(Net.myId) || sv.seat !== idx || sv.role !== (Net.role === 'host' ? 'host' : 'guest')) {
+saveLast({ code: String(Net.code), pid: Net.myId, seat: idx, role: Net.role === 'host' ? 'host' : 'guest' });
+}
+}
+}
+attachConn();
+attachChat();
+syncV27UI();
+}
+
+/* ── 8. 기존 함수 감싸기 (최소 침습) ────────────────────────── */
+var _initFb = Net.initFirebase;
+Net.initFirebase = function () { return _initFb.call(Net).then(function (db) { try { attachConn(); paintConn(); } catch (e) {} return db; }); };
+var _createRoom = Net.createRoom;
+Net.createRoom = async function (profile, settings) {
+var code = await _createRoom.call(Net, profile, settings);
+saveLast({ code: String(code), pid: Net.myId, name: String((profile && profile.name) || '우리').slice(0, 10), seat: 0, role: 'host' });
+onLobbyChanged();
+return code;
+};
+var _joinRoom = Net.joinRoom;
+Net.joinRoom = async function (code, profile) {
+var c = await _joinRoom.call(Net, code, profile);
+saveLast({ code: String(c), pid: Net.myId, name: String((profile && profile.name) || '손님').slice(0, 10), seat: 0, role: 'guest' });
+onLobbyChanged();
+return c;
+};
+var _leave = Net.leave;
+Net.leave = function (silent) {
+_leave.call(Net, silent);
+try { detachChat(); hideRqBar(); } catch (e) {}
+syncV27UI();
+};
+var _emitLobby = Net.emitLobby;
+Net.emitLobby = function () {
+_emitLobby.call(Net);
+onLobbyChanged();
+};
+var _hga = Net.handleGuestAct;
+Net.handleGuestAct = function (pid, a, p) {
+if (a === 'rqrestart') { onRestartRequest(pid); return; }
+return _hga.call(Net, pid, a, p);
+};
+var _showScreen = showScreen;
+window.showScreen = function (name) {
+_showScreen(name);
+try { syncV27UI(); } catch (e) {}
+if (name === 'home') scheduleRejoinCheck();
+};
+var _renderLobby = renderLobby;
+window.renderLobby = function () {
+_renderLobby.apply(this, arguments);
+try { rebindLobbyCopy(); syncV27UI(); } catch (e) {}
+};
+var _renderGame = renderGame;
+window.renderGame = function () {
+_renderGame.apply(this, arguments);
+try {
+var inGameOnline = !!(V.screen === 'game' && V.online && Net.active && Net.kind === 'fb' && Net.code);
+ensureCodeBadge(inGameOnline);
+} catch (e) {}
+};
+var _renderEnd = renderEnd;
+window.renderEnd = function (force) {
+_renderEnd(force);
+try {
+var eq = Q('#endQuick');
+if (eq) eq.hidden = !(V.online && Net.active && PUB && PUB.over);
+} catch (e) {}
+};
+var _handleRoomClosed = handleRoomClosed;
+window.handleRoomClosed = function (msg) {
+var m = String(msg || '');
+if (/닫혔|가득|만료|나왔습니다/.test(m)) clearLast();
+try { detachChat(); hideRqBar(); } catch (e) {}
+_handleRoomClosed(msg);
+try { syncV27UI(); } catch (e) {}
+scheduleRejoinCheck();
+};
+var _goLobby = goLobby;
+window.goLobby = function () { clearLast(); _goLobby(); };
+var _leaveToHome = leaveGameToHome;
+window.leaveGameToHome = function () { clearLast(); _leaveToHome(); };
+var _askRestartGame = askRestartGame;
+window.askRestartGame = function () {
+if (V.online && Net.active && Net.role !== 'host') {
+if (!(PUB && PUB.gid)) { toast('아직 판이 열리지 않았습니다', 2000); return; }
+hideRqBar();
+openConfirm('빠른 재시작 요청', '방장에게 <b>빠른 재시작</b>을 요청합니다. 방장이 수락하면 같은 자리·같은 인원으로 새 판이 시작됩니다.', '요청', requestQuickRestart);
+return;
+}
+_askRestartGame();
+};
+
+/* ── 9. 이벤트 연결 ─────────────────────────────────────────── */
+function bindV27() {
+var chips = Q('#chatChips');
+if (chips && !chips._b) {
+chips._b = 1;
+CHIPS.forEach(function (t) {
+var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t; b.dataset.q = t;
+chips.appendChild(b);
+});
+chips.addEventListener('click', function (e) {
+var b = e.target.closest('button.chip'); if (!b) return;
+if (sendChat(b.dataset.q, 'q')) { try { sTick(); } catch (er) {} }
+});
+}
+var fab = Q('#chatFab');
+if (fab && !fab._b) { fab._b = 1; fab.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggleChatPanel(); }); }
+var cl = Q('#chatClose');
+if (cl && !cl._b) { cl._b = 1; cl.addEventListener('click', function (e) { e.preventDefault(); closeChatPanel(); }); }
+var form = Q('#chatForm');
+if (form && !form._b) {
+form._b = 1;
+form.addEventListener('submit', function (e) {
+e.preventDefault();
+var inp = Q('#chatInput'); if (!inp) return;
+var v = inp.value;
+if (sendChat(v, 'm')) { inp.value = ''; try { sTick(); } catch (er) {} }
+else toast('지금은 채팅을 보낼 수 없습니다', 1800);
+});
+}
+var inp = Q('#chatInput');
+if (inp && !inp._b) {
+inp._b = 1;
+inp.addEventListener('keydown', function (e) { if (e.key === 'Escape') { inp.blur(); closeChatPanel(); } e.stopPropagation(); });
+}
+var rg = Q('#rejoinGo');
+if (rg && !rg._b) { rg._b = 1; rg.addEventListener('click', function (e) { e.preventDefault(); rejoinSaved(); }); }
+var rx = Q('#rejoinX');
+if (rx && !rx._b) { rx._b = 1; rx.addEventListener('click', function (e) { e.preventDefault(); saveLast({ dismissed: Date.now() }); hideRejoinBar(); }); }
+var ro = Q('#rqOk');
+if (ro && !ro._b) { ro._b = 1; ro.addEventListener('click', function (e) { e.preventDefault(); if (!rqPid) { hideRqBar(); return; } hideRqBar(); quickRestartNow(); }); }
+var rxx = Q('#rqX');
+if (rxx && !rxx._b) { rxx._b = 1; rxx.addEventListener('click', function (e) { e.preventDefault(); hideRqBar(); }); }
+var qr = Q('#btnQuickRestart');
+if (qr && !qr._b) { qr._b = 1; qr.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); quickRestartNow(); }); }
+var eq = Q('#endQuick');
+if (eq && !eq._b) { eq._b = 1; eq.addEventListener('click', function (e) { e.preventDefault(); quickRestartFromEnd(); }); }
+var lv = Q('#leaveRoomBtn');
+if (lv && !lv._b) { lv._b = 1; lv.addEventListener('click', function () { clearLast(); }); }
+var eh = Q('#endHome');
+if (eh && !eh._b) { eh._b = 1; eh.addEventListener('click', function () { clearLast(); }); }
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { paintConn(); } catch (e) {} } });
+}
+
+bindV27();
+try { rebindLobbyCopy(); } catch (e) {}
+syncV27UI();
+scheduleRejoinCheck();
+})();
+
 </script>
 </body>
 </html>
