@@ -4442,28 +4442,118 @@ three/build/three.module.js:
 */
 </script>
 <style>
-/* 🎮 패드 연결됨 배지 (Xbox 게임패드 직결 브릿지 전용, 우상단 HUD 바로 아래) */
-#sgPadBadge{position:fixed;right:calc(8px + env(safe-area-inset-right,0px));top:calc(64px + env(safe-area-inset-top,0px));z-index:5;pointer-events:none;white-space:nowrap;font:700 11px/1 "Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;color:#fff6dc;background:rgba(11,34,51,.72);border:1px solid rgba(255,213,106,.55);border-radius:999px;padding:4px 9px 4px 8px;box-shadow:0 2px 8px rgba(0,0,0,.28);opacity:0;visibility:hidden;transition:opacity .2s}
-#sgPadBadge.on{opacity:.92;visibility:visible}
+/* 🎮 패드 설정 배지 + 키 설정 오버레이 (Xbox 게임패드 직결 브릿지 전용, 우상단 HUD 바로 아래) */
+#sgPadBadge{position:fixed;right:calc(8px + env(safe-area-inset-right,0px));top:calc(64px + env(safe-area-inset-top,0px));z-index:5;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;white-space:nowrap;font:700 11px/1 "Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;color:#fff6dc;background:rgba(11,34,51,.8);border:1px solid rgba(255,213,106,.65);border-radius:999px;padding:6px 10px 6px 9px;box-shadow:0 2px 8px rgba(0,0,0,.28);opacity:0;visibility:hidden;transition:opacity .2s}
+#sgPadBadge.on{opacity:.95;visibility:visible}
+#sgPadBadge:active{transform:scale(.96)}
+#sgPadBadge:focus{outline:none}
+#sgPadBadge:focus-visible{outline:2px solid #fff6dc;outline-offset:2px}
 @media (min-width:700px){#sgPadBadge{top:calc(86px + env(safe-area-inset-top,0px))}}
 @media (max-height:520px) and (orientation:landscape){#sgPadBadge{top:calc(61px + env(safe-area-inset-top,0px));font-size:10px;padding:3px 8px 3px 7px}}
 #sgPadBadge.sm{font-size:10px;padding:3px 8px 3px 7px}
+/* 키 설정 오버레이 */
+#sgPadCfg{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:12px;background:rgba(3,15,26,.74);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);font-family:"Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;color:#fff6dc;box-sizing:border-box}
+#sgPadCfg[hidden]{display:none}
+#sgPadCfg *{box-sizing:border-box}
+#sgPadCfg .sg-panel{width:min(460px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;background:#0e3d58;border:2px solid rgba(255,213,106,.6);border-radius:20px;padding:16px 14px 14px;box-shadow:0 14px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:10px}
+#sgPadCfg h2{margin:0;text-align:center;font-size:19px;font-weight:800;color:#ffd56a;letter-spacing:-.2px}
+#sgPadCfg .sg-note{margin:0;font-size:12.5px;line-height:1.5;color:#d7ecf5;text-align:center;word-break:keep-all}
+#sgPadCfg .sg-note b{color:#ffd56a}
+#sgPadCfg .sg-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#sgPadCfg .sg-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:7px 8px 7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);border-radius:12px}
+#sgPadCfg .sg-row.cap{border-color:#ffd56a;background:rgba(255,213,106,.14)}
+#sgPadCfg .sg-act{font-size:14.5px;font-weight:700;text-align:left;white-space:nowrap}
+#sgPadCfg .sg-btn{min-width:74px;text-align:center;font-size:13px;font-weight:800;color:#0b2233;background:#ffd56a;border-radius:8px;padding:6px 8px;white-space:nowrap;box-shadow:inset 0 0 0 2px rgba(11,34,51,.35)}
+#sgPadCfg .sg-chg{appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.25);cursor:pointer;font-family:inherit;font-size:13px;font-weight:800;color:#fff6dc;background:#1c5a7c;border-radius:9px;padding:0 12px;height:38px;min-width:58px;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#sgPadCfg .sg-chg:active{transform:translateY(1px)}
+#sgPadCfg .sg-chg.cap{background:#d9422c;border-color:#ffd56a}
+#sgPadCfg .sg-status{min-height:18px;text-align:center;font-size:12.5px;font-weight:700;line-height:1.4;color:#b7e6ff;word-break:keep-all}
+#sgPadCfg .sg-status.ok{color:#ffe09a}
+#sgPadCfg .sg-status.warn{color:#ffb3a6}
+#sgPadCfg .sg-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#sgPadCfg .sg-foot button{appearance:none;-webkit-appearance:none;cursor:pointer;font-family:inherit;font-size:15px;font-weight:800;height:46px;border-radius:12px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#sgPadCfg .sg-reset{color:#fff6dc;background:transparent;border:1.5px solid rgba(255,213,106,.65)}
+#sgPadCfg .sg-close{color:#0b2233;background:#ffd56a;border:0}
+#sgPadCfg .sg-foot button:active{transform:translateY(1px)}
+@media (max-height:560px){#sgPadCfg .sg-panel{padding:10px 12px;gap:6px}#sgPadCfg .sg-note{display:none}#sgPadCfg .sg-row{padding:4px 8px 4px 10px}#sgPadCfg .sg-chg{height:34px}#sgPadCfg .sg-foot button{height:40px}}
 </style>
 <script>
-/* ===== Xbox 표준 게임패드 → 키보드 직결 브릿지 (웹 단독 실행용) =====
-   미니앱 런처(sugungjeon-hub)의 브릿지와 100% 같은 매핑입니다.
+/* ===== Xbox 표준 게임패드 → 키보드 직결 브릿지 + 키 자유 설정 (웹 단독 실행용) =====
+   미니앱 런처(sugungjeon-hub)의 브릿지와 같은 기본 매핑입니다.
    미니앱 안(srcdoc iframe)에서는 부모 런처가 키를 보내므로 여기서는 동작하지 않고,
    웹을 단독으로 열었을 때(window === window.parent)만 게임패드를 직접 읽습니다.
-   매핑: 왼쪽 스틱·십자키 → 화살표 / A·X → Space(치기·서브) / B → KeyX(드롭) /
-        Y → KeyZ(로브) / RT → KeyC(필살기) / LB·RB → ShiftLeft(태그) / Menu → Escape(일시정지) */
+   기본 매핑: 왼쪽 스틱·십자키 → 화살표 / A·X → Space(치기·서브) / B → KeyX(드롭) /
+        Y → KeyZ(로브) / RT → KeyC(필살기) / LB·RB → ShiftLeft(태그) / Menu → Escape(일시정지)
+   🎮 패드 설정 배지를 누르면 뜨는 오버레이에서 액션별 패드 버튼을 자유롭게 바꿀 수 있고,
+   바꾼 값은 localStorage('sg_tennis_pad_map_v1')에 저장되어 새로고침 후에도 유지됩니다. */
 (function () {
   if (window !== window.parent || window !== window.top) return;
   if (window.__sgPadDirect) return;
   window.__sgPadDirect = true;
 
   var PAD_DZ = 0.25;
-  var PAD_RT = 0.35;
-  var CFG = { hit: 'Space', lob: 'KeyZ', drop: 'KeyX', sp: 'KeyC', tag: 'ShiftLeft', pause: 'Escape' };
+  var PAD_TR = 0.35;
+  var LS_MAP = 'sg_tennis_pad_map_v1';
+  var LS_GAME = 'sugung-tennis';
+  var ACTIONS = ['hit', 'drop', 'lob', 'sp', 'tag', 'pause'];
+  var LABEL = { hit: '치기 · 서브', drop: '드롭', lob: '로브', sp: '필살기', tag: '태그', pause: '일시정지' };
+  // 액션별 기본 패드 버튼 인덱스(Xbox 표준). 12~15(십자키)는 이동 전용이라 설정 대상에서 뺀다.
+  var DEF_MAP = { hit: [0, 2], drop: [1], lob: [3], sp: [7], tag: [4, 5], pause: [9] };
+  var KEYDEF = { hit: 'Space', drop: 'KeyX', lob: 'KeyZ', sp: 'KeyC', tag: 'ShiftLeft', pause: 'Escape' };
+  var BTN_NAME = { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'Back', 9: 'Menu', 10: 'L3', 11: 'R3', 16: 'Guide' };
+
+  function bname(b) { return BTN_NAME[b] || ('버튼' + b); }
+  function cloneDef() {
+    var m = {};
+    for (var i = 0; i < ACTIONS.length; i++) m[ACTIONS[i]] = DEF_MAP[ACTIONS[i]].slice();
+    return m;
+  }
+  function validBtn(b) { return typeof b === 'number' && b % 1 === 0 && b >= 0 && b <= 16 && b !== 12 && b !== 13 && b !== 14 && b !== 15; }
+
+  function loadMap() {
+    var m = cloneDef();
+    try {
+      var o = JSON.parse(localStorage.getItem(LS_MAP) || 'null');
+      if (!o || typeof o !== 'object' || Array.isArray(o)) return m;
+      var out = {}, seen = {};
+      for (var i = 0; i < ACTIONS.length; i++) {
+        var a = ACTIONS[i], arr = o[a], list = [];
+        if (!Array.isArray(arr)) return m;
+        for (var j = 0; j < arr.length; j++) {
+          var b = arr[j];
+          if (validBtn(b) && !seen[b]) { seen[b] = 1; list.push(b); }
+        }
+        if (!list.length) return m;
+        out[a] = list;
+      }
+      return out;
+    } catch (e) { return m; }
+  }
+  function saveMap() {
+    try { localStorage.setItem(LS_MAP, JSON.stringify(MAP)); } catch (e) {}
+  }
+  function dropSavedMap() {
+    try { localStorage.removeItem(LS_MAP); } catch (e) {}
+  }
+
+  var MAP = loadMap();
+
+  // 게임 안 '태그' 화면에서 키보드 키를 바꿨다면(ce.ky → localStorage 'sugung-tennis') 그 코드도 따라간다.
+  var CODES = {};
+  function refreshCodes() {
+    var i, a;
+    for (i = 0; i < ACTIONS.length; i++) CODES[ACTIONS[i]] = KEYDEF[ACTIONS[i]];
+    try {
+      var g = JSON.parse(localStorage.getItem(LS_GAME) || 'null');
+      if (g && g.ky && typeof g.ky === 'object') {
+        for (i = 0; i < ACTIONS.length; i++) {
+          a = ACTIONS[i];
+          if (typeof g.ky[a] === 'string' && g.ky[a]) CODES[a] = g.ky[a];
+        }
+      }
+    } catch (e) {}
+  }
+  refreshCodes();
 
   function kname(c) {
     if (c === 'Space') return ' ';
@@ -4497,6 +4587,12 @@ three/build/three.module.js:
     return typeof b === 'object' ? (Number(b.value) || 0) : (b ? 1 : 0);
   }
 
+  // LT·RT(6·7)는 아날로그 트리거라 조금 더 낮은 문턱으로 판정
+  function btnDown(gp, i) {
+    if (i === 6 || i === 7) return padTrigger(gp, i) > PAD_TR;
+    return padButton(gp, i);
+  }
+
   function padConnected() {
     if (!navigator.getGamepads) return null;
     var list, i, g;
@@ -4509,7 +4605,7 @@ three/build/three.module.js:
     return null;
   }
 
-  // 미니앱 런처 padWant('sugung-tennis', gp)와 같은 규칙
+  // 미니앱 런처 padWant('sugung-tennis', gp)와 같은 규칙 + 사용자가 바꾼 매핑(MAP)
   function padWant(gp) {
     var out = {};
     if (!gp) return out;
@@ -4523,22 +4619,25 @@ three/build/three.module.js:
     if (down) out.ArrowDown = 1;
     if (left) out.ArrowLeft = 1;
     if (right) out.ArrowRight = 1;
-    if (padButton(gp, 9)) out[CFG.pause] = 1;
-    if (padButton(gp, 0) || padButton(gp, 2)) out[CFG.hit] = 1;
-    if (padButton(gp, 1)) out[CFG.drop] = 1;
-    if (padButton(gp, 3)) out[CFG.lob] = 1;
-    if (padTrigger(gp, 7) > PAD_RT) out[CFG.sp] = 1;
-    if (padButton(gp, 4) || padButton(gp, 5)) out[CFG.tag] = 1;
+    for (var i = 0; i < ACTIONS.length; i++) {
+      var a = ACTIONS[i], list = MAP[a] || [];
+      for (var j = 0; j < list.length; j++) {
+        if (btnDown(gp, list[j])) { out[CODES[a]] = 1; break; }
+      }
+    }
     return out;
   }
 
   var badge = document.createElement('div');
   badge.id = 'sgPadBadge';
-  badge.setAttribute('aria-live', 'polite');
-  badge.textContent = '🎮 패드 연결됨';
+  badge.setAttribute('role', 'button');
+  badge.setAttribute('tabindex', '0');
+  badge.setAttribute('aria-label', 'Xbox 패드 키 설정 열기');
+  badge.textContent = '🎮 패드 설정';
   (document.body || document.documentElement).appendChild(badge);
 
   var sent = {}, asleep = false, waitNeutral = false, ticks = 0;
+  var cfg = null, capAct = null, capWait = false, prevDown = {}, statusText = '', statusKind = '';
 
   function badgeSet(on) {
     if (on) badge.classList.add('on'); else badge.classList.remove('on');
@@ -4584,11 +4683,214 @@ three/build/three.module.js:
     asleep = false;
   }
 
+  /* ---------- 키 설정 오버레이 ---------- */
+
+  function renderCfg() {
+    if (!cfg) return;
+    for (var i = 0; i < ACTIONS.length; i++) {
+      var a = ACTIONS[i];
+      var chip = cfg.querySelector('[data-btn="' + a + '"]');
+      var names = [];
+      for (var j = 0; j < (MAP[a] || []).length; j++) names.push(bname(MAP[a][j]));
+      chip.textContent = names.join(' / ');
+      var b = cfg.querySelector('[data-chg="' + a + '"]');
+      var c = capAct === a;
+      b.textContent = c ? '취소' : '변경';
+      b.classList.toggle('cap', c);
+      b.setAttribute('aria-label', LABEL[a] + (c ? ' 변경 취소' : ' 버튼 변경'));
+      cfg.querySelector('[data-row="' + a + '"]').classList.toggle('cap', c);
+    }
+    var st = cfg.querySelector('.sg-status');
+    st.textContent = statusText;
+    st.className = 'sg-status' + (statusKind ? ' ' + statusKind : '');
+  }
+
+  function buildCfg() {
+    cfg = document.createElement('div');
+    cfg.id = 'sgPadCfg';
+    cfg.hidden = true;
+    cfg.setAttribute('role', 'dialog');
+    cfg.setAttribute('aria-modal', 'true');
+    cfg.setAttribute('aria-labelledby', 'sgPadCfgTitle');
+    var rows = '';
+    for (var i = 0; i < ACTIONS.length; i++) {
+      var a = ACTIONS[i];
+      rows += '<li class="sg-row" data-row="' + a + '">' +
+        '<span class="sg-act">' + LABEL[a] + '</span>' +
+        '<span class="sg-btn" data-btn="' + a + '"></span>' +
+        '<button type="button" class="sg-chg" data-chg="' + a + '">변경</button></li>';
+    }
+    cfg.innerHTML =
+      '<div class="sg-panel" role="document">' +
+        '<h2 id="sgPadCfgTitle">🎮 Xbox 패드 키 설정</h2>' +
+        '<p class="sg-note">이동은 <b>왼쪽 스틱 · 십자키</b> 고정입니다. 바꿀 동작의 <b>변경</b>을 누른 뒤 패드에서 원하는 버튼을 누르세요.</p>' +
+        '<ul class="sg-list">' + rows + '</ul>' +
+        '<div class="sg-status" aria-live="polite"></div>' +
+        '<div class="sg-foot">' +
+          '<button type="button" class="sg-reset">기본값 복원</button>' +
+          '<button type="button" class="sg-close">닫기</button>' +
+        '</div>' +
+      '</div>';
+
+    // 게임 화면으로 포인터·키 이벤트가 새지 않게 (오버레이 안 버튼은 정상 동작: 같은 노드의 다른 리스너는 그대로 실행됨)
+    var stop = function (e) { e.stopPropagation(); };
+    var evs = ['pointerdown', 'pointerup', 'pointermove', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click', 'wheel', 'contextmenu'];
+    for (var k = 0; k < evs.length; k++) cfg.addEventListener(evs[k], stop, false);
+    cfg.addEventListener('keydown', stop, false);
+
+    cfg.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t === cfg) { closeCfg(); return; }
+      var chg = t.closest('[data-chg]');
+      if (chg) {
+        var a = chg.getAttribute('data-chg');
+        if (capAct === a) {
+          capAct = null;
+          statusText = '변경을 취소했습니다.';
+          statusKind = '';
+          renderCfg();
+          return;
+        }
+        var gp = padConnected();
+        if (!gp) {
+          capAct = null;
+          statusText = '패드가 연결되어 있지 않습니다. 패드를 연결한 뒤 버튼을 누르세요.';
+          statusKind = 'warn';
+          renderCfg();
+          return;
+        }
+        var snap = snapshot(gp), any = false;
+        for (var i = 0; i <= 16; i++) if (!isDpad(i) && snap[i]) any = true;
+        prevDown = snap;
+        capWait = any;
+        capAct = a;
+        statusText = any ? (LABEL[a] + ': 누른 버튼에서 손을 떼고, 원하는 패드 버튼을 누르세요...') : '원하는 패드 버튼을 누르세요...';
+        statusKind = 'ok';
+        renderCfg();
+        return;
+      }
+      if (t.closest('.sg-reset')) {
+        capAct = null; capWait = false;
+        dropSavedMap();
+        MAP = cloneDef();
+        refreshCodes();
+        statusText = '기본값으로 되돌렸습니다.';
+        statusKind = 'ok';
+        renderCfg();
+        return;
+      }
+      if (t.closest('.sg-close')) { closeCfg(); return; }
+    });
+
+    (document.body || document.documentElement).appendChild(cfg);
+  }
+
+  function openCfg() {
+    if (!cfg) buildCfg();
+    if (!cfg.hidden) return;
+    capAct = null; capWait = false;
+    releaseAll();
+    waitNeutral = true;
+    cfg.hidden = false;
+    statusText = padConnected() ? '바꿀 동작의 [변경]을 누른 뒤 패드 버튼을 누르세요.' : '패드가 연결되어 있지 않습니다. 패드를 연결한 뒤 버튼을 누르세요.';
+    statusKind = '';
+    renderCfg();
+    try { cfg.querySelector('.sg-close').focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function closeCfg() {
+    if (!cfg || cfg.hidden) return;
+    capAct = null; capWait = false;
+    cfg.hidden = true;
+    releaseAll();
+    waitNeutral = true;
+    renderCfg();
+    try { badge.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function isDpad(i) { return i === 12 || i === 13 || i === 14 || i === 15; }
+
+  function snapshot(gp) {
+    var d = {};
+    for (var i = 0; i <= 16; i++) d[i] = gp ? btnDown(gp, i) : false;
+    return d;
+  }
+
+  function handleCapture(gp) {
+    var now = snapshot(gp), i, act = capAct;
+    if (capWait) {
+      var any = false;
+      for (i = 0; i <= 16; i++) if (!isDpad(i) && now[i]) any = true;
+      prevDown = now;
+      if (!any) {
+        capWait = false;
+        statusText = LABEL[act] + ': 원하는 패드 버튼을 누르세요...';
+        statusKind = 'ok';
+        renderCfg();
+      }
+      return;
+    }
+    for (i = 0; i <= 16; i++) {
+      if (!now[i] || prevDown[i]) continue;
+      prevDown = now;
+      if (isDpad(i)) {
+        statusText = '십자키는 이동 전용이라 바꿀 수 없습니다. 다른 버튼을 누르세요.';
+        statusKind = 'warn';
+        renderCfg();
+        return;
+      }
+      assignButton(act, i);
+      return;
+    }
+    prevDown = now;
+  }
+
+  function assignButton(act, b) {
+    var cur = MAP[act] || [];
+    capAct = null; capWait = false;
+    if (cur.indexOf(b) >= 0) {
+      statusText = bname(b) + ' 는 이미 ' + LABEL[act] + ' 에 연결되어 있습니다.';
+      statusKind = '';
+      renderCfg();
+      return;
+    }
+    var owner = null, oj = -1, i, j;
+    for (i = 0; i < ACTIONS.length && !owner; i++) {
+      var a = ACTIONS[i];
+      if (a === act) continue;
+      j = (MAP[a] || []).indexOf(b);
+      if (j >= 0) { owner = a; oj = j; }
+    }
+    var old = cur[0];
+    MAP[act] = [b];
+    if (owner) {
+      var ol = MAP[owner].slice();
+      if (validBtn(old) && ol.indexOf(old) < 0) ol[oj] = old; else ol.splice(oj, 1);
+      if (!ol.length && validBtn(old)) ol.push(old);
+      MAP[owner] = ol;
+    }
+    saveMap();
+    refreshCodes();
+    statusText = LABEL[act] + ' → ' + bname(b) + ' 로 저장했습니다.' + (owner ? ' (' + LABEL[owner] + ' → ' + bname(old) + ' 스왑)' : '');
+    statusKind = 'ok';
+    renderCfg();
+  }
+
+  /* ---------- 패드 입력 → 키 이벤트 ---------- */
+
   function padTick() {
     requestAnimationFrame(padTick);
+    ticks++;
     var gp = padConnected(), on = !!gp;
     if (on !== badge.classList.contains('on')) { badgeSet(on); if (on) placeBadge(); }
-    if (on && (++ticks % 20) === 0) placeBadge();
+    if (on && (ticks % 20) === 0) placeBadge();
+    if (cfg && !cfg.hidden) {
+      releaseAll();
+      if (on && capAct) handleCapture(gp); else prevDown = snapshot(gp);
+      return;
+    }
+    if ((ticks % 60) === 0) refreshCodes();
     if (asleep) { releaseAll(); return; }
     var want = padWant(gp), code, any = false;
     for (code in want) { any = true; break; }
@@ -4604,6 +4906,16 @@ three/build/three.module.js:
     }
   }
 
+  // 배지: 탭하면 키 설정 열기. 배지 위 포인터 이벤트는 게임으로 새지 않게.
+  var bEvs = ['pointerdown', 'pointerup', 'pointermove', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'wheel', 'contextmenu'];
+  for (var bi = 0; bi < bEvs.length; bi++) badge.addEventListener(bEvs[bi], function (e) { e.stopPropagation(); }, false);
+  badge.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openCfg(); });
+  badge.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space' || e.code === 'Enter') {
+      e.preventDefault(); e.stopPropagation(); openCfg();
+    }
+  });
+
   window.addEventListener('resize', placeBadge);
   window.addEventListener('orientationchange', placeBadge);
   window.addEventListener('gamepadconnected', function () {
@@ -4616,7 +4928,7 @@ three/build/three.module.js:
     badgeSet(!!padConnected());
   });
   window.addEventListener('blur', padSleep);
-  window.addEventListener('focus', padWake);
+  window.addEventListener('focus', function () { padWake(); refreshCodes(); });
   window.addEventListener('pagehide', padSleep);
   window.addEventListener('pageshow', padWake);
   document.addEventListener('visibilitychange', function () {
