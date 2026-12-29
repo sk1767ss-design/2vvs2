@@ -4440,4 +4440,189 @@ three/build/three.module.js:
    * SPDX-License-Identifier: MIT
    *)
 */
-</script></body></html>
+</script>
+<style>
+/* 🎮 패드 연결됨 배지 (Xbox 게임패드 직결 브릿지 전용, 우상단 HUD 바로 아래) */
+#sgPadBadge{position:fixed;right:calc(8px + env(safe-area-inset-right,0px));top:calc(64px + env(safe-area-inset-top,0px));z-index:5;pointer-events:none;white-space:nowrap;font:700 11px/1 "Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;color:#fff6dc;background:rgba(11,34,51,.72);border:1px solid rgba(255,213,106,.55);border-radius:999px;padding:4px 9px 4px 8px;box-shadow:0 2px 8px rgba(0,0,0,.28);opacity:0;visibility:hidden;transition:opacity .2s}
+#sgPadBadge.on{opacity:.92;visibility:visible}
+@media (min-width:700px){#sgPadBadge{top:calc(86px + env(safe-area-inset-top,0px))}}
+@media (max-height:520px) and (orientation:landscape){#sgPadBadge{top:calc(61px + env(safe-area-inset-top,0px));font-size:10px;padding:3px 8px 3px 7px}}
+#sgPadBadge.sm{font-size:10px;padding:3px 8px 3px 7px}
+</style>
+<script>
+/* ===== Xbox 표준 게임패드 → 키보드 직결 브릿지 (웹 단독 실행용) =====
+   미니앱 런처(sugungjeon-hub)의 브릿지와 100% 같은 매핑입니다.
+   미니앱 안(srcdoc iframe)에서는 부모 런처가 키를 보내므로 여기서는 동작하지 않고,
+   웹을 단독으로 열었을 때(window === window.parent)만 게임패드를 직접 읽습니다.
+   매핑: 왼쪽 스틱·십자키 → 화살표 / A·X → Space(치기·서브) / B → KeyX(드롭) /
+        Y → KeyZ(로브) / RT → KeyC(필살기) / LB·RB → ShiftLeft(태그) / Menu → Escape(일시정지) */
+(function () {
+  if (window !== window.parent || window !== window.top) return;
+  if (window.__sgPadDirect) return;
+  window.__sgPadDirect = true;
+
+  var PAD_DZ = 0.25;
+  var PAD_RT = 0.35;
+  var CFG = { hit: 'Space', lob: 'KeyZ', drop: 'KeyX', sp: 'KeyC', tag: 'ShiftLeft', pause: 'Escape' };
+
+  function kname(c) {
+    if (c === 'Space') return ' ';
+    if (c === 'ShiftLeft') return 'Shift';
+    if (c.indexOf('Key') === 0) return c.slice(3).toLowerCase();
+    return c;
+  }
+
+  function emit(type, code) {
+    var ev;
+    try {
+      ev = new KeyboardEvent(type, { code: code, key: kname(code), bubbles: true, cancelable: true });
+    } catch (err) {
+      ev = document.createEvent('Event');
+      ev.initEvent(type, true, true);
+      ev.code = code;
+      ev.key = kname(code);
+    }
+    try { window.dispatchEvent(ev); } catch (e) {}
+  }
+
+  function padButton(gp, i) {
+    var b = gp && gp.buttons && gp.buttons[i];
+    if (!b) return false;
+    return typeof b === 'object' ? !!(b.pressed || b.value > 0.5) : !!b;
+  }
+
+  function padTrigger(gp, i) {
+    var b = gp && gp.buttons && gp.buttons[i];
+    if (!b) return 0;
+    return typeof b === 'object' ? (Number(b.value) || 0) : (b ? 1 : 0);
+  }
+
+  function padConnected() {
+    if (!navigator.getGamepads) return null;
+    var list, i, g;
+    try { list = navigator.getGamepads(); } catch (e) { return null; }
+    if (!list) return null;
+    for (i = 0; i < list.length; i++) {
+      g = list[i];
+      if (g && g.connected !== false) return g;
+    }
+    return null;
+  }
+
+  // 미니앱 런처 padWant('sugung-tennis', gp)와 같은 규칙
+  function padWant(gp) {
+    var out = {};
+    if (!gp) return out;
+    var ax = gp.axes || [], x = Number(ax[0]) || 0, y = Number(ax[1]) || 0;
+    var up = y < -PAD_DZ, down = y > PAD_DZ, left = x < -PAD_DZ, right = x > PAD_DZ;
+    if (padButton(gp, 12)) up = true;
+    if (padButton(gp, 13)) down = true;
+    if (padButton(gp, 14)) left = true;
+    if (padButton(gp, 15)) right = true;
+    if (up) out.ArrowUp = 1;
+    if (down) out.ArrowDown = 1;
+    if (left) out.ArrowLeft = 1;
+    if (right) out.ArrowRight = 1;
+    if (padButton(gp, 9)) out[CFG.pause] = 1;
+    if (padButton(gp, 0) || padButton(gp, 2)) out[CFG.hit] = 1;
+    if (padButton(gp, 1)) out[CFG.drop] = 1;
+    if (padButton(gp, 3)) out[CFG.lob] = 1;
+    if (padTrigger(gp, 7) > PAD_RT) out[CFG.sp] = 1;
+    if (padButton(gp, 4) || padButton(gp, 5)) out[CFG.tag] = 1;
+    return out;
+  }
+
+  var badge = document.createElement('div');
+  badge.id = 'sgPadBadge';
+  badge.setAttribute('aria-live', 'polite');
+  badge.textContent = '🎮 패드 연결됨';
+  (document.body || document.documentElement).appendChild(badge);
+
+  var sent = {}, asleep = false, waitNeutral = false, ticks = 0;
+
+  function badgeSet(on) {
+    if (on) badge.classList.add('on'); else badge.classList.remove('on');
+  }
+
+  // 좁은 화면에서는 화면마다 메뉴 머리말 높이가 달라서, 배지가 버튼을 가리지 않게 실제 위치를 재서 놓는다.
+  function placeBadge() {
+    var hud = document.getElementById('hud');
+    if (hud && !hud.hidden && hud.getBoundingClientRect().height > 0) {
+      badge.classList.remove('sm');
+      badge.style.top = Math.round(hud.getBoundingClientRect().bottom + 4) + 'px';
+      return;
+    }
+    if (window.innerWidth < 700) {
+      var menu = document.getElementById('menu');
+      var md = document.getElementById('md');
+      if (menu && md && getComputedStyle(menu).display !== 'none') {
+        var mt = md.getBoundingClientRect().top;
+        if (mt > 0 && mt < 160) {
+          var t = Math.round(mt - 25);
+          if (t < 40) { badge.classList.add('sm'); t = Math.round(mt - 20); }
+          else badge.classList.remove('sm');
+          badge.style.top = (t < 0 ? 0 : t) + 'px';
+          return;
+        }
+      }
+    }
+    badge.style.top = ''; badge.classList.remove('sm');
+  }
+
+  function releaseAll() {
+    for (var code in sent) emit('keyup', code);
+    sent = {};
+  }
+
+  // blur·탭 숨김: 눌린 키를 모두 풀고, 돌아온 뒤 모든 버튼이 한 번 떨어질 때까지 입력을 쉽니다(복귀 직후 오입력 방지)
+  function padSleep() {
+    asleep = true;
+    waitNeutral = true;
+    releaseAll();
+  }
+  function padWake() {
+    asleep = false;
+  }
+
+  function padTick() {
+    requestAnimationFrame(padTick);
+    var gp = padConnected(), on = !!gp;
+    if (on !== badge.classList.contains('on')) { badgeSet(on); if (on) placeBadge(); }
+    if (on && (++ticks % 20) === 0) placeBadge();
+    if (asleep) { releaseAll(); return; }
+    var want = padWant(gp), code, any = false;
+    for (code in want) { any = true; break; }
+    if (waitNeutral) {
+      if (any) { releaseAll(); return; }
+      waitNeutral = false;
+    }
+    for (code in sent) {
+      if (!want[code]) { emit('keyup', code); delete sent[code]; }
+    }
+    for (code in want) {
+      if (!sent[code]) { emit('keydown', code); sent[code] = 1; }
+    }
+  }
+
+  window.addEventListener('resize', placeBadge);
+  window.addEventListener('orientationchange', placeBadge);
+  window.addEventListener('gamepadconnected', function () {
+    var on = !!padConnected();
+    badgeSet(on);
+    if (on) placeBadge();
+  });
+  window.addEventListener('gamepaddisconnected', function () {
+    releaseAll();
+    badgeSet(!!padConnected());
+  });
+  window.addEventListener('blur', padSleep);
+  window.addEventListener('focus', padWake);
+  window.addEventListener('pagehide', padSleep);
+  window.addEventListener('pageshow', padWake);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) padSleep(); else padWake();
+  });
+  requestAnimationFrame(padTick);
+})();
+</script>
+</body></html>
