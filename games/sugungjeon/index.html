@@ -3055,7 +3055,7 @@ round: 0, trick: 0, ev: 0, evLog: [], tokOn: !!opts.tokOn, tok: [0, 2, 2, 2, 2, 
 phase: 'wait', turn: -1, lead: 0, start: rnd(players.length), sen: null, senPick: null, need: 0,
 trickCards: [], lastTrick: null, history: [], over: null,
 flash: null, cut: null, reveal: null, duel: null, topPick: null, roundBanner: null, trickBanner: null,
-startedAt: Date.now()
+plays: [], duelLog: [], startedAt: Date.now()
 };
 G.match = opts.match ? JSON.parse(JSON.stringify(opts.match)) : null;
 /* 수궁전(규칙): 반란 토큰은 신분당 3개(총 21개) — 라운드 공개에 1개씩 쓰이고, 남은 뒤집힌 토큰에서 트릭 승리 시 무작위로 1개를 가져간다 */
@@ -3069,11 +3069,18 @@ if (!G) return;
 G.flash = { id: ++flashSeq, kind: kind || 'banner', text: text || '', sub: sub || '', who: typeof who === 'number' ? who : undefined };
 emit();
 }
-/* ── v13 고지능 AI ──
-   · 손패 아끼기: 이미 이긴 신분 카드는 버리는 패, 새 신분·반란·역전 강자 카드는 아낀다
-   · 상대 견제: 상대가 승리 직전(winGoal-1신분)이고 새 신분으로 이기려 하면 더 센 카드·상성으로 막는다
-   · 반란 신분(ev)·탈극노비 역전(pow) 완전 반영, 2택1·다자 대결도 상황에 맞춰 고른다 */
+/* ── v28 목표지향·흐름파악 강화 AI ──
+   · 공정 플레이(치팅 0): 내 손패(P.hand·P.res·P.sec)와 공개 정보(G.plays에 쌓인 플레이 카드 이력 · G.trickCards · G.lastTrick ·
+     G.history · 상대 won/공개 더미 · G.ev/evLog · 공개 주머니 G.tok · G.duelLog 상성 대결 이력 · 라운드·talRevStart)만 사용한다.
+     다른 사람의 손패·남은 신분·비밀 토큰·뒷면은 절대 들여다보지 않는다.
+   · 목표 역산 EV: 모든 합법 카드마다 [승리 확률(미출현 카드 역산) × (내 승리 진행 + 상대 위협 차단) − 카드 보존 가치]를 계산해 고른다.
+   · 킬각 최우선(Kill-Line First): 내가 승리 직전(WG-1)이고 새 신분으로 이길 수 있으면 승률 최고 루트로 즉시 끝낸다.
+   · 전략적 희생(Strategic Sacrifice): 중복 신분·약한 미획득 카드·선 넘기기로 트릭을 포기하고 후공·마무리 킬각·강한 카드 보존을 노린다.
+   · 탈극노비 역전: 1·2(역전 후 강자)는 아끼고 6·7(역전 후 약자)은 먼저 소진하며, 반란 신분(G.ev)은 이번 라운드 최강으로 취급한다.
+   · 오직 지금 막지 않으면 상대가 바로 이기는(WG-1) 위협은 최소 비용 카드로 확실히 차단한다.
+   · 매 판·자리마다 은밀한 내부 가중치 프로필을 로테이션하고, 근소한 차이면 과감한 차선책도 가끔 섞는다(확정 킬각·즉시 패배 차단은 예외 없음). */
 const AI_COUNTER = { R: 'P', S: 'R', P: 'S' }; /* AI_COUNTER[x] 는 x를 이기는 문양 */
+
 function aiTrickState(trick) {
 if (!trick || !trick.length) return { empty: true, top: 0, winP: -1, job: 0, duel: false, winners: [], kinds: [], T: [] };
 const top = Math.max(...trick.map(e => pow(e.c)));
@@ -3091,163 +3098,444 @@ if (winners.length > 1) duel = true;
 const winP = (!duel && winners.length === 1) ? winners[0].p : -1;
 return { empty: false, top, T, kinds, winners, duel, winP, job: T[0].c.r };
 }
-function aiOppThreat(trick, p) {
-/* 지금 이대로 항쟁전이 끝나면 승리 직전(winGoal-1신분) 상대가 새 신분으로 이기는가 */
-const st = aiTrickState(trick);
-if (st.empty) return 0;
-const WG = winGoal(G.real);
-const chk = (ep, job) => {
-if (ep < 0 || ep === p) return 0;
-const O = G.players[ep]; if (!O) return 0;
-if (O.won.has(job)) return 0;
-if (O.won.size >= WG - 1) return 1300;
-if (O.won.size === WG - 2) return 80;
-return 0;
-};
-if (st.winP >= 0) return chk(st.winP, st.job);
-if (st.duel) { let mx = 0; st.winners.forEach(e => { mx = Math.max(mx, chk(e.p, st.job)); }); return Math.round(mx * 0.45); }
-return 0;
+
+/* ── 은밀한 내부 가중치 프로필(로테이션): 0·1·2·3 — UI·이름·로그 어디에도 쓰지 않는다. AI 이름은 동해·서해·남해·북해 그대로 ──
+   프로필마다 EV 항의 배율만 살짝 바꾼다(절약·후공·킬각 역산 ↔ 선점·압박 ↔ 변칙).
+   확정 킬각(즉시 승리)·WG-1 즉시 패배 차단은 프로필과 무관하게 절대값으로 지킨다. */
+const AI_PERSONA_STYLE = [
+{ bold: 0.10, costW: 1.00, winW: 1.00, threatW: 1.00, leadBias: 0, bluff: 0 },
+{ bold: 0.05, costW: 1.16, winW: 0.97, threatW: 1.06, leadBias: -1, bluff: 0 },
+{ bold: 0.26, costW: 0.86, winW: 1.08, threatW: 1.00, leadBias: 1, bluff: 0 },
+{ bold: 0.22, costW: 0.96, winW: 1.03, threatW: 0.96, leadBias: 0, bluff: 1 }
+];
+let AI_PERSONA_CACHE = { gid: null, arr: null };
+function aiPersonaOf(p) {
+if (!G) return 0;
+if (!AI_PERSONA_CACHE.gid || AI_PERSONA_CACHE.gid !== G.gid) {
+const ps = G.players || [];
+let str = String(G.gid) + '|' + ps.length;
+for (let i = 0; i < ps.length; i++) str += '|' + (ps[i].pid || '') + (ps[i].name || '');
+let h = 2166136261;
+for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+const arr = [];
+for (let i = 0; i < ps.length; i++) {
+let x = (h ^ Math.imul(i + 1, 2654435761)) >>> 0;
+x = Math.imul(x ^ (x >>> 15), 2246822519) >>> 0;
+x = (x ^ (x >>> 13)) >>> 0;
+arr.push(x % 4);
 }
-function aiCardCost(p, c) {
-const P = G.players[p], cp = pow(c), newJob = !P.won.has(c.r);
-let cost = newJob ? (10 + cp * 2.4) : (0.8 + cp * 0.55);
-if (c.r === G.ev) cost += newJob ? 26 : 11;
-if (cp >= 100) cost += 18;
+AI_PERSONA_CACHE = { gid: G.gid, arr };
+}
+return AI_PERSONA_CACHE.arr[p] || 0;
+}
+function aiStyle(p) { return AI_PERSONA_STYLE[aiPersonaOf(p)] || AI_PERSONA_STYLE[0]; }
+
+/* ── 서열·시간 흐름 ── */
+function aiRevStart() { return talRevStart(G.real); }
+function aiStrength(r, round) { /* 그 라운드에서의 서열 강도 0..1 (반란 신분 제외) */
+const rev = aiRevStart();
+const rd = (round == null) ? ((G.round <= 0) ? 1 : G.round) : round;
+return rd >= rev ? (8 - r) / 7 : r / 7;
+}
+function aiFutureStrength(r, fromRound) { /* 지금부터 7라운드까지의 가중 평균 서열 강도 — 역전 전후 잔여 수명 반영 */
+const rd0 = fromRound == null ? ((G.round <= 0) ? 1 : G.round) : fromRound;
+const rev = aiRevStart();
+let s = 0, w = 0;
+for (let rd = rd0; rd <= 7; rd++) {
+const wt = Math.pow(0.82, rd - rd0);
+const st = rd >= rev ? (8 - r) / 7 : r / 7;
+s += st * wt; w += wt;
+}
+return w ? s / w : aiStrength(r, rd0);
+}
+function aiPouchPoolLeft() { if (!G || !G.tok) return 0; let s = 0; for (let r = 1; r <= TAEP; r++) s += Math.max(0, G.tok[r] || 0); return s; }
+
+/* ── 공개 정보 모델: 상대가 아직 들고 있을 신분·문양 확률(치팅 없음) ──
+   · G.plays(공개 플레이 카드 이력)로 상대가 낸 신분·문양만 센다.
+   · 지금까지 받은 신분 수 k는 공개 정보(라운드): 첫 반란전 3신분, 2~5번째 반란전에 1신분씩 보충(최대 7).
+   · 아직 못 본 신분은 균등(약한 서열 가중)으로 분배하고, 낸 신분은 보유 확정(남은 장수 = 3 − 낸 장수). */
+function aiBuildInfo(p) {
+const n = G.n, WG = winGoal(G.real), P = G.players[p];
+const plays = Array.isArray(G.plays) ? G.plays : null;
+const cnt = [];
+for (let o = 0; o < n; o++) cnt.push({});
+if (plays) {
+for (let i = 0; i < plays.length; i++) {
+const e = plays[i]; if (e.p === p) continue;
+const row = cnt[e.p];
+let q = row[e.r];
+if (!q) q = row[e.r] = { n: 0, R: 0, S: 0, P: 0 };
+q.n++; q[e.s] = (q[e.s] || 0) + 1;
+}
+}
+const roundNow = (G.round <= 0) ? 1 : G.round;
+const k = Math.min(7, 3 + Math.min(4, Math.max(0, roundNow - 1)));
+const opp = [];
+for (let o = 0; o < n; o++) {
+if (o === p) { opp.push(null); continue; }
+const O = G.players[o];
+const obsRanks = [];
+for (let r = 1; r <= 7; r++) { const q = cnt[o][r]; if (q && q.n > 0) obsRanks.push(r); }
+const unobsRanks = [];
+for (let r = 1; r <= 7; r++) { const q = cnt[o][r]; if (!q || !q.n) unobsRanks.push(r); }
+const unobs = Math.max(0, Math.min(k, 7) - obsRanks.length);
+const uw = {}; let uwSum = 0;
+for (let i = 0; i < unobsRanks.length; i++) {
+const r = unobsRanks[i];
+const w = 1 + 0.22 * (aiFutureStrength(r, roundNow) - 0.5);
+uw[r] = w; uwSum += w;
+}
+opp.push({ o, O, k, obsRanks, unobsRanks, unobs, played: cnt[o], uw, uwSum, wonSize: O.won.size, won: O.won });
+}
+return { p, P, n, WG, opp, plays, roundNow, k };
+}
+function aiOwnProb(op, r) { /* 상대가 신분 r을 골랐을(지금 들고 있거나 이미 낸) 확률 */
+const row = op.played[r];
+if (row && row.n > 0) return 1;
+if (op.unobs <= 0 || op.uwSum <= 0) return 0;
+return Math.min(1, op.unobs * (op.uw[r] || 0) / op.uwSum);
+}
+function aiHoldAnyRank(op, r) { /* 상대 손패에 신분 r 카드가 한 장이라도 남아 있을 확률 */
+const row = op.played[r];
+if (row && row.n > 0) return row.n < 3 ? 1 : 0;
+return aiOwnProb(op, r);
+}
+function aiSuitHold(op, r, s) { /* 상대 손패에 (r, s) 카드가 남아 있을 확률 */
+const row = op.played[r];
+if (row && row[s] > 0) return 0;
+if (row && row.n > 0) return 1;
+return aiOwnProb(op, r);
+}
+
+/* 상대가 내 카드 c를 꺾을 확률 — 미출현 카드 역산 + 꺾을 동기(새 신분·차단) */
+function aiBeatChance(op, c, info, P) {
+const myPow = pow(c);
+const WG = info.WG;
+const myNew = !P.won.has(c.r);
+const myNeed = WG - P.won.size;
+const blockW = (myNew && myNeed <= 1) ? 1.15 : ((myNew && myNeed === 2) ? 1.04 : 1.0);
+let survive = 1;
+for (let r2 = 1; r2 <= 7; r2++) {
+const pr = pow({ r: r2 });
+if (pr < myPow) continue;
+const newForOpp = !op.won.has(r2);
+let will = newForOpp ? 0.82 : 0.24;
+if (newForOpp) {
+const oppNeed = WG - op.won.size;
+if (oppNeed <= 1) will = 0.95;
+else if (oppNeed === 2) will = 0.9;
+}
+will = Math.min(0.96, will * blockW);
+if (pr > myPow) {
+const hold = aiHoldAnyRank(op, r2);
+if (hold > 0) survive *= (1 - hold * will);
+} else {
+/* 같은 신분(pow 동률): 나를 이기는 문양은 확실히, 같은 문양은 대결(약 50%) */
+let beatMe = 1;
+for (let i = 0; i < 3; i++) {
+const s2 = SUITS[i];
+let rel = 0;
+if (s2 === c.s) rel = 0.5;
+else if (beats(s2, c.s)) rel = 0.94;
+if (!rel) continue;
+const q = aiSuitHold(op, r2, s2);
+if (q > 0) beatMe *= (1 - q * rel);
+}
+survive *= (1 - (1 - beatMe) * will);
+}
+}
+return 1 - survive;
+}
+
+/* ── 카드 보존 가치(지금 이 카드를 쓰면 잃는 미래 가치) ── */
+function aiCardCost(p, c, info) {
+const P = G.players[p];
+const WG = winGoal(G.real);
+const newJob = !P.won.has(c.r);
+const fs = aiFutureStrength(c.r);
+const curStrength = aiStrength(c.r, G.round <= 0 ? 1 : G.round);
+let v = 0.62 * fs + 0.38 * curStrength;
+const evNow = pow(c) >= 100;
+if (evNow) { /* 반란 신분: 이번 라운드 한정 최강 — 남은 트릭이 있을 때만 보존 가치를 높인다 */
+const left = Math.max(0, 3 - (G.trick || 1));
+if (left > 0) v = Math.max(v, 0.78 + 0.08 * left);
+}
+let cnt = 0;
+if (P.hand) for (let i = 0; i < P.hand.length; i++) if (P.hand[i].r === c.r) cnt++;
+let cost = 44 * v + 5;
+if (!newJob) cost *= 0.45;                     /* 이미 이긴 신분 → 승리해도 진척이 없어 버리는 패에 가깝다 */
+cost *= 1 + 0.11 * (3 - Math.min(3, cnt));     /* 그 신분 카드가 한 장뿐이면 더 아낀다 */
+if (newJob && (WG - P.won.size) === 1) cost *= 1.15; /* 승리 직전 — 어떤 새 신분 카드든 킬카드 */
 return cost;
 }
-function aiWinValue(p, c, trick) {
-const P = G.players[p], newJob = !P.won.has(c.r);
-let val = newJob ? (P.won.size >= winGoal(G.real) - 1 ? 9000 : 110) : 18;
-if (newJob && c.r === G.ev) val += 8;
-val += aiOppThreat(trick, p);
-return val;
+
+/* ── 이 트릭을 이겼을 때 얻는 가치(진행 + 선 유지) ── */
+function aiWinValue(p, c, trick, info) {
+const P = G.players[p], WG = winGoal(G.real);
+const newJob = !P.won.has(c.r);
+const myNeed = WG - P.won.size;
+let v = 0;
+if (newJob) {
+if (myNeed <= 1) v = 12000;              /* 즉시 승리 — 킬각 */
+else if (myNeed === 2) v = 320;
+else if (myNeed === 3) v = 225;
+else v = 180;
+if (myNeed > 1) v += (4 - c.r) * 1.2;    /* 동점 판정 대비: 낮은 신분 번호가 유리 */
+} else {
+v = 18 + 3 * Math.min(3, (P.same && P.same[c.r]) || 0); /* 중복 승리: 선 유지·비밀 토큰·동점 더미 보강 */
 }
-function aiWinProb(p, c, trick, stAll, rem) {
-if (stAll.winP === p) {
-if (!rem) return 1;
-const stNow = aiTrickState(trick), cp = pow(c);
-const margin = stNow.empty ? (cp >= 100 ? 6 : cp - 3.6) : (cp - stNow.top);
-const base = margin >= 4 ? 0.93 : margin >= 2.5 ? 0.84 : margin >= 1.5 ? 0.71 : margin >= 0.5 ? 0.6 : 0.5;
-return Math.pow(base, Math.max(0.35, rem * 0.72));
+/* 선 유지 가치 — 후공(정보 이득)이 조금 더 낫다는 계산 + 성향 */
+const st = aiStyle(p);
+v += (st.leadBias ? st.leadBias * 3 : -2) * 1.0;
+return v;
 }
-if (stAll.duel && stAll.winners.some(e => e.p === p)) return 0.5 / Math.max(1, stAll.winners.length - 1);
-return 0;
+
+/* ── 상대 위협: 지금 이대로 이 트릭이 끝나면 상대가 얻는 가치 ── */
+function aiThreatValue(p, st, rem) {
+if (!st || st.empty) return 0;
+const WG = winGoal(G.real);
+const cand = st.winP >= 0 ? [st.winP] : (st.duel ? st.winners.map(e => e.p) : []);
+if (!cand.length) return 0;
+const share = 1 / cand.length;
+let tot = 0;
+for (let i = 0; i < cand.length; i++) {
+const q = cand[i];
+if (q === p) continue;
+const Q = G.players[q];
+if (Q.won.has(st.job)) { tot += 4 * share; continue; }
+const needAfter = WG - Q.won.size - 1;
+const vv = needAfter <= 0 ? 9000 : (needAfter === 1 ? 420 : (needAfter === 2 ? 210 : 70));
+tot += vv * share;
 }
+if (rem != null && rem > 0) tot *= (rem === 1 ? 0.72 : 0.56); /* 내 뒤 남은 사람이 막아 줄 가능성 */
+return tot;
+}
+function aiOppThreat(trick, p) {
+if (!trick || !trick.length) return 0;
+const rem = G.n - 1 - trick.length;
+return aiThreatValue(p, aiTrickState(trick), rem);
+}
+function aiLeadThreat(p, info) { /* 내가 선으로 시작할 때, 내가 못 이기면 다른 이가 새 신분을 딸 기대 가치 */
+const WG = winGoal(G.real);
+let s = 0, n = 0;
+for (let i = 0; i < info.opp.length; i++) {
+const op = info.opp[i]; if (!op) continue;
+const O = op.O;
+const needAfter = WG - O.won.size - 1;
+const vv = needAfter <= 0 ? 9000 : (needAfter === 1 ? 420 : (needAfter === 2 ? 210 : 70));
+const newFrac = op.k > 0 ? Math.max(0, op.k - O.won.size) / op.k : 1;
+s += vv * newFrac; n++;
+}
+return n ? (s / n) * 0.85 : 0;
+}
+
+/* ── 이 카드로 이 트릭을 이길 확률(공개 정보만) ── */
+function aiWinProb(p, c, trick, stNow, rem, info) {
+const tr2 = (trick || []).concat([{ p: p, c: c }]);
+const st = aiTrickState(tr2);
+let lead = 0;
+if (st.winP === p) lead = 1;
+else if (st.duel && st.winners.some(e => e.p === p)) lead = 1 / Math.max(2, st.winners.length);
+if (!lead) return 0;
+if (rem <= 0) return lead;
+const P = G.players[p];
+let survive = 1;
+for (let k = 1; k <= rem; k++) {
+const o = (p + k) % G.n;
+const op = info.opp[o];
+if (!op) continue;
+survive *= (1 - aiBeatChance(op, c, info, P));
+}
+return lead * survive;
+}
+
+/* ── 신분 고르기(라운드 1: 3신분 · 2~5라운드: 1신분) ──
+   앞으로 남은 라운드의 서열(탈극노비 역전 전후) · 반란 확률(주머니에 남은 토큰) · 승리 직전 가치를 역산한다. */
 function aiJobs(P, n) {
 const av = [...(P.res || [])];
 if (!av.length || n <= 0) return [];
-const revNow = !!(G && G.match && G.match.mode === 'secret' && G.round >= talRevStart(G.real));
-const revSoon = !!(G && G.match && G.match.mode === 'secret' && (G.round + 1) >= talRevStart(G.real));
-const val = r => {
-let s = (revNow || revSoon) ? (8 - r) : r;
-if (G && G.ev === r) s += 3.5;
-if (P.hand && P.hand.some(c => c.r === r)) s += 0.8;
-return s + Math.random() * 1.1;
+const r0 = (G && G.round > 0) ? G.round : 1;
+const rev = talRevStart(G.real);
+const WG = winGoal(G.real);
+const myNeed = WG - (P.won ? P.won.size : 0);
+const pool = aiPouchPoolLeft();
+const pers = G ? aiStyle(P.i) : null;
+const val = (r) => {
+let s = 0, w = 0;
+for (let rd = r0; rd <= 7; rd++) {
+const wt = Math.pow(0.82, rd - r0);
+const st = rd >= rev ? (8 - r) / 7 : r / 7;
+s += st * wt; w += wt;
+}
+let v = w ? s / w : aiStrength(r, r0);
+/* 지금 라운드 즉시 강도 */
+const nowS = r0 >= rev ? (8 - r) / 7 : r / 7;
+v = 0.68 * v + 0.32 * nowS;
+/* 반란 패가 나올 확률: 토큰이 많이 남은 신분일수록 그 라운드 최강이 될 여지 */
+if (G && G.tok && pool > 0) v += 0.10 * ((G.tok[r] || 0) / pool) * 3;
+/* 승리 직전(킬각)이면 어떤 새 신분이든 값이 커진다 — 지금 강한 신분 우선 */
+if (myNeed <= 1) v *= 1.15;
+/* 성향 3: 조금 덜 뻔한(중간 서열) 신분도 섞는다 */
+if (pers && pers.bluff) v += 0.04 * (4 - Math.abs(r - 4));
+return v + (pers ? Math.random() * 0.05 : 0);
 };
-/* 지금 구간에서 가장 센 신분부터 고른다(역전 직전·역전 라운드에는 낮은 번호가 강해 자동으로 낮은 신분을 고른다) */
 return av.slice().sort((a, b) => val(b) - val(a)).slice(0, n).sort((a, b) => a - b);
 }
+
+/* ── 항쟁전 카드 선택: 목표 역산 EV 최대화 ── */
 function aiOne(p, trick) {
-/* v13 전략 AI (사람처럼 수단·방법을 가리지 않는 승부사):
-   · 반드시 이길 때 — 내 승리 직전 새 신분(winGoal-1신분) / 상대가 승리 직전 신분으로 이기는 중이면 가장 싼 승리 카드로 확실히 막는다
-   · 일부러 지는 플레이 — 이미 이긴 신분(중복)이라 이길 실익이 없거나, 이기면 비싼 카드를 써야 하거나, 선을 넘겨 다음 트릭을 후공으로 받는 게 이득이면
-     일부러 지는 카드를 내서 패를 아끼고 선마커를 넘긴다
-   · 탈극노비 역전 라운드 직전에는 미래 최강 카드(1 새우·2 고등어)를 절대 낭비하지 않고, 역전에서 약해질 높은 신분(6·7)부터 버린다
-   · 동률이면 상대 모든 최강 카드의 문양을 이기는 문양(칼>붓>엽전>칼)으로 */
 const P = G.players[p];
 if (!P || !P.hand || !P.hand.length) return null;
+trick = trick || [];
 const WG = winGoal(G.real);
-const Hh = P.hand.slice().sort((a, b) => pow(a) - pow(b));
-const useful = c => !P.won.has(c.r);
-const revSoon = !!(G && G.match && G.match.mode === 'secret' && G.round < talRevStart(G.real) && (G.round + 1) >= talRevStart(G.real));
-const dump = () => {
-let pool = Hh.filter(c => c.r !== G.ev);
-if (!pool.length) pool = Hh;
-if (revSoon) {
-/* 역전 직전: 1 새우·2 고등어는 미래 최강 — 아껴 두고 3 이상(특히 6·7)부터 버린다 */
-const keepHigh = pool.filter(c => c.r >= 3);
-if (keepHigh.length) pool = keepHigh;
-else return pool.slice().sort((a, b) => (b.r - a.r))[0];
+const n = G.n;
+const st = aiStyle(p);
+const info = aiBuildInfo(p);
+const stNow = aiTrickState(trick);
+const rem = n - 1 - trick.length;
+const myNeed = WG - P.won.size;
+const threat = trick.length ? aiThreatValue(p, stNow, rem) : aiLeadThreat(p, info);
+const hand = P.hand.slice();
+const scored = [];
+for (let i = 0; i < hand.length; i++) {
+const c = hand[i];
+const pwin = aiWinProb(p, c, trick, stNow, rem, info);
+const winV = aiWinValue(p, c, trick, info);
+const kill = winV >= 10000;                    /* 이 카드로 이기면 게임이 바로 끝난다 */
+const cost = aiCardCost(p, c, info) * st.costW;
+let sc = pwin * (winV * st.winW + (kill ? 0 : threat * st.threatW)) - cost;
+/* 성향 3: 선일 때 아직 내가 안 써 본 문양·신분 선공에 아주 작은 가점 */
+if (st.bluff && !trick.length) {
+let used = 0;
+if (info.plays) for (let j = 0; j < info.plays.length; j++) { const e = info.plays[j]; if (e.p === p && e.r === c.r && e.s === c.s) used = 1; }
+if (!used) sc += 1.5;
 }
-return pool.find(c => P.won.has(c.r)) || pool[0];
-};
-if (!trick.length) {
-const st = Hh.filter(c => useful(c));
-const hi = st.length ? st[st.length - 1] : null;
-const oppNear = G.players.some((O, i) => i !== p && O.won.size >= WG - 1);
-if (revSoon && hi && hi.r <= 2 && !oppNear && P.won.size < WG - 1) return dump(); /* 역전 직전 1·2는 선으로도 쓰지 않는다 */
-if (hi && (pow(hi) >= 5 || P.won.size >= WG - 1 || oppNear)) return hi;
-return dump();
+scored.push({ c, sc, pwin, winV, cost, kill });
 }
-const best = Math.max(...trick.map(e => pow(e.c))), last = trick.length === G.n - 1;
-const oppT = aiOppThreat(trick, p);
-const win = Hh.filter(c => pow(c) > best);
-if (win.length) {
-const w = win.find(useful) || win[0];
-if (oppT >= 1000 || P.won.size >= WG - 1) return w;            /* 반드시 막거나 이겨야 할 때 */
-if (revSoon && w.r <= 2) { /* 역전 직전 1·2 승리 카드 아끼기 — 일부러 진다 */ }
-else if (!last && !useful(w) && pow(w) >= 5 && Math.random() < 0.65) { /* 중복 신분에 비싼 카드 소모 회피 — 선을 넘기고 후공 카운터 */ }
-else if (last || pow(w) >= 5 || (useful(w) && Math.random() < 0.55)) return w;
+scored.sort((a, b) => b.sc - a.sc);
+let pick = scored[0];
+if (scored.length > 1) {
+const top = scored[0], second = scored[1];
+const margin = Math.max(4, Math.abs(top.sc) * 0.10);
+/* 확정 킬각(즉시 승리)·즉시 패배 차단(고액 위협)은 흔들지 않는다 */
+const hard = top.kill || top.sc >= 3500;
+if (!hard && (top.sc - second.sc) <= margin && Math.random() < st.bold) pick = second;
 }
-const ties = Hh.filter(c => pow(c) === best);
-if (ties.length) {
-const top = trick.filter(e => pow(e.c) === best);
-const t = ties.find(c => top.every(e => beats(c.s, e.c.s)));
-if (t && !(revSoon && t.r <= 2 && oppT < 1000 && P.won.size < WG - 1) && (last || P.won.size >= WG - 1 || oppT >= 1000 || Math.random() < 0.6)) return t;
-}
-return dump();
+return pick.c;
 }
 function aiPlaysWinning(st, p) { return st.winP === p || (st.duel && st.winners.some(e => e.p === p)); }
-/* 다자 대결(칼·붓·엽전) — 앞선 재대결에서 상대가 많이 낸 문양을 이기는 문양으로, 승부가 걸리면 더 적극적으로 */
+
+/* ── 다자 대결(칼·붓·엽전) — 상대별 이력(빈도·최근 편향)을 라플라스 평활해 최우선 응수, 판돈에 따라 혼합 강도 조절(치팅 없음) ── */
 function aiDuelChoice(p, players) {
 const d = G && G.duel ? G.duel : null;
+const opp = (players || []).filter(x => x !== p);
+const cnt = { R: 0, S: 0, P: 0 };
+/* 이번 대결의 앞선 재대결 */
 const hist = (d && Array.isArray(d.hist)) ? d.hist : [];
-const opp = { R: 0, S: 0, P: 0 }; let total = 0;
-hist.forEach(h => { Object.keys(h || {}).forEach(k => { if (Number(k) !== p && opp[h[k]] !== undefined) { opp[h[k]]++; total++; } }); });
-const P = G && G.players[p];
+for (let i = 0; i < hist.length; i++) {
+const h = hist[i]; if (!h) continue;
+const wt = 1.6 + i * 0.5;
+for (let k = 0; k < opp.length; k++) { const s = h[opp[k]]; if (s && cnt[s] !== undefined) cnt[s] += wt; }
+}
+/* 지난 대결들(공개: G.duelLog) — 최근일수록 가중 */
+const dl = (G && Array.isArray(G.duelLog)) ? G.duelLog : [];
+for (let i = 0; i < dl.length; i++) {
+const e = dl[i]; if (!e || !e.show) continue;
+const wt = 0.5 + 0.9 * (i / Math.max(1, dl.length - 1));
+const pl = e.players || [];
+for (let k = 0; k < opp.length; k++) {
+const o = opp[k];
+if (pl.length && pl.indexOf(o) < 0) continue;
+const s = e.show[o]; if (s && cnt[s] !== undefined) cnt[s] += wt;
+}
+}
+const q = { R: cnt.R + 1.15, S: cnt.S + 1.15, P: cnt.P + 1.15 };
+const tot = q.R + q.S + q.P;
+q.R /= tot; q.S /= tot; q.P /= tot;
+/* 판돈(승부 가중치) */
+const P = G && G.players ? G.players[p] : null;
 let stake = 1;
 if (P && d) {
 const WG = winGoal(G.real);
 const r = d.r;
 if (r && !P.won.has(r)) { if (P.won.size >= WG - 1) stake = 4; else if (P.won.size >= WG - 2) stake = 2; }
-G.players.forEach((O, i) => { if (i !== p && Array.isArray(d.players) && d.players.indexOf(i) >= 0) { if (O.won.size >= WG - 1 && r && !O.won.has(r)) stake = Math.max(stake, 3); } });
+if (Array.isArray(d.players)) {
+for (let i = 0; i < d.players.length; i++) {
+const oi = d.players[i]; if (oi === p) continue;
+const O = G.players[oi];
+if (O && O.won.size >= WG - 1 && r && !O.won.has(r)) stake = Math.max(stake, 3);
 }
-if (total > 0) {
-let top = 'R';
-['S', 'P', 'R'].forEach(k => { if (opp[k] > opp[top]) top = k; });
-if (Math.random() < (stake >= 3 ? 0.5 : 0.36)) return AI_COUNTER[top];
 }
-return SUITS[rnd(3)];
 }
-/* 엽전 주머니 2택1 — round: 이번 반란으로 고르기(내 손패에 많은 신분·아직 못 딴 신분), trick: 비밀 토큰(내가 들고 있는 신분은 남기고 상대가 노릴 신분은 가져오기) */
+/* 각 수의 기대값: 이기면 +1, 지면 −1, 비기면 0 */
+const evOf = (m) => q.S * (beats(m, 'S') ? 1 : (beats('S', m) ? -1 : 0)) + q.P * (beats(m, 'P') ? 1 : (beats('P', m) ? -1 : 0)) + q.R * (beats(m, 'R') ? 1 : (beats('R', m) ? -1 : 0));
+const eR = evOf('R'), eS = evOf('S'), eP = evOf('P');
+const st = (P && P.i != null) ? aiStyle(P.i) : AI_PERSONA_STYLE[0];
+/* 혼합 강도: 판돈이 클수록 적극 응수, 판돈이 낮으면 상대에게 읽히지 않게 균등에 가깝게 (+성향 3은 더 흔든다) */
+let beta = stake >= 4 ? 3.2 : stake === 3 ? 2.4 : stake === 2 ? 1.7 : 1.25;
+if (st.bluff) beta *= 0.72;
+const wR = Math.exp(beta * eR), wS = Math.exp(beta * eS), wP = Math.exp(beta * eP);
+const sum = wR + wS + wP;
+const r1 = Math.random() * sum;
+const out = r1 < wR ? 'R' : (r1 < wR + wS ? 'S' : 'P');
+return out;
+}
+
+/* ── 천주머니 2택1 ──
+   round: 이번 반란으로 공개할 신분 고르기(내 손패에 많은 신분·아직 못 딴 신분·역전 임박).
+   trick: 비밀 임무패 하나를 가져가며 주머니에서 뺀다 → 앞으로 그 신분이 반란으로 나올 확률이 줄어든다.
+          내가 그 신분으로 이길 수 있으면 남기고(상대가 노릴 신분), 상대가 이득 볼 신분은 회수한다. 태평패는 판세에 따라. */
 function aiPouchPick(p, mode, cands) {
 const P = G.players[p];
 if (!cands || !cands.length) return 0;
 if (cands.length === 1) return 0;
+const WG = winGoal(G.real);
+const info = aiBuildInfo(p);
+const newJob = r => !(P && P.won && P.won.has(r));
 const handCnt = r => (P && P.hand ? P.hand.filter(c => c.r === r).length : 0);
-const won = r => !!(P && P.won && P.won.has(r));
+const myNeed = P ? WG - P.won.size : WG;
+const revNow = G.round >= aiRevStart();
+const revSoon = (G.round + 1) >= aiRevStart();
 let best = 0, bs = -1e12;
 for (let i = 0; i < cands.length; i++) {
-const r = cands[i]; let s = 0;
+const r = cands[i];
+let s = 0;
 if (r === TAEP) {
-/* 태평패: 가져가면 주머니에 반란이 더 많이 남는다 — 반란 신분을 쥐고 있을 때 조금 끌린다 */
-s = mode === 'round' ? -5 : 1.2 + ((P && P.hand && G && G.ev && P.hand.some(c => c.r === G.ev)) ? 1.5 : 0);
+/* 태평패: 가져가면 '반란 없는 라운드' 확률이 줄어든다. 내가 앞서(수성) 있으면 태평을 남기고, 뒤지면 회수한다 */
+const myW = P.won.size;
+let maxOpp = 0; for (let k = 0; k < info.opp.length; k++) { const op = info.opp[k]; if (op) maxOpp = Math.max(maxOpp, op.wonSize); }
+s = mode === 'round' ? -5 : (myW > maxOpp ? -3.0 : (myW < maxOpp ? 2.5 : 0.3));
 } else if (mode === 'round') {
-/* 이번 라운드 반란으로 고르기: 그 신분 카드가 모두 무조건 최강이 된다 */
+/* 이번 라운드 반란으로 공개: 그 신분 카드가 이번 라운드 무조건 최강 */
 s += handCnt(r) * 10;
-if (!won(r)) s += 4;
-if (P && P.won.size >= winGoal(G.real) - 1 && !won(r)) s += 7;
+if (newJob(r)) s += 4;
+if (myNeed <= 1 && newJob(r)) s += 7;
 } else {
-/* 비밀 토큰: 내 손에 있는 신분은 풀에 남겨 반란 확률을 지키고, 내가 못 쓰는 신분은 빼앗는다 */
-const hc = handCnt(r);
-s += hc > 0 ? (-6 * hc) : 3;
-if (!won(r) && hc === 0) s += 2;
-/* 아직 안 나온(공개되지 않은) 신분·상황에 맞는 가치: 역전임박/역전이면 낮은 신분, 아니면 높은 신분 */
-const _rv = !!(G && (G.round >= talRevStart(G.real) || (G.round + 1) >= talRevStart(G.real)));
-s += _rv ? (8 - r) * 0.6 : r * 0.3;
-if (G && (G.evLog || []).some(e => e.r === r)) s += 0.8;
+/* trick(비밀 임무패): 이 신분이 앞으로 반란으로 나올 확률을 주머니에서 빼 온다 */
+const myCards = handCnt(r);
+const myGain = myCards * (newJob(r) ? 1 : 0.35) * (myNeed <= 1 ? 1.5 : 1);
+/* 상대가 그 신분을 아직 몇 장이나 들고 있고, 새 신분인가 */
+let oppThreat = 0;
+for (let k = 0; k < info.opp.length; k++) {
+const op = info.opp[k]; if (!op) continue;
+const hold = aiHoldAnyRank(op, r);
+if (hold <= 0) continue;
+const row = op.played[r];
+const remain = row && row.n > 0 ? (3 - row.n) : 3;
+const newForOpp = !op.O.won.has(r);
+const oppNeed = WG - op.O.won.size;
+const wv = (newForOpp ? (oppNeed <= 1 ? 2.6 : 1.4) : 0.35) * (remain / 3);
+oppThreat += hold * wv;
 }
-s += Math.random() * 0.5;
+oppThreat /= Math.max(1, info.opp.length - 1);
+/* 그 신분이 반란으로 나오면 좋은 쪽(나)은 남기고(빼지 않는다), 상대에게 좋은 쪽은 뺀다 */
+s = oppThreat * 6.0 - myGain * 3.0;
+/* 서열 흐름: 역전 뒤에는 낮은 신분이 강하다 — 상대가 낮은 신분을 많이 들고 있으면 더 뺀다 */
+if (revNow || revSoon) s += (newJob(r) ? (8 - r) : 0) * 0.15 * (oppThreat > myGain ? 1 : -0.5);
+/* 이미 반란으로 나온 적 있는 신분은 토큰이 줄어 덜 급하다 */
+if (G.evLog && G.evLog.some(e => e.r === r)) s *= 0.8;
+}
+s += Math.random() * 0.45;
 if (s > bs) { bs = s; best = i; }
 }
 return best;
@@ -3482,6 +3770,7 @@ if (!G || G.gid !== id) return players[0];
 const show = {};
 players.forEach((p, i) => { show[p] = res[i]; });
 G.duel.hist = (G.duel.hist || []).concat([Object.assign({}, show)]);
+(G.duelLog = G.duelLog || []).push({ round: G.round, trick: G.trick, r: G.duel.r, players: players.slice(), show: Object.assign({}, show), roundNo });
 G.duel.show = show; emit(); try { sndDuel(show); } catch (e) {}
 const kinds = SUITS.filter(k => res.indexOf(k) >= 0);
 if (kinds.length === 1 || kinds.length === 3) {
@@ -3673,6 +3962,7 @@ G.turn = -1;
 P.hand = P.hand.filter(x => x !== c);
 trick.push({ p, c });
 G.trickCards = trick.slice();
+(G.plays = G.plays || []).push({ round: G.round, trick: t, p, r: c.r, s: c.s });
 emit(); try { sndPlay(); } catch (e) {}
 if (c.r === G.ev) {
 const firstEv = !trick.slice(0, -1).some(e => e.c.r === G.ev);
