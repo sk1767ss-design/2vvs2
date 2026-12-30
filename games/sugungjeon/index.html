@@ -5740,7 +5740,7 @@ if (d.kind === 'sen') val = false;
 else if (d.kind === 'pick') val = aiJobs(P, Math.min((d.opts && d.opts.need) || 1, P.res.size));
 else if (d.kind === 'duel') val = SUITS[rnd(3)];
 else if (d.kind === 'pouch') val = rnd((d.opts && d.opts.count) || 1);
-else val = aiOne(d.p, G.trickCards || []) || P.hand[0];
+else { const _ac = aiOne(d.p, G.trickCards || []) || P.hand[0]; val = _ac ? _ac.id : null; } /* v29-pickle-fix: play 결정은 카드 객체가 아니라 카드 id로 제출해야 validateDecision을 통과한다 */
 if (submitDecision(pid, d.kind, val)) toast(`${P.name} 연결이 끊겨 대신 진행합니다`, 2400);
 }
 function handleRoomClosed(msg) {
