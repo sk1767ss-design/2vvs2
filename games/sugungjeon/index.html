@@ -2291,6 +2291,37 @@ body.ov32 #chatRoot,body.ov32 .sg29-bub{visibility:hidden}
 @media (min-width:768px) and (min-height:480px) and (max-height:700px) and (orientation:landscape){#meSec .ct32{--tk:calc(var(--msh,50px)*.72)}#meSec .ct32 .up{top:-24%}}
 </style>
 
+<style id="optA">
+/* ── opt A · 균형형 · 태극 토큰 70% · 카드 적당히 확대 ── */
+#game{--bks:.70}
+/* 1) 신분 x/y · 패 n장 글자 완전 제거 (상대 자리 + 내 자리) */
+#game .seat .seat-meta{display:none!important}
+#game .me-trk .mt2,#game .me-trk .mt3{display:none!important}
+/* 2) 딴 트릭(승수) 태극 토큰 뒷면 축소 — --tk 기준 */
+.bk32{gap:calc(var(--tk,40px)*.92*var(--bks)*.07)}
+.bk32 img{width:calc(var(--tk,40px)*.92*var(--bks));height:calc(var(--tk,40px)*.92*var(--bks));box-shadow:0 0 0 1.2px #e0b043,0 1px 3px rgba(0,0,0,.65)}
+.bk32 b{font-size:calc(var(--tk,40px)*.62*var(--bks));min-width:.62em}
+/* 3) 좌·우 자리: 딴 카드 겹침 0px + 남은 높이 전부 카드 */
+.seat-v.s33{gap:1px}
+.seat-v.s33 .tks32{padding:3px 0 2px}
+.seat-v.s33 .pile+.pile{margin-top:var(--ovmV,1px)!important}
+.seat-h.s33 .tks32{gap:6px}
+.seat-h.s33 .seat-piles{max-width:none}
+.seat-piles>.pile,.seat-piles>.pile:not(:last-child){flex:none!important}
+#game#game .me-piles{max-width:none}
+/* 4) 360px 보정: 수장해방 모드 한 글자 줄바꿈 방지 · 비밀 임무패 없음 안내 두 줄 고정 */
+#chip32 b{white-space:nowrap}
+#game#game #meSec .ms-none{flex-direction:column;white-space:nowrap;font-size:8.5px!important;line-height:1.3}
+#game#game #meSec .ms-none .nl32{display:block;white-space:nowrap}
+/* 수장해방 모드: 내 자리 수장 토큰 옆에는 360px에서 글자 자리가 없음 → 빈 임무패 안내 숨김 */
+#meSec:has(.ct32) .ms-none{display:none!important}
+/* 5) 딴 신분이 5장 이상: JS(fitGame→pilesFit)가 컨테이너에 맞춘 폭(--pcwH5·--pcwT5·--pcwMe5)을 계산해 한 줄에 다 들어오게 한다 */
+.seat-h.s33 .seat-piles:has(>.pile:nth-child(5))>.pile{--pcw:var(--pcwH5,var(--pcwH,46px))}
+.seat-t.s33 .seat-piles:has(>.pile:nth-child(5))>.pile{--pcw:var(--pcwT5,var(--pcwT,42px))}
+#game.meP5 .me-piles>.pile{--pcw:var(--pcwMe5,var(--pcwMe,46px))}
+#game.meP5 #meSec .ms-none{display:none!important}
+
+</style>
 </head>
 <body>
 <!-- ══════════ 홈(입장·대기실) ══════════ -->
@@ -2531,7 +2562,7 @@ body.ov32 #chatRoot,body.ov32 .sg29-bub{visibility:hidden}
 <!-- ══════════ v30 업데이트 노트 ══════════ -->
 <div class="ov" id="noteOv" role="dialog" aria-modal="true" aria-label="업데이트 노트">
   <div class="sheet paper n30">
-    <div class="sheet-head"><b>업데이트 노트 <i>v32</i></b><button class="xbtn" type="button" id="noteX" aria-label="닫기">✕</button></div>
+    <div class="sheet-head"><b>업데이트 노트 <i>v33</i></b><button class="xbtn" type="button" id="noteX" aria-label="닫기">✕</button></div>
     <div class="n30-body">
       <div class="n30-h">새 놀이 방식 <b>2가지</b>와 <b>더 커진 화면</b></div>
       <div class="n30-box n32-im"><img data-front="5" alt="꽃게 장군"><div><div class="n30-t"><b>수장해방 모드</b><small>testing</small></div><p>처음 이긴 항쟁전에서 토큰으로 <b>내 수장</b>을 정해 모두에게 공개합니다. 신분을 다 모으고 <b>수장 카드 1장</b>까지 따 와야 승리합니다.</p><p>그 싸움에서 가져온 신분은 수장이 될 수 없습니다.</p></div></div>
@@ -6713,7 +6744,7 @@ const mySec = (myPriv && Array.isArray(myPriv.sec)) ? myPriv.sec : [];
 /* v31: 같은 패끼리 모아 신분 순서로 (태평·반전은 맨 뒤). 방금 받은 패는 nw31 로 표시해 날아오는 연출이 그 자리를 찾는다 */
 let sh = ct32(me);
 if (mySec.length) sh += `<span class="ms-toks" aria-label="비밀 임무패 ${mySec.length}개">` + mySec.map((r, i) => ({ r: Number(r), i })).sort((a, b) => a.r - b.r || a.i - b.i).map(({ r, i }) => `<span class="ms-tok${r >= TAEP ? ' taep' : ''}${i === mySec.length - 1 ? ' nw31' : ''}" data-r="${r}" title="${r === TAEP ? '태평패(반란 없음)' : r === BAN ? '반전패(판세 전환)' : r + ' ' + tokName(r) + ' 반란패'}"><img src="${tokArt(r)}" alt="${tokName(r)}" draggable="false"></span>`).join('') + `</span>`;
-else sh += `<span class="ms-none">${coop32() ? '이번 장에는<br>비밀 임무패가 없습니다' : '비밀 임무패 없음<br>항쟁전을 이기면 1개'}</span>`;
+else sh += `<span class="ms-none">${coop32() ? '이번 장에는<br>비밀 임무패가 없습니다' : '<span class="nl32">비밀 임무패 없음</span><span class="nl32">항쟁전을 이기면 1개</span>'}</span>`;
 setHTML(msEl, sh);
 } else setHTML(msEl, '');
 } }
@@ -6875,7 +6906,7 @@ const sg = [md32() + ch32(), hcw, innerWidth, innerHeight, PUB && PUB.real, V._h
 const vw = g.clientWidth || 390, nw = vw < 500, dsk = wide31(), big = vw >= 768, np = slots32(), bp = nw ? 4 : 7;
 const col = dsk ? (hd.clientWidth + 12 - 2 * bp - (np - 1) * 3) / np : (vw * (nw ? 0.57 : 0.5) - 2 * bp - (np - 1) * 3) / np;
 const hr = V._one32 && !dsk ? Math.min(hcw * 0.8, Math.max(innerHeight < 620 ? 32 : 44, innerHeight * 0.0796)) : hcw;
-const pw = Math.floor(Math.max(22, Math.min(hr * (nw ? 0.8 : 0.86), dsk ? 92 : nw ? 54 : Math.max(57, hcw * 0.59), col)));
+const pw = Math.floor(Math.max(22, Math.min(hr * (nw ? 0.86 : 0.86), dsk ? 92 : nw ? 54 : Math.max(57, hcw * 0.59), col)));
 g.style.setProperty('--pcwMe', pw + 'px');
 const mz = Math.round(nw ? Math.max(28, hr * 0.535) : dsk ? Math.min(84, hcw * 0.72) : big ? hcw * 0.64 : hcw * 0.7); V._mz31 = mz; g.style.setProperty('--msh', (mz + 3) + 'px');
 const rs = nw ? 0 : dsk ? 8 : big ? 12 : 8, cnt = V._handCount || 9, per = 9, few = !V._one32 && !V._handPick && cnt > 0 && cnt <= 6;
@@ -6935,7 +6966,7 @@ if (hand.style.getPropertyValue('--hcw') !== v + 'px') hand.style.setProperty('-
 function fitVp() { return (window.innerWidth || 0) + 'x' + (window.innerHeight || 0) + ':' + ((PUB && PUB.n) || 4); }
 function fitSig() {
 const g = $('#game'), ar = $('#arena'), cr = $('#trickRow'), eb = $('#evbar'), nm = $('#evName'), pb = document.querySelector('#evbar .phase-bar');
-return [g.clientWidth, ar.clientWidth, ar.clientHeight, cr.clientWidth, cr.clientHeight, cr.children.length, eb ? eb.clientWidth + '/' + eb.offsetHeight : 0, nm ? nm.scrollWidth + nm.textContent : 0, pb ? pb.offsetWidth + pb.textContent : 0, eb ? eb.className : '', ($('#mePanel') || {}).offsetHeight].join(',');
+return [g.clientWidth, ar.clientWidth, ar.clientHeight, cr.clientWidth, cr.clientHeight, cr.children.length, eb ? eb.clientWidth + '/' + eb.offsetHeight : 0, nm ? nm.scrollWidth + nm.textContent : 0, pb ? pb.offsetWidth + pb.textContent : 0, eb ? eb.className : '', ($('#mePanel') || {}).offsetHeight, ...[...document.querySelectorAll('.seat-piles,.me-piles')].map(e => e.children.length)].join(',');
 }
 /* 화면에 남는 공간을 재서 카드(트릭·좌석 딴 트릭·손패)를 최대한 크게 맞춘다 */
 window.addEventListener('resize', () => { clearTimeout(V._rzT); V._rzT = setTimeout(() => { if (V.screen === 'game' && PUB) { const h = $('#hand'); if (h) layoutHand(V._handCount || 9, V._handPick); fitGame(); } }, 120); });
@@ -7187,13 +7218,13 @@ const dskM = !!(window.matchMedia && matchMedia('(min-width:768px) and (min-heig
 const shortM = !dskM && vh <= 800;
 const shortP = dskM && vh <= 960;
 const low = !dskM && vh < 620, lk = low ? Math.max(0.62, vh / 653) : 1; g.classList.toggle('low32', low); g.style.setProperty('--lvh', vh + 'px');
-{ const sW = Math.min(wide ? 230 : 150, Math.max(wide ? 150 : 58, vw * (wide ? 0.14 : (vw >= 560 ? 0.165 : 0.186)))), two = false; g.style.setProperty('--tkV', Math.round(Math.min(two ? (sW - 16) / 2 : sW * 0.66, vh * (wide ? 0.1 : 0.088), wide ? 84 : 74)) + 'px'); g.style.setProperty('--tkT', Math.round(Math.min((vw - 9) / 2 * (two ? 0.23 : 0.27), vh * (low ? 0.066 : 0.075), 66)) + 'px'); }
+{ const sW = Math.max(wide ? 150 : 58, Math.round(Math.min(wide ? 230 : 150, Math.max(wide ? 150 : 58, vw * (wide ? 0.14 : (vw >= 560 ? 0.165 : 0.186))))) - (wide ? 0 : 4)), two = false; g.style.setProperty('--tkV', Math.round(Math.min(two ? (sW - 16) / 2 : sW * 0.66, vh * (wide ? 0.1 : 0.088), wide ? 84 : 74)) + 'px'); g.style.setProperty('--tkT', Math.round(Math.min((vw - 9) / 2 * (two ? 0.23 : 0.27), vh * (low ? 0.066 : 0.075), 66)) + 'px'); }
 g.classList.toggle('sg-shortm', shortM);
 g.classList.toggle('sg-shortp', shortP);
 /* v13 #4: 휴대폰(390×844)에서 좌·우 플레이어 개인판 가로 폭을 조금 줄여 중앙 맵을 더 넓힌다 */
-const sideW = Math.round(Math.min(wide ? 230 : 150, Math.max(wide ? 150 : 58, vw * (wide ? 0.14 : (vw >= 560 ? 0.165 : 0.186)))));
+const sideW = Math.max(wide ? 150 : 58, Math.round(Math.min(wide ? 230 : 150, Math.max(wide ? 150 : 58, vw * (wide ? 0.14 : (vw >= 560 ? 0.165 : 0.186))))) - (wide ? 0 : 4));
 g.style.setProperty('--sideW', sideW + 'px');
-g.style.setProperty('--pcwH', Math.round(Math.max(low ? 22 : 34, Math.min(wide ? (shortP ? Math.min(84, vh * 0.064) : 84) : (shortM ? 48 : (tight ? 50 : 72)), (vw - 150) / 4.25, vh * (wide ? (shortP ? 0.064 : 0.072) : (shortM ? 0.056 : 0.068))))) + 'px');
+g.style.setProperty('--pcwH', Math.round(Math.max(low ? 22 : 34, Math.min(wide ? (shortP ? Math.min(84, vh * 0.064) : 84) : (shortM ? 48 : (tight ? 50 : 72)), (vw - 150) / 4.25, vh * (wide ? (shortP ? 0.064 : 0.072) : (shortM ? 0.062 : 0.068))))) + 'px');
 const tn = tN32(), tg = (tn - 4) * 4, pcwTroom = wide ? (vw >= 1024 ? ((vw - 9) / 2 - 270 - tg) / tn : ((vw - 9) / 2 - 22 - tg) / tn) : ((vw - 9) / 2 - 22 - tg) / tn;
 g.style.setProperty('--pcwT', Math.floor(Math.max(low || tN32() > 4 ? 18 : 28, Math.min(low ? vh * 0.046 : 999, wide ? 78 : (tight ? 42 : 64), pcwTroom, vh * (wide ? (shortP ? 0.056 : 0.068) : 0.056)))) + 'px');
 /* v31: 내가 이긴 신분 카드는 손패보다 항상 작다 */
@@ -7205,9 +7236,45 @@ let hcw = parseInt((hand && hand.style.getPropertyValue('--hcw')) || '0', 10) ||
 const hcw0 = hcw;
 const sideFit = () => {
 /* 좌우 자리: 머리(이름·트릭·신분) 약 46px + 딴 더미 4장을 세로로 겹친 높이(3×0.557+1.397 = 3.07장) */
-const sv = document.querySelector('.seat-v'), sp = sv && sv.querySelector('.seat-piles'), hd32 = sp ? sp.offsetTop + 8 : 60, h = sv ? sv.parentNode.clientHeight : arena.clientHeight, sl = Math.max(4, winGoal(PUB && PUB.real)), pcwV = Math.floor(Math.max(20, Math.min(sideW - 10, wide ? 150 : 110, (h - hd32) / (1.397 + 0.557 * (sl - 1)))));
-g.style.setProperty('--pcwV', pcwV + 'px');
+const sv = document.querySelector('.seat-v'), sp = sv && sv.querySelector('.seat-piles'), hd32 = sp ? sp.offsetTop + 8 : 60, h = sv ? sv.parentNode.clientHeight : arena.clientHeight, sl = Math.max(4, winGoal(PUB && PUB.real), ...[...document.querySelectorAll('.seat-v .seat-piles')].map(e => e.children.length), 0), room = h - hd32, fit1 = Math.floor(Math.min(sideW - 10, wide ? 150 : 110, (room - (sl - 1) - 3) / (sl * 1.397)));
+let pcwV, ovm = 1;
+if (fit1 >= 16) pcwV = fit1;
+else { pcwV = Math.floor(Math.min(sideW - 10, wide ? 150 : 110, (room - 3) / (1.397 + 0.557 * (sl - 1)))); ovm = -Math.round(pcwV * 0.84); }
+pcwV = Math.max(14, pcwV);
+g.style.setProperty('--pcwV', pcwV + 'px'); g.style.setProperty('--ovmV', ovm + 'px');
 };
+/* v33: 딴 신분이 5장 이상이면 위쪽 가로 자리(seat-h·seat-t)·내 자리(me-piles)의 카드 폭을 줄여 한 줄에 다 들어오게 한다 */
+function pilesFit() {
+ const g = $('#game'); if (!g || !g.classList.contains('on')) return;
+ const pcwH = parseFloat(g.style.getPropertyValue('--pcwH')) || 46, pcwT = parseFloat(g.style.getPropertyValue('--pcwT')) || 42;
+ g.querySelectorAll('.seat-h.s33 .seat-piles, .seat-t.s33 .seat-piles').forEach(sp => {
+  const n = sp.children.length; if (n <= 4) return;
+  const csp = getComputedStyle(sp), gp = parseFloat(csp.columnGap) || 3, pad = (parseFloat(csp.paddingLeft) || 0) + (parseFloat(csp.paddingRight) || 0);
+  const seat = sp.closest('.seat'); if (!seat) return;
+  let avail;
+  if (seat.classList.contains('seat-h')) {
+   const head = seat.querySelector('.seat-head'), tk = seat.querySelector('.tks32'), cst = getComputedStyle(seat);
+   const spad = (parseFloat(cst.paddingLeft) || 0) + (parseFloat(cst.paddingRight) || 0), cg = parseFloat(cst.columnGap) || 0;
+   avail = seat.clientWidth - spad - (head ? head.offsetWidth : 0) - (tk && tk.offsetWidth ? tk.offsetWidth : 0) - 2 * cg - 2;
+  } else avail = sp.clientWidth;
+  const base = seat.classList.contains('seat-h') ? pcwH : pcwT;
+  const px = Math.floor(Math.max(16, Math.min(base, (avail - pad - (n - 1) * gp) / n)));
+  g.style.setProperty(seat.classList.contains('seat-h') ? '--pcwH5' : '--pcwT5', px + 'px');
+ });
+ { const mp = $('#mePiles'), mh = document.querySelector('.me-head'), mi = document.querySelector('.me-info');
+  const n = mp ? mp.children.length : 0, five = n > 4;
+  g.classList.toggle('meP5', five);
+  if (five && mh && mi) {
+   const csp = getComputedStyle(mp), gp = parseFloat(csp.columnGap) || 3, pad = (parseFloat(csp.paddingLeft) || 0) + (parseFloat(csp.paddingRight) || 0);
+   const csh = getComputedStyle(mh), hg = parseFloat(csh.columnGap) || 0;
+   const ms = $('#meSec'); let need = 0; const wide = wide31();
+   if (!wide && ms && ms.children.length) { const ct = ms.querySelector('.ct32'); if (ct) need = ct.offsetWidth + 12; }
+   const avail = wide ? mh.clientWidth - 2 : mh.clientWidth - mi.offsetWidth - 2 * hg - need - 2;
+   const base = parseFloat(g.style.getPropertyValue('--pcwMe')) || 46;
+   const px = Math.floor(Math.max(16, Math.min(base, (avail - pad - (n - 1) * gp) / n)));
+   g.style.setProperty('--pcwMe5', px + 'px');
+  } } }
+
 /* 트릭 배치: v18 — 모든 화면에서 4인=A2 십자 / 5인=A2 5장 / 3인=삼각형 고정 */
 const calc = () => {
 const dsk = !!(window.matchMedia && matchMedia('(min-width:768px) and (min-height:480px)').matches);
@@ -7257,7 +7324,7 @@ cross.classList.toggle('grid4', pick.mode === 'grid');
 V._poly = pick;
 return pick.c;
 };
-sideFit();
+sideFit(); pilesFit();
 /* v18: 반란 카드·더미 폭(--evw) — 중앙 내려놓는 카드가 주인공(트릭 카드의 0.62 이하, 상성 원보다는 크게) */
 const evMaxH = dskM ? Math.round(Math.max(30, Math.min(68, vh * 0.058))) : Math.round(Math.max(28, Math.min(46, vh * (vh < 730 ? 0.052 : 0.062))));
 let evw = evMaxH;
@@ -7287,7 +7354,7 @@ if (wantH < hcw) { hcw = Math.round((hcw + wantH) / 2); hand.style.setProperty('
 }
 if (!moved) break;
 void hand.offsetHeight;
-sideFit();
+sideFit(); pilesFit();
 tcw = calc();
 }
 g.style.setProperty('--tcw', tcw + 'px');
