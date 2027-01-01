@@ -2228,6 +2228,27 @@ body:has(#duelOv.nwd.on) .sg29-bub,body:has(#wonOv.on) .sg29-bub{visibility:hidd
 #home.h21 .logo{font-size:clamp(58px,15.4vw,122px);margin-bottom:.3em}#home.h21.inroom .logo{font-size:clamp(42px,10vw,66px)}
 .glogo .sin{width:1.04em;height:1.04em;vertical-align:-.16em;margin-right:.08em}.glogo .sin path{stroke-width:9}.glogo .sin i,.rnd-k .sin i{display:none}.rnd-k .sin{width:1.1em;height:1.1em;vertical-align:-.18em}
 </style>
+<style id="ui42css">
+/* ══════════ v2 UI 수정 — ① 좌·우 자리: 태극 토큰 바로 아래 문양 토큰 · 딴 신분 카드 비율 ② 내 자리 탭·알약 겹침 ③ 5인 위 두 자리 문양 토큰 위치 ══════════ */
+/* ① 좌·우 자리(kind v): 문양 토큰을 태극 토큰 바로 아래에 세로로 붙인다 */
+#game#game .seat-v.s33 .tks32{flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:2px 0 1px}
+#game#game .seat-v.s33 .tks32 .wk32{position:static;transform:none;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;--wt:clamp(12px,3.4vw,17px);margin:0}
+#game#game .seat-v.s33 .tks32 .wk32 i{gap:1px}
+#game#game .seat-v.s33 .tks32 .wk32 .g{width:var(--wt);height:var(--wt)}
+#game#game .seat-v.s33 .seat-piles{padding:2px 0 1px!important;justify-content:flex-start;align-items:center;gap:0;overflow:visible}
+#game#game .seat-v.s33 .seat-piles .pile+.pile{margin-top:var(--ovmV,1px)!important}
+/* ③ 5인 위 두 자리(kind t): 태극 토큰 바로 아래에 문양 토큰 줄 */
+#game#game .seat-t.s33 .tks32{flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 4px 2px 0}
+#game#game .seat-t.s33 .tks32 .wk32{position:static;top:0;margin:0;flex-direction:row;gap:4px;--wt:12px}
+/* ② 내 자리: '내가 이긴 신분' 탭과 문양 요약 알약이 카드 위를 덮지 않게 위쪽 띠를 비운다 */
+@media (max-width:767.98px){
+#game#game .me-piles{min-width:186px;justify-content:center;padding-top:15px;row-gap:2px}
+#game#game .me-piles .wdb{min-height:21px;padding:2px 6px 2px;font-size:11px;top:0;transform:translateY(-50%);right:3px}
+#game#game .me-piles .wdb .wk32{--wt:12px;gap:4px;margin-right:2px}
+#game#game .me-piles::before{top:0;transform:translate(0,-50%)}
+#game.low32 .me-piles{padding-top:13px}
+}
+</style>
 </head>
 <body>
 
@@ -5970,7 +5991,9 @@ const cls = `seat seat-${kind} s33 ${turn ? 'turn' : ''} ${lead ? 'lead' : ''}`;
 const nm = `<div class="seat-head">${flagOfHTML(P, kind === 'v' ? 20 : 18)}<span class="seat-nm"><b title="${esc(P.name)}">${esc(P.name)}</b></span></div>`;
 const tk32 = chief32() ? ct32(P, true) : secMode ? bk32(P) : '', tks = `<div class="tks32${tk32 ? '' : ' none'}">${tk32}</div>`;
 const inf = `<div class="inf32"><span class="seat-state ${hot ? 'hot' : ''}">${state}</span><span class="seat-meta"><span>신분 ${P.won.length}/${winGoal(PUB.real)}</span> <span>패 ${P.handCount}장</span></span></div>`;
-return `<div class="${cls}" data-p="${p}">${nm}${kind === 'h' && innerWidth >= 440 ? tks.replace(/<\/div>$/, wkHTML(P) + '</div>') : tks}${kind === 't' || (kind === 'h' && innerWidth < 440) ? inf.replace(/<\/div>$/, wkHTML(P) + '</div>') : inf}<div class="seat-piles">${pilesHTML(P)}${kind === 'v' ? wkHTML(P) : ''}</div>${lead ? senHTML(senPop) : ''}</div>`;
+const wkInTk = (kind === 'v') || (kind === 't' && !!tk32) || (kind === 'h' && innerWidth >= 440);
+const wkInInf = !wkInTk && (kind === 't' || (kind === 'h' && innerWidth < 440));
+return `<div class="${cls}" data-p="${p}">${nm}${wkInTk ? tks.replace(/<\/div>$/, wkHTML(P) + '</div>') : tks}${wkInInf ? inf.replace(/<\/div>$/, wkHTML(P) + '</div>') : inf}<div class="seat-piles">${pilesHTML(P)}</div>${lead ? senHTML(senPop) : ''}</div>`;
 };
 const seatBy = { top: '', left: '', right: '' };
 for (let k = 1; k < n; k++) {
@@ -6235,12 +6258,44 @@ if (on) { setHTML(a, jgs31(`第${K[rd - 1] || K[6]}章 반란`)); setHTML(b, jgs
 a.classList.toggle('on', on); b.classList.toggle('on', on);
 }
 function place31() {
-const g = $('#game'), tl = $('#turnLine'), bx = $('#jang31'), ar = $('#arena'); if (!g || !tl || !bx || !ar || !g.classList.contains('on') || !bx.children[0].classList.contains('on')) return;
-const G0 = g.getBoundingClientRect(), t = tl.getBoundingClientRect(), A = ar.getBoundingClientRect(); if (!t.width) return;
-const nw = G0.width < 500, dsk = G0.width >= 1024 || wide31(), big = G0.width >= 768, a = bx.children[0], b = bx.children[1], ra = a.firstChild.viewBox.baseVal.width / 200 * 1.02 + 1, rb = b.firstChild.viewBox.baseVal.width / 200 * 1.02 + 1;
-const fs0 = nw ? 11 : dsk ? 17 : big ? 18 : 15, lf = t.left - G0.left - 4, rt = G0.right - t.right - 4, m = nw ? 3 : 4, fs = Math.max(7, Math.min(fs0, (lf - m - 3) / ra, (rt - m - 3) / rb)), h = Math.max(t.height, fs * 1.5), wa = fs * ra + 3, wb = fs * rb + 3;
-const gap = nw ? 3 : Math.min(14, Math.max(4, (t.left - A.left - Math.max(wa, wb)) / 2));
-[[a, t.left - G0.left - gap - wa, wa], [b, t.right - G0.left + gap, wb]].forEach(([e, x, w]) => { const c = `font-size:${fs.toFixed(2)}px;height:${h.toFixed(1)}px;width:${w.toFixed(1)}px;padding:0 ${(fs * 0.5).toFixed(1)}px;left:${x.toFixed(1)}px;top:${(t.top - G0.top + t.height / 2 - h / 2).toFixed(1)}px`; if (e._c31 !== c) { e._c31 = c; e.style.cssText = c; } });
+const g = $('#game'), bx = $('#jang31'), tr = $('#trickRow');
+if (!g || !tr || !bx || !g.classList.contains('on') || !bx.children[0].classList.contains('on')) return;
+const G0 = g.getBoundingClientRect(), T = tr.getBoundingClientRect(); if (!T.width || !T.height) return;
+const a = bx.children[0], b = bx.children[1];
+const sva = a.firstChild, svb = b.firstChild; if (!sva || !svb || !sva.viewBox || !svb.viewBox) return;
+const ra = sva.viewBox.baseVal.width / 200 * 1.02 + 1, rbw = svb.viewBox.baseVal.width / 200 * 1.02 + 1;
+const bh = YG_BAND / 2, rx0 = bh, rx1 = T.width - bh, ry0 = bh, ry1 = T.height - bh;
+const L = V._poly || {}; const Rc = Math.max(4, Math.min(L.cc || L.m || 30, (rx1 - rx0) / 2 - 2, (ry1 - ry0) / 2 - 2));
+const nw = G0.width < 500, dsk = wide31(), big = G0.width >= 768;
+const fs0 = nw ? 11 : dsk ? 17 : big ? 18 : 15, hAll = Math.max(14, Math.round(fs0 * 1.5));
+const obs = [];
+tr.querySelectorAll('.tslot-box, .chart-corner').forEach(e => { const r = e.getBoundingClientRect(); if (r.width > 2 && r.height > 2) obs.push({ l: r.left - T.left, r: r.right - T.left, t: r.top - T.top, b: r.bottom - T.top }); });
+const mid = (rx0 + rx1) / 2;
+const arcX = (y, isLeft) => { const dy = ry1 - Rc, dd = Math.max(0, y - dy), sx = Math.sqrt(Math.max(0, Rc * Rc - dd * dd)); return isLeft ? (rx0 + Rc - sx) : (rx1 - Rc + sx); };
+let best = null, bestClamped = null;
+const maxOff = Math.min(48, Math.max(6, (ry1 - ry0) * 0.25));
+for (let off = 4; off <= maxOff; off += 1) {
+const yB = ry1 - off, yT = yB - hAll, limL = arcX(yB, true) + 3, limR = arcX(yB, false) - 3;
+let hit = false;
+for (const o of obs) if (o.t < yB + 3 && o.b > yT - 3) { hit = true; break; }
+if (!hit) { const av = Math.min((mid - 3) - limL, limR - (mid + 3)); if (av >= 14 && (!best || av > best.av + 0.4)) best = { av, yB, limL, limR }; }
+else {
+let leftMax = mid - 3, rightMin = mid + 3;
+for (const o of obs) { if (o.t >= yB + 3 || o.b <= yT - 3) continue; leftMax = Math.min(leftMax, o.l - 2); rightMin = Math.max(rightMin, o.r + 2); }
+const av = Math.min(leftMax - limL, limR - rightMin);
+if (av >= 14 && (!bestClamped || av > bestClamped.av + 0.4)) bestClamped = { av, yB, limL, limR };
+}
+}
+const pick = best || bestClamped; if (!pick) return;
+const fs = Math.min(fs0, pick.av / Math.max(ra, rbw)), h = hAll, wa = fs * ra + 0.5, wb = fs * rbw + 0.5, offX = T.left - G0.left, offY = T.top - G0.top;
+const top = (offY + pick.yB - h).toFixed(1), pad = (fs * 0.42).toFixed(1);
+const cA = `font-size:${fs.toFixed(2)}px;height:${h}px;width:${wa.toFixed(1)}px;padding:0 ${pad}px;left:${(offX + pick.limL).toFixed(1)}px;top:${top}px;justify-content:center`;
+const cB = `font-size:${fs.toFixed(2)}px;height:${h}px;width:${wb.toFixed(1)}px;padding:0 ${pad}px;left:${(offX + pick.limR - wb).toFixed(1)}px;top:${top}px;justify-content:center`;
+if (a._c31 !== cA) { a._c31 = cA; a.style.cssText = cA; }
+if (b._c31 !== cB) { b._c31 = cB; b.style.cssText = cB; }
+V._p31Key = [T.left.toFixed(1), T.top.toFixed(1), T.width.toFixed(1), T.height.toFixed(1)].join('|');
+clearTimeout(V._p31V);
+if ((V._p31N || 0) < 8) V._p31V = setTimeout(function () { try { if (V.screen !== 'game') return; const t2 = $('#trickRow'); if (!t2) return; const r2 = t2.getBoundingClientRect(); const k2 = [r2.left.toFixed(1), r2.top.toFixed(1), r2.width.toFixed(1), r2.height.toFixed(1)].join('|'); if (k2 !== V._p31Key) { V._p31N = (V._p31N || 0) + 1; place31(); } else { V._p31N = 0; } } catch (e) {} }, 240);
 }
 function ez31() {
 const e = $('#evbar'), W = e ? (($('#ev31') || {}).clientWidth || e.clientWidth) : 0, H = e ? e.clientHeight : 0; if (!W || !H) return { z: 0 };
@@ -6543,11 +6598,10 @@ const hand = $('#hand');
 let hcw = parseInt((hand && hand.style.getPropertyValue('--hcw')) || '0', 10) || 0;
 const hcw0 = hcw;
 const sideFit = () => {
-const sv = document.querySelector('.seat-v'), sp = sv && sv.querySelector('.seat-piles'), hd32 = sp ? sp.offsetTop + 8 : 60, h = sv ? sv.parentNode.clientHeight : arena.clientHeight, sl = Math.max(4, winGoal(PUB && PUB.real), ...[...document.querySelectorAll('.seat-v .seat-piles')].map(e => e.querySelectorAll('.pile').length), 0), room = h - hd32, fit1 = Math.floor(Math.min(sideW - 10 - (vw < 420 ? 27 : vw < 640 ? 38 : 44), wide ? 150 : 110, (room - (sl - 1) - 3) / (sl * 1.397)));
-let pcwV, ovm = 1;
-if (fit1 >= 16) pcwV = fit1;
-else { pcwV = Math.floor(Math.min(sideW - 10 - (vw < 420 ? 27 : vw < 640 ? 38 : 44), wide ? 150 : 110, (room - 3) / (1.397 + 0.557 * (sl - 1)))); ovm = -Math.round(pcwV * 0.84); }
-pcwV = Math.max(14, pcwV);
+const sv = document.querySelector('.seat-v'), sp = sv && sv.querySelector('.seat-piles'), hd32 = sp ? sp.offsetTop + 2 : 60, h = sv ? sv.parentNode.clientHeight : arena.clientHeight, sl = Math.max(winGoal(PUB && PUB.real), ...[...document.querySelectorAll('.seat-v .seat-piles')].map(e => e.querySelectorAll('.pile').length), 0), room = h - hd32;
+const tgtV = parseFloat(g.style.getPropertyValue('--pcwH')) || 46, availV = Math.max(18, sideW - 12);
+let pcwV = Math.floor(Math.min(availV, wide ? 150 : tgtV, (room - (sl - 1) - 2) / (sl * 1.397))), ovm = 1;
+if (!(pcwV >= 18)) { pcwV = Math.max(14, Math.floor(Math.min(availV, wide ? 150 : tgtV))); ovm = Math.round(Math.min(1, (room - sl * 1.397 * pcwV) / Math.max(1, sl - 1))); }
 g.style.setProperty('--pcwV', pcwV + 'px'); g.style.setProperty('--ovmV', ovm + 'px');
 };
 function pilesFit() {
@@ -6660,7 +6714,7 @@ g.style.setProperty('--tcw', tcw + 'px');
 V._fit = { vp: fitVp(), raw: V._hcwRaw, hcw: hcw, sig: fitSig() };
 fitDraw();
 }
-function fitDraw() { try { lay31(); } catch (e) {} if (V._fdr) return; V._fdr = requestAnimationFrame(() => { V._fdr = 0; placeSenMk(); drawFlow(); try { place31(); } catch (e) {} }); }
+function fitDraw() { try { lay31(); } catch (e) {} if (V._fdr) return; V._fdr = requestAnimationFrame(() => { V._fdr = 0; placeSenMk(); drawFlow(); try { place31(); } catch (e) {} clearTimeout(V._p31T); V._p31T = setTimeout(function () { try { if (V.screen === 'game' && PUB) { place31(); } } catch (e) {} }, 180); }); }
 (function(){
 if (window.__sg17Refit) return; window.__sg17Refit = true;
 let raf = 0;
@@ -8969,7 +9023,7 @@ window.addEventListener('resize', placeSoon);
 var _ss = window.showScreen;
 window.showScreen = function (n) { _ss.apply(this, arguments); try { syncSolo(); wake(); placeSoon(); } catch (e) {} };
 var _rg = window.renderGame;
-window.renderGame = function () { var r = _rg.apply(this, arguments); try { if (V.screen === 'game' && !V.online) syncSolo(); placeSoon(); } catch (e) {} return r; };
+window.renderGame = function () { var r = _rg.apply(this, arguments); try { if (V.screen === 'game' && !V.online) syncSolo(); placeSoon(); } catch (e) {} try { place31(); } catch (e) {} return r; };
 buildPanel();
 var lock = null;
 function wake() {
