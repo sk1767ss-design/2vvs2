@@ -6603,7 +6603,7 @@ const availV = Math.max(24, sideW - 8);
 let pcwV = Math.floor(wide ? Math.min(availV, 150) : availV);
 const totalH = sl * 1.397 * pcwV;
 let ovm = 1;
-if (totalH > room - 2 && sl > 1) { ovm = Math.max(-Math.round(pcwV * 1.397 * 0.72), Math.floor((room - 2 - totalH) / (sl - 1))); }
+if (totalH > room - 2 && sl > 1) { ovm = Math.max(-Math.round(pcwV * 1.397 * 0.58), Math.floor((room - 2 - totalH) / (sl - 1))); }
 g.style.setProperty('--pcwV', pcwV + 'px'); g.style.setProperty('--ovmV', ovm + 'px');
 };
 function pilesFit() {
