@@ -6599,9 +6599,11 @@ let hcw = parseInt((hand && hand.style.getPropertyValue('--hcw')) || '0', 10) ||
 const hcw0 = hcw;
 const sideFit = () => {
 const sv = document.querySelector('.seat-v'), sp = sv && sv.querySelector('.seat-piles'), hd32 = sp ? sp.offsetTop + 2 : 60, h = sv ? sv.parentNode.clientHeight : arena.clientHeight, sl = Math.max(winGoal(PUB && PUB.real), ...[...document.querySelectorAll('.seat-v .seat-piles')].map(e => e.querySelectorAll('.pile').length), 0), room = h - hd32;
-const tgtV = parseFloat(g.style.getPropertyValue('--pcwH')) || 46, availV = Math.max(18, sideW - 12);
-let pcwV = Math.floor(Math.min(availV, wide ? 150 : tgtV, (room - (sl - 1) - 2) / (sl * 1.397))), ovm = 1;
-if (!(pcwV >= 18)) { pcwV = Math.max(14, Math.floor(Math.min(availV, wide ? 150 : tgtV))); ovm = Math.round(Math.min(1, (room - sl * 1.397 * pcwV) / Math.max(1, sl - 1))); }
+const availV = Math.max(24, sideW - 8);
+let pcwV = Math.floor(wide ? Math.min(availV, 150) : availV);
+const totalH = sl * 1.397 * pcwV;
+let ovm = 1;
+if (totalH > room - 2 && sl > 1) { ovm = Math.max(-Math.round(pcwV * 1.397 * 0.72), Math.floor((room - 2 - totalH) / (sl - 1))); }
 g.style.setProperty('--pcwV', pcwV + 'px'); g.style.setProperty('--ovmV', ovm + 'px');
 };
 function pilesFit() {
