@@ -102,7 +102,7 @@ th{font-size:17px}td{font-size:20px}.hdr h1 small{font-size:19px}.hero p{font-si
 @media(max-width:350px){#bgmBar{gap:5px;padding-left:8px;padding-right:8px}#bgmToggle{font-size:14.5px;padding:0 8px}#bgmVolLabel{font-size:14px;min-width:38px}}
 @media(min-width:620px){#bgmBar{padding-left:22px;padding-right:22px}#bgmToggle{font-size:18px;height:46px}#bgmVolLabel{font-size:17px}}
 </style></head><body><div id="app"><div id="top"></div><div id="steps"></div><div id="bgmBar" role="group" aria-label="밤 배경음악"><button id="bgmToggle" type="button" class="on" aria-pressed="true">🌙 밤 BGM 켜짐</button><input type="range" id="bgmVol" min="0" max="100" step="5" value="60" aria-label="밤 BGM 음량"><span id="bgmVolLabel">60%</span></div><main id="main"></main><div id="foot"></div></div>
-<audio id="nightBgm" src="./night_bgm.mp3?v=2" loop preload="metadata"></audio>
+<audio id="nightBgm" src="./night_bgm.mp3?v=3" loop preload="metadata"></audio>
 <div id="padwrap" hidden><div class="padtip" id="padTip"></div><div id="pads"></div><button class="hold" id="padEnd"><span>다 눌렀으면 여기를 꾹!<small>1초 동안 누르면 다음으로 가요</small></span></button></div>
 <div class="sheet" id="recSheet" hidden><div>
  <h2>소리 녹음 <button class="ic" data-close>닫기</button></h2>
@@ -175,6 +175,12 @@ const MAX_RECORD_MS = 1000;       // 최대 녹음 시간 1.0초
         let masterCompressor = null;
         let masterGain = null;
         let activeVoiceCount = 0;
+        // v11: 소리 재생(패드·미리듣기) 중 밤 BGM 자동 일시정지 — 재생 중인 소리 토큰 추적
+        const bgmSoundTokens = new Set();
+        let bgmSoundSeq = 0;
+        let bgmSoundGraceTimer = null;
+        let bgmSoundGraceUntil = 0;
+        const BGM_SOUND_GRACE_MS = 350;   // 마지막 소리가 끝난 뒤 BGM 재개까지의 짧은 여유
         let masterVolumePercent = 100;        // 모기소리 음량 (0 ~ 150%)
         let lastNonZeroVolume = 100;          // 음소거 해제 시 복원할 음량
         let isVolumeMuted = false;            // 음소거 상태
@@ -391,12 +397,22 @@ const MAX_RECORD_MS = 1000;       // 최대 녹음 시간 1.0초
                 voiceGain.connect(masterCompressor);
 
                 activeVoiceCount += 1;
+                const bgmToken = bgmSoundVoiceStart();   // 소리가 나기 시작하면 BGM 즉시 일시정지
+                let bgmTokenDone = false;
+                const releaseBgmToken = () => {
+                    if (bgmTokenDone) return;
+                    bgmTokenDone = true;
+                    clearTimeout(bgmReleaseTimer);
+                    bgmSoundVoiceEnd(bgmToken);           // 마지막 소리가 끝나면 잠시 뒤 BGM 재개
+                };
+                const bgmReleaseTimer = setTimeout(releaseBgmToken, playLen * 1000 + 140); // onended가 늦거나 안 올 때 대비
                 src.onended = () => {
                     activeVoiceCount = Math.max(0, activeVoiceCount - 1);
                     try {
                         src.disconnect();
                         voiceGain.disconnect();
                     } catch (_) {}
+                    releaseBgmToken();
                 };
 
                 src.start(now, 0, playLen);
@@ -1115,15 +1131,19 @@ function bgmRecBusy(){return isRequestingMic||isPreparingRec||isRecording}
 function bgmUpdateUI(){const t=$('bgmToggle'),v=Math.round(bgmVol*100),sl=$('bgmVol');t.classList.toggle('on',bgmOn);t.setAttribute('aria-pressed',bgmOn?'true':'false');t.textContent=bgmOn?'🌙 밤 BGM 켜짐':'🌙 밤 BGM 꺼짐';if(document.activeElement!==sl)sl.value=v;$('bgmVolLabel').textContent=v+'%'}
 function bgmClearFade(){if(bgmFadeTimer){clearInterval(bgmFadeTimer);bgmFadeTimer=null}}
 function bgmStopNow(){bgmClearFade();if(!nightBgmEl.paused)nightBgmEl.pause();nightBgmEl.volume=bgmVol}
-function bgmPlayFadeIn(){bgmClearFade();if(!nightBgmEl.paused){nightBgmEl.volume=bgmVol;return}if(bgmVol<=0)return;nightBgmEl.volume=0;const t0=performance.now();const pr=nightBgmEl.play();if(pr&&pr.catch)pr.catch(()=>{});bgmFadeTimer=setInterval(()=>{if(nightBgmEl.paused){bgmClearFade();nightBgmEl.volume=bgmVol;return}if(!bgmOn||bgmRecBusy()){bgmStopNow();return}const k=Math.min(1,(performance.now()-t0)/450);nightBgmEl.volume=bgmVol*(0.5-0.5*Math.cos(Math.PI*k));if(k>=1){nightBgmEl.volume=bgmVol;bgmClearFade()}},45)}
-function bgmSync(){if(!nightBgmEl)return;if(bgmOn&&bgmUnlocked&&!bgmRecBusy()){if(nightBgmEl.paused)bgmPlayFadeIn()}else bgmStopNow()}
-function bgmSyncRecording(){if(!nightBgmEl)return;if(bgmRecBusy()){bgmStopNow()}else if(bgmOn&&bgmUnlocked&&nightBgmEl.paused){bgmPlayFadeIn()}}
+function bgmPlayFadeIn(){bgmClearFade();if(!nightBgmEl.paused){nightBgmEl.volume=bgmVol;return}if(bgmVol<=0)return;nightBgmEl.volume=0;const t0=performance.now();const pr=nightBgmEl.play();if(pr&&pr.catch)pr.catch(()=>{});bgmFadeTimer=setInterval(()=>{if(nightBgmEl.paused){bgmClearFade();nightBgmEl.volume=bgmVol;return}if(!bgmOn||bgmRecBusy()||bgmSoundBusy()){bgmStopNow();return}const k=Math.min(1,(performance.now()-t0)/450);nightBgmEl.volume=bgmVol*(0.5-0.5*Math.cos(Math.PI*k));if(k>=1){nightBgmEl.volume=bgmVol;bgmClearFade()}},45)}
+function bgmSync(){if(!nightBgmEl)return;if(bgmOn&&bgmUnlocked&&!bgmRecBusy()&&!bgmSoundBusy()){if(nightBgmEl.paused)bgmPlayFadeIn()}else bgmStopNow()}
+function bgmSyncRecording(){if(!nightBgmEl)return;if(bgmRecBusy()){bgmStopNow()}else if(bgmOn&&bgmUnlocked&&nightBgmEl.paused&&!bgmSoundBusy()){bgmPlayFadeIn()}}
+/* v11: 녹음뿐 아니라 소리를 들을 때(패드 탭·미리듣기 등 playBufferOverlap 재생)도 BGM 정지 → 끝나면 재개 */
+function bgmSoundBusy(){return bgmSoundTokens.size>0||performance.now()<bgmSoundGraceUntil}
+function bgmSoundVoiceStart(){if(bgmSoundGraceTimer){clearTimeout(bgmSoundGraceTimer);bgmSoundGraceTimer=null}bgmSoundGraceUntil=0;const tk=++bgmSoundSeq;bgmSoundTokens.add(tk);bgmStopNow();return tk}
+function bgmSoundVoiceEnd(tk){if(!bgmSoundTokens.delete(tk))return;if(bgmSoundTokens.size>0)return;bgmSoundGraceUntil=performance.now()+BGM_SOUND_GRACE_MS;if(bgmSoundGraceTimer)clearTimeout(bgmSoundGraceTimer);bgmSoundGraceTimer=setTimeout(()=>{bgmSoundGraceTimer=null;if(bgmSoundTokens.size>0)return;bgmSoundGraceUntil=0;bgmSync()},BGM_SOUND_GRACE_MS+15)}
 function bgmUnlockDeferred(){bgmUnlocked=true;setTimeout(bgmSync,0)}
 document.addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('#recSheet, #bgmToggle'))return;bgmUnlocked=true;bgmSync()},{capture:true,passive:true});
 document.addEventListener('keydown',bgmUnlockDeferred,{capture:true});
 document.addEventListener('click',bgmUnlockDeferred,{capture:true});
 $('bgmToggle').addEventListener('click',()=>{bgmOn=!bgmOn;bgmUnlocked=true;saveBgmPrefs();bgmUpdateUI();bgmSync();showToast(bgmOn?'🌙 밤 BGM을 켰어요.':'🌙 밤 BGM을 껐어요.')});
-$('bgmVol').addEventListener('input',e=>{bgmVol=Math.max(0,Math.min(1,(+e.target.value||0)/100));$('bgmVolLabel').textContent=Math.round(bgmVol*100)+'%';if(!bgmFadeTimer)nightBgmEl.volume=bgmVol;if(bgmOn&&bgmUnlocked&&!bgmRecBusy()&&nightBgmEl.paused&&bgmVol>0)bgmPlayFadeIn();saveBgmPrefs()});
+$('bgmVol').addEventListener('input',e=>{bgmVol=Math.max(0,Math.min(1,(+e.target.value||0)/100));$('bgmVolLabel').textContent=Math.round(bgmVol*100)+'%';if(!bgmFadeTimer)nightBgmEl.volume=bgmVol;if(bgmOn&&bgmUnlocked&&!bgmRecBusy()&&!bgmSoundBusy()&&nightBgmEl.paused&&bgmVol>0)bgmPlayFadeIn();saveBgmPrefs()});
 nightBgmEl.volume=bgmVol;bgmUpdateUI();
 if(bgmOn){const pr=nightBgmEl.play();if(pr&&pr.then){pr.then(()=>{bgmUnlocked=true;if(!bgmRecBusy())nightBgmEl.volume=bgmVol}).catch(()=>{})}}
 loadSlotVolumes();syncNames();render();loadSounds();
