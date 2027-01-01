@@ -2144,6 +2144,49 @@ body.ov32 #chatRoot,body.ov32 .sg29-bub{visibility:hidden}
 #ann32.im .an32 b .talb{font-family:inherit;font-weight:900;font-size:.92em;line-height:1.15;padding:1px 12px 3px;border-radius:9px;margin-right:6px;box-shadow:0 0 0 2px #111111;color:#111111!important}
 #ann32.im .an32 img{box-shadow:0 0 0 2.5px #f0d58c,0 5px 16px rgba(0,0,0,.7)}
 </style>
+<style id="ch36css">
+/* ══════════ v36 쇠사슬 파단 (이무기 탈환 공개 · 재항쟁 · 트릭 승리) ══════════ */
+/* 연출(신분·이무기 공개, 컷인, 탈극노비, 반란전·항쟁전 배너, 하이라이트, 승리, 안내, 결과 배너, 쇠사슬 파단)이 뜨는 동안에는
+   대화창 전체(💬 버튼·채팅 서랍·빠른 말풍선·말풍선 토스트 #chatBubbles·자리 말풍선 .sg29-bub)를 숨긴다.
+   연출이 끝나 :has()가 풀리면 visibility·pointer-events 가 원래대로 바로 돌아온다. */
+body:has(#revealOv.on) #chatRoot,body:has(#cutOv.on) #chatRoot,body:has(#talOv.on) #chatRoot,body:has(#roundOv.on) #chatRoot,body:has(#trickOv.on) #chatRoot,body:has(#hgOv.on) #chatRoot,body:has(#winStage.on) #chatRoot,body:has(#ann32.on) #chatRoot,body:has(#banner.on) #chatRoot,body:has(#ch36Layer > *) #chatRoot,body:has(#revealOv.on) #chatBubbles,body:has(#cutOv.on) #chatBubbles,body:has(#talOv.on) #chatBubbles,body:has(#roundOv.on) #chatBubbles,body:has(#trickOv.on) #chatBubbles,body:has(#hgOv.on) #chatBubbles,body:has(#winStage.on) #chatBubbles,body:has(#ann32.on) #chatBubbles,body:has(#banner.on) #chatBubbles,body:has(#ch36Layer > *) #chatBubbles,body:has(#revealOv.on) .sg29-bub,body:has(#cutOv.on) .sg29-bub,body:has(#talOv.on) .sg29-bub,body:has(#roundOv.on) .sg29-bub,body:has(#trickOv.on) .sg29-bub,body:has(#hgOv.on) .sg29-bub,body:has(#winStage.on) .sg29-bub,body:has(#ann32.on) .sg29-bub,body:has(#banner.on) .sg29-bub,body:has(#ch36Layer > *) .sg29-bub{visibility:hidden!important;pointer-events:none!important}
+#revealOv.imtal .rv-name{padding-left:16px;padding-right:16px}
+#ch36Layer{position:fixed;inset:0;z-index:96;pointer-events:none;overflow:hidden}
+#ch36Layer .ch36-root{position:absolute;inset:0;pointer-events:none}
+#ch36Layer svg.ch36-svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+.ch36-half{transform-box:fill-box;transform-origin:0% 50%;will-change:transform,opacity;animation:ch36Half var(--ch36-dur,1250ms) cubic-bezier(.32,.04,.26,1) var(--sd,0ms) both}
+@keyframes ch36Half{
+ 0%{opacity:0;transform:scaleX(.78)}
+ 7%{opacity:1}
+ 24%{transform:scaleX(1.025)}
+ 28%{transform:scaleX(1) rotate(1.05deg)}
+ 31%{transform:scaleX(1.014) rotate(-1.15deg)}
+ 34%{transform:scaleX(.996) rotate(1deg)}
+ 37%{transform:scaleX(1.02) rotate(-.8deg)}
+ 40%{transform:scaleX(1.055) rotate(0deg);opacity:1}
+ 55%{opacity:1}
+ 100%{opacity:0;transform:translate(var(--cx,-24px),var(--cy,12px)) rotate(var(--cr,12deg)) scaleX(.8)}
+}
+.ch36-flash{transform-box:fill-box;transform-origin:50% 50%;will-change:transform,opacity;animation:ch36Flash 390ms cubic-bezier(.18,.82,.24,1) var(--del,0ms) both}
+@keyframes ch36Flash{0%{opacity:0;transform:scale(.18) rotate(-10deg)}16%{opacity:1;transform:scale(1.16) rotate(0deg)}34%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(2.05) rotate(4deg)}}
+.ch36-ring{transform-box:fill-box;transform-origin:50% 50%;will-change:transform,opacity;animation:ch36Ring 640ms cubic-bezier(.16,.74,.28,1) var(--del,0ms) both}
+@keyframes ch36Ring{0%{opacity:0;transform:scale(.28)}12%{opacity:.95}55%{opacity:.5}100%{opacity:0;transform:scale(1.95)}}
+.ch36-loose{transform-box:fill-box;transform-origin:50% 50%;will-change:transform,opacity;animation:ch36Loose var(--dur,620ms) cubic-bezier(.15,.62,.3,1) var(--del,0ms) both}
+@keyframes ch36Loose{0%{opacity:0;transform:translate(0px,0px) rotate(0deg) scale(.4)}9%{opacity:1}62%{opacity:1}100%{opacity:0;transform:translate(var(--lx,0px),var(--ly,0px)) rotate(var(--lr,180deg)) scale(1)}}
+.ch36-ink{transform-box:fill-box;transform-origin:50% 50%;will-change:transform,opacity;animation:ch36Ink var(--dur,540ms) cubic-bezier(.12,.64,.32,1) var(--del,0ms) both}
+@keyframes ch36Ink{0%{opacity:0;transform:translate(0px,0px) scale(.35)}11%{opacity:.92}66%{opacity:.78}100%{opacity:0;transform:translate(var(--lx,0px),var(--ly,0px)) scale(1.15)}}
+.ch36-spark{transform-box:fill-box;transform-origin:50% 50%;will-change:transform,opacity;animation:ch36Spark var(--dur,470ms) cubic-bezier(.1,.7,.3,1) var(--del,0ms) both}
+@keyframes ch36Spark{0%{opacity:0;transform:translate(0px,0px) scale(.35)}8%{opacity:1;transform:translate(calc(var(--lx,0px)*.22),calc(var(--ly,0px)*.22)) scale(1.15)}60%{opacity:.95}100%{opacity:0;transform:translate(var(--lx,0px),var(--ly,0px)) scale(.35)}}
+.ch36-rmflash{transform-box:fill-box;transform-origin:50% 50%;animation:ch36Rm 520ms ease-in-out both}
+@keyframes ch36Rm{0%{opacity:0}22%{opacity:1}100%{opacity:0}}
+@keyframes ch36Shake{0%,100%{transform:translate(0,0) rotate(0)}12%{transform:translate(-3px,1.6px) rotate(-.28deg)}26%{transform:translate(3px,-1.4px) rotate(.24deg)}40%{transform:translate(-2.5px,1px) rotate(-.16deg)}54%{transform:translate(2.1px,-.9px) rotate(.12deg)}68%{transform:translate(-1.4px,.6px)}82%{transform:translate(.9px,-.4px)}}
+#revealOv.ch36shake{animation:ch36Shake 340ms cubic-bezier(.36,.07,.19,.97) var(--ch36-shk,0ms) forwards}
+#ann32.ch36shake .an32{animation:an32 420ms cubic-bezier(.2,1.4,.4,1) both,ch36Shake 340ms cubic-bezier(.36,.07,.19,.97) var(--ch36-shk,0ms) forwards}
+@media (prefers-reduced-motion:reduce){
+ .ch36-half,.ch36-flash,.ch36-ring,.ch36-loose,.ch36-ink,.ch36-spark{animation:none!important}
+ #revealOv.ch36shake,#ann32.ch36shake .an32{animation:none!important}
+}
+</style>
 </head>
 <body>
 
@@ -2384,11 +2427,11 @@ body.ov32 #chatRoot,body.ov32 .sg29-bub{visibility:hidden}
 
 <div class="ov" id="noteOv" role="dialog" aria-modal="true" aria-label="업데이트 노트">
   <div class="sheet paper n30">
-    <div class="sheet-head"><b>업데이트 노트 <i>v35</i></b><button class="xbtn" type="button" id="noteX" aria-label="닫기">✕</button></div>
+    <div class="sheet-head"><b>업데이트 노트 <i>v36</i></b><button class="xbtn" type="button" id="noteX" aria-label="닫기">✕</button></div>
     <div class="n30-body">
-      <div class="n30-h">이무기 <b>탈환</b> — 이름과 그림을 바꿨습니다</div>
-      <div class="n30-box n32-im"><img data-front="10L" alt="이무기 탈환"><div><div class="n30-t"><b>이무기 탈환</b><small>v35</small></div><p>0번 신분 이무기의 <b>반란</b>을 <b class="talw">탈환</b>으로 바꿨습니다. 주머니의 <b class="talw">이무기 탈환패</b>를 뽑으면 <b class="talw">이무기 탈환</b>이 걸립니다.</p></div></div>
-      <div class="n30-box"><div class="n30-t">바뀐 곳</div><ul><li>이무기 카드의 <b>반란</b>이 <b class="talw">탈환</b>(검은 글씨)으로 바뀝니다.</li><li><b class="talw">이무기 탈환</b> 공개 연출이 한지·금빛 바탕의 <b>검은 글씨 탈환</b> 배지로 바뀝니다.</li><li>이무기가 둘 이상 나온 <b class="talw">탈환 재항쟁</b> 안내도 탈환 문구로 바뀝니다.</li><li>일반 신분(1~7)의 <b>반란</b> 규칙과 이름은 그대로입니다.</li></ul></div>
+      <div class="n30-h">이무기 <b>탈환</b> — 쇠사슬 파단 연출</div>
+      <div class="n30-box n32-im"><img data-front="10L" alt="이무기 탈환"><div><div class="n30-t"><b>쇠사슬 파단</b><small>v36</small></div><p>카드·캐릭터 그림은 <b>그대로</b>입니다. <b class="talw">이무기 탈환</b> 공개·재항쟁·트릭 승리에 양옆의 <b>쇠사슬이 팽팽해지다 금빛으로 끊어지는</b> 연출을 더했습니다.</p></div></div>
+      <div class="n30-box"><div class="n30-t">바뀐 곳</div><ul><li><b class="talw">이무기 탈환</b> 공개: 양옆 쇠사슬이 당겨지다 <b>파단</b> — 끊긴 고리·먹방울·금빛 불꽃.</li><li><b class="talw">탈환 재항쟁</b> 안내: 안내 창 양옆 쇠사슬 파단 + 금빛 충격파.</li><li><b class="talw">이무기 탈환</b> 판의 <b>트릭 승리</b>마다 짧고 묵직한 쇠사슬 파단.</li><li>공개 화면에서 글자를 가리던 <b class="talw">💬</b> 버튼을 숨겼습니다.</li></ul></div>
     </div>
     <div class="n30-foot">
       <div class="n30-ask"><span>게임 전에 이 노트를</span><div class="note-seg n30-seg" role="group" aria-label="게임 전에 업데이트 노트"><button type="button" data-note="on">설명하기</button><button type="button" data-note="off">안 하기</button></div></div>
@@ -5296,7 +5339,7 @@ V.screen = name;
 try { fxReset(); } catch (e) {}
 $('#home').classList.toggle('on', name === 'home');
 $('#game').classList.toggle('on', name === 'game');
-if (name !== 'game') { clearTimeout(V._rvT); clearTimeout(V._cutT); clearTimeout(V._talT); clearTimeout(V._rndT); clearTimeout(V._trkT); $('#revealOv').classList.remove('on'); $('#cutOv').classList.remove('on'); $('#talOv').classList.remove('on'); $('#topOv').classList.remove('on'); $('#pouchOv').classList.remove('on'); { const pw = $('#pouchWait'); if (pw) pw.classList.remove('on'); } $('#banner').classList.remove('on'); { const ro = $('#roundOv'), to = $('#trickOv'); if (ro) ro.classList.remove('on'); if (to) to.classList.remove('on'); } }
+if (name !== 'game') { clearTimeout(V._rvT); clearTimeout(V._cutT); clearTimeout(V._talT); clearTimeout(V._rndT); clearTimeout(V._trkT); $('#revealOv').classList.remove('on'); try { if (typeof ch36Cancel === 'function') { ch36Cancel('reveal'); ch36Cancel('redo'); ch36Cancel('trick'); } } catch (e) {} $('#cutOv').classList.remove('on'); $('#talOv').classList.remove('on'); $('#topOv').classList.remove('on'); $('#pouchOv').classList.remove('on'); { const pw = $('#pouchWait'); if (pw) pw.classList.remove('on'); } $('#banner').classList.remove('on'); { const ro = $('#roundOv'), to = $('#trickOv'); if (ro) ro.classList.remove('on'); if (to) to.classList.remove('on'); } }
 }
 function baseUrl() { return location.href.split('?')[0].split('#')[0]; }
 function seatPosFor(k, n) {
@@ -6773,7 +6816,7 @@ function syncReveal() {
 const rv = PUB && PUB.reveal;
 if (rv && rv.id !== V.lastRevealId) { V.lastRevealId = rv.id; showReveal(rv); }
 }
-function hideReveal() { const ov = $('#revealOv'); clearTimeout(V._rvT); if (!ov.classList.contains('on')) return; try { FX.revealOut(ov); } catch (e) {} ov.classList.remove('on', 'fxbg'); document.body.classList.remove('banshow'); }
+function hideReveal() { const ov = $('#revealOv'); clearTimeout(V._rvT); if (!ov.classList.contains('on')) return; try { FX.revealOut(ov); } catch (e) {} ov.classList.remove('on', 'fxbg'); document.body.classList.remove('banshow'); try { if (typeof ch36Cancel === 'function') ch36Cancel('reveal'); } catch (e) {} }
 function showReveal(rv) {
 if (!rv || (!rv.job && !rv.none)) return;
 const ov = $('#revealOv'), cine = FX.level() > 0, tp = rv.job === TAEP, bn = rv.job === BAN, peace = tp || bn || !!rv.none;
@@ -6798,7 +6841,7 @@ $('#rvRule').textContent = r === IM ? '이무기(0) 카드가 가장 셉니다 �
 $('#rvTx').textContent = R[r].tx;
 }
 { const rk = $('#rvRank'); if (rk) rk.innerHTML = bn ? (tal ? jobs33() : jobs33().reverse()).map((x, i, a) => `<i class="${i === 0 ? 'top' : i === a.length - 1 ? 'low' : ''}"><img src="${tokArt(x)}" alt="" draggable="false">${i === 0 ? '<u>최강</u>' : i === a.length - 1 ? '<u>최약</u>' : ''}</i>`).join('') : ''; }
-ov.classList.remove('on'); void ov.offsetWidth; ov.classList.add('on'); document.body.classList.toggle('banshow', bn);
+ov.classList.remove('on'); void ov.offsetWidth; ov.classList.add('on'); document.body.classList.toggle('banshow', bn); if (imt) { try { if (typeof ch36Reveal === 'function') ch36Reveal(ov); } catch (e) {} }
 try { if (bn) { try { sndBan(); } catch (e) { sndPeace(); } } else if (tp) sndPeace(); else if (rv.none) sndEmpty(); else jobSfx(rv.job); } catch (e) {}
 if (cine) { try { if (bn) FX.ban(ov, tal); else if (peace) FX.peace(ov, !tp); else FX.revolt(ov, rv.job, tal); } catch (e) { ov.classList.remove('fxbg'); } }
 clearTimeout(V._rvT);
@@ -6831,6 +6874,7 @@ function syncFlash() {
 const f = PUB && PUB.flash;
 if (f && f.id !== V.lastFlashId) {
 V.lastFlashId = f.id;
+try { if (f.kind === 'gain' && typeof ch36TrickWin === 'function') ch36TrickWin(f); } catch (e) {}
 if (fxFlash(f)) return;
 const b = $('#banner');
 b.querySelector('.b1').textContent = f.text || '';
@@ -7125,6 +7169,7 @@ if (!ov.classList.contains('on') && V._winKey !== key) {
 V._winKey = key;
 $('#banner').classList.remove('on');
 $('#revealOv').classList.remove('on');
+try { if (typeof ch36Cancel === 'function') ch36Cancel('reveal'); } catch (e) {}
 $('#cutOv').classList.remove('on');
 $('#duelOv').classList.remove('on');
 fxEnd(ov, W, !!(meWin || meChamp), !!(M && M.champion), o);
@@ -7341,8 +7386,8 @@ setHTML(o.firstChild, `<div class="st32-b">${rules32(infos33(PUB.match))}</div><
 }
 function annUI32() {
 let o = $('#ann32'); const a = PUB && PUB.ann; if (!o) { if (!a) return; o = document.createElement('div'); o.id = 'ann32'; o.addEventListener('click', () => { try { fxSkip(); } catch (e) {} }); document.body.appendChild(o); }
-if (!a || V.screen !== 'game') { o.className = ''; return; } if (o._id === k32(a)) { if (o.className !== 'on ' + a.k) o.className = 'on ' + a.k; return; } o._id = k32(a);
-o.innerHTML = `<div class="an32">${a.r ? `<img src="${a.k === 'im' ? artCard(a.r, 'L') : artCard(a.r, null)}" alt="" draggable="false">` : ''}<div><b>${a.k === 'im' ? a.t : esc(a.t)}</b><span>${a.s || ''}</span></div></div>`; o.className = ''; void o.offsetWidth; o.className = 'on ' + a.k;
+if (!a || V.screen !== 'game') { o.className = ''; try { if (typeof ch36Cancel === 'function') ch36Cancel('redo'); } catch (e) {} return; } if (o._id === k32(a)) { if (o.className !== 'on ' + a.k) o.className = 'on ' + a.k; return; } o._id = k32(a); try { if (typeof ch36Cancel === 'function') ch36Cancel('redo'); } catch (e) {}
+o.innerHTML = `<div class="an32">${a.r ? `<img src="${a.k === 'im' ? artCard(a.r, 'L') : artCard(a.r, null)}" alt="" draggable="false">` : ''}<div><b>${a.k === 'im' ? a.t : esc(a.t)}</b><span>${a.s || ''}</span></div></div>`; o.className = ''; void o.offsetWidth; o.className = 'on ' + a.k; if (a.k === 'im') { try { if (typeof ch36Redo === 'function') ch36Redo(o); } catch (e) {} }
 }
 function chip32() {
 const ar = $('#arena'); if (!ar) return; let e = $('#chip32'); const a = infos33(PUB && PUB.match);
@@ -8473,7 +8518,7 @@ scheduleRejoinCheck();
 })();
 </script>
 <script id="v30js">
-const NOTE_KEY = 'sgNote35';
+const NOTE_KEY = 'sgNote36';
 function noteOn() { try { return localStorage.getItem(NOTE_KEY) !== 'off'; } catch (e) { return V._noteOff !== true; } }
 function noteSync() { const on = noteOn(); document.querySelectorAll('.note-seg button').forEach(b => { const y = (b.dataset.note === 'on') === on; b.classList.toggle('on', y); b.setAttribute('aria-pressed', y ? 'true' : 'false'); }); }
 function noteSet(v) { V._noteOff = v === 'off'; try { localStorage.setItem(NOTE_KEY, v === 'off' ? 'off' : 'on'); } catch (e) {} noteSync(); }
@@ -8723,6 +8768,244 @@ Q('#sg29ResTx').textContent = '혼자 하던 판(제' + Math.max(1, rd) + '반�
 var _ss2 = window.showScreen;
 window.showScreen = function (n) { _ss2.apply(this, arguments); try { var b = Q('#sg29Resume'); if (n !== 'home' && b) b.remove(); if (n === 'home') setTimeout(soloResumeBar, 400); } catch (e) {} };
 setTimeout(soloResumeBar, 1200);
+})();
+</script>
+<script id="ch36js">
+/* ══════════ v36 쇠사슬 파단 연출 (이무기 탈환 공개 · 재항쟁 · 트릭 승리) ══════════
+   - 전부 pointer-events:none 오버레이(SVG). 끝나면 DOM 자동 제거.
+   - prefers-reduced-motion: 움직임·흔들림 없이 금빛 섬광만 짧게. */
+(function () {
+'use strict';
+if (window.__ch36) return;
+var NS = 'http://www.w3.org/2000/svg';
+var roots = {};
+function rm() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function f(n) { return (Math.round(n * 10) / 10).toString(); }
+function ensureLayer() { var L = document.getElementById('ch36Layer'); if (!L) { L = document.createElement('div'); L.id = 'ch36Layer'; L.setAttribute('aria-hidden', 'true'); (document.body || document.documentElement).appendChild(L); } return L; }
+function cleanupLayer() { var L = document.getElementById('ch36Layer'); if (L && !L.children.length) { try { L.remove(); } catch (e) {} } }
+function cancel(kind) {
+  if (!kind) { Object.keys(roots).forEach(function (k) { cancel(k); }); return; }
+  var r = roots[kind]; if (!r) return;
+  try { clearTimeout(r.timer); } catch (e) {}
+  try { if (r.shakeEl) { r.shakeEl.classList.remove('ch36shake'); r.shakeEl.style.removeProperty('--ch36-shk'); } } catch (e) {}
+  try { r.root.remove(); } catch (e) {}
+  delete roots[kind]; cleanupLayer();
+}
+function layoutRect(el) {
+  if (!el) return null;
+  try {
+    if (el.offsetParent) { var p = el.offsetParent.getBoundingClientRect(); var l = p.left + el.offsetLeft, t = p.top + el.offsetTop, w = el.offsetWidth, h = el.offsetHeight; if (w > 4 && h > 4) return { left: l, top: t, right: l + w, bottom: t + h, width: w, height: h }; }
+  } catch (e) {}
+  try { var b = el.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height }; } catch (e) { return null; }
+}
+function defsMarkup() {
+  return '<defs>'
+    + '<linearGradient id="ch36iron" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070c12"/><stop offset=".2" stop-color="#2f4255"/><stop offset=".42" stop-color="#93abc0"/><stop offset=".5" stop-color="#e9f3fc"/><stop offset=".58" stop-color="#6c8498"/><stop offset=".8" stop-color="#27384a"/><stop offset="1" stop-color="#04080d"/></linearGradient>'
+    + '<radialGradient id="ch36glow"><stop offset="0" stop-color="#ffffff"/><stop offset=".22" stop-color="#fff0b8"/><stop offset=".55" stop-color="#ffc64a" stop-opacity=".62"/><stop offset="1" stop-color="#ff9d1e" stop-opacity="0"/></radialGradient>'
+    + '<linearGradient id="ch36gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d6"/><stop offset=".5" stop-color="#ffd257"/><stop offset="1" stop-color="#f1991f"/></linearGradient>'
+    + '<filter id="ch36ds" x="-60%" y="-80%" width="220%" height="260%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.2" flood-color="#000" flood-opacity=".78"/></filter>'
+    + '</defs>';
+}
+function chainMarkup(ax, ay, sx, sy, thick, side) {
+  var dx = sx - ax, dy = sy - ay, len = Math.sqrt(dx * dx + dy * dy) || 1;
+  var ang = Math.atan2(dy, dx) * 180 / Math.PI;
+  var step = thick * 1.22;
+  var n = Math.max(3, Math.min(26, Math.round(len / step)));
+  var pitch = len / n;
+  var ink = '';
+  for (var i = 0; i < n; i++) {
+    var x = f((i + 0.5) * pitch);
+    if (i % 2 === 0) {
+      var rx = f(pitch * 0.46), ry = f(thick * 0.48);
+      ink += '<g transform="translate(' + x + ' 0)">'
+        + '<ellipse rx="' + rx + '" ry="' + ry + '" fill="none" stroke="#02050a" stroke-width="' + f(thick * 0.36) + '" opacity=".95"/>'
+        + '<ellipse rx="' + rx + '" ry="' + ry + '" fill="none" stroke="url(#ch36iron)" stroke-width="' + f(thick * 0.24) + '"/>'
+        + '<path d="M ' + f(-pitch * 0.46 * 0.62) + ' ' + f(-thick * 0.48 * 0.86) + ' Q 0 ' + f(-thick * 0.48 * 1.28) + ' ' + f(pitch * 0.46 * 0.62) + ' ' + f(-thick * 0.48 * 0.86) + '" fill="none" stroke="#eef6fd" stroke-width="' + f(thick * 0.085) + '" opacity=".62" stroke-linecap="round"/>'
+        + '</g>';
+    } else {
+      var w = pitch * 0.84, h = thick * 0.40;
+      ink += '<g transform="translate(' + x + ' 0)">'
+        + '<rect x="' + f(-w / 2) + '" y="' + f(-h / 2 - 1) + '" width="' + f(w) + '" height="' + f(h + 2) + '" rx="' + f((h + 2) / 2) + '" fill="#03070c" stroke="#010307" stroke-width=".9"/>'
+        + '<rect x="' + f(-w / 2) + '" y="' + f(-h / 2) + '" width="' + f(w) + '" height="' + f(h) + '" rx="' + f(h / 2) + '" fill="url(#ch36iron)"/>'
+        + '<rect x="' + f(-w * 0.32) + '" y="' + f(-h * 0.30) + '" width="' + f(w * 0.64) + '" height="' + f(h * 0.16) + '" rx="' + f(h * 0.08) + '" fill="#f2f8fd" opacity=".6"/>'
+        + '</g>';
+    }
+  }
+  var sgn = side === 'L' ? 1 : -1;
+  var cx = -(len * 0.24 + rnd(2, 8)), cy = sgn * rnd(10, 22), cr = sgn * rnd(10, 20);
+  return '<g class="ch36-side" transform="translate(' + f(ax) + ' ' + f(ay) + ') rotate(' + f(ang) + ')" filter="url(#ch36ds)">'
+    + '<g class="ch36-half" style="--cx:' + f(cx) + 'px;--cy:' + f(cy) + 'px;--cr:' + f(cr) + 'deg">' + ink + '</g></g>';
+}
+function flashMarkup(sx, sy, k, delay) {
+  k = k || 1;
+  return '<g transform="translate(' + f(sx) + ' ' + f(sy) + ')"><g class="ch36-flash" style="--del:' + Math.round(delay) + 'ms">'
+    + '<circle r="' + f(46 * k) + '" fill="url(#ch36glow)"/>'
+    + '<path d="M0 ' + f(-30 * k) + ' L' + f(4 * k) + ' ' + f(-8 * k) + ' L' + f(27 * k) + ' ' + f(-13 * k) + ' L' + f(7 * k) + ' 0 L' + f(25 * k) + ' ' + f(17 * k) + ' L' + f(2 * k) + ' ' + f(5 * k) + ' L' + f(-7 * k) + ' ' + f(31 * k) + ' L' + f(-4 * k) + ' ' + f(6 * k) + ' L' + f(-27 * k) + ' ' + f(13 * k) + ' L' + f(-7 * k) + ' 0 L' + f(-24 * k) + ' ' + f(-17 * k) + ' L' + f(-3 * k) + ' ' + f(-5 * k) + ' Z" fill="#fff9e2" stroke="#ffd978" stroke-width="1.3" stroke-linejoin="round"/>'
+    + '<path d="M' + f(-52 * k) + ' 0 L' + f(-12 * k) + ' 0 M' + f(12 * k) + ' 0 L' + f(52 * k) + ' 0" stroke="#fff5cf" stroke-width="2.2" stroke-linecap="round" opacity=".95"/>'
+    + '<path d="M' + f(-4 * k) + ' 0 L' + f(-15 * k) + ' ' + f(-6 * k) + ' L' + f(-24 * k) + ' ' + f(3 * k) + ' L' + f(-36 * k) + ' ' + f(-3 * k) + ' M' + f(4 * k) + ' 0 L' + f(15 * k) + ' ' + f(6 * k) + ' L' + f(24 * k) + ' ' + f(-3 * k) + ' L' + f(36 * k) + ' ' + f(3 * k) + '" fill="none" stroke="#fff6cc" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>'
+    + '</g></g>';
+}
+function ringMarkup(cx, cy, r, delay) {
+  return '<g transform="translate(' + f(cx) + ' ' + f(cy) + ')"><circle class="ch36-ring" r="' + f(r) + '" fill="none" stroke="url(#ch36gold)" stroke-width="3.2" style="--del:' + Math.round(delay) + 'ms"/></g>';
+}
+function particlesMarkup(pt, cx, cy, cfg, snapAbs, big) {
+  var out = '';
+  var base = Math.atan2(pt.sy - cy, pt.sx - cx);
+  var i, a, dist, grav, ex, ey, dur, del;
+  var inks = ['#080d14', '#121c28', '#04070c'];
+  for (i = 0; i < cfg.links; i++) {
+    a = base + rnd(-1.15, 1.15); dist = rnd(34, 78) * (big ? 1.12 : 1); grav = rnd(26, 52);
+    ex = Math.cos(a) * dist; ey = Math.sin(a) * dist + grav;
+    var lr = rnd(140, 420) * (Math.random() < .5 ? -1 : 1);
+    dur = rnd(520, 660); del = snapAbs + rnd(-10, 55);
+    var rot = f(rnd(0, 180));
+    var g = (i % 2 === 0)
+      ? '<g transform="rotate(' + rot + ')"><ellipse rx="7.4" ry="4.8" fill="none" stroke="#03060a" stroke-width="3.6"/><ellipse rx="7.4" ry="4.8" fill="none" stroke="url(#ch36iron)" stroke-width="2.1"/><path d="M-4.4 -2.6 Q0 -4.4 4.4 -2.6" fill="none" stroke="#eef6fd" stroke-width=".8" opacity=".7" stroke-linecap="round"/></g>'
+      : '<g transform="rotate(' + rot + ')"><rect x="-6.6" y="-2.8" width="13.2" height="5.6" rx="2.8" fill="#03060a"/><rect x="-6" y="-2.1" width="12" height="4.2" rx="2.1" fill="url(#ch36iron)"/><rect x="-4" y="-1.5" width="8" height="1" rx=".5" fill="#eef6fd" opacity=".65"/></g>';
+    out += '<g transform="translate(' + f(pt.sx) + ' ' + f(pt.sy) + ')"><g class="ch36-loose" style="--lx:' + f(ex) + 'px;--ly:' + f(ey) + 'px;--lr:' + f(lr) + 'deg;--dur:' + Math.round(dur) + 'ms;--del:' + Math.round(del) + 'ms">' + g + '</g></g>';
+  }
+  for (i = 0; i < cfg.ink; i++) {
+    a = base + rnd(-1.25, 1.25); dist = rnd(20, 64); grav = rnd(28, 68);
+    ex = Math.cos(a) * dist; ey = Math.sin(a) * dist + grav;
+    dur = rnd(440, 580); del = snapAbs + rnd(0, 40);
+    var r = rnd(1.9, 4.6), ratio = rnd(.75, 1.45);
+    out += '<g transform="translate(' + f(pt.sx) + ' ' + f(pt.sy) + ')"><g class="ch36-ink" style="--lx:' + f(ex) + 'px;--ly:' + f(ey) + 'px;--dur:' + Math.round(dur) + 'ms;--del:' + Math.round(del) + 'ms"><g transform="rotate(' + f(a * 180 / Math.PI) + ')"><ellipse rx="' + f(r * ratio) + '" ry="' + f(r / ratio) + '" fill="' + inks[i % 3] + '" stroke="#9fb8d0" stroke-opacity=".32" stroke-width=".7"/><ellipse cx="' + f(-r * ratio * 0.28) + '" cy="' + f(-r / ratio * 0.3) + '" rx="' + f(r * 0.3) + '" ry="' + f(r * 0.16) + '" fill="#86a6c4" opacity=".45"/></g></g></g>';
+  }
+  for (i = 0; i < cfg.sparks; i++) {
+    a = base + rnd(-1.45, 1.45); dist = rnd(38, 104) * (big ? 1.15 : 1); grav = rnd(8, 26);
+    ex = Math.cos(a) * dist; ey = Math.sin(a) * dist + grav;
+    dur = rnd(340, 520); del = snapAbs + rnd(-15, 35);
+    var sr = rnd(1.2, 2.5);
+    out += '<g transform="translate(' + f(pt.sx) + ' ' + f(pt.sy) + ')"><g class="ch36-spark" style="--lx:' + f(ex) + 'px;--ly:' + f(ey) + 'px;--dur:' + Math.round(dur) + 'ms;--del:' + Math.round(del) + 'ms"><circle r="' + f(sr * 2.4) + '" fill="#ffcf5a" opacity=".38"/><circle r="' + f(sr) + '" fill="#fff7da"/></g></g>';
+  }
+  return out;
+}
+function sidePoints(rect, opt) {
+  var vw = window.innerWidth || 360, pts = [];
+  if (!rect) return pts;
+  var fr = opt.fr || [.30, .70], spread = opt.spread != null ? opt.spread : 22, padX = opt.padX != null ? opt.padX : 3;
+  for (var i = 0; i < fr.length; i++) {
+    var y = rect.top + rect.height * fr[i], dir = i === 0 ? -1 : 1;
+    pts.push({ side: 'L', ax: -14, ay: y + dir * spread, sx: rect.left + padX, sy: y });
+    pts.push({ side: 'R', ax: vw + 14, ay: y + dir * spread, sx: rect.right - padX, sy: y });
+  }
+  return pts;
+}
+function trickPoints(rect) {
+  var vw = window.innerWidth || 360, vh = window.innerHeight || 744;
+  var cx = rect ? rect.left + rect.width / 2 : vw / 2;
+  var cy = rect ? rect.top + rect.height / 2 : vh * 0.45;
+  var span = rect ? Math.max(40, Math.min(78, rect.width * 0.27)) : 56;
+  return { cx: cx, cy: cy, pts: [
+    { side: 'L', ax: -14, ay: cy - 12, sx: cx - span, sy: cy },
+    { side: 'R', ax: vw + 14, ay: cy + 12, sx: cx + span, sy: cy }
+  ] };
+}
+function start(kind, o) {
+  cancel(kind);
+  var layer = ensureLayer();
+  var vw = window.innerWidth || 360, vh = window.innerHeight || 744;
+  var root = document.createElement('div'); root.className = 'ch36-root'; root.setAttribute('data-ch36', kind);
+  var sd = o.startDelay || 0, snap = o.snap;
+  var svg = '';
+  if (rm()) {
+    for (var i = 0; i < o.pts.length; i++) { var p = o.pts[i]; svg += '<g transform="translate(' + f(p.sx) + ' ' + f(p.sy) + ')"><g class="ch36-rmflash"><circle r="56" fill="url(#ch36glow)"/><circle r="3.2" fill="#fff"/></g></g>'; }
+    root.innerHTML = '<svg class="ch36-svg" viewBox="0 0 ' + vw + ' ' + vh + '" xmlns="' + NS + '" aria-hidden="true">' + defsMarkup() + svg + '</svg>';
+    layer.appendChild(root); void root.offsetWidth;
+    roots[kind] = { root: root, timer: setTimeout(function () { cancel(kind); }, 640), shakeEl: null, anims: null };
+    return true;
+  }
+  if (o.ring) svg += ringMarkup(o.ring.cx, o.ring.cy, o.ring.r, sd + snap - 20);
+  for (var j = 0; j < o.pts.length; j++) { var q = o.pts[j]; svg += chainMarkup(q.ax, q.ay, q.sx, q.sy, o.thick, q.side); }
+  for (var k = 0; k < o.pts.length; k++) { var q2 = o.pts[k]; svg += flashMarkup(q2.sx, q2.sy, o.big ? 1.12 : 1, sd + snap - 25); }
+  for (var m = 0; m < o.pts.length; m++) { var q3 = o.pts[m]; svg += particlesMarkup(q3, o.center.x, o.center.y, o.cfg, sd + snap, o.big); }
+  root.innerHTML = '<svg class="ch36-svg" viewBox="0 0 ' + vw + ' ' + vh + '" xmlns="' + NS + '" aria-hidden="true">' + defsMarkup() + svg + '</svg>';
+  root.style.setProperty('--ch36-dur', o.dur + 'ms');
+  root.style.setProperty('--sd', sd + 'ms');
+  layer.appendChild(root); void root.offsetWidth;
+  if (o.shakeEl) { try { o.shakeEl.style.setProperty('--ch36-shk', Math.max(0, sd + snap - 35) + 'ms'); o.shakeEl.classList.remove('ch36shake'); void o.shakeEl.offsetWidth; o.shakeEl.classList.add('ch36shake'); } catch (e) {} }
+  var total = sd + o.dur + 170;
+  var timer = setTimeout(function () { cancel(kind); }, total);
+  roots[kind] = { root: root, timer: timer, shakeEl: o.shakeEl || null, anims: null, total: total };
+  return true;
+}
+function collectAnims(r) {
+  var a = [];
+  try { a = r.root.getAnimations({ subtree: true }); } catch (e) { try { a = r.root.getAnimations(); } catch (e2) {} }
+  if (r.shakeEl) { try { r.shakeEl.getAnimations().forEach(function (x) { if (x.animationName === 'ch36Shake') a.push(x); }); } catch (e) {} }
+  return a;
+}
+function freezeAt(kind, T) {
+  var r = roots[kind]; if (!r) return 0;
+  if (r.timer) { clearTimeout(r.timer); r.timer = 0; }
+  var a = collectAnims(r); r.anims = a;
+  a.forEach(function (x) { try { x.pause(); x.currentTime = T; } catch (e) {} });
+  return a.length;
+}
+function setTime(kind, T) {
+  var r = roots[kind]; if (!r) return 0;
+  var a = r.anims || collectAnims(r);
+  a.forEach(function (x) { try { x.currentTime = T; } catch (e) {} });
+  return a.length;
+}
+function ch36Reveal(ov, opts) {
+  try {
+    opts = opts || {};
+    ov = ov || document.querySelector('#revealOv');
+    if (!ov || !ov.classList.contains('imtal')) return false;
+    var art = ov.querySelector('#rvArt') || ov.querySelector('.rv-art') || ov.querySelector('.rv-stage');
+    var rect = layoutRect(art);
+    if (!rect || rect.width < 40) rect = layoutRect(ov.querySelector('.rv-stage'));
+    if (!rect || rect.width < 40) return false;
+    var vw = window.innerWidth || 360;
+    var thick = Math.max(16, Math.min(22, vw * 0.050));
+    var pts = sidePoints(rect, { fr: [.30, .70], spread: 24, padX: 4 });
+    var cine = ov.classList.contains('cine');
+    var sd = opts.startDelay != null ? opts.startDelay : (cine ? 760 : 0);
+    return start('reveal', { startDelay: sd, dur: opts.dur || 1250, snap: opts.snap || 500, thick: thick, pts: pts,
+      center: { x: (rect.left + rect.right) / 2, y: (rect.top + rect.bottom) / 2 },
+      cfg: { links: 3, ink: 6, sparks: 7 }, ring: null, shakeEl: ov, big: false });
+  } catch (e) { return false; }
+}
+function ch36Redo(o, opts) {
+  try {
+    opts = opts || {};
+    o = o || document.querySelector('#ann32');
+    if (!o || !o.classList.contains('im')) return false;
+    var modal = o.querySelector('.an32') || o;
+    var rect = layoutRect(modal); if (!rect || rect.width < 40) return false;
+    var vw = window.innerWidth || 360;
+    var thick = Math.max(14, Math.min(20, vw * 0.045));
+    var pts = sidePoints(rect, { fr: [.34, .72], spread: 26, padX: 26 });
+    var sd = opts.startDelay != null ? opts.startDelay : 0;
+    return start('redo', { startDelay: sd, dur: opts.dur || 1050, snap: opts.snap || 420, thick: thick, pts: pts,
+      center: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
+      cfg: { links: 3, ink: 6, sparks: 7 }, ring: { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2, r: Math.max(rect.width * 0.46, 140) }, shakeEl: o, big: false });
+  } catch (e) { return false; }
+}
+function ch36TrickWin(fl, opts) {
+  try {
+    opts = opts || {};
+    fl = fl || (typeof PUB !== 'undefined' && PUB && PUB.flash);
+    if (!fl || fl.kind !== 'gain') return false;
+    if (typeof PUB === 'undefined' || !PUB || PUB.ev !== 10) return false;
+    var txt = String(fl.text || ''); if (txt.indexOf('임무패') >= 0) return false;
+    var sub = String(fl.sub || '');
+    var nm10 = (typeof R !== 'undefined' && R && R[10] && R[10].name) ? R[10].name : '이무기';
+    var big = sub.indexOf(nm10) === 0 || txt.indexOf(nm10) >= 0;
+    var vw = window.innerWidth || 360;
+    var thick = Math.max(15, Math.min(21, vw * 0.047));
+    var tp = trickPoints(layoutRect(document.querySelector('#trickRow')));
+    var sd = opts.startDelay != null ? opts.startDelay : 0;
+    return start('trick', { startDelay: sd, dur: opts.dur || 780, snap: opts.snap || 312, thick: thick, pts: tp.pts,
+      center: { x: tp.cx, y: tp.cy }, cfg: { links: 3, ink: 7, sparks: 9 }, big: big,
+      ring: big ? { cx: tp.cx, cy: tp.cy, r: 86 } : null, shakeEl: null });
+  } catch (e) { return false; }
+}
+window.ch36Reveal = ch36Reveal; window.ch36Redo = ch36Redo; window.ch36TrickWin = ch36TrickWin; window.ch36Cancel = cancel;
+window.__ch36 = { reveal: ch36Reveal, redo: ch36Redo, trickWin: ch36TrickWin, cancel: cancel, freezeAt: freezeAt, setTime: setTime,
+  active: function () { return Object.keys(roots).map(function (k) { return { kind: k, nodes: roots[k].root.querySelectorAll('*').length, total: roots[k].total }; }); } };
 })();
 </script>
 </body>
