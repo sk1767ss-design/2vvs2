@@ -4861,10 +4861,11 @@ if (!this._sentS) { this._sentS = ''; this._sentP = {}; }
 if (this.kind === 'fb') {
 if (!this.ref) return;
 const self = this, sj = JSON.stringify(pub), up = {}, np = {};
-if (sj !== this._sentS) up.state = sj;
+const ns = sj.replace(/"seq":\d+/, '"seq":*');
+if (ns !== this._sentS) up.state = sj;
 Object.keys(privByPid || {}).forEach(function (pid) { const pj = JSON.stringify(privByPid[pid]); if (self._sentP[pid] !== pj) { up['priv/' + pid] = pj; np[pid] = pj; } });
 if (!Object.keys(up).length) return;
-this._sentS = sj;
+this._sentS = ns;
 Object.keys(np).forEach(function (pid) { self._sentP[pid] = np[pid]; });
 try { self.ref.update(up).catch(function () { self._sentS = ''; self._sentP = {}; }); } catch (e) { self._sentS = ''; self._sentP = {}; }
 } else if (this.kind === 'relay') {
@@ -4876,16 +4877,16 @@ this.lobby.seats.forEach(function (x) {
 if (x && x.pid && !x.ai && x.pid !== self.myId && pids.indexOf(x.pid) < 0) pids.push(x.pid);
 });
 }
-const sj = JSON.stringify(pub);
+const sj = JSON.stringify(pub), ns = sj.replace(/"seq":\d+/, '"seq":*');
 pids.forEach(function (pid) {
 const m = {};
-if (sj !== self._sentS) m.s = pub;
+if (ns !== self._sentS) m.s = pub;
 if (map[pid]) { const pj = JSON.stringify(map[pid]); if (self._sentP[pid] !== pj) { m.p = map[pid]; self._sentP[pid] = pj; } }
 if (m.s === undefined && m.p === undefined) return;
 const body = { code: self.code, role: 'host', clientId: self.myId, to: pid, m: m };
 self.sendChain = self.sendChain.then(function () { return api('POST', 'api/relay/push', body); }).catch(function () {});
 });
-this._sentS = sj;
+this._sentS = ns;
 }
 },
 sendAction(a, p) {
