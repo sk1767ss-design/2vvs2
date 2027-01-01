@@ -2232,8 +2232,8 @@ body:has(#duelOv.nwd.on) .sg29-bub,body:has(#wonOv.on) .sg29-bub{visibility:hidd
 /* ══════════ v2 UI 수정 — ① 좌·우 자리: 태극 토큰 바로 아래 문양 토큰 · 딴 신분 카드 비율 ② 내 자리 탭·알약 겹침 ③ 5인 위 두 자리 문양 토큰 위치 ══════════ */
 /* ① 좌·우 자리(kind v): 문양 토큰을 태극 토큰 바로 아래에 세로로 붙인다 */
 #game#game .seat-v.s33 .tks32{flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:2px 0 1px}
-#game#game .seat-v.s33 .tks32 .wk32{position:static;transform:none;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;--wt:clamp(12px,3.4vw,17px);margin:0}
-#game#game .seat-v.s33 .tks32 .wk32 i{gap:1px}
+#game#game .seat-v.s33 .tks32 .wk32{position:static;transform:none;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:center;gap:2px;--wt:clamp(10px,2.8vw,13px);margin:0;width:100%}
+#game#game .seat-v.s33 .tks32 .wk32 i{gap:1px;font-size:clamp(10px,2.6vw,12px)}
 #game#game .seat-v.s33 .tks32 .wk32 .g{width:var(--wt);height:var(--wt)}
 #game#game .seat-v.s33 .seat-piles{padding:2px 0 1px!important;justify-content:flex-start;align-items:center;gap:0;overflow:visible}
 #game#game .seat-v.s33 .seat-piles .pile+.pile{margin-top:var(--ovmV,1px)!important}
